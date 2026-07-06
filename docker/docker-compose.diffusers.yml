@@ -1,0 +1,49 @@
+# Diffusers overlay for docker-compose.dev.yml — local image generation provider #2.
+#
+# Dev-only, opt-in: NEVER part of the prod compose. A second, independent local
+# image engine alongside LocalAI (docker-compose.localai.yml) for hardening —
+# a different runtime + code path so the two can fail over for each other. Backs
+# the image_generation capability for any ecosystem whose model_config points at
+# `diffusers:<model>`. See docs/architecture/LOCAL_IMAGE_GENERATION.md.
+#
+# Run with:
+#   docker compose -f docker/docker-compose.dev.yml -f docker/docker-compose.diffusers.yml up -d --build diffusers
+#
+# The API container reaches it at http://diffusers:8000 (the backend's default
+# endpoint). First /generate downloads the model from HuggingFace into the cache
+# volume; subsequent runs are warm.
+#
+# Hardware: CPU-first (runs on the dev box). CPU diffusion is SLOW — keep steps
+# low and sizes small (the backend clamps via images.generation.max_dimension).
+# For usable throughput, switch the Dockerfile torch install to a CUDA wheel,
+# point LF_DIFFUSERS_MODEL at an SDXL/FLUX/turbo tag, and add a GPU reservation.
+
+services:
+  diffusers:
+    build:
+      context: ./diffusers
+    container_name: laborforge-dev-diffusers-1
+    environment:
+      DIFFUSERS_MODEL: ${LF_DIFFUSERS_MODEL:-stable-diffusion-v1-5/stable-diffusion-v1-5}
+      DIFFUSERS_STEPS: ${LF_DIFFUSERS_STEPS:-8}
+      # HF weight cache lives here; the volume below persists it across resets.
+      HF_HOME: /cache
+    ports:
+      - "127.0.0.1:${LF_PORT_18081:-18081}:8000"
+    volumes:
+      # Host dir when provided (visible, shared across stacks) else a named
+      # volume so the overlay works with zero config. Same pattern as LocalAI.
+      - ${LF_DIFFUSERS_CACHE_DIR:-diffusers_cache}:/cache
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 8g
+    cpus: "4.0"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/healthz || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 20
+      start_period: 60s
+
+volumes:
+  diffusers_cache:

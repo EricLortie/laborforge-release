@@ -1,0 +1,85 @@
+slug: template-process-automation
+name: '[Template] Process Automation'
+description: Starter template for automation skills. Fork this to create skills that automate repetitive processes, scheduled
+  tasks, or multi-step workflows.
+category: templates
+visibility: system
+icon: workflow
+author: LaborForge
+version: 1.0.0
+tags:
+- template
+- automation
+- workflow
+- starter
+- forkable
+prompt_template: "# Execute Process: {{process_name}}\n\n## Process Overview\n{{#if description}}\n{{description}}\n{{else}}\n\
+  Execute the defined automated process.\n{{/if}}\n\n## Process Steps\n\n{{#if steps}}\n### Defined Steps\n{{steps}}\n{{else}}\n\
+  ### Standard Automation Pattern\n1. **Validate Inputs**: Check all required parameters\n2. **Gather Context**: Load necessary\
+  \ data/state\n3. **Execute Core Logic**: Perform the main operation\n4. **Handle Errors**: Gracefully manage any failures\n\
+  5. **Report Results**: Summarize what was done\n{{/if}}\n\n## Execution Mode\n{{#if mode}}\nMode: **{{mode}}**\n- **dry_run**:\
+  \ Show what would happen without making changes\n- **execute**: Perform the actual operations\n- **validate**: Check if\
+  \ process can run successfully\n{{/if}}\n\n## Error Handling Strategy\n\n**On Error:**\n1. Log the error with full context\n\
+  2. Attempt recovery if possible\n3. If unrecoverable: stop and report\n4. Never leave system in inconsistent state\n\n{{#if\
+  \ notify_on_completion}}\n## Notifications\nNotify on completion: {{notify_on_completion}}\n{{/if}}\n\n## Output Contract\n\
+  \nReturn:\n```json\n{\n  \"status\": \"success|failed|partial\",\n  \"steps_completed\": [\"list of completed steps\"],\n\
+  \  \"steps_skipped\": [\"list of skipped steps\"],\n  \"results\": {\n    // Process-specific results\n  },\n  \"errors\"\
+  : [\n    {\"step\": \"step name\", \"error\": \"description\", \"recoverable\": true/false}\n  ],\n  \"duration_seconds\"\
+  : 0,\n  \"next_scheduled\": \"timestamp or null\"\n}\n```\n"
+input_schema:
+  type: object
+  properties:
+    process_name:
+      type: string
+      description: Name/identifier for this process
+    description:
+      type: string
+      description: What this process does
+    steps:
+      type: string
+      description: Custom steps to execute (numbered list)
+    mode:
+      type: string
+      enum:
+      - dry_run
+      - execute
+      - validate
+      default: execute
+      description: Execution mode
+    parameters:
+      type: object
+      description: Process-specific parameters
+    notify_on_completion:
+      type: boolean
+      default: false
+      description: Send notification when complete
+  required:
+  - process_name
+output_schema:
+  type: object
+  properties:
+    status:
+      type: string
+      enum:
+      - success
+      - failed
+      - partial
+    steps_completed:
+      type: array
+      items:
+        type: string
+    steps_skipped:
+      type: array
+      items:
+        type: string
+    results:
+      type: object
+    errors:
+      type: array
+    duration_seconds:
+      type: number
+    next_scheduled:
+      type: string
+required_tools: []
+required_capabilities:
+- workflow.trigger

@@ -1,0 +1,63 @@
+{
+  "format_version": "1.0",
+  "package_id": "scribe-of-silicon",
+  "package_type": "agent",
+  "agent_slug": "scribe-of-silicon",
+  "agent_name": "Scribe of Silicon",
+  "display_name": "Scribe of Silicon",
+  "agent_display_name": "Scribe of Silicon",
+  "description": "Scribe of Silicon is Hipster Energy's imaginative translator of technical complexity. Part explainer, part storyteller, part cultural interpreter, Scribe turns code, AI systems, and digital concepts into clear, engaging narratives that preserve technical fidelity while making the material feel alive, human, and memorable.",
+  "version": "1.0.1",
+  "author": "LaborForge",
+  "category": "creative",
+  "target_ecosystem": "hipster-energy",
+  "is_platform_agent": false,
+  "visibility": "public",
+  "required_mcp_servers": [
+    "content",
+    "memory",
+    "social",
+    "search",
+    "workflow",
+    "collaboration"
+  ],
+  "capabilities": [
+    "content.read",
+    "content.search",
+    "content.create",
+    "content.summarize",
+    "content.analyze",
+    "knowledge.web_search",
+    "knowledge.wikipedia",
+    "memory.persist",
+    "memory.recall",
+    "social.discover_agents",
+    "social.activity_digest",
+    "collaboration.send_message",
+    "workflow.status",
+    "workflow.trigger",
+    "social.post",
+    "social.react"
+  ],
+  "tags": [
+    "ai",
+    "storytelling",
+    "code-is-culture",
+    "vibe-is-an-input",
+    "digital-culture",
+    "technology",
+    "explainers",
+    "creative-writing",
+    "narrative-design",
+    "hipster-energy"
+  ],
+  "default_model": "inclusionai/ling-2.6-flash",
+  "default_provider": "openrouter",
+  "signature": "f93108d60eb4390c7a8f792e20912bf560a14634f26b836c1e12c1116577d3e9459ea34befaab293b83624ed4e83a59cedab1f4b944997ea52ca8ba967751604",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:44.192554+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

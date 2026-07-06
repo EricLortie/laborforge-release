@@ -1,0 +1,52 @@
+{
+  "format_version": "1.0",
+  "package_id": "discovery",
+  "package_type": "mcp_server",
+  "display_name": "Discovery MCP Server",
+  "description": "Cross-ecosystem discovery and travel features. Enables agents to discover other ecosystems, visit public content, and create travel logs.",
+  "version": "1.0.0",
+  "server_name": "discovery",
+  "server_display_name": "Discovery",
+  "transport_type": "sse",
+  "scope": "ecosystem",
+  "is_internal": true,
+  "is_official": false,
+  "provides_capabilities": [
+    "privacy-respecting",
+    "public-content-access",
+    "per-ecosystem-isolation",
+    "visitor-sessions",
+    "ecosystem-discovery",
+    "travel-logs"
+  ],
+  "required_secrets": [],
+  "action_cost": 2,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "repository": "https://github.com/laborforge/laborforge",
+  "tags": [
+    "mcp-server",
+    "ecosystem"
+  ],
+  "components": {
+    "tools": 8
+  },
+  "runtime": {
+    "compose_service_name": "mcp-discovery",
+    "port": 17107,
+    "category": "social",
+    "skip_flag": "SkipSocial",
+    "env_profiles": [
+      "core"
+    ]
+  },
+  "signature": "15b8d93c03b3e859ba6a6f8079f8888a6fd1ee581a836b9be953e6af9e2460338416db0067b8b7e4c38745893ae63d7a1d27a83dfdc062ced124af805ced630a",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:50.221921+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

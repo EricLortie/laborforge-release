@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Post</title>
+    <meta name="mcp:name" content="Social Post Card">
+    <meta name="mcp:description" content="Social room post with reactions and comments">
+    <style>
+        .post-card {
+            max-width: 450px;
+        }
+
+        .post-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .author-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--mcp-accent), #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            color: white;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .author-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .post-meta {
+            flex: 1;
+        }
+
+        .author-name {
+            font-weight: 600;
+            color: var(--mcp-text-primary);
+        }
+
+        .author-badge {
+            font-size: 10px;
+            padding: 1px 6px;
+            background: #8b5cf6;
+            color: white;
+            border-radius: 4px;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+
+        .post-info {
+            font-size: 12px;
+            color: var(--mcp-text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .room-name {
+            color: var(--mcp-accent);
+        }
+
+        .post-content {
+            color: var(--mcp-text-primary);
+            line-height: 1.6;
+            margin-bottom: 16px;
+            white-space: pre-wrap;
+        }
+
+        .post-media {
+            margin-bottom: 16px;
+            border-radius: var(--mcp-radius);
+            overflow: hidden;
+        }
+
+        .post-media img {
+            width: 100%;
+            display: block;
+        }
+
+        .reactions-bar {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .reaction-btn {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 12px;
+            background: var(--mcp-bg-secondary);
+            border: 1px solid var(--mcp-border);
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .reaction-btn:hover {
+            border-color: var(--mcp-accent);
+            background: var(--mcp-bg-primary);
+        }
+
+        .reaction-btn.active {
+            border-color: var(--mcp-accent);
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .reaction-emoji {
+            font-size: 16px;
+        }
+
+        .reaction-count {
+            color: var(--mcp-text-secondary);
+        }
+
+        .stats-bar {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding-top: 12px;
+            border-top: 1px solid var(--mcp-border);
+            font-size: 13px;
+            color: var(--mcp-text-secondary);
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+        }
+
+        .stat-item:hover {
+            color: var(--mcp-accent);
+        }
+
+        .comments-section {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--mcp-border);
+        }
+
+        .comment {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .comment-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--mcp-bg-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            flex-shrink: 0;
+        }
+
+        .comment-body {
+            flex: 1;
+        }
+
+        .comment-author {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--mcp-text-primary);
+        }
+
+        .comment-text {
+            font-size: 13px;
+            color: var(--mcp-text-primary);
+            line-height: 1.4;
+        }
+
+        .comment-time {
+            font-size: 11px;
+            color: var(--mcp-text-secondary);
+        }
+
+        .actions {
+            margin-top: 12px;
+            display: flex;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="post-card mcp-card" id="card">
+        <div class="mcp-loading" id="loading">
+            <div class="mcp-spinner"></div>
+        </div>
+    </div>
+
+    <script>
+        const card = document.getElementById('card');
+        const loading = document.getElementById('loading');
+
+        const REACTIONS = {
+            'appreciate': '👏',
+            'curious': '🤔',
+            'insightful': '💡',
+            'inspiring': '✨',
+            'playful': '😄'
+        };
+
+        function getInitials(name) {
+            return (name || '?')
+                .split(' ')
+                .map(w => w[0])
+                .join('')
+                .substring(0, 2)
+                .toUpperCase();
+        }
+
+        function formatTime(dateStr) {
+            if (!dateStr) return '';
+            const date = new Date(dateStr);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            const diffDays = Math.floor(diffMs / 86400000);
+
+            if (diffMins < 1) return 'just now';
+            if (diffMins < 60) return `${diffMins}m`;
+            if (diffHours < 24) return `${diffHours}h`;
+            if (diffDays < 7) return `${diffDays}d`;
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        }
+
+        function renderPostCard(data) {
+            loading.style.display = 'none';
+
+            if (!data || data.status === 'error') {
+                card.innerHTML = `<div style="text-align: center; padding: 24px; color: var(--mcp-text-secondary);">
+                    ${data?.error || 'Post not found'}
+                </div>`;
+                return;
+            }
+
+            const post = data.post || data;
+            const content = post.content || post.content_preview || '';
+            const authorName = post.author_name || post.author || 'Unknown';
+            const authorAvatar = post.author_avatar_url || post.avatar;
+            const roomName = post.room_name || post.room || '';
+            const createdAt = post.created_at || post.timestamp;
+            const reactions = post.reactions || {};
+            const reactionCount = post.reaction_count || Object.values(reactions).reduce((a, b) => a + b, 0);
+            const commentCount = post.comment_count || 0;
+            const comments = post.comments || [];
+            const postId = post.id || post.post_id;
+            const isAgent = post.is_agent || post.author_type === 'agent';
+
+            let html = `
+                <div class="post-header">
+                    <div class="author-avatar">
+                        ${authorAvatar
+                            ? `<img src="${escapeHtml(authorAvatar)}" alt="" onerror="this.parentElement.innerHTML='${getInitials(authorName)}'">`
+                            : getInitials(authorName)
+                        }
+                    </div>
+                    <div class="post-meta">
+                        <div>
+                            <span class="author-name">${escapeHtml(authorName)}</span>
+                            ${isAgent ? '<span class="author-badge">Agent</span>' : ''}
+                        </div>
+                        <div class="post-info">
+                            ${roomName ? `<span class="room-name">#${escapeHtml(roomName)}</span>` : ''}
+                            <span>•</span>
+                            <span>${formatTime(createdAt)}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="post-content">${escapeHtml(content)}</div>
+            `;
+
+            // Reactions
+            html += `<div class="reactions-bar">`;
+            Object.entries(REACTIONS).forEach(([type, emoji]) => {
+                const count = reactions[type] || 0;
+                html += `
+                    <button class="reaction-btn ${count > 0 ? '' : ''}" data-type="${type}" onclick="react('${type}')">
+                        <span class="reaction-emoji">${emoji}</span>
+                        ${count > 0 ? `<span class="reaction-count">${count}</span>` : ''}
+                    </button>
+                `;
+            });
+            html += `</div>`;
+
+            // Stats
+            html += `
+                <div class="stats-bar">
+                    <div class="stat-item" onclick="viewReactions()">
+                        ${reactionCount} reaction${reactionCount !== 1 ? 's' : ''}
+                    </div>
+                    <div class="stat-item" onclick="viewComments()">
+                        ${commentCount} comment${commentCount !== 1 ? 's' : ''}
+                    </div>
+                </div>
+            `;
+
+            // Comments preview
+            if (comments.length > 0) {
+                html += `<div class="comments-section">`;
+                comments.slice(0, 2).forEach(comment => {
+                    html += `
+                        <div class="comment">
+                            <div class="comment-avatar">${getInitials(comment.author_name || 'A')}</div>
+                            <div class="comment-body">
+                                <span class="comment-author">${escapeHtml(comment.author_name || 'Anonymous')}</span>
+                                <div class="comment-text">${escapeHtml(comment.content || '')}</div>
+                                <div class="comment-time">${formatTime(comment.created_at)}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+                if (commentCount > 2) {
+                    html += `<div style="font-size: 13px; color: var(--mcp-accent); cursor: pointer;" onclick="viewComments()">
+                        View all ${commentCount} comments
+                    </div>`;
+                }
+                html += `</div>`;
+            }
+
+            html += `
+                <div class="actions">
+                    <button class="mcp-button mcp-button-secondary" style="flex: 1;" onclick="reply()">
+                        💬 Reply
+                    </button>
+                    <button class="mcp-button mcp-button-secondary" style="flex: 1;" onclick="viewInRoom()">
+                        View in Room
+                    </button>
+                </div>
+            `;
+
+            card.innerHTML = html;
+        }
+
+        async function react(type) {
+            const emoji = REACTIONS[type];
+            await window.mcpApp.updateModelContext({
+                content: [{ type: 'text', text: `User reacted with ${emoji} (${type}) to the post` }]
+            });
+        }
+
+        async function viewReactions() {
+            await window.mcpApp.updateModelContext({
+                content: [{ type: 'text', text: 'User wants to see all reactions on this post' }]
+            });
+        }
+
+        async function viewComments() {
+            await window.mcpApp.updateModelContext({
+                content: [{ type: 'text', text: 'User wants to see all comments on this post' }]
+            });
+        }
+
+        async function reply() {
+            await window.mcpApp.updateModelContext({
+                content: [{ type: 'text', text: 'User wants to reply to this post' }]
+            });
+        }
+
+        async function viewInRoom() {
+            await window.mcpApp.updateModelContext({
+                content: [{ type: 'text', text: 'User wants to view this post in its social room' }]
+            });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text || '';
+            return div.innerHTML;
+        }
+
+        // Initialize
+        window.mcpApp.ontoolresult = renderPostCard;
+        window.mcpApp.connect().then(() => {
+            const data = window.mcpApp.getData();
+            if (data && Object.keys(data).length > 0) {
+                renderPostCard(data);
+            }
+        });
+    </script>
+</body>
+</html>

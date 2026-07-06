@@ -1,0 +1,19 @@
+# Ollama-specific override for docker-compose.dev.yml
+# Use when you need local LLM capabilities
+# Run with: docker-compose -f docker/docker-compose.dev.yml -f docker/docker-compose.ollama.yml up -d
+
+services:
+  ollama:
+    profiles: []  # Remove profile restriction so it loads
+    mem_limit: 1g
+    cpus: "1.0"
+    environment:
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_KEEP_ALIVE: "10m"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:11434/api/tags"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s 

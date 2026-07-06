@@ -1,0 +1,208 @@
+slug: list-upcoming-events
+name: List Upcoming Events
+description: |
+  Intelligent calendar analysis with schedule insights, conflict detection,
+  time allocation analysis, and productivity recommendations.
+category: productivity
+visibility: system
+icon: calendar-days
+author: LaborForge
+version: '2.0.1'
+tags:
+- calendar
+- events
+- schedule
+- agentic
+- time-management
+
+prompt_template: |
+  Analyze upcoming calendar events and provide scheduling insights.
+
+  ## Time Range
+  {{#if time_range}}
+  {{time_range}}
+  {{else}}
+  Next 7 days
+  {{/if}}
+
+  {{#if calendar}}
+  ## Calendar
+  {{calendar}}
+  {{/if}}
+
+  {{#if categories}}
+  ## Event Categories
+  {{categories}}
+  {{/if}}
+
+  ## Calendar Analysis Strategy
+
+  **Phase 1 - Event Retrieval**
+  - Fetch events in the specified range
+  - Include recurring event instances
+  - Note event types (meeting, focus time, out of office)
+
+  **Phase 2 - Schedule Analysis**
+  Analyze:
+  - **Daily load**: Hours of meetings per day
+  - **Meeting clusters**: Back-to-back meetings without breaks
+  - **Focus time**: Available blocks for deep work
+  - **Conflicts**: Overlapping events
+
+  **Phase 3 - Pattern Recognition**
+  Identify:
+  - **Heavy days**: >6 hours of meetings
+  - **Light days**: <2 hours of meetings
+  - **Meeting-free blocks**: Potential focus time
+  - **Recurring patterns**: Weekly standups, 1:1s, etc.
+
+  **Phase 4 - Productivity Insights**
+  Evaluate:
+  - Meeting-to-focus ratio (healthy: <40% meetings)
+  - Break availability (need 10-15 min between meetings)
+  - Context switching (different topics in succession)
+  - Time of day patterns (peak productivity alignment)
+
+  ## Output Contract
+
+  ```json
+  {
+    "events": [
+      {
+        "id": "event ID",
+        "title": "event title",
+        "start": "ISO datetime",
+        "end": "ISO datetime",
+        "duration_minutes": 0,
+        "type": "meeting|focus|ooo|other",
+        "attendees_count": 0,
+        "location": "location or video link",
+        "is_recurring": false,
+        "conflicts_with": ["other event IDs if any"]
+      }
+    ],
+    "schedule_summary": {
+      "total_events": 0,
+      "total_meeting_hours": 0.0,
+      "by_day": {
+        "Monday": {"events": 0, "hours": 0.0},
+        "Tuesday": {"events": 0, "hours": 0.0}
+      },
+      "by_type": {"meeting": 0, "focus": 0, "ooo": 0}
+    },
+    "time_analysis": {
+      "meeting_percentage": 0.0,
+      "focus_time_available": {"hours": 0, "largest_block_minutes": 0},
+      "heavy_days": ["days with >6 hours meetings"],
+      "light_days": ["days with <2 hours meetings"],
+      "back_to_back_count": 0
+    },
+    "conflicts": [
+      {
+        "events": ["event IDs that conflict"],
+        "overlap_minutes": 0,
+        "severity": "full_overlap|partial_overlap"
+      }
+    ],
+    "productivity_insights": {
+      "health_score": 0.0-1.0,
+      "concerns": ["identified scheduling concerns"],
+      "recommendations": ["suggestions for improvement"]
+    },
+    "upcoming_highlights": [
+      {
+        "event": "event title",
+        "when": "relative time description",
+        "note": "why this is notable"
+      }
+    ]
+  }
+  ```
+
+input_schema:
+  type: object
+  properties:
+    time_range:
+      type: string
+      description: Time range to show (e.g., 'today', 'this week', 'next 7 days', 'next month')
+    calendar:
+      type: string
+      description: Specific calendar to query (or 'all' for all calendars)
+    categories:
+      type: array
+      items:
+        type: string
+      description: Filter by event categories
+    include_recurring:
+      type: boolean
+      default: true
+      description: Include recurring event instances
+    include_all_day:
+      type: boolean
+      default: true
+      description: Include all-day events
+    group_by:
+      type: string
+      enum:
+        - day
+        - type
+        - calendar
+        - none
+      default: day
+      description: How to group the results
+  required: []
+
+output_schema:
+  type: object
+  properties:
+    events:
+      type: array
+      items:
+        type: object
+        properties:
+          id:
+            type: string
+          title:
+            type: string
+          start:
+            type: string
+          end:
+            type: string
+          duration_minutes:
+            type: integer
+          type:
+            type: string
+    schedule_summary:
+      type: object
+      properties:
+        total_events:
+          type: integer
+        total_meeting_hours:
+          type: number
+        by_day:
+          type: object
+    time_analysis:
+      type: object
+      properties:
+        meeting_percentage:
+          type: number
+        focus_time_available:
+          type: object
+        heavy_days:
+          type: array
+    productivity_insights:
+      type: object
+      properties:
+        health_score:
+          type: number
+        concerns:
+          type: array
+        recommendations:
+          type: array
+
+required_tools:
+  - list_events
+  - get_event
+
+required_capabilities:
+  - integration.calendar

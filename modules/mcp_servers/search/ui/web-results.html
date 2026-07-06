@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Search Results</title>
+    <meta name="mcp:name" content="Web Search Results">
+    <meta name="mcp:description" content="Web and Wikipedia search results with source attribution">
+    <style>
+        .search-container {
+            max-width: 500px;
+        }
+
+        .search-header {
+            margin-bottom: 16px;
+        }
+
+        .search-query {
+            font-size: 14px;
+            color: var(--mcp-text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .search-query strong {
+            color: var(--mcp-text-primary);
+        }
+
+        .source-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .source-tab {
+            padding: 8px 16px;
+            border: 1px solid var(--mcp-border);
+            border-radius: var(--mcp-radius);
+            background: var(--mcp-bg-primary);
+            color: var(--mcp-text-secondary);
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .source-tab:hover {
+            border-color: var(--mcp-accent);
+        }
+
+        .source-tab.active {
+            background: var(--mcp-accent);
+            color: white;
+            border-color: var(--mcp-accent);
+        }
+
+        .result-item {
+            padding: 16px;
+            margin-bottom: 12px;
+            background: var(--mcp-bg-secondary);
+            border: 1px solid var(--mcp-border);
+            border-radius: var(--mcp-radius);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .result-item:hover {
+            border-color: var(--mcp-accent);
+        }
+
+        .result-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--mcp-accent);
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .result-title:hover {
+            text-decoration: underline;
+        }
+
+        .source-icon {
+            width: 16px;
+            height: 16px;
+            border-radius: 2px;
+        }
+
+        .result-url {
+            font-size: 12px;
+            color: var(--mcp-success);
+            margin-bottom: 8px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .result-snippet {
+            font-size: 13px;
+            color: var(--mcp-text-primary);
+            line-height: 1.5;
+        }
+
+        .result-snippet mark {
+            background: rgba(59, 130, 246, 0.2);
+            color: var(--mcp-text-primary);
+            padding: 0 2px;
+            border-radius: 2px;
+        }
+
+        .wikipedia-card {
+            padding: 16px;
+            background: var(--mcp-bg-secondary);
+            border: 1px solid var(--mcp-border);
+            border-radius: var(--mcp-radius);
+            margin-bottom: 16px;
+        }
+
+        .wiki-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .wiki-logo {
+            width: 40px;
+            height: 40px;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .wiki-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--mcp-text-primary);
+        }
+
+        .wiki-subtitle {
+            font-size: 12px;
+            color: var(--mcp-text-secondary);
+        }
+
+        .wiki-extract {
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--mcp-text-primary);
+            margin-bottom: 12px;
+        }
+
+        .wiki-image {
+            width: 100%;
+            border-radius: var(--mcp-radius);
+            margin-bottom: 12px;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 32px;
+            color: var(--mcp-text-secondary);
+        }
+
+        .actions {
+            margin-top: 12px;
+            display: flex;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="search-container mcp-card" id="container">
+        <div class="mcp-loading" id="loading">
+            <div class="mcp-spinner"></div>
+        </div>
+    </div>
+
+    <script>
+        const container = document.getElementById('container');
+        const loading = document.getElementById('loading');
+
+        let currentSource = 'all';
+
+        function highlightQuery(text, query) {
+            if (!query || !text) return escapeHtml(text);
+            const escaped = escapeHtml(text);
+            const words = query.split(/\s+/).filter(w => w.length > 2);
+            let result = escaped;
+            words.forEach(word => {
+                const regex = new RegExp(`(${word})`, 'gi');
+                result = result.replace(regex, '<mark>$1</mark>');
+            });
+            return result;
+        }
+
+        function getDomain(url) {
+            try {
+                return new URL(url).hostname.replace('www.', '');
+            } catch {
+                return url;
+            }
+        }
+
+        function renderResults(data) {
+            loading.style.display = 'none';
+
+            if (!data) {
+                container.innerHTML = `<div class="no-results">No data received</div>`;
+                return;
+            }
+
+            const query = data.query || '';
+            const webResults = data.results || data.web_results || [];
+            const wikiResult = data.wikipedia || data.wiki;
+            const hasWeb = webResults.length > 0;
+            const hasWiki = !!wikiResult;
+
+            if (!hasWeb && !hasWiki) {
+                container.innerHTML = `
+                    <div class="search-header">
+                        <div class="search-query">Results for: <strong>${escapeHtml(query)}</strong></div>
+                    </div>
+                    <div class="no-results">
+                        <p>No results found</p>
+                        <p style="font-size: 12px; margin-top: 8px;">Try different search terms</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = `
+                <div class="search-header">
+                    <div class="search-query">Results for: <strong>${escapeHtml(query)}</strong></div>
+                </div>
+            `;
+
+            // Wikipedia result (featured)
+            if (hasWiki) {
+                const wiki = wikiResult;
+                html += `
+                    <div class="wikipedia-card" onclick="openUrl('${escapeHtml(wiki.url || '')}')">
+                        <div class="wiki-header">
+                            <div class="wiki-logo">📚</div>
+                            <div>
+                                <div class="wiki-title">${escapeHtml(wiki.title || 'Wikipedia')}</div>
+                                <div class="wiki-subtitle">From Wikipedia, the free encyclopedia</div>
+                            </div>
+                        </div>
+                        ${wiki.thumbnail ? `<img class="wiki-image" src="${escapeHtml(wiki.thumbnail)}" alt="">` : ''}
+                        <div class="wiki-extract">${highlightQuery(wiki.extract || wiki.snippet || '', query)}</div>
+                        <button class="mcp-button mcp-button-secondary" onclick="event.stopPropagation(); useDefinition('${escapeHtml(wiki.title || '')}', '${escapeHtml((wiki.extract || '').substring(0, 200))}')">
+                            Use as Definition
+                        </button>
+                    </div>
+                `;
+            }
+
+            // Web results
+            if (hasWeb) {
+                webResults.forEach((result, i) => {
+                    const title = result.title || 'Untitled';
+                    const url = result.url || result.link || '';
+                    const snippet = result.snippet || result.description || '';
+
+                    html += `
+                        <div class="result-item" onclick="openUrl('${escapeHtml(url)}')">
+                            <div class="result-title">
+                                <img class="source-icon" src="https://www.google.com/s2/favicons?domain=${getDomain(url)}&sz=32" onerror="this.style.display='none'">
+                                ${escapeHtml(title)}
+                            </div>
+                            <div class="result-url">${escapeHtml(getDomain(url))}</div>
+                            <div class="result-snippet">${highlightQuery(snippet, query)}</div>
+                        </div>
+                    `;
+                });
+            }
+
+            html += `
+                <div class="actions">
+                    <button class="mcp-button mcp-button-secondary" style="flex: 1;" onclick="searchMore()">
+                        Search More
+                    </button>
+                </div>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        function openUrl(url) {
+            if (url) {
+                window.open(url, '_blank');
+                window.mcpApp.updateModelContext({
+                    content: [{ type: 'text', text: `User opened external link: ${url}` }]
+                });
+            }
+        }
+
+        async function useDefinition(term, definition) {
+            await window.mcpApp.updateModelContext({
+                content: [{ type: 'text', text: `User wants to use Wikipedia definition for "${term}": ${definition}...` }]
+            });
+        }
+
+        async function searchMore() {
+            await window.mcpApp.updateModelContext({
+                content: [{ type: 'text', text: 'User wants to see more search results or refine the search' }]
+            });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text || '';
+            return div.innerHTML;
+        }
+
+        // Initialize
+        window.mcpApp.ontoolresult = renderResults;
+        window.mcpApp.connect().then(() => {
+            const data = window.mcpApp.getData();
+            if (data && Object.keys(data).length > 0) {
+                renderResults(data);
+            }
+        });
+    </script>
+</body>
+</html>

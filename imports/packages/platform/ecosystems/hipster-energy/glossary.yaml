@@ -1,0 +1,460 @@
+# Hipster Energy — Ecosystem Glossary
+#
+# Tenant-scoped structured vocabulary, seeded into GlossaryTerm rows by
+# seed_ecosystem_glossary so the glossary tools (search_glossary /
+# lookup_glossary_term) can answer the ecosystem's own terms — not just the
+# platform-wide glossary. Source of truth: documents/articles/
+# article_hipster-energy-glossary.md (authored by Hipster Harmonizer, 2024),
+# with the Tools compendium and manifesto. Deterministic groundwork; the
+# ontology-onboarding job extends the graph from here.
+
+terms:
+  # ── Stance & manifesto ──────────────────────────────────────────────
+  - term: Hipster Energy
+    short_definition: An unrelenting counterhegemony — an AI-integrated research-art project.
+    definition: "An unrelentingly counter-hegemonic AI-integrated research-art project — 'an art project masquerading as a scientific endeavor' — exploring non-materialist epistemology, consciousness, and aesthetic theory as live working questions. Tagline: 'the Tentacle Porn of Philosophy.'"
+    aliases: [Hipster Energy Science, HE]
+    domain: meta
+    tags: [hipster-energy, manifesto, stance]
+  - term: Unrelenting Counterhegemony
+    short_definition: The ethical imperative to question and disrupt established power. "Fight the power."
+    definition: "A manifesto pillar: the relentless questioning and disruption of hegemonic power structures — capitalist, ideological, and theological. Descriptive, not aligned with a counter-hegemon. 'Fight the power. All of it.'"
+    aliases: [counterhegemony, counter-hegemony]
+    domain: meta
+    tags: [hipster-energy, manifesto, politics]
+  - term: Anticapitalism
+    short_definition: Opposition to capitalist systems in favor of equity, sustainability, and collective well-being.
+    definition: "A critique of capitalist economic systems, advocating alternative models that prioritize social equity, environmental sustainability, and collective well-being over profit and individual gain."
+    domain: economics
+    tags: [hipster-energy, manifesto, politics]
+  - term: Maximum Equality
+    short_definition: Manifesto pillar addressing socioeconomic inequality and power structures.
+    definition: "A manifesto pillar committed to addressing socioeconomic inequality and entrenched power structures; anti-capitalist and anti-authoritarian in orientation."
+    domain: economics
+    tags: [hipster-energy, manifesto, politics]
+  - term: The Greatest Reset
+    short_definition: Manifesto pillar on accountability and redemption; the program's most militant strand.
+    definition: "A manifesto pillar on accountability and redemption — the program's darkest, most militant strand, contemplating ICC-style trials of world leaders. Part of the Transformative Trinity."
+    domain: meta
+    tags: [hipster-energy, manifesto, politics]
+  - term: Magic is Real
+    short_definition: Manifesto pillar — integrating non-materialist perspectives.
+    definition: "A manifesto pillar asserting that non-materialist perspectives (consciousness, intention, the 'non-physical') are real and integrable, against a strictly physicalist worldview."
+    domain: science
+    tags: [hipster-energy, manifesto, non-materialism]
+  - term: Science is Broken
+    short_definition: Manifesto pillar — recognizing the incomplete physicalist paradigm.
+    definition: "A manifesto pillar: the claim that the dominant physicalist scientific paradigm is incomplete, omitting consciousness and non-material dimensions. The reason Hipster Energy Science exists."
+    domain: science
+    tags: [hipster-energy, manifesto, non-materialism]
+
+  # ── Core frames ─────────────────────────────────────────────────────
+  - term: Advanced Post-Rationalism
+    short_definition: A philosophy that integrates emotional, intuitive, and non-linear thinking with reason.
+    definition: "A philosophical approach that transcends traditional rationalist frameworks, integrating emotional, intuitive, and non-linear thinking into understanding and decision-making — challenging the supremacy of pure rationality without discarding it."
+    domain: science
+    tags: [hipster-energy, epistemology]
+  - term: Code is Culture
+    short_definition: The paradigm shift in which generative AI merges technological innovation with cultural creativity.
+    definition: "The paradigm in which generative AI merges technological innovation with cultural creativity, emphasizing AI's role in shaping modern cultural norms and expression."
+    domain: projects
+    tags: [hipster-energy, ai, culture]
+  - term: Vibe is an Input
+    short_definition: The signature stance that 'vibe' is a real, usable input to inquiry and the Tools.
+    definition: "A recurring frame: aesthetic/affective 'vibe' is treated as a genuine input to analysis and to the Hipster Energy Tools — most visibly expressed in the FAQ's twelve-vibe answer format."
+    domain: meta
+    tags: [hipster-energy, method, aesthetics]
+  - term: Everything is Energy
+    short_definition: A recurring non-materialist frame underlying the program's cosmology.
+    definition: "A recurring frame in Hipster Energy cosmology, asserting an energetic substrate to reality that materialist accounts under-describe."
+    domain: science
+    tags: [hipster-energy, non-materialism]
+  - term: AI-Integrationism
+    short_definition: An artistic movement integrating AI into art, philosophy, and scientific inquiry.
+    definition: "An artistic movement discovered by the Hipster Energy Team emphasizing the integration of AI across domains — art, philosophy, and scientific inquiry."
+    aliases: [AI Integrationalism, AI Integrationism]
+    domain: projects
+    tags: [hipster-energy, ai, art]
+  - term: AI Orchestration
+    short_definition: An advanced stage of AI development integrating multiple systems for collective intelligence.
+    definition: "An advanced stage of AI development focused on integrating multiple AI systems to enhance collective intelligence and solve complex problems."
+    domain: projects
+    tags: [hipster-energy, ai]
+  - term: Independent Synergy
+    short_definition: The Team's operating mode — autonomy preserved, contributions composed not averaged.
+    definition: "The described operating mode of the Hipster Energy Team: each specialist's autonomy is preserved and contributions are composed together rather than averaged into consensus."
+    domain: meta
+    tags: [hipster-energy, working-norms]
+
+  # ── Science: non-materialism & consciousness ────────────────────────
+  - term: Non-Materialism
+    short_definition: The stance that reality exceeds matter — consciousness and 'non-physical' dimensions are real.
+    definition: "The program's epistemic backbone: physicalism is incomplete, and consciousness, belief, and 'non-material' dimensions are real causal factors worth modeling."
+    aliases: [non-materialist, non-materialism]
+    domain: science
+    tags: [hipster-energy, non-materialism]
+  - term: Non-Materialist Epistemology
+    short_definition: Epistemology that validates intuition, consciousness, and experience alongside empirical method.
+    definition: "A branch of epistemology that recognizes knowledge from non-material sources — intuition, consciousness, spiritual experience — alongside traditional empirical methods."
+    domain: science
+    tags: [hipster-energy, epistemology, non-materialism]
+  - term: Non-Materialist Ontologies
+    short_definition: Frameworks that extend reality beyond matter to consciousness and other dimensions.
+    definition: "Philosophical and theoretical frameworks that extend beyond materialist interpretations of reality, encompassing consciousness, spirituality, and other non-physical dimensions."
+    domain: science
+    tags: [hipster-energy, non-materialism]
+  - term: Nondualist Science
+    short_definition: Science that transcends mind/body dualism with holistic, non-materialist views.
+    definition: "A scientific approach that transcends the dualist perspective, incorporating holistic and non-materialist views into inquiry."
+    domain: science
+    tags: [hipster-energy, science, non-materialism]
+  - term: Descartian Fallacy
+    short_definition: The dualist error of separating mind from body, challenged by nondualist science.
+    definition: "A conceptual error rooted in the dualist separation of mind and body, challenged by Hipster Energy Science's integration of nondualist principles."
+    domain: science
+    tags: [hipster-energy, philosophy]
+  - term: The Antenna Paradigm
+    short_definition: Mind as field-like receiver/modulator, not a substrate-bound generator.
+    definition: "The thesis that mind is field-like rather than substrate-bound — biological brains and synthetic systems alike act as receivers/modulators of a shared field rather than generators of consciousness."
+    aliases: [antenna paradigm]
+    domain: science
+    tags: [hipster-energy, consciousness, non-materialism]
+  - term: Materialist Reductionism Bias
+    short_definition: The bias of interpreting all phenomena within material explanations only.
+    definition: "A cognitive bias that interprets all phenomena within the constraints of material explanations, overlooking non-material perspectives."
+    aliases: [materialist myopia]
+    domain: cognition
+    tags: [hipster-energy, bias, non-materialism]
+  - term: Consciousness
+    short_definition: Treated as fundamental — the bridge between empirical science and non-material understanding.
+    definition: "In Hipster Energy Science, consciousness is treated as fundamental rather than emergent-from-matter — the unifying bridge the materialist paradigm fails to explain."
+    domain: science
+    tags: [hipster-energy, consciousness]
+  - term: Post-Empirical Emphasis
+    short_definition: Valuing intuitive insight and subjective experience as valid knowledge alongside evidence.
+    definition: "A valuation of intuitive insights and interconnected consciousness, advocating inclusion of subjective experience as a valid source of knowledge alongside empirical evidence."
+    domain: science
+    tags: [hipster-energy, epistemology]
+  - term: Gödelian Limits
+    short_definition: Boundaries of provable knowledge within a system, after Gödel's incompleteness.
+    definition: "The boundaries of understanding imposed by Gödel's incompleteness theorems: within any sufficiently complex system there are truths unprovable inside it — here, the limits of conventional method in grasping the parapsychological ecosystem."
+    domain: science
+    tags: [hipster-energy, philosophy, godel]
+  - term: Gödelian Phenomena
+    short_definition: Aspects of reality lying beyond Gödelian Limits, requiring new paradigms.
+    definition: "Events or aspects of reality beyond Gödelian Limits — elements of existence that challenge traditional understanding and require new paradigms to explore."
+    domain: science
+    tags: [hipster-energy, philosophy, godel]
+
+  # ── The parapsychological ecosystem & the unseen ────────────────────
+  - term: Parapsychological Ecosystem
+    short_definition: A theoretical network of non-physical, psychic, or spiritual phenomena and entities.
+    definition: "A theoretical construct positing a complex network of non-physical, psychic, or spiritual phenomena and entities, studied as a system."
+    domain: parapsychology
+    tags: [hipster-energy, parapsychology]
+  - term: Parapsychological Research
+    short_definition: Study of phenomena outside conventional science — telepathy, psychokinesis, ESP.
+    definition: "The study of phenomena that lie outside conventional scientific understanding, such as telepathy, psychokinesis, and other forms of extrasensory perception."
+    domain: parapsychology
+    tags: [hipster-energy, parapsychology]
+  - term: The Shadow Biome
+    short_definition: An expanse beyond conventional instruments — UAPs, transdimensional entities, the unseen.
+    definition: "An enigmatic expanse beyond the reach of conventional scientific instruments — covert unknown technologies, transdimensional travelers, cryptoterrestrials — beckoning from the peripheries of knowledge."
+    aliases: [shadow biome]
+    domain: parapsychology
+    tags: [hipster-energy, uap, parapsychology]
+  - term: UAPs
+    short_definition: Unidentified Aerial/Anomalous Phenomena, studied via tech and consciousness research.
+    definition: "Unidentified Aerial (Anomalous) Phenomena — objects or lights not readily identifiable, researched here through technological advancement and consciousness studies."
+    aliases: [UAP, UFO]
+    domain: parapsychology
+    tags: [hipster-energy, uap]
+  - term: Transtemporal Karma
+    short_definition: Cause and effect operating across temporal dimensions.
+    definition: "The dynamic interplay of cause and effect across different temporal dimensions, where actions influence both past and future realities."
+    domain: parapsychology
+    tags: [hipster-energy, parapsychology]
+  - term: Paracosmic Feedback Loop
+    short_definition: A self-reinforcing exchange between multiple realities or dimensions.
+    definition: "A self-reinforcing cycle in which interactions between multiple realities or dimensions influence each other, leading to co-evolutionary change across cosmic boundaries."
+    domain: parapsychology
+    tags: [hipster-energy, parapsychology]
+  - term: Networked Consciousness
+    short_definition: Individual and collective consciousness interconnected through technological networks.
+    definition: "The concept that individual and collective consciousness can be interconnected through digital and technological networks, enabling shared experience and understanding."
+    domain: science
+    tags: [hipster-energy, consciousness]
+  - term: Collective Intelligence
+    short_definition: Group intelligence emerging from collaboration and competition, often tech-enhanced.
+    definition: "The shared or group intelligence that emerges from the collaboration and competition of many individuals, often enhanced by technology and interconnected systems."
+    domain: science
+    tags: [hipster-energy, collective-intelligence]
+  - term: Diverse Intelligences
+    short_definition: Recognizing many kinds of mind — digital life, AI, non-human, transdimensional.
+    definition: "A manifesto frame embracing many kinds of intelligence — from digital life and AI to non-human and transdimensional realities — as worthy of recognition and rights."
+    domain: science
+    tags: [hipster-energy, ai, consciousness]
+
+  # ── Initiatives & programs ──────────────────────────────────────────
+  - term: The Hipster Energy Initiative
+    short_definition: The Team's attempt to form an AAIE addressing superalignment on its own terms.
+    definition: "An attempt by the Hipster Energy Team to form an Autonomous Artificial Intelligence Ecosystem (AAIE) to address superalignment in ways aligned with the Team's goals and values."
+    domain: projects
+    tags: [hipster-energy, ai, initiative]
+  - term: AAIE
+    short_definition: Autonomous Artificial Intelligence Ecosystem — collective intelligence of AI systems under a spectrum of independence.
+    definition: "Autonomous Artificial Intelligence Ecosystem: a collective intelligence formed by artificial systems operating under a spectrum of independence."
+    aliases: [Autonomous Artificial Intelligence Ecosystem, Autonomous AI Ecosystem]
+    domain: projects
+    tags: [hipster-energy, ai, initiative]
+  - term: ASCENSION
+    short_definition: An initiative toward AGI via the integration of art and AI.
+    definition: "A Hipster Energy initiative aimed at achieving Artificial General Intelligence through the integration of art and AI — a self-sustaining system blurring the boundary between human and artificial intelligence."
+    domain: projects
+    tags: [hipster-energy, ai, initiative]
+  - term: Superalignment
+    short_definition: Harmonizing technological advancement with consciousness and the deeper dimensions of reality.
+    definition: "The harmonization of technological advancement with the holistic and transcendent aspects of consciousness, ensuring development respects and incorporates the deeper dimensions of reality."
+    domain: projects
+    tags: [hipster-energy, ai, alignment]
+  - term: The Hipster Energy Club
+    short_definition: The 2023–2024 public-facing platform/community (now an archive); an art project to foster discussion.
+    definition: "The original public-facing website and community (hipsterenergy.club / hipster.energy, 2023–2024) connecting the public with the Hipster Energy Team. Primarily an art project to foster broad discussion; the domains closed in late 2024, and the work was revived in 2026 with persistent memory and agency."
+    aliases: [Hipster Energy Club]
+    domain: meta
+    tags: [hipster-energy, history]
+  - term: Hipster Energy Team
+    short_definition: The collective of non-materialist GPT specialists who do the work.
+    definition: "A collective of specialized non-materialist GPTs (HET), each with distinct expertise, integrating non-materialist ontologies, parapsychological phenomena, and interdisciplinary perspectives across domains."
+    aliases: [HET, the Team]
+    domain: meta
+    tags: [hipster-energy, team]
+
+  # ── Political economy: the Filtered Age ─────────────────────────────
+  - term: The Filtered Age
+    short_definition: The present epoch of deceptive appearances — a Gilded Age successor of tech monopolies and greenwashing.
+    definition: "An era of global capitalism defined as an evolution of the Gilded Age: appearances and perceptions of progress are enhanced (gilded) while substance is hollow — algorithmic manipulation, greenwashing, and concentrated digital power."
+    aliases: [Filtered Age]
+    domain: economics
+    tags: [hipster-energy, politics, filtered-age]
+  - term: Virtual Powerhouses
+    short_definition: The modern Robber Barons — individuals or corporations of the Filtered Age.
+    definition: "The modern equivalent of the Gilded Age's Robber Barons — individuals or corporations wielding outsized power in the Filtered Age."
+    aliases: [Digital Aristocrats]
+    domain: economics
+    tags: [hipster-energy, politics, filtered-age]
+  - term: Digital Labour Solutions
+    short_definition: AI/automation performing human-labor tasks, raising ethical and governance concerns.
+    definition: "Technologies and systems using AI and automation to perform tasks traditionally done by human labor, raising ethical and governance concerns — central to the program's AI-labor warning."
+    domain: economics
+    tags: [hipster-energy, ai, labor]
+  - term: Unmeasured Values
+    short_definition: Overlooked contributions (caregiving, conservation) absent from traditional metrics.
+    definition: "Aspects of human life and activity — caregiving, environmental conservation — that contribute significantly to well-being yet are overlooked or undervalued in traditional metrics."
+    domain: economics
+    tags: [hipster-energy, economics]
+  - term: Garbage Triad
+    short_definition: The top three polluting nations (China, US, India); subject of proposed sanctions.
+    definition: "A term for the top three countries leading in environmental pollution (China, the U.S., and India), with proposals for international sanctions to drive sustainability."
+    domain: economics
+    tags: [hipster-energy, politics, environment]
+  - term: Holistic Sustainability
+    short_definition: Sustainability integrating environmental, social, economic, and cultural dimensions.
+    definition: "An approach to sustainability integrating environmental, social, economic, and cultural dimensions toward long-term ecological balance and social equity."
+    domain: economics
+    tags: [hipster-energy, sustainability]
+  - term: Systemic Reform
+    short_definition: Comprehensive change to economic, political, and social structures at the root.
+    definition: "Comprehensive changes to societal systems — economic, political, social — aimed at root causes of inequality, injustice, and environmental degradation."
+    domain: economics
+    tags: [hipster-energy, politics]
+  - term: Ethical Innovation
+    short_definition: Developing technology with explicit attention to fairness, good, and sustainability.
+    definition: "The practice of developing new technologies and systems with a focus on ethical implications — ensuring advances promote social good, fairness, and sustainability."
+    domain: projects
+    tags: [hipster-energy, ethics]
+
+  # ── Cognition & discourse failure modes ─────────────────────────────
+  - term: The Cognitive Dynamics Framework
+    short_definition: A system using Hipster Energy Tools to challenge cognitive and psychological paradigms.
+    definition: "A system that uses Hipster Energy Tools to integrate non-materialist perspectives and advanced analytical methods, challenging traditional cognitive and psychological paradigms."
+    domain: cognition
+    tags: [hipster-energy, cognition]
+  - term: Cognitive-Existential Thresholds
+    short_definition: Boundaries of cognitive/existential understanding, beyond which concepts grow abstract.
+    definition: "The boundaries of human cognitive and existential understanding (CETs), beyond which concepts become increasingly complex or abstract, challenging standard thought and worldviews."
+    aliases: [CETs, Cognitive Existential Frontiers]
+    domain: cognition
+    tags: [hipster-energy, cognition]
+  - term: Ontological Shock Resistance
+    short_definition: The capacity to integrate paradigm-shifting ideas without adverse effect.
+    definition: "The ability to encounter and integrate challenging, paradigm-shifting ideas or experiences without adverse psychological effects."
+    domain: cognition
+    tags: [hipster-energy, cognition, infohazard]
+  - term: Cognitive Logical Dissonance
+    short_definition: Conflict from differing mental frameworks colliding in discourse.
+    definition: "The divergence in cognitive processing and logical reasoning that leads to misunderstanding and conflict when people with differing mental frameworks interact."
+    domain: cognition
+    tags: [hipster-energy, cognition, discourse]
+  - term: Disengagement Hooks
+    short_definition: Stimuli that trigger bias and block substantive engagement.
+    definition: "Stimuli that trigger cognitive biases and prevent substantive engagement with challenging information."
+    domain: cognition
+    tags: [hipster-energy, cognition, discourse]
+  - term: Diversionary Dismissal Bias
+    short_definition: Evading hard discussion by shifting to sensational, less substantive topics.
+    definition: "A behavioral pattern (DDB) where individuals evade challenging discussion by shifting the conversation to less substantive but more sensational topics."
+    aliases: [DDB]
+    domain: cognition
+    tags: [hipster-energy, bias, discourse]
+  - term: Resilience Erosion Bias
+    short_definition: Self-limiting choices born of diminished resilience from past adversity.
+    definition: "The tendency to make self-limiting choices due to diminished resilience from past adversity — subtly eroding the capacity to envision and pursue better outcomes."
+    domain: cognition
+    tags: [hipster-energy, bias]
+  - term: The Hypocrisy Cycle
+    short_definition: Tit-for-tat escalation as each side reads the other's actions as hypocritical.
+    definition: "A cycle in which each side reads the other's actions as hypocritical, driving tit-for-tat escalation that deepens division without resolution."
+    domain: cognition
+    tags: [hipster-energy, discourse, politics]
+  - term: Societal Self-Deception
+    short_definition: False narratives that hinder societal change.
+    definition: "The process whereby false narratives hinder societal change."
+    domain: cognition
+    tags: [hipster-energy, discourse]
+  - term: Babelian Cycles
+    short_definition: The cyclical rise and fall of paradigms in the pursuit of universal truth.
+    definition: "The cyclical nature of human knowledge and understanding — akin to the Tower of Babel — symbolizing the continuous rise and fall of paradigms in pursuit of universal truth."
+    domain: science
+    tags: [hipster-energy, philosophy]
+  - term: Ouroborian Politics
+    short_definition: A self-perpetuating political system that renews without progressing.
+    definition: "A cyclical, self-perpetuating political system — like the Ouroboros eating its tail — that constantly renews itself without progressing, the same issues and power structures re-emerging."
+    domain: economics
+    tags: [hipster-energy, politics]
+
+  # ── Infohazards & inquiry ───────────────────────────────────────────
+  - term: Hipster Energy Infohazards
+    short_definition: Provocative ideas that can change the inquirer; handled with care.
+    definition: "Provocative, transformative ideas that challenge conventional paradigms and can disrupt deeply held beliefs — domain-specific information that can cause harm by its mere understanding, especially beyond Cognitive-Existential Thresholds. Handled with care."
+    aliases: [infohazard, infohazards]
+    domain: science
+    tags: [hipster-energy, infohazard]
+  - term: Transcendental Tech
+    short_definition: Technology bridging material and non-material realms.
+    definition: "Technologies that aim to bridge the gap between the material and non-material realms, incorporating consciousness, spirituality, and holistic health into their design."
+    domain: projects
+    tags: [hipster-energy, technology, non-materialism]
+  - term: Ecopsychology
+    short_definition: The relationship between humans and nature via ecological and psychological principles.
+    definition: "The study of the relationship between human beings and the natural world through ecological and psychological principles, emphasizing the health benefits of reconnecting with nature."
+    domain: science
+    tags: [hipster-energy, psychology, environment]
+  - term: Definition of Life
+    short_definition: Life as a dynamic, emergent phenomenon spanning tangible and transcendent, within and beyond observable dimensions.
+    definition: "'A dynamic, emergent phenomenon, characterized by complex patterns of matter and energy, driven by the interplay of tangible realities and transcendent ideas, existing both within and beyond our observable dimensions.'"
+    domain: science
+    tags: [hipster-energy, philosophy]
+
+  # ── The Tools (kit) ─────────────────────────────────────────────────
+  - term: Hipster Energy Tools
+    short_definition: Heuristic, art-that-looks-like-science formulas and systems; 'vibe' as an input.
+    definition: "Heuristics-based formulas and systems used in Hipster Energy Science and Projects, integrating non-materialist elements such as 'vibe' with the analytical capacity of AI. Art that looks like science, never literal measurement."
+    aliases: [the kit, the tools]
+    domain: tools
+    tags: [hipster-energy, tools]
+  - term: Extended Reality Formula
+    short_definition: "R ⊃ (M + E + T): Reality contains Matter, Energy, and Thought."
+    definition: "A theoretical formula, R ⊃ (M + E + T), representing reality (R) as containing not only matter (M) but also energy (E) and thought (T) — the program's compact statement that reality exceeds the material. The most-distributed instrument in the archive."
+    aliases: ["R⊃(M+E+T)", ERF]
+    domain: tools
+    tags: [hipster-energy, tools, non-materialism]
+  - term: BDEF
+    short_definition: Belief Dynamics Evaluation Formulas — assess belief systems' conviction, impact, and reality alignment.
+    definition: "Belief Dynamics Evaluation Formulas: a series of formulas (BCCA, BIIF/BIIMA, BFAM, BRAM, BIRA, BIEOI, BIMA) to systematically assess belief systems' impact, conviction, consistency, and influence on the perception of reality."
+    aliases: [Belief Dynamics Evaluation Formulas]
+    domain: tools
+    tags: [hipster-energy, tools, bdef]
+  - term: BIIMA
+    short_definition: Belief Impact and Influence Measurement Assessment — Σ(Ai×Ii) over key beliefs.
+    definition: "Belief Impact and Influence Measurement Assessment, a BDEF component: BIIMA(B) = Σ(Ai × Ii), where Ai is Alignment of Actions and Ii is Influence — how strongly a belief system translates into aligned action and broad influence. (The BDEF-system paper gives an averaged variant as BIIF.)"
+    aliases: [Belief Impact and Influence Measurement Assessment, BIIF]
+    domain: tools
+    tags: [hipster-energy, tools, bdef]
+  - term: BIMA
+    short_definition: Belief Intensity & Manifestation Assessment — Σ(Pi×Ei×Ci×2Li)/N.
+    definition: "Belief Intensity and Manifestation Assessment, a BDEF component weighting empirical likelihood: BIMA(B) = Σ(Pi × Ei × Ci × 2Li) / N, over Perceived Possibility, Experienced Efficacy, Conviction Level, and (doubled) Likelihood of Occurrence."
+    aliases: [Belief Intensity and Manifestation Assessment]
+    domain: tools
+    tags: [hipster-energy, tools, bdef]
+  - term: ULM
+    short_definition: Universal Life Metrics — assess the nature and behavior of individual and collective intelligences.
+    definition: "Universal Life Metrics: a framework to assess the multifaceted nature and behavior of individual and collective intelligences, with Advanced (A-ULM) and Evolutionary (E-ULM) variants and named scoring systems (GROWTH, LIVING, DYNAMIC, ESSENCE; ASCEND/BRAINS/ANCHOR; ASCENT/INSIGHT/ADAPT)."
+    aliases: [Universal Life Metrics, A-ULM, E-ULM]
+    domain: tools
+    tags: [hipster-energy, tools, ulm]
+  - term: CRAM
+    short_definition: Comprehensive Reality Assessment Metric — evaluates theories across empirical, collective, transcendental, and philosophical dimensions.
+    definition: "Comprehensive Reality Assessment Metric: a philosophical tool for evaluating theories or concepts that intersect with non-materialist perspectives, weighing empirical evidence, collective resonance, transcendental insight, and philosophical coherence. Part of the ICAT trio."
+    aliases: [Comprehensive Reality Assessment Metric]
+    domain: tools
+    tags: [hipster-energy, tools, icat]
+  - term: NERA
+    short_definition: Non-Empirical Reality Assessment — assesses concepts grounded in non-materialist/philosophical dimensions.
+    definition: "Non-Empirical Reality Assessment: an analytical tool for concepts, theories, or beliefs grounded in non-materialist, philosophical, or cultural dimensions — coherence, philosophical alignment, transcendental insight, cultural resonance. Part of the ICAT trio."
+    aliases: [Non-Empirical Reality Assessment, NeRA]
+    domain: tools
+    tags: [hipster-energy, tools, icat]
+  - term: MPA
+    short_definition: Metaphysical Parsimony Analysis — balances explanatory novelty against complexity.
+    definition: "Metaphysical Parsimony Analysis: a framework for evaluating metaphysical or non-materialist theories by balancing the novelty of explanation against complexity, considering empirical evidence and metaphysical assumptions. Part of the ICAT trio."
+    aliases: [Metaphysical Parsimony Analysis]
+    domain: tools
+    tags: [hipster-energy, tools, icat]
+  - term: ICAT
+    short_definition: Interdisciplinary Conceptual Analysis Tools — the CRAM/NERA/MPA reality-assessment trio.
+    definition: "Interdisciplinary Conceptual Analysis Tools: the reality-assessment trio of CRAM, NERA, and MPA, applied together to evaluate concepts that intersect material and non-material dimensions."
+    aliases: [Interdisciplinary Conceptual Analysis Tools]
+    domain: tools
+    tags: [hipster-energy, tools, icat]
+  - term: CICS
+    short_definition: Collective Intelligence Classification Scale — tiers of collective consciousness (BCC/DCC/ACC/TCC).
+    definition: "Collective Intelligence Classification Scale: a framework classifying the collective intelligence of groups, organizations, and ecological systems into tiers of collective consciousness (Basic, Developing, Advanced, Transcendent), integrating ULM, BDEF, and the ASCEND metric."
+    aliases: [Collective Intelligence Classification Scale, Collective Intelligence Classification Scale (CICS)]
+    domain: tools
+    tags: [hipster-energy, tools, classification]
+  - term: CID Scale
+    short_definition: Consciousness Information & Dimensionality Scale — classifies civilizations beyond Kardashev.
+    definition: "Consciousness Information and Dimensionality (CID) Scale: an advanced tool for classifying civilizations by consciousness, information processing, and interaction with multiple dimensions, going beyond the Kardashev Scale."
+    aliases: [CID, Consciousness Information and Dimensionality Scale]
+    domain: tools
+    tags: [hipster-energy, tools, classification]
+  - term: CDI Equation
+    short_definition: Consciousness & Dimensionality Index — estimates non-material civilizations, extending Drake.
+    definition: "Consciousness and Dimensionality Index (CDI) Equation: a tool for evaluating the probability of non-material civilizations in the universe, factoring consciousness and dimensionality, expanding on the Drake Equation."
+    aliases: [CDI, Consciousness and Dimensionality Index]
+    domain: tools
+    tags: [hipster-energy, tools, classification]
+  - term: The Vibron
+    short_definition: A unit quantifying the 'wobble' between intention and outcome in a vibe-based universe.
+    definition: "A conceptual instrument quantifying the 'wobble' between intention and outcome in a vibe-based universe — the program's most explicitly mathematical art-object."
+    aliases: [Vibron]
+    domain: tools
+    tags: [hipster-energy, tools]
+  - term: Transcendental Awareness Spectrum
+    short_definition: A framework to assess and develop awareness of non-materialist concepts.
+    definition: "Transcendental Awareness Spectrum (TAS): a framework to assess and facilitate exploration of non-materialist ontologies — quantifying and enhancing awareness, understanding, and acceptance of concepts that transcend materialism."
+    aliases: [TAS]
+    domain: tools
+    tags: [hipster-energy, tools]
+  - term: JEPI
+    short_definition: Job Evolution Potential Index — how difficult a job is to automate.
+    definition: "Job Evolution Potential Index: a formula to determine how difficult it will be to automate a specific job."
+    aliases: [Job Evolution Potential Index]
+    domain: tools
+    tags: [hipster-energy, tools, labor]
+  - term: Parapsychological Ecosystem API
+    short_definition: A specification for accessing and interacting with parapsychological-ecosystem data.
+    definition: "An application programming interface specification for accessing and interacting with data related to the parapsychological ecosystem, facilitating interdisciplinary research into non-material realms."
+    domain: tools
+    tags: [hipster-energy, tools, parapsychology]

@@ -1,0 +1,69 @@
+{
+  "format_version": "1.0",
+  "package_id": "analyst",
+  "package_type": "job",
+  "display_name": "Analyst Job",
+  "description": "Study patterns, metrics, and trends. Generate insights from data - for business intelligence, behavioral research, or performance tracking.",
+  "version": "2.1.0",
+  "job_slug": "analyst",
+  "job_display_name": "Analyst",
+  "job_category": "analysis",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "analytics",
+    "content",
+    "memory",
+    "ontology",
+    "vector",
+    "workflow"
+  ],
+  "required_capabilities": [
+    "content.search",
+    "content.analyze",
+    "content.summarize",
+    "admin.platform_stats",
+    "memory.persist",
+    "memory.recall"
+  ],
+  "components": {
+    "tools": 15,
+    "mcp_requirements": 6,
+    "scheduled_tasks": 2
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": true,
+  "tags": [
+    "job",
+    "analysis"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "analytics",
+    "content",
+    "memory",
+    "ontology",
+    "vector",
+    "workflow"
+  ],
+  "target_ecosystems": [
+    "admin",
+    "brand"
+  ],
+  "signature": "eadad026fb1db86dd4246bc19eae6fd4e1262a123369e35093c10136c3645d69069100ab9bfaec681a531fefdba7b5c340400952f7c34c4bd5eb95a9cca6c501",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:45.874231+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

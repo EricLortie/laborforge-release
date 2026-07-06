@@ -1,0 +1,70 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://laborforge.io/schemas/codebase_stats.schema.json",
+  "title": "codebase_stats",
+  "description": "Granular, first-party-isolated codebase-stats artifact. Generated offline by scripts/maintenance/codebase_stats.py and committed; read (never recomputed) by the public /stats surface, get_platform_stats, and llms-full.txt. Objects are open (additionalProperties:true) so v2 groups (capability/maturity/cross-project) can be added without a schema break.",
+  "type": "object",
+  "required": ["_meta", "scale", "structure", "dependencies", "provenance", "tradEquivalent"],
+  "additionalProperties": true,
+  "properties": {
+    "_meta": {
+      "type": "object",
+      "required": ["schemaVersion"],
+      "additionalProperties": true,
+      "properties": {
+        "schemaVersion": { "type": "integer" },
+        "generatedAt": { "type": "string" },
+        "commit": { "type": ["string", "null"] },
+        "branch": { "type": ["string", "null"] },
+        "countingBasis": { "type": "string" },
+        "tool": { "type": "string" },
+        "methodology": { "type": "string" }
+      }
+    },
+    "scale": {
+      "type": "object",
+      "required": ["firstPartyCodeLines", "sourceLines", "testLines", "byLanguage"],
+      "additionalProperties": true,
+      "properties": {
+        "firstPartyCodeLines": { "type": "integer", "minimum": 0 },
+        "sourceLines": { "type": "integer", "minimum": 0 },
+        "testLines": { "type": "integer", "minimum": 0 },
+        "testToSourceRatio": { "type": ["number", "null"] },
+        "files": { "type": "integer", "minimum": 0 },
+        "byLanguage": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["lang", "code"],
+            "additionalProperties": true,
+            "properties": {
+              "lang": { "type": "string" },
+              "code": { "type": "integer", "minimum": 0 },
+              "files": { "type": "integer", "minimum": 0 },
+              "pct": { "type": "number" }
+            }
+          }
+        },
+        "byComponent": { "type": "array" },
+        "byCategory": { "type": "object" },
+        "complexity": { "type": "object" },
+        "generated": { "type": "object" },
+        "library": { "type": "object" }
+      }
+    },
+    "structure": { "type": "object", "additionalProperties": true },
+    "dependencies": { "type": "object", "additionalProperties": true },
+    "provenance": { "type": "object", "additionalProperties": true },
+    "tradEquivalent": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "personYearsLow": { "type": "number" },
+        "personYearsHigh": { "type": "number" },
+        "usdLow": { "type": "number" },
+        "usdHigh": { "type": "number" },
+        "methodology": { "type": "string" }
+      }
+    }
+  }
+}

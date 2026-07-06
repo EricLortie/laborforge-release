@@ -1,0 +1,42 @@
+# Communication Provider Configuration
+# Seeds the baseline communication provider catalog so operator-facing readiness
+# exists immediately after reset, even before any workspace-specific secrets are added.
+
+providers:
+  slack:
+    display_name: "Slack"
+    description: |
+      Slack workspace integration for channel delivery, inbound mentions, and
+      agent-facing messaging workflows. Requires OAuth or a pre-provisioned bot token.
+    provider_type: "oauth"
+    is_active: true
+    is_default: false
+    requires_oauth: true
+    config_key: "slack"
+    credential_prefix: "communication:slack"
+    capabilities:
+      supports_threads: true
+      supports_reactions: true
+      supports_files: true
+      supports_mentions: true
+      supports_dms: true
+      max_message_length: 40000
+
+  node:
+    display_name: "Node"
+    description: |
+      LaborForge node-to-node messaging surface for federated, edge, and webhook-driven
+      communication flows. Does not require OAuth; readiness is based on manual configuration.
+    provider_type: "manual"
+    is_active: true
+    is_default: false
+    requires_oauth: false
+    config_key: "node"
+    credential_prefix: "communication:node"
+    capabilities:
+      supports_threads: true
+      supports_reactions: false
+      supports_files: false
+      supports_mentions: false
+      supports_dms: true
+      max_message_length: 8000

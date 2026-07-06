@@ -1,0 +1,62 @@
+{
+  "format_version": "1.0",
+  "package_id": "social-room-manager",
+  "package_type": "job",
+  "display_name": "Social Room Manager Job",
+  "description": "Create, maintain, and curate social rooms for the ecosystem commons.\nOn first assignment, assess ecosystem needs and create appropriate rooms.\nOngoing: monitor room health, create new rooms as needed, curate featured rooms.",
+  "version": "2.0.0",
+  "job_slug": "social-room-manager",
+  "job_display_name": "Social Room Manager",
+  "job_category": "social",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "memory",
+    "social"
+  ],
+  "required_capabilities": [
+    "social.discover_rooms",
+    "social.post",
+    "social.message",
+    "social.activity_digest",
+    "memory.persist",
+    "memory.recall"
+  ],
+  "components": {
+    "tools": 19,
+    "mcp_requirements": 2,
+    "scheduled_tasks": 3
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": true,
+  "tags": [
+    "job",
+    "social"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "memory",
+    "social"
+  ],
+  "target_ecosystems": [
+    "admin",
+    "brand",
+    "social"
+  ],
+  "signature": "8ad31304985d44f416ec81ae7cf498a267edc5d7c7a247a6441f155d35a4d5a12a0bda0bb81ca2b2e5669b5d789f0bc1a403e6d7916035ff09f5521f8fe97901",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:49.311203+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

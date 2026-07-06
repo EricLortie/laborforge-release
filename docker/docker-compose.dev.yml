@@ -1,0 +1,2362 @@
+name: laborforge-dev
+
+# ============================================================================
+# Shared MCP server anchors
+# ============================================================================
+# Every mcp-* service in this file (except mcp-runtime, which is a Node.js
+# gateway with a different image and shape) inherits from `x-mcp-base` and
+# `x-mcp-env` via the YAML merge key (`<<: *anchor`). Adding a new MCP
+# server? Extend these anchors instead of copy-pasting env vars and a
+# healthcheck — the drift bug that motivated this refactor (42 of 47
+# services missing APP_SECRET in pre-refactor compose) is exactly what
+# the anchors prevent.
+#
+# Per-service overrides go in the service block. Common overrides:
+#   - container_name, ports, mem_limit, cpus  (always per-service)
+#   - environment: extend with MCP_SERVER plus any service-specific keys
+#     (DATABASE_URL, ADMIN_DATABASE_URL, REDIS_URL when applicable)
+#   - depends_on: override when extras are needed (postgres, redis)
+#   - volumes: override when the service mounts extra paths (compose
+#     does NOT merge list values, so the override replaces the anchor's
+#     volume list in full)
+#   - healthcheck: override when the slower shape is required
+#     (interval 30s / retries 3 — used for ~10 services that bootstrap
+#     more work on startup)
+# ============================================================================
+
+# Public-DNS anchor reused by non-MCP services. See the rationale in
+# the matching ``dns:`` block on ``x-mcp-base`` below — same reasoning,
+# applied to the api / worker / runtime / voice / frontend containers
+# that also need to reach external hosts.
+x-public-dns: &public-dns
+  dns:
+    - 1.1.1.1
+    - 8.8.8.8
+
+x-mcp-base: &mcp-base
+  image: laborforge-mcp:latest
+  volumes:
+    - ../modules:/app/modules
+    - ../config:/app/config
+    - ../imports:/app/imports
+  networks: [laborforge_network]
+  # Override the host's DNS chain with public resolvers. The Docker
+  # embedded resolver at 127.0.0.11 normally forwards to whatever the
+  # host has configured, which on many developer machines is a home
+  # router that drops queries, blocks specific TLDs, or has stale
+  # WAN-side resolvers. That breaks external connectivity for every
+  # container — IMAP servers, OAuth issuers, package registries,
+  # Playwright/Browserbase navigation. Pinning to public anycast
+  # resolvers (Cloudflare primary, Google fallback) makes the dev
+  # stack work the same on every developer's machine. Service-name
+  # resolution within the compose network still goes through 127.0.0.11
+  # first — only external queries hit these upstreams.
+  dns:
+    - 1.1.1.1
+    - 8.8.8.8
+  # Reach the host machine's services the same way api/worker do — notably the
+  # host Ollama at host.docker.internal:11434 (embeddings: bge-m3). Without this
+  # mapping the embedded resolver can't resolve host.docker.internal, so MCP
+  # servers that embed (mcp-memory, mcp-vector, mcp-search, mcp-content) fail
+  # their query-embedding call and semantic memory recall silently degrades to
+  # lexical-only. (Matches the extra_hosts on the api/worker/runtime services.)
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  restart: unless-stopped
+  depends_on:
+    api:
+      condition: service_healthy
+  healthcheck:
+    test: ["CMD-SHELL", "curl -f http://localhost:8080/health || exit 1"]
+    interval: 10s
+    timeout: 5s
+    retries: 2
+    start_period: 15s
+
+x-mcp-env: &mcp-env
+  MCP_PORT: 8080
+  API_BASE_URL: http://api:8000
+  # Fail-closed: this JWT secret is what the platform mints internal
+  # service tokens with. Falling back to a literal "dev-secret" silently
+  # produced inter-service trust on shared default credentials whenever
+  # an operator forgot to set the env. Set it in docker/.env (generate
+  # via: python -c 'import secrets; print(secrets.token_urlsafe(32))').
+  INTERNAL_SERVICE_JWT_SECRET: ${INTERNAL_SERVICE_JWT_SECRET:?required - set in docker/.env}
+  LOG_LEVEL: INFO
+  ENVIRONMENT: development
+  # Route all credential reads through HTTPSecretsProvider, which calls
+  # /api/internal/credentials/secret on the api container. MCP servers
+  # never hold the master decryption key (APP_SECRET) locally — that
+  # would be far more capability than a per-process MCP server needs.
+  # The api container is the only process with APP_SECRET; it enforces
+  # per-ecosystem isolation, audit logging, and admin cascade
+  # server-side. Same least-privilege pattern livekit-agents uses
+  # (see modules/providers/secrets/http.py and factory.py:262-284).
+  SECRETS_PROVIDER: http
+  DATABASE_URL: postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+  ADMIN_DATABASE_URL: postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+  # Platform's canonical external URL. Read by
+  # ``modules.utils.public_base_url.get_public_base_url_from_env`` and
+  # surfaced to agents via the ``get_platform_urls`` admin MCP tool, so
+  # an agent in any MCP container can answer "what URL would a human
+  # type to view this platform?" — locally that's
+  # ``http://laborforge.localhost``; in prod it's the operator's domain.
+  # Mirrored at the service level for the api container so non-MCP
+  # callers see the same value.
+  BASE_URL: ${BASE_URL:-http://laborforge.localhost}
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg15
+    ports:
+      - "127.0.0.1:${LF_PORT_17432:-17432}:5432"
+    environment:
+      - POSTGRES_DB=app_db
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_INITDB_ARGS=--encoding=UTF-8 --lc-collate=C --lc-ctype=C
+      # Role separation for RLS (applied by docker/initdb/01-rls-roles.sh
+      # on first boot). Override in production via .env / docker secrets.
+      - LABORFORGE_APP_USER=laborforge_app
+      - LABORFORGE_APP_PASSWORD=laborforge_app_dev
+      - LABORFORGE_ADMIN_USER=laborforge_admin
+      - LABORFORGE_ADMIN_PASSWORD=laborforge_admin_dev
+    # max_locks_per_transaction: the full ORM create_all (~355 tables) used to
+    # bootstrap isolated pytest schemas takes ~5,400 relation locks in ONE
+    # transaction. The server-wide lock table is sized at
+    # max_locks_per_transaction * max_connections; at the default 64 only ~2
+    # such create_all txns fit before `out of shared memory /
+    # max_locks_per_transaction`. 256 gives ~9x headroom (~14MB shared mem) for
+    # the single-run and reset/migration DDL paths. Test-time concurrency is
+    # additionally serialized by an advisory lock in tests/conftest.py.
+    command: postgres -c max_connections=200 -c shared_buffers=512MB -c max_locks_per_transaction=256
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # Init scripts run ONCE when postgres_data volume is empty. Creates
+      # laborforge_app (no BYPASSRLS) and laborforge_admin (BYPASSRLS).
+      # See docker/initdb/01-rls-roles.sh. After the volume exists, re-run
+      # manually via `lf doctor --repair-rls-roles`.
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 1g
+    cpus: "1.0"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d app_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  redis:
+    image: redis:8-alpine
+    ports:
+      - "127.0.0.1:${LF_PORT_17379:-17379}:6379"
+    # Redis 8: Enable I/O threading for 2x throughput
+    command: redis-server --appendonly yes --maxmemory 128mb --maxmemory-policy allkeys-lru --io-threads 4 --io-threads-do-reads yes
+    volumes:
+      - redis_data:/data
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 128m
+    cpus: "0.25"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  # ---- Vector DBs: enable ONE via profiles ----
+  chroma:
+    image: chromadb/chroma:0.5.4
+    environment:
+      CHROMA_SERVER_HOST: 0.0.0.0
+      CHROMA_SERVER_HTTP_PORT: 8000
+      CHROMA_SERVER_CORS_ALLOW_ORIGINS: '["*"]'
+      ANONYMIZED_TELEMETRY: "false"
+    ports:
+      - "127.0.0.1:${LF_PORT_17001:-17001}:8000"
+    volumes:
+      - chroma_data:/chroma/chroma
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 2g
+    cpus: "2.0"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8000/api/v1/version || curl -f http://127.0.0.1:8000/api/v1/version || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 30
+      start_period: 30s
+
+  qdrant:
+    image: qdrant/qdrant:1.11.0
+    profiles: ["vdb_qdrant"]
+    ports:
+      - "127.0.0.1:${LF_PORT_17333:-17333}:6333"
+      - "127.0.0.1:${LF_PORT_17334:-17334}:6334"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 1g
+    cpus: "1.0"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:6333/ready || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  milvus:
+    image: milvusdb/milvus:v2.5.0-standalone
+    profiles: ["vdb_milvus"]
+    ports:
+      - "127.0.0.1:${LF_PORT_17530:-17530}:19530"
+      - "127.0.0.1:${LF_PORT_17091:-17091}:9091"
+    volumes:
+      - milvus_data:/var/lib/milvus
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 2g
+    cpus: "2.0"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:9091/healthz || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  api:
+    <<: *public-dns
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    ports:
+      - "127.0.0.1:${LF_PORT_17000:-17000}:8000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ..:/app
+      - ../frontend:/app/frontend
+      - uploads_data:/app/data/uploads
+      # Docker socket for VM provisioning (Docker-in-Docker)
+      - /var/run/docker.sock:/var/run/docker.sock
+    env_file:
+      - .env
+    environment:
+      - ENVIRONMENT=development
+      # Environment for config overlays (local, dev, prod, minimal). Interpolated
+      # so the CLI can override per reset profile — admin_only sets it to
+      # `minimal` to keep the seeded MCPServerInstance rows aligned with the
+      # containers actually started. Defaults to `local` when unset (dev workstation).
+      - LABORFORGE_ENV=${LABORFORGE_ENV:-local}
+      # Google Analytics 4 (optional — leave unset in dev to avoid prod property pollution)
+      - GA_MEASUREMENT_ID=${GA_MEASUREMENT_ID:-}
+      - GA_API_SECRET=${GA_API_SECRET:-}
+      - LABORFORGE_GA_MEASUREMENT_IDS=${LABORFORGE_GA_MEASUREMENT_IDS:-}
+      - APP_SECRET=${APP_SECRET:-laborforge-dev-app-secret-not-for-production-123456}
+      - AUTH_SECRET=${AUTH_SECRET:-laborforge-dev-auth-secret-not-for-production-123456}
+      - REFRESH_SECRET=${REFRESH_SECRET:-laborforge-dev-refresh-secret-not-for-production-123456}
+      - OAUTH2_CLIENT_SECRET=${OAUTH2_CLIENT_SECRET:-laborforge-dev-oauth2-secret-not-for-production-123456}
+      - GUEST_SESSION_SECRET_KEY=${GUEST_SESSION_SECRET_KEY:-laborforge-dev-guest-session-secret-not-for-production-123456}
+      - ANONYMIZED_TELEMETRY=false
+      # OpenTelemetry — spans exported to Phoenix (arize OSS) over OTLP gRPC.
+      # UI: http://localhost:17006. To disable export entirely (e.g. low-RAM
+      # boxes that don't run the phoenix service), set OTEL_EXPORTER_ENABLED=false
+      # in your local .env — the SDK still records spans in-process, just
+      # doesn't ship them. The exporter is non-blocking and BatchSpanProcessor
+      # drops on backpressure, so a missing Phoenix container will not stall
+      # the API.
+      - OTEL_EXPORTER_ENABLED=${OTEL_EXPORTER_ENABLED:-true}
+      - OTEL_EXPORTER_OTLP_ENDPOINT=${OTEL_EXPORTER_OTLP_ENDPOINT:-phoenix:4317}
+      - OTEL_SERVICE_NAME=${OTEL_SERVICE_NAME:-laborforge-api}
+      - OTEL_SERVICE_VERSION=${OTEL_SERVICE_VERSION:-dev}
+      # Service-based seeding is now the default - no override needed
+      - LABORFORGE_LOCAL_AUTH_BYPASS=I_UNDERSTAND_LOCAL_AUTH_BYPASS
+      - LABORFORGE_LOCAL_AUTH_BYPASS_MARKER=/app/config/local_auth_bypass.flag
+      # Public base URL for A2A/federation (empty in dev, set in production)
+      - LABORFORGE_PUBLIC_BASE_URL=${LABORFORGE_PUBLIC_BASE_URL:-}
+      # The platform's canonical external URL — what a human visitor types
+      # into their browser to reach the running stack. Resolved by
+      # ``modules.utils.public_base_url.get_public_base_url_from_env``
+      # (precedence: BASE_URL > APP_URL > FRONTEND_URL > LABORFORGE_BASE_URL)
+      # and surfaced to agents via the ``get_platform_urls`` admin MCP tool.
+      # Defaults to ``http://laborforge.localhost`` for the dev workstation
+      # (RFC 6761 — resolves to loopback with no hosts-file entry);
+      # override in docker/.env for a different local hostname or unset
+      # entirely to fall back to forwarded-header derivation. Production
+      # operators MUST set this to the real public URL (HTTPS).
+      - BASE_URL=${BASE_URL:-http://laborforge.localhost}
+      # Google OAuth (SSO sign-in + Calendar + Gmail). Seeder skips the Google
+      # provider when these are empty, so a stack with no creds just omits the
+      # button. Values live in gitignored docker/.env. See seed_sso_providers.
+      - GOOGLE_OAUTH_CLIENT_ID=${GOOGLE_OAUTH_CLIENT_ID:-}
+      - GOOGLE_OAUTH_CLIENT_SECRET=${GOOGLE_OAUTH_CLIENT_SECRET:-}
+      # Stripe (test mode in dev). Read directly via os.getenv by the
+      # subscription service, payment rails, and webhook handlers. Values in
+      # gitignored docker/.env; empty = billing UI renders but checkout 400s.
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY:-}
+      - STRIPE_PUBLISHABLE_KEY=${STRIPE_PUBLISHABLE_KEY:-}
+      - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET:-}
+      - STRIPE_DONATION_WEBHOOK_SECRET=${STRIPE_DONATION_WEBHOOK_SECRET:-}
+      # Enable the ``critical_imports`` block in /status's deployment
+      # diagnostics. Off by default in prod (small extra cost per request
+      # to load 5 importable symbols) but useful on the dev workstation
+      # to confirm the API container's import graph is healthy after
+      # rebuilds. Read by ``modules/api/public/status.py``; set on every
+      # service for consistency so a future cross-service check sees it.
+      - PUBLIC_STATUS_DEEP_DIAGNOSTICS=${PUBLIC_STATUS_DEEP_DIAGNOSTICS:-1}
+      - DATABASE_URL=postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      - ADMIN_DATABASE_URL=postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - POSTGRES_DB=app_db
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_DB=0
+      - CHROMA_HOST=chroma
+      - CHROMA_PORT=8000
+      - QDRANT_HOST=qdrant
+      - QDRANT_PORT=6333
+      - MILVUS_HOST=milvus
+      - MILVUS_PORT=19530
+      - MINIO_ENDPOINT=http://minio:9000
+      - MINIO_ACCESS_KEY=${MINIO_ROOT_USER:-minioadmin}
+      - MINIO_SECRET_KEY=${MINIO_ROOT_PASSWORD:-minioadmin}
+      - MINIO_BUCKET=laborforge
+      - DEFAULT_STORAGE_PROVIDER=local
+      # UVICORN_WORKERS=1 in dev because each worker independently re-runs
+      # the heavy startup path (OpenTelemetry init, alembic migration check,
+      # MCP client manager init, ...). With 4 workers contending on cold
+      # caches that pushed api boot to ~100s — enough to trip the reset
+      # CLI's wait-for-api budget. Single worker boots in ~50s on warm
+      # caches (closer to ~60-90s on a true cold reset) and is plenty for
+      # local dev: FastAPI handles concurrent requests via asyncio within
+      # one worker process. Prod compose may use more — the heavy startup
+      # path is a per-worker design issue worth solving before prod scales
+      # workers (cache the migration result process-wide, etc.).
+      - UVICORN_WORKERS=1
+      - UVICORN_LOOP=uvloop
+      - MAX_WORKERS=1
+      - WORKER_MEMORY_LIMIT=512m
+      - UVICORN_RELOAD=false
+      - PYTHONUNBUFFERED=1
+      - PYTHONDONTWRITEBYTECODE=1
+      - VOICE_SIDECAR_URL=http://voice:8088
+      - VOICE_SIDECAR_JWT_SECRET=${VOICE_SIDECAR_JWT_SECRET:-dev-secret}
+      - INTERNAL_SERVICE_JWT_SECRET=${INTERNAL_SERVICE_JWT_SECRET:?required - set in docker/.env}
+      # LiveKit Configuration
+      - LIVEKIT_URL=ws://livekit:7880
+      - LIVEKIT_API_KEY=${LIVEKIT_API_KEY:-devkey}
+      - LIVEKIT_API_SECRET=${LIVEKIT_API_SECRET:-devsecret-must-be-at-least-32-characters}
+      # OpenClaw Configuration
+      - OPENCLAW_GATEWAY_URL=http://openclaw:18789
+      - OPENCLAW_GATEWAY_TOKEN=${OPENCLAW_GATEWAY_TOKEN:-}
+      # External tenant integrations — shared secret that the platform mints
+      # JWTs from when calling tenant-owned MCP services (auth_type=shared_secret_jwt).
+      # Fail-closed: the previous "change-in-prod" placeholder was just a
+      # default credential that operators rarely changed. Set it in
+      # docker/.env (generate via:
+      #   python -c 'import secrets; print(secrets.token_urlsafe(32))').
+      # The same secret is required on the upstream Liminal service so
+      # both sides agree — referenced by the liminal-mcp block below.
+      # Dev-only default: this secret signs Liminal external-integration
+      # JWTs that the api container mints, and the same value is consumed
+      # by the liminal-mcp sidecar (see LIMINAL_MCP_AUTH_SECRET below).
+      # Dev gets a working out-of-the-box default so the stack boots
+      # cleanly; prod compose does not reference LIMINAL_AUTH_SECRET at
+      # all and tenant Liminal integrations there get their secret from
+      # the secret store via the standard cascading credential path.
+      - LIMINAL_AUTH_SECRET=${LIMINAL_AUTH_SECRET:-laborforge-liminal-dev-secret-not-for-production-7f3e9}
+      # Payments — Stripe (donations Checkout + webhooks). Dev has env_file:.env
+      # above, so these already pass through from docker/.env even if unset here;
+      # listed explicitly for parity with prod + discoverability. Use Stripe TEST
+      # keys in dev (sk_test_…); the donation webhook secret comes from the
+      # `stripe listen` CLI. See docs/architecture/PAYMENTS_GO_LIVE_PLAN.md.
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY:-}
+      - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET:-}
+      - STRIPE_DONATION_WEBHOOK_SECRET=${STRIPE_DONATION_WEBHOOK_SECRET:-}
+      # Claude Code gateway URL is only injected when the optional
+      # docker-compose.claude-code.yml overlay is loaded.
+      # Celery Configuration
+      - USE_CELERY=true
+      - CELERY_BROKER_URL=redis://redis:6379/1
+      - CELERY_RESULT_BACKEND=redis://redis:6379/2
+      # Concurrency Configuration
+      # Profile: cloud (default), conservative, balanced, aggressive
+      # Cloud profile: 10 concurrent LLM calls, 4 concurrent embeddings
+      - CONCURRENCY_PROFILE=${CONCURRENCY_PROFILE:-}
+      - MCP_RUNTIME_GATEWAY_URL=${MCP_RUNTIME_GATEWAY_URL:-http://mcp-runtime:8090}
+      # Individual overrides (optional)
+      - LLM_SEMAPHORE_LIMIT=${LLM_SEMAPHORE_LIMIT:-}
+      - LANGGRAPH_MAX_CONCURRENCY=${LANGGRAPH_MAX_CONCURRENCY:-}
+      - CONVERSATION_MAX_CONCURRENT=${CONVERSATION_MAX_CONCURRENT:-}
+      - EMBEDDING_MAX_CONCURRENT=${EMBEDDING_MAX_CONCURRENT:-}
+      # Scheduler Configuration - Uses SCHEDULER_MAX_CONCURRENT_JOBS from concurrency config when local
+      - SCHEDULER_MAX_CONCURRENT_JOBS=${SCHEDULER_MAX_CONCURRENT_JOBS:-}
+      - SCHEDULER_ASYNC_EXECUTOR_MAX_JOBS=${SCHEDULER_ASYNC_EXECUTOR_MAX_JOBS:-}
+      - SCHEDULER_THREAD_EXECUTOR_MAX_WORKERS=${SCHEDULER_THREAD_EXECUTOR_MAX_WORKERS:-}
+      - SCHEDULER_DEFAULT_JOB_EXECUTOR=async
+      - SCHEDULER_MAX_RUNNING_JOBS_PER_TASK=1
+      - SCHEDULER_MISFIRE_GRACE_MINUTES=5
+      - SCHEDULER_COALESCE_POLICY=latest
+      - SCHEDULER_ENABLE_JITTER=true
+      - SCHEDULER_MAX_JITTER_SECONDS=5
+      - SCHEDULER_ENABLE_METRICS=true
+      - SCHEDULER_LOG_EXECUTION_TIME=true
+      - SCHEDULER_DEFAULT_JOB_TIMEOUT=3600
+      - SCHEDULER_DEFAULT_MAX_RETRIES=3
+      - SCHEDULER_DEFAULT_RETRY_DELAY_MINUTES=5
+      - SCHEDULER_EXPONENTIAL_BACKOFF=true
+      # Rate Limiting Configuration (relaxed for development/testing)
+      # Disable global middleware rate limiting entirely in dev
+      - DISABLE_GLOBAL_RATE_LIMIT=true
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      voice:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 6g
+    cpus: "2.0"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      # Using curl instead of Python urllib - urllib was timing out despite curl working
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:8000/health | grep -q '\"status\":\"healthy\"' || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 30s
+
+  frontend:
+    <<: *public-dns
+    build:
+      context: ../frontend
+      dockerfile: ../docker/Dockerfile.frontend
+    command: sh -lc "npm install --include=optional --legacy-peer-deps && npm run dev -- --host 0.0.0.0 --port 3000"
+    ports:
+      - "127.0.0.1:${LF_PORT_17003:-17003}:3000"  # Dev port to avoid conflicts
+    extra_hosts:
+      # Map the dev domain to the host gateway so containers can reach the
+      # platform at its canonical dev URL (e.g. Playwright running inside the
+      # frontend container against the nginx URL:
+      #   PLAYWRIGHT_BASE_URL=https://laborforge.localhost:8081).
+      # NOTE: *.localhost resolves to loopback at the BROWSER layer (RFC 6761)
+      # with no hosts-file entry, but containers still need this explicit
+      # mapping since the in-container resolver does not special-case it.
+      - "laborforge.localhost:host-gateway"
+    volumes:
+      - ../frontend:/app
+      - frontend_node_modules:/app/node_modules
+    environment:
+      # IMPORTANT:
+      # - Inside the frontend container, `laborforge.localhost` resolves to the
+      #   host gateway only via the extra_hosts mapping above.
+      # - Leave VITE_API_URL empty so the frontend uses same-origin (/api) which is proxied by Vite to the api service.
+      VITE_API_URL: ""
+      VITE_API_TARGET: http://api:8000
+      NODE_OPTIONS: --max-old-space-size=2048
+      NODE_ENV: development
+      VITE_DEV_SERVER_HOST: 0.0.0.0
+      VITE_DEV_SERVER_PORT: 3000
+      VITE_HTTPS_ENABLED: true
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "node -e \"const http=require('http'); const timeout=15000; const checks=['/','/@vite/client']; const request=(path)=>new Promise((resolve,reject)=>{ const req=http.request({host:'127.0.0.1',port:3000,path,headers:{Host:'laborforge.localhost'}},(res)=>{ const ok=(res.statusCode||500)>=200 && (res.statusCode||500)<300; res.resume(); ok?resolve():reject(new Error(String(res.statusCode))); }); req.on('error',reject); req.setTimeout(timeout,()=>req.destroy(new Error('timeout'))); req.end(); }); Promise.all(checks.map(request)).then(()=>process.exit(0)).catch(()=>process.exit(1));\"",
+        ]
+      interval: 5s
+      timeout: 10s
+      retries: 60
+      start_period: 120s
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 2.5g
+    cpus: "1.0"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # ============================================================================
+  # CELERY DISTRIBUTED TASK QUEUE
+  # ============================================================================
+  # These services handle background processing (RAG, emails, summaries, etc.)
+  # and will NOT block the API, ensuring frontend remains responsive.
+  
+  worker:
+    <<: *public-dns
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    # High/interactive-ish work (default + high_priority). Keep this responsive.
+    # NOTE: CELERY_WORKER_PROC_ALIVE_TIMEOUT (env, below) raised from Celery's
+    # 4s default because our Python import chain (langgraph + langchain +
+    # litellm + MCP registry) takes ~40s cold, which caused every prefork
+    # child to be SIGKILLed before it could signal UP — producing a permanent
+    # crash loop even when idle.
+    command: celery -A modules.celery_app worker --loglevel=info --concurrency=${CELERY_WORKER_CONCURRENCY:-4} --queues=high_priority,default --max-tasks-per-child=1000 --pool=${CELERY_WORKER_POOL:-threads}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ..:/app
+      - uploads_data:/app/data/uploads
+    env_file:
+      - .env
+    environment:
+      # Explicit env classification — the fail-closed security baseline
+      # (modules/security/environment.py) treats an UNSET environment as
+      # production, which would reject the dev-default secrets below.
+      - ENVIRONMENT=development
+      - LABORFORGE_ENV=${LABORFORGE_ENV:-local}
+      - APP_SECRET=${APP_SECRET:-laborforge-dev-app-secret-not-for-production-123456}
+      - AUTH_SECRET=${AUTH_SECRET:-laborforge-dev-auth-secret-not-for-production-123456}
+      - REFRESH_SECRET=${REFRESH_SECRET:-laborforge-dev-refresh-secret-not-for-production-123456}
+      - OAUTH2_CLIENT_SECRET=${OAUTH2_CLIENT_SECRET:-laborforge-dev-oauth2-secret-not-for-production-123456}
+      - GUEST_SESSION_SECRET_KEY=${GUEST_SESSION_SECRET_KEY:-laborforge-dev-guest-session-secret-not-for-production-123456}
+      - ANONYMIZED_TELEMETRY=false
+      # OpenTelemetry export — same Phoenix receiver the api service uses.
+      # Service name is `laborforge-worker` so worker spans (Celery tasks,
+      # background LLM calls, MCP tool invocations) can be filtered
+      # independently of `laborforge-api` in the Phoenix UI.
+      - OTEL_EXPORTER_ENABLED=${OTEL_EXPORTER_ENABLED:-true}
+      - OTEL_EXPORTER_OTLP_ENDPOINT=${OTEL_EXPORTER_OTLP_ENDPOINT:-phoenix:4317}
+      - OTEL_SERVICE_NAME=laborforge-worker
+      - OTEL_SERVICE_VERSION=${OTEL_SERVICE_VERSION:-dev}
+      # Mirror BASE_URL into worker / worker-low / celery-beat so any
+      # background task that needs to construct a fully-qualified URL
+      # (notification deep-links, A2A handshakes, ``get_platform_urls``
+      # invocations from worker-scoped MCP calls) sees the same value
+      # the api container does. See ``modules.utils.public_base_url``.
+      - BASE_URL=${BASE_URL:-http://laborforge.localhost}
+      # Google OAuth (SSO sign-in + Calendar + Gmail). Seeder skips the Google
+      # provider when these are empty, so a stack with no creds just omits the
+      # button. Values live in gitignored docker/.env. See seed_sso_providers.
+      - GOOGLE_OAUTH_CLIENT_ID=${GOOGLE_OAUTH_CLIENT_ID:-}
+      - GOOGLE_OAUTH_CLIENT_SECRET=${GOOGLE_OAUTH_CLIENT_SECRET:-}
+      # Stripe (test mode in dev). Read directly via os.getenv by the
+      # subscription service, payment rails, and webhook handlers. Values in
+      # gitignored docker/.env; empty = billing UI renders but checkout 400s.
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY:-}
+      - STRIPE_PUBLISHABLE_KEY=${STRIPE_PUBLISHABLE_KEY:-}
+      - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET:-}
+      - STRIPE_DONATION_WEBHOOK_SECRET=${STRIPE_DONATION_WEBHOOK_SECRET:-}
+      # Enable the ``critical_imports`` block in /status's deployment
+      # diagnostics. Off by default in prod (small extra cost per request
+      # to load 5 importable symbols) but useful on the dev workstation
+      # to confirm the API container's import graph is healthy after
+      # rebuilds. Read by ``modules/api/public/status.py``; set on every
+      # service for consistency so a future cross-service check sees it.
+      - PUBLIC_STATUS_DEEP_DIAGNOSTICS=${PUBLIC_STATUS_DEEP_DIAGNOSTICS:-1}
+      - DATABASE_URL=postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      - ADMIN_DATABASE_URL=postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - POSTGRES_DB=app_db
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_DB=0
+      - CHROMA_HOST=chroma
+      - CHROMA_PORT=8000
+      - QDRANT_HOST=qdrant
+      - QDRANT_PORT=6333
+      - MILVUS_HOST=milvus
+      - MILVUS_PORT=19530
+      - MINIO_ENDPOINT=http://minio:9000
+      - MINIO_ACCESS_KEY=${MINIO_ROOT_USER:-minioadmin}
+      - MINIO_SECRET_KEY=${MINIO_ROOT_PASSWORD:-minioadmin}
+      - MINIO_BUCKET=laborforge
+      - DEFAULT_STORAGE_PROVIDER=local
+      - VOICE_SIDECAR_URL=http://voice:8088
+      - VOICE_SIDECAR_JWT_SECRET=${VOICE_SIDECAR_JWT_SECRET:-dev-secret}
+      - INTERNAL_SERVICE_JWT_SECRET=${INTERNAL_SERVICE_JWT_SECRET:?required - set in docker/.env}
+      - CELERY_BROKER_URL=redis://redis:6379/1
+      - CELERY_RESULT_BACKEND=redis://redis:6379/2
+      # Prefork child must signal UP within this many seconds or parent
+      # SIGKILLs it. Default (4) is too short for our import chain.
+      - CELERY_WORKER_PROC_ALIVE_TIMEOUT=60
+      - C_FORCE_ROOT=1
+      - PYTHONUNBUFFERED=1
+      - PYTHONDONTWRITEBYTECODE=1
+      - MCP_RUNTIME_GATEWAY_URL=${MCP_RUNTIME_GATEWAY_URL:-http://mcp-runtime:8090}
+      # Concurrency (inherits from api or uses cloud profile by default)
+      - CONCURRENCY_PROFILE=${CONCURRENCY_PROFILE:-}
+      - MCP_RUNTIME_GATEWAY_URL=${MCP_RUNTIME_GATEWAY_URL:-http://mcp-runtime:8090}
+      - LLM_SEMAPHORE_LIMIT=${LLM_SEMAPHORE_LIMIT:-}
+      - LANGGRAPH_MAX_CONCURRENCY=${LANGGRAPH_MAX_CONCURRENCY:-}
+      - CONVERSATION_MAX_CONCURRENT=${CONVERSATION_MAX_CONCURRENT:-}
+      - EMBEDDING_MAX_CONCURRENT=${EMBEDDING_MAX_CONCURRENT:-}
+      - SCHEDULED_TASK_QUEUE_MAX_PER_CYCLE=${SCHEDULED_TASK_QUEUE_MAX_PER_CYCLE:-}
+      - SCHEDULED_TASK_DUE_SCAN_LIMIT=${SCHEDULED_TASK_DUE_SCAN_LIMIT:-}
+      - SCHEDULED_TASK_MAX_ACTIVE=${SCHEDULED_TASK_MAX_ACTIVE:-}
+      - SCHEDULED_TASK_MAX_ACTIVE_PER_ECOSYSTEM=${SCHEDULED_TASK_MAX_ACTIVE_PER_ECOSYSTEM:-}
+      - SCHEDULED_TASK_MAX_ACTIVE_PER_AGENT=${SCHEDULED_TASK_MAX_ACTIVE_PER_AGENT:-}
+      - JOB_SCHEDULE_RUNNER_MAX_FANOUT_TASKS=${JOB_SCHEDULE_RUNNER_MAX_FANOUT_TASKS:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 4g
+    cpus: "2.0"
+    # NOTE: docker compose (non-swarm) ignores `deploy.replicas`. Use:
+    #   docker compose -f docker/docker-compose.dev.yml up -d --scale worker=1 --scale worker-low=1
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  celery-beat:
+    <<: *public-dns
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    command: /bin/bash /app/scripts/celery_beat_start.sh
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ..:/app
+    env_file:
+      - .env
+    environment:
+      # Explicit env classification — the fail-closed security baseline
+      # (modules/security/environment.py) treats an UNSET environment as
+      # production, which would reject the dev-default secrets below.
+      - ENVIRONMENT=development
+      - LABORFORGE_ENV=${LABORFORGE_ENV:-local}
+      - APP_SECRET=${APP_SECRET:-laborforge-dev-app-secret-not-for-production-123456}
+      - AUTH_SECRET=${AUTH_SECRET:-laborforge-dev-auth-secret-not-for-production-123456}
+      - REFRESH_SECRET=${REFRESH_SECRET:-laborforge-dev-refresh-secret-not-for-production-123456}
+      - OAUTH2_CLIENT_SECRET=${OAUTH2_CLIENT_SECRET:-laborforge-dev-oauth2-secret-not-for-production-123456}
+      - GUEST_SESSION_SECRET_KEY=${GUEST_SESSION_SECRET_KEY:-laborforge-dev-guest-session-secret-not-for-production-123456}
+      - ANONYMIZED_TELEMETRY=false
+      # OpenTelemetry — beat itself doesn't run user tasks, but it does
+      # hit the DB (schedule reads) and can emit useful spans for
+      # scheduler-shaped failures (missed tick, beat lag).
+      - OTEL_EXPORTER_ENABLED=${OTEL_EXPORTER_ENABLED:-true}
+      - OTEL_EXPORTER_OTLP_ENDPOINT=${OTEL_EXPORTER_OTLP_ENDPOINT:-phoenix:4317}
+      - OTEL_SERVICE_NAME=laborforge-celery-beat
+      - OTEL_SERVICE_VERSION=${OTEL_SERVICE_VERSION:-dev}
+      - BASE_URL=${BASE_URL:-http://laborforge.localhost}
+      # Google OAuth (SSO sign-in + Calendar + Gmail). Seeder skips the Google
+      # provider when these are empty, so a stack with no creds just omits the
+      # button. Values live in gitignored docker/.env. See seed_sso_providers.
+      - GOOGLE_OAUTH_CLIENT_ID=${GOOGLE_OAUTH_CLIENT_ID:-}
+      - GOOGLE_OAUTH_CLIENT_SECRET=${GOOGLE_OAUTH_CLIENT_SECRET:-}
+      # Stripe (test mode in dev). Read directly via os.getenv by the
+      # subscription service, payment rails, and webhook handlers. Values in
+      # gitignored docker/.env; empty = billing UI renders but checkout 400s.
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY:-}
+      - STRIPE_PUBLISHABLE_KEY=${STRIPE_PUBLISHABLE_KEY:-}
+      - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET:-}
+      - STRIPE_DONATION_WEBHOOK_SECRET=${STRIPE_DONATION_WEBHOOK_SECRET:-}
+      # Enable the ``critical_imports`` block in /status's deployment
+      # diagnostics. Off by default in prod (small extra cost per request
+      # to load 5 importable symbols) but useful on the dev workstation
+      # to confirm the API container's import graph is healthy after
+      # rebuilds. Read by ``modules/api/public/status.py``; set on every
+      # service for consistency so a future cross-service check sees it.
+      - PUBLIC_STATUS_DEEP_DIAGNOSTICS=${PUBLIC_STATUS_DEEP_DIAGNOSTICS:-1}
+      - DATABASE_URL=postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      - ADMIN_DATABASE_URL=postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - POSTGRES_DB=app_db
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_DB=0
+      - CHROMA_HOST=chroma
+      - CHROMA_PORT=8000
+      - CELERY_BROKER_URL=redis://redis:6379/1
+      - CELERY_RESULT_BACKEND=redis://redis:6379/2
+      - C_FORCE_ROOT=1
+      - PYTHONUNBUFFERED=1
+      - PYTHONDONTWRITEBYTECODE=1
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+
+  worker-low:
+    <<: *public-dns
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    # Heavy/long-running background work: RAG, maintenance, multi-agent conversations.
+    # Isolated so long-running tasks can't starve memory extraction and other default tasks.
+    # Multi-agent conversations have 10-min time limits and singleton locks.
+    # Concurrency raised from 2 → 4 to handle the post-seed RAG flush
+    # (~672 process_document_for_rag tasks at seed time) without starving
+    # other low_priority work like create_checkin_events. With concurrency=2
+    # and minutes-long RAG calls, a 90s-expires create_checkin_events
+    # routinely died silently before being picked up — documented in
+    # docs/architecture/SCHEDULING_AUDIT_AND_CLEANUP.md §6.3.
+    # Raised 4 → 8: summarization (multi-turn Summarizer agent, minutes per doc)
+    # is the heaviest low_priority work; a post-seed/outage backlog of ~700 docs
+    # drains ~2x faster with 8 slots. LLM_GLOBAL_MAX_CONCURRENT (default 8) is the
+    # next ceiling — raise it (env) too if more parallelism is wanted.
+    command: celery -A modules.celery_app worker --loglevel=info --concurrency=${CELERY_WORKER_LOW_CONCURRENCY:-8} --queues=low_priority --max-tasks-per-child=1000 --pool=${CELERY_WORKER_POOL:-threads}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ..:/app
+      - uploads_data:/app/data/uploads
+    env_file:
+      - .env
+    environment:
+      # Explicit env classification — the fail-closed security baseline
+      # (modules/security/environment.py) treats an UNSET environment as
+      # production, which would reject the dev-default secrets below.
+      - ENVIRONMENT=development
+      - LABORFORGE_ENV=${LABORFORGE_ENV:-local}
+      - APP_SECRET=${APP_SECRET:-laborforge-dev-app-secret-not-for-production-123456}
+      - AUTH_SECRET=${AUTH_SECRET:-laborforge-dev-auth-secret-not-for-production-123456}
+      - REFRESH_SECRET=${REFRESH_SECRET:-laborforge-dev-refresh-secret-not-for-production-123456}
+      - OAUTH2_CLIENT_SECRET=${OAUTH2_CLIENT_SECRET:-laborforge-dev-oauth2-secret-not-for-production-123456}
+      - GUEST_SESSION_SECRET_KEY=${GUEST_SESSION_SECRET_KEY:-laborforge-dev-guest-session-secret-not-for-production-123456}
+      - ANONYMIZED_TELEMETRY=false
+      # OpenTelemetry — service name distinguishes long-running background
+      # work (RAG, multi-agent conversations) from the high-priority worker.
+      - OTEL_EXPORTER_ENABLED=${OTEL_EXPORTER_ENABLED:-true}
+      - OTEL_EXPORTER_OTLP_ENDPOINT=${OTEL_EXPORTER_OTLP_ENDPOINT:-phoenix:4317}
+      - OTEL_SERVICE_NAME=laborforge-worker-low
+      - OTEL_SERVICE_VERSION=${OTEL_SERVICE_VERSION:-dev}
+      - BASE_URL=${BASE_URL:-http://laborforge.localhost}
+      # Google OAuth (SSO sign-in + Calendar + Gmail). Seeder skips the Google
+      # provider when these are empty, so a stack with no creds just omits the
+      # button. Values live in gitignored docker/.env. See seed_sso_providers.
+      - GOOGLE_OAUTH_CLIENT_ID=${GOOGLE_OAUTH_CLIENT_ID:-}
+      - GOOGLE_OAUTH_CLIENT_SECRET=${GOOGLE_OAUTH_CLIENT_SECRET:-}
+      # Stripe (test mode in dev). Read directly via os.getenv by the
+      # subscription service, payment rails, and webhook handlers. Values in
+      # gitignored docker/.env; empty = billing UI renders but checkout 400s.
+      - STRIPE_SECRET_KEY=${STRIPE_SECRET_KEY:-}
+      - STRIPE_PUBLISHABLE_KEY=${STRIPE_PUBLISHABLE_KEY:-}
+      - STRIPE_WEBHOOK_SECRET=${STRIPE_WEBHOOK_SECRET:-}
+      - STRIPE_DONATION_WEBHOOK_SECRET=${STRIPE_DONATION_WEBHOOK_SECRET:-}
+      # Enable the ``critical_imports`` block in /status's deployment
+      # diagnostics. Off by default in prod (small extra cost per request
+      # to load 5 importable symbols) but useful on the dev workstation
+      # to confirm the API container's import graph is healthy after
+      # rebuilds. Read by ``modules/api/public/status.py``; set on every
+      # service for consistency so a future cross-service check sees it.
+      - PUBLIC_STATUS_DEEP_DIAGNOSTICS=${PUBLIC_STATUS_DEEP_DIAGNOSTICS:-1}
+      - DATABASE_URL=postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      - ADMIN_DATABASE_URL=postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+      - POSTGRES_HOST=postgres
+      - POSTGRES_PORT=5432
+      - POSTGRES_DB=app_db
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - REDIS_DB=0
+      - CHROMA_HOST=chroma
+      - CHROMA_PORT=8000
+      - QDRANT_HOST=qdrant
+      - QDRANT_PORT=6333
+      - MILVUS_HOST=milvus
+      - MILVUS_PORT=19530
+      - MINIO_ENDPOINT=http://minio:9000
+      - MINIO_ACCESS_KEY=${MINIO_ROOT_USER:-minioadmin}
+      - MINIO_SECRET_KEY=${MINIO_ROOT_PASSWORD:-minioadmin}
+      - MINIO_BUCKET=laborforge
+      - DEFAULT_STORAGE_PROVIDER=local
+      - VOICE_SIDECAR_URL=http://voice:8088
+      - VOICE_SIDECAR_JWT_SECRET=${VOICE_SIDECAR_JWT_SECRET:-dev-secret}
+      - INTERNAL_SERVICE_JWT_SECRET=${INTERNAL_SERVICE_JWT_SECRET:?required - set in docker/.env}
+      - CELERY_BROKER_URL=redis://redis:6379/1
+      - MCP_RUNTIME_GATEWAY_URL=${MCP_RUNTIME_GATEWAY_URL:-http://mcp-runtime:8090}
+      - CELERY_RESULT_BACKEND=redis://redis:6379/2
+      # See worker service above for rationale.
+      - CELERY_WORKER_PROC_ALIVE_TIMEOUT=60
+      - C_FORCE_ROOT=1
+      - PYTHONUNBUFFERED=1
+      - PYTHONDONTWRITEBYTECODE=1
+      # Concurrency (inherits from api or uses cloud profile by default)
+      - CONCURRENCY_PROFILE=${CONCURRENCY_PROFILE:-}
+      - LLM_SEMAPHORE_LIMIT=${LLM_SEMAPHORE_LIMIT:-}
+      - LANGGRAPH_MAX_CONCURRENCY=${LANGGRAPH_MAX_CONCURRENCY:-}
+      - CONVERSATION_MAX_CONCURRENT=${CONVERSATION_MAX_CONCURRENT:-}
+      - EMBEDDING_MAX_CONCURRENT=${EMBEDDING_MAX_CONCURRENT:-}
+      - JOB_SCHEDULE_RUNNER_MAX_FANOUT_TASKS=${JOB_SCHEDULE_RUNNER_MAX_FANOUT_TASKS:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 4g
+    cpus: "2.0"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  flower:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    command: celery -A modules.celery_app flower --port=${FLOWER_PORT:-5555} --basic_auth=${FLOWER_BASIC_AUTH:-admin:admin}
+    ports:
+      - "127.0.0.1:${LF_PORT_17555:-17555}:5555"
+    environment:
+      - CELERY_BROKER_URL=redis://redis:6379/1
+      - CELERY_RESULT_BACKEND=redis://redis:6379/2
+      - FLOWER_BASIC_AUTH=${FLOWER_BASIC_AUTH:-admin:admin}
+    depends_on:
+      - redis
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: "0.25"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Generates a self-signed dev TLS cert for laborforge.localhost (+ the
+  # *.laborforge.localhost wildcard for tenant subdomains) into docker/ssl/
+  # if one is not already present. The committed certs were removed for the
+  # source-available release (never ship private keys); this regenerates them
+  # on first run so `docker compose up` works from a clean checkout. Manual
+  # equivalent: scripts/dev/generate_dev_certs.sh
+  cert-init:
+    image: alpine/openssl:latest
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        if [ ! -s /ssl/server-cert.pem ] || [ ! -s /ssl/server-key.pem ]; then
+          echo "Generating self-signed dev cert for laborforge.localhost ...";
+          openssl req -x509 -nodes -newkey rsa:2048 \
+            -keyout /ssl/server-key.pem -out /ssl/server-cert.pem \
+            -days 825 \
+            -subj "/C=US/ST=CA/L=San Francisco/O=LaborForge/CN=laborforge.localhost" \
+            -addext "subjectAltName=DNS:laborforge.localhost,DNS:*.laborforge.localhost,DNS:localhost,IP:127.0.0.1";
+        else
+          echo "Dev cert already present; skipping generation.";
+        fi
+    volumes:
+      - ../docker/ssl:/ssl
+    networks: [laborforge_network]
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "${LF_PORT_80:-80}:80"      # HTTP (redirects to HTTPS)
+      - "${LF_PORT_443:-443}:443"    # HTTPS - access at https://laborforge.localhost
+    volumes:
+      - ./nginx-https.conf:/etc/nginx/nginx.conf
+      - ../docker/ssl:/etc/nginx/ssl:ro  # SSL certificates (generated by cert-init)
+      - ./maintenance.html:/usr/share/nginx/html/maintenance.html:ro  # Maintenance page
+      - nginx_maintenance:/etc/nginx/maintenance_state  # Scoped to flag only, not the whole config dir
+    depends_on:
+      cert-init:
+        condition: service_completed_successfully
+      api:
+        condition: service_healthy
+      frontend:
+        condition: service_healthy
+      voice:
+        condition: service_started  # Non-blocking: nginx shouldn't fail if voice is slow to start
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: "0.5"
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 80 && nc -z 127.0.0.1 443 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+
+  voice:
+    <<: *public-dns
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.voice
+    environment:
+      - VOICE_SIDECAR_JWT_SECRET=${VOICE_SIDECAR_JWT_SECRET:-dev-secret}
+      - API_INTERNAL_URL=http://api:8000
+      - ELEVENLABS_TTS_MODEL=${ELEVENLABS_TTS_MODEL:-eleven_multilingual_v2}
+      - TORCH_HOME=/root/.cache/torch
+      - HUGGINGFACE_HUB_CACHE=/root/.cache/huggingface
+      - VOICE_VENDOR_SILERO_VAD=/opt/vendor/silero-vad
+      - VOICE_DISABLE_TORCH_HUB_REMOTE=1
+    ports:
+      - "127.0.0.1:${LF_PORT_17088:-17088}:8088"
+    # Provider credentials retrieved via API in future; for MVP, set per-tenant in API and sign JWT
+    volumes:
+      - voice_cache:/root/.cache
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 512m
+    cpus: "0.5"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python - <<'PY'\nimport urllib.request,sys\ntry:\n resp=urllib.request.urlopen('http://127.0.0.1:8088/health', timeout=3)\n sys.exit(0 if resp.getcode()==200 else 1)\nexcept Exception:\n sys.exit(1)\nPY",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  # ============================================================================
+  # LIVEKIT VOICE INFRASTRUCTURE
+  # ============================================================================
+  # LiveKit provides WebRTC-based real-time voice with room isolation
+  # Documentation: https://docs.livekit.io/realtime/self-hosting/
+
+  livekit:
+    image: livekit/livekit-server:v1.8
+    ports:
+      - "127.0.0.1:${LF_PORT_17880:-17880}:7880"   # HTTP/WebSocket (Room Service API)
+      - "127.0.0.1:${LF_PORT_17881:-17881}:7881"   # RTC (WebRTC TCP fallback)
+      - "127.0.0.1:${LF_PORT_17882:-17882}:7882/udp"  # TURN/UDP for NAT traversal
+    environment:
+      # Note: LiveKit requires format "key: secret" with space after colon.
+      # The fallback MUST byte-match the api/livekit-agents LIVEKIT_API_SECRET
+      # fallback — a stray "-long" suffix here desynced the server from every
+      # client whenever LIVEKIT_API_SECRET was unset in docker/.env: the agents
+      # worker 401'd on /agent registration every 10s and Agent Dispatch
+      # returned 401, so no agent ever joined a voice room.
+      - "LIVEKIT_KEYS=${LIVEKIT_API_KEY:-devkey}: ${LIVEKIT_API_SECRET:-devsecret-must-be-at-least-32-characters}"
+    command: --config /etc/livekit.yaml --dev
+    volumes:
+      - ./config/livekit.yaml:/etc/livekit.yaml:ro
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 512m
+    cpus: "1.0"
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:7880/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  livekit-agents:
+    <<: *public-dns
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.livekit-agents
+    environment:
+      - LIVEKIT_URL=ws://livekit:7880
+      - LIVEKIT_API_KEY=${LIVEKIT_API_KEY:-devkey}
+      - LIVEKIT_API_SECRET=${LIVEKIT_API_SECRET:-devsecret-must-be-at-least-32-characters}
+      - DATABASE_URL=postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      - ADMIN_DATABASE_URL=postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+      - REDIS_URL=redis://redis:6379/4
+      - API_BASE_URL=http://api:8000
+      - INTERNAL_SERVICE_JWT_SECRET=${INTERNAL_SERVICE_JWT_SECRET:?required - set in docker/.env}
+      # JWT signing key for the /api/internal/voice/provider-key endpoint.
+      # The agent_worker mints a short-lived token with this secret to fetch
+      # decrypted ElevenLabs/Deepgram keys for the active ecosystem — same
+      # pattern voice_sidecar uses. Must match the value the api container
+      # has so JWT verification succeeds.
+      - VOICE_SIDECAR_JWT_SECRET=${VOICE_SIDECAR_JWT_SECRET:-${INTERNAL_SERVICE_JWT_SECRET:-dev-secret}}
+      # Tell the SecretsProviderFactory to route this container's
+      # credential lookups through HTTPSecretsProvider (which calls
+      # /api/internal/credentials/secret) instead of decrypting
+      # EcosystemSecret rows locally. The worker doesn't have
+      # APP_SECRET — and shouldn't, because that key decrypts every
+      # ecosystem's secrets, way more capability than a per-process
+      # voice runtime needs. The HTTP provider delegates to the api
+      # container which DOES have APP_SECRET and enforces per-ecosystem
+      # isolation server-side; same convention the platform uses for
+      # cloud providers (gcp/aws/azure/hashicorp).
+      - SECRETS_PROVIDER=http
+      # Optional host-level pass-through (legacy fallback). Production should
+      # never set these — the internal-credentials endpoint is the canonical
+      # path.
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - DEEPGRAM_API_KEY=${DEEPGRAM_API_KEY:-}
+      - ELEVENLABS_API_KEY=${ELEVENLABS_API_KEY:-}
+      - PYTHONUNBUFFERED=1
+      - LOG_LEVEL=INFO
+    volumes:
+      - ../modules:/app/modules
+      - ../config:/app/config
+      - ../imports:/app/imports
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 1g
+    cpus: "1.0"
+    depends_on:
+      livekit:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python -c 'import modules.livekit' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+
+  # Free ephemeral public tunnel (TryCloudflare) for inbound webhooks in dev
+  # (Telegram/Discord/Slack/Stripe events). No account needed. The public URL
+  # changes on every restart — read it with:
+  #   docker logs laborforge-dev-tunnel-1 2>&1 | grep -o 'https://.*trycloudflare.com'
+  # Opt-in: docker compose --profile tunnel up -d tunnel
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    profiles: ["tunnel"]
+    command: tunnel --no-autoupdate --url http://api:8000
+    depends_on:
+      - api
+    networks: [laborforge_network]
+    restart: unless-stopped
+
+  # Mailpit — local SMTP catcher for dev. All platform email (magic links,
+  # verification, invites, receipts) lands here instead of the real internet.
+  # Web inbox: http://localhost:${LF_PORT_17026:-17026}
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:${LF_PORT_17026:-17026}:8025"
+    networks: [laborforge_network]
+    restart: unless-stopped
+
+  # MinIO for S3-compatible local storage (optional)
+  # Enable with: docker-compose --profile storage up
+  minio:
+    image: minio/minio:latest
+    profiles: ["storage"]
+    ports:
+      - "127.0.0.1:${LF_PORT_17900:-17900}:9000"
+      - "127.0.0.1:${LF_PORT_17901:-17901}:9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      # Development overrides
+      LABORFORGE_ECOSYSTEM_ID: ${LABORFORGE_ECOSYSTEM_ID:-1}
+      LABORFORGE_USER_ID: ${LABORFORGE_USER_ID:-1}
+      LABORFORGE_USER_EMAIL: ${LABORFORGE_USER_EMAIL:-admin@laborforge.local}
+      LABORFORGE_ECOSYSTEM_SLUG: ${LABORFORGE_ECOSYSTEM_SLUG:-admin}
+      LABORFORGE_API_URL: ${LABORFORGE_API_URL:-http://api:8000}
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 512m
+    cpus: "0.5"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+
+  # ============================================================================
+  # MCP Servers
+  # All use the same base image, built once and reused via image name.
+  # Run with --parallel for fastest builds: docker compose build --parallel
+  # ============================================================================
+
+  # MCP Admin Server (Core - always enabled)
+  mcp-admin:
+    <<: *mcp-base
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mcp
+      cache_from:
+        - laborforge-mcp:latest
+    # Adds ../data/openclaw mount (overrides anchor's volume list).
+    volumes:
+      - ../modules:/app/modules
+      - ../config:/app/config
+      - ../imports:/app/imports
+      - ../data/openclaw:/app/data/openclaw
+    environment:
+      <<: *mcp-env
+      MCP_SERVER: admin
+    ports:
+      - "127.0.0.1:${LF_PORT_17095:-17095}:8080"
+    mem_limit: 384m
+    cpus: "0.5"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 2
+      start_period: 10s
+
+  # MCP Media Server (Image Generation, Avatar, Video)
+  mcp-media:
+    <<: *mcp-base
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    # Adds uploads_data volume (overrides anchor's volume list).
+    volumes:
+      - ../modules:/app/modules
+      - ../config:/app/config
+      - ../imports:/app/imports
+      - uploads_data:/app/data/uploads
+    environment:
+      <<: *mcp-env
+      MCP_SERVER: media
+    ports:
+      - "127.0.0.1:${LF_PORT_17105:-17105}:8080"
+    mem_limit: 256m
+    cpus: "0.25"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 2
+      start_period: 10s
+
+  # MCP Search Server (Multi-Tenant Web Search)
+  mcp-search:
+    <<: *mcp-base
+    environment:
+      <<: *mcp-env
+      MCP_SERVER: search
+      DATABASE_URL: postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      ADMIN_DATABASE_URL: postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "127.0.0.1:${LF_PORT_17096:-17096}:8080"
+    mem_limit: 256m
+    cpus: "0.25"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # MCP Memory Server (Multi-Tenant Agent Memory)
+  # Multi-agent shared scratchpad (Phase 0 of multi-agent authoring initiative).
+  # Slot-shaped working state; conversation-scoped; admin-session writes so RLS
+  # on conversation_scratchpads does not block legitimate cross-agent coordination.
+  mcp-scratchpad:
+    <<: *mcp-base
+    environment:
+      <<: *mcp-env
+      MCP_SERVER: scratchpad
+      REDIS_URL: redis://redis:6379
+      DATABASE_URL: postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      ADMIN_DATABASE_URL: postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+    ports:
+      - "127.0.0.1:${LF_PORT_17160:-17160}:8080"
+    mem_limit: 256m
+    cpus: "0.3"
+    depends_on:
+      api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  mcp-memory:
+    <<: *mcp-base
+    environment:
+      <<: *mcp-env
+      MCP_SERVER: memory
+      REDIS_URL: redis://redis:6379
+      DATABASE_URL: postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      ADMIN_DATABASE_URL: postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+    ports:
+      - "127.0.0.1:${LF_PORT_17097:-17097}:8080"
+    mem_limit: 384m
+    cpus: "0.5"
+    depends_on:
+      api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # MCP Collaboration Server (Internal agent discovery and coordination)
+  mcp-collaboration:
+    <<: *mcp-base
+    environment:
+      <<: *mcp-env
+      MCP_SERVER: collaboration
+      REDIS_URL: redis://redis:6379
+      DATABASE_URL: postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      ADMIN_DATABASE_URL: postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+    ports:
+      - "127.0.0.1:${LF_PORT_17098:-17098}:8080"
+    mem_limit: 256m
+    cpus: "0.25"
+    depends_on:
+      api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # MCP Runtime Gateway (Node.js - for stdio MCP servers like HeyGen, Firecrawl)
+  # NOTE: not anchored to *mcp-base / *mcp-env because this is a Node.js
+  # gateway with its own image (built from ../mcp_runtime), no MCP_SERVER
+  # selector, a different health endpoint (8090, wget-based), and no
+  # shared env shape with the Python MCP servers.
+  mcp-runtime:
+    <<: *public-dns
+    build:
+      context: ../mcp_runtime
+      dockerfile: Dockerfile
+    environment:
+      - MCP_RUNTIME_PORT=8090
+      - NODE_ENV=production
+      # Dev-only: accept self-signed certs when Playwright navigates
+      # to ``https://laborforge.localhost`` (and any other dev host with a
+      # self-signed cert). The gateway reads this and adds
+      # ``--ignore-https-errors`` to the @playwright/mcp spawn args.
+      # NOT set in production compose; prod hosts have real certs and
+      # we want strict validation.
+      - MCP_PLAYWRIGHT_IGNORE_HTTPS_ERRORS=1
+      # Dev-only: skip the in-screenshot ``document.fonts.ready`` wait.
+      # The dev stack's SPA webfonts can stall past the 5s action
+      # timeout from inside the container, which fails
+      # ``browser_take_screenshot`` on the LaborForge frontend even
+      # though the page rendered fine. The gateway translates this
+      # to ``PW_TEST_SCREENSHOT_NO_FONTS_READY=1`` on the spawned
+      # @playwright/mcp process (playwright-core reads it directly).
+      # NOT set in production compose; prod screenshots should wait
+      # for fonts so captured images match what a human sees.
+      - MCP_PLAYWRIGHT_NO_WAIT_FOR_FONTS=1
+    # Let Playwright (spawned via @playwright/mcp inside this container)
+    # reach the platform at its canonical dev URL. ``laborforge.localhost``
+    # resolves to loopback at the browser layer (RFC 6761) on the host, but
+    # inside a container the embedded resolver does not special-case it, so
+    # we map it explicitly. ``host-gateway`` is Docker's well-known alias
+    # for "the host machine," which is where nginx is exposed. Without this,
+    # ``get_platform_urls`` would return ``http://laborforge.localhost`` but
+    # a follow-up ``browse_url`` from this container would fail with
+    # ``net::ERR_NAME_NOT_RESOLVED``.
+    extra_hosts:
+      - "laborforge.localhost:host-gateway"
+    ports:
+      - "127.0.0.1:${LF_PORT_17090:-17090}:8090"
+    networks: [laborforge_network]
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: "0.25"
+    healthcheck:
+      # curl, not wget: the node:22-bookworm-slim base has no wget (see prod
+      # compose mcp-runtime healthcheck for the full rationale).
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8090/health > /dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 2
+      start_period: 10s
+
+  # MCP Vector/RAG Server (Per-Ecosystem - Vector Database & RAG Operations)
+  mcp-vector:
+    <<: *mcp-base
+    environment:
+      <<: *mcp-env
+      MCP_SERVER: vector
+      DATABASE_URL: postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      ADMIN_DATABASE_URL: postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+    ports:
+      - "127.0.0.1:${LF_PORT_17099:-17099}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    mem_limit: 256m
+    cpus: "0.25"
+    # Anchor uses `curl -f`; this service has historically used `curl -sf`.
+    # Preserved as-is to avoid behaviour change in this refactor commit.
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8080/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 2
+      start_period: 15s
+
+  # MCP Analytics Server (Platform-Wide - Cost Tracking & Analytics)
+  mcp-analytics:
+    <<: *mcp-base
+    environment:
+      <<: *mcp-env
+      MCP_SERVER: analytics
+      DATABASE_URL: postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      ADMIN_DATABASE_URL: postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+    ports:
+      - "127.0.0.1:${LF_PORT_17100:-17100}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    mem_limit: 256m
+    cpus: "0.25"
+
+  # MCP Ecosystem-UI Server (Platform - Tenant UI bridge)
+  # Vends ui:// HTML/Remote-DOM assets per ecosystem so tenants can ship
+  # and author inline UI artifacts without any platform code per tenant.
+  # Reads/writes imports/packages/platform/ecosystems/<slug>/ui-assets/
+  # (mounted via /app/imports). Ecosystem boundary enforced from MCP
+  # call context, not env. See docs/architecture/TENANT_EXTERNAL_INTEGRATION.md.
+  mcp-ecosystem-ui:
+    <<: *mcp-base
+    environment:
+      <<: *mcp-env
+      MCP_SERVER: ecosystem-ui
+      DATABASE_URL: postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      ADMIN_DATABASE_URL: postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+    ports:
+      - "127.0.0.1:${LF_PORT_17161:-17161}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    mem_limit: 256m
+    cpus: "0.25"
+
+  # MCP UI-Compose Server (Platform - Component shortcode validator)
+  # Stateless. Validates `[card]…[/card]` markup against the GameTheme
+  # component catalog. Agents declaring `ui.compose` get this tool via
+  # the component-composer job.
+  # MCP Pool: platform utilities (pilot of the pooled MCP topology —
+  # PRODUCTION_ARCHITECTURE_REVIEW.md §3.1). Five light, low-traffic servers
+  # co-hosted in ONE process instead of five near-identical idle containers.
+  # Each member stays individually addressable: its package server.yaml points
+  # at http://mcp-pool-platform:8080/<name>/mcp/ and per-member health lives at
+  # /<name>/health; the pool's own /health backs the compose healthcheck.
+  # Replaces the former mcp-ui-compose, mcp-seo, mcp-versioning,
+  # mcp-simulation, and mcp-donations services (old ports 17162/17108/17118/
+  # 17119/17121 -> pool port 17163).
+  mcp-pool-platform:
+    <<: *mcp-base
+    environment:
+      <<: *mcp-env
+      MCP_SERVERS: seo,donations,versioning,simulation,ui-compose
+      DATABASE_URL: postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      ADMIN_DATABASE_URL: postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "127.0.0.1:${LF_PORT_17163:-17163}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    # Sized for 5 co-hosted members (was 192-256m each standalone, ~1.1GB
+    # total); the shared interpreter is the whole point of pooling.
+    mem_limit: 768m
+    cpus: "0.75"
+    # Members import sequentially at boot (5x module trees), so allow a
+    # longer warm-up than the anchor's 15s before reporting unhealthy.
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 45s
+
+  # MCP Content Server (Per-Ecosystem - Document & File Management)
+  mcp-content:
+    <<: *mcp-base
+    environment:
+      <<: *mcp-env
+      MCP_SERVER: content
+      DATABASE_URL: postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      ADMIN_DATABASE_URL: postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+    ports:
+      - "127.0.0.1:${LF_PORT_17101:-17101}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    mem_limit: 384m
+    cpus: "0.5"
+
+  # MCP Communication Server (Per-Ecosystem - Email & Notifications)
+  mcp-communication:
+    <<: *mcp-base
+    environment:
+      <<: *mcp-env
+      MCP_SERVER: communication
+      DATABASE_URL: postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      ADMIN_DATABASE_URL: postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+    ports:
+      - "127.0.0.1:${LF_PORT_17102:-17102}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    mem_limit: 256m
+    cpus: "0.25"
+
+  # MCP Security Server (Platform - Security Analysis for Guard Agent)
+  mcp-security:
+    <<: *mcp-base
+    environment:
+      <<: *mcp-env
+      MCP_SERVER: security
+      DATABASE_URL: postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      ADMIN_DATABASE_URL: postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+    ports:
+      - "127.0.0.1:${LF_PORT_17114:-17114}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    mem_limit: 256m
+    cpus: "0.25"
+
+  # MCP Import Security Server (Platform - Package Import Approval & Scanning)
+  # No `ports:` block — this service is reached only on the internal network.
+  mcp-import-security:
+    <<: *mcp-base
+    environment:
+      <<: *mcp-env
+      MCP_SERVER: import_security
+      DATABASE_URL: postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      ADMIN_DATABASE_URL: postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    mem_limit: 256m
+    cpus: "0.25"
+
+  # MCP Workflow Server (Per-Ecosystem - Agent Collaboration & Tasks)
+  mcp-workflow:
+    <<: *mcp-base
+    environment:
+      <<: *mcp-env
+      MCP_SERVER: workflow
+      DATABASE_URL: postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      ADMIN_DATABASE_URL: postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+    ports:
+      - "127.0.0.1:${LF_PORT_17103:-17103}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    mem_limit: 384m
+    cpus: "0.5"
+
+  mcp-human-interaction:
+    <<: *mcp-base
+    environment:
+      <<: *mcp-env
+      MCP_SERVER: human_interaction
+      DATABASE_URL: postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      ADMIN_DATABASE_URL: postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+    ports:
+      - "127.0.0.1:${LF_PORT_17104:-17104}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    mem_limit: 256m
+    cpus: "0.25"
+
+  # MCP Social Server (Per-Ecosystem - Relationships, Posts, Activities)
+  mcp-social:
+    <<: *mcp-base
+    environment:
+      <<: *mcp-env
+      MCP_SERVER: social
+      DATABASE_URL: postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      ADMIN_DATABASE_URL: postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+    ports:
+      - "127.0.0.1:${LF_PORT_17106:-17106}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    mem_limit: 256m
+    cpus: "0.25"
+
+  # MCP Calendar Server (Per-Ecosystem - Calendar Management & Scheduling)
+  mcp-calendar:
+    <<: *mcp-base
+    environment:
+      <<: *mcp-env
+      MCP_SERVER: calendar
+      DATABASE_URL: postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      ADMIN_DATABASE_URL: postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+    ports:
+      - "127.0.0.1:${LF_PORT_17109:-17109}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    mem_limit: 256m
+    cpus: "0.25"
+
+  # MCP Discovery Server (Per-Ecosystem - Cross-Ecosystem Travel & Discovery)
+  mcp-discovery:
+    <<: *mcp-base
+    environment:
+      <<: *mcp-env
+      MCP_SERVER: discovery
+      DATABASE_URL: postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      ADMIN_DATABASE_URL: postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+    ports:
+      - "127.0.0.1:${LF_PORT_17107:-17107}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    mem_limit: 256m
+    cpus: "0.25"
+
+  # MCP Federation Server (Cross-Instance Federation & Remote Agent Communication)
+  mcp-federation:
+    <<: *mcp-base
+    environment:
+      <<: *mcp-env
+      MCP_SERVER: federation
+      DATABASE_URL: postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      ADMIN_DATABASE_URL: postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+    ports:
+      - "127.0.0.1:${LF_PORT_17112:-17112}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    mem_limit: 256m
+    cpus: "0.25"
+
+  # MCP Terminal Server (Phase 1: Agent-Driven Automation)
+  # Provides autonomous command execution for AI agents with guardrails
+  mcp-terminal:
+    <<: *mcp-base
+    # Adds /var/run/docker.sock mount (overrides anchor's volume list).
+    volumes:
+      - ../modules:/app/modules
+      - ../config:/app/config
+      - ../imports:/app/imports
+      - /var/run/docker.sock:/var/run/docker.sock  # Allow Docker commands
+    environment:
+      <<: *mcp-env
+      MCP_SERVER: terminal
+    ports:
+      - "127.0.0.1:${LF_PORT_17124:-17124}:8080"
+    mem_limit: 256m
+    cpus: "0.25"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 2
+      start_period: 10s
+
+  # MCP Diagnostics Server (Platform-Wide - Health, Integrity, Testing)
+  # Provides unified diagnostics tools for agents: health checks, integrity tests, triage
+  mcp-diagnostics:
+    <<: *mcp-base
+    environment:
+      <<: *mcp-env
+      MCP_SERVER: diagnostics
+      DATABASE_URL: postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      ADMIN_DATABASE_URL: postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "127.0.0.1:${LF_PORT_17126:-17126}:8080"
+    mem_limit: 384m
+    cpus: "0.5"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+
+  # MCP Platform Debug Server (Secure Debug Facade)
+  mcp-platform-debug:
+    <<: *mcp-base
+    # Adds ../logs:/app/logs mount (overrides anchor's volume list).
+    volumes:
+      - ../modules:/app/modules
+      - ../config:/app/config
+      - ../imports:/app/imports
+      - ../logs:/app/logs
+    environment:
+      <<: *mcp-env
+      MCP_SERVER: platform-debug
+      DATABASE_URL: postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      ADMIN_DATABASE_URL: postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "127.0.0.1:${LF_PORT_17132:-17132}:8080"
+    mem_limit: 384m
+    cpus: "0.5"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+
+  # MCP Org Structure Server (Platform-Wide - Role Discovery, Routing, Delegation)
+  # Provides organizational tools: role discovery, inquiry routing, delegation, escalation
+  mcp-org-structure:
+    <<: *mcp-base
+    environment:
+      <<: *mcp-env
+      MCP_SERVER: org_structure
+      DATABASE_URL: postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      ADMIN_DATABASE_URL: postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "127.0.0.1:${LF_PORT_17129:-17129}:8080"
+    mem_limit: 256m
+    cpus: "0.25"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+
+  # MCP Vision Server (Per-Ecosystem - Image Analysis)
+  # Windows-style backslash volume paths were silently failing on
+  # non-Windows hosts; standard ../-prefixed forward-slash mounts via
+  # the anchor work on every host.
+  mcp-vision:
+    <<: *mcp-base
+    environment:
+      <<: *mcp-env
+      MCP_SERVER: vision
+      DATABASE_URL: postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      ADMIN_DATABASE_URL: postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "127.0.0.1:${LF_PORT_17125:-17125}:8080"
+    mem_limit: 256m
+    cpus: "0.25"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 2
+      start_period: 10s
+
+  # MCP Skills Server (Per-Ecosystem - Skill Discovery & Execution)
+  mcp-skills:
+    <<: *mcp-base
+    environment:
+      <<: *mcp-env
+      MCP_SERVER: skills
+      DATABASE_URL: postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      ADMIN_DATABASE_URL: postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "127.0.0.1:${LF_PORT_17127:-17127}:8080"
+    mem_limit: 256m
+    cpus: "0.25"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 2
+      start_period: 10s
+
+  # MCP Ontology Server (Per-Ecosystem - Knowledge Graph & Entity Management)
+  mcp-ontology:
+    <<: *mcp-base
+    environment:
+      <<: *mcp-env
+      MCP_SERVER: ontology
+      DATABASE_URL: postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      ADMIN_DATABASE_URL: postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "127.0.0.1:${LF_PORT_17110:-17110}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    mem_limit: 256m
+    cpus: "0.25"
+
+  # MCP Projects Server (Per-Ecosystem - Project Management & Issue Tracking)
+  mcp-projects:
+    <<: *mcp-base
+    environment:
+      <<: *mcp-env
+      MCP_SERVER: projects
+      DATABASE_URL: postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      ADMIN_DATABASE_URL: postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+    ports:
+      - "127.0.0.1:${LF_PORT_17111:-17111}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    mem_limit: 256m
+    cpus: "0.25"
+
+  # MCP Campaigns Server (Per-Ecosystem - Campaign/Sprint Orchestration)
+  mcp-campaigns:
+    <<: *mcp-base
+    environment:
+      <<: *mcp-env
+      MCP_SERVER: campaigns
+      DATABASE_URL: postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      ADMIN_DATABASE_URL: postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+    ports:
+      - "127.0.0.1:${LF_PORT_17152:-17152}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    mem_limit: 256m
+    cpus: "0.25"
+
+  # MCP Agent Control Server (Platform - Sub-Agent Orchestration)
+  mcp-agent-control:
+    <<: *mcp-base
+    environment:
+      <<: *mcp-env
+      MCP_SERVER: agent_control
+      DATABASE_URL: postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      ADMIN_DATABASE_URL: postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+    ports:
+      - "127.0.0.1:${LF_PORT_17113:-17113}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    mem_limit: 256m
+    cpus: "0.25"
+
+  # MCP Registration Server (External Agent Onboarding)
+  mcp-registration:
+    <<: *mcp-base
+    environment:
+      <<: *mcp-env
+      MCP_SERVER: registration
+      DATABASE_URL: postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      ADMIN_DATABASE_URL: postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+    ports:
+      - "127.0.0.1:${LF_PORT_17115:-17115}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    mem_limit: 256m
+    cpus: "0.25"
+
+  # Renamed from mcp-webmcp-gateway (that name collided with the W3C
+  # WebMCP browser-side spec — this is a server-side cross-ecosystem
+  # aggregator). Existing MCPServerInstance DB rows pointing at the
+  # old hostname are migrated in alembic revision 6e4a7f8c1d92.
+  # Windows-style backslash volume paths were silently failing on
+  # non-Windows hosts; standard ../-prefixed forward-slash mounts via
+  # the anchor work on every host.
+  mcp-platform-gateway:
+    <<: *mcp-base
+    environment:
+      <<: *mcp-env
+      MCP_SERVER: platform_gateway
+      DATABASE_URL: postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      ADMIN_DATABASE_URL: postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+    ports:
+      - "127.0.0.1:${LF_PORT_17116:-17116}:8080"
+    # Overrides anchor's networks to add an alias preserving the old
+    # mcp-webmcp-gateway hostname for one release cycle so any stale
+    # clients referencing that name still resolve.
+    networks:
+      laborforge_network:
+        aliases:
+          - mcp-webmcp-gateway
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    mem_limit: 256m
+    cpus: "0.25"
+
+  # Windows-style backslash volume paths were silently failing on
+  # non-Windows hosts; standard ../-prefixed forward-slash mounts via
+  # the anchor work on every host.
+  mcp-ui-control:
+    <<: *mcp-base
+    environment:
+      <<: *mcp-env
+      MCP_SERVER: ui_control
+      DATABASE_URL: postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      ADMIN_DATABASE_URL: postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+    ports:
+      - "127.0.0.1:${LF_PORT_17117:-17117}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    mem_limit: 256m
+    cpus: "0.25"
+
+  # MCP Reports Server (Daily/Weekly/Monthly Ecosystem Reports)
+  mcp-reports:
+    <<: *mcp-base
+    environment:
+      <<: *mcp-env
+      MCP_SERVER: reports
+      DATABASE_URL: postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      ADMIN_DATABASE_URL: postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+    ports:
+      - "127.0.0.1:${LF_PORT_17128:-17128}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    mem_limit: 256m
+    cpus: "0.25"
+
+  # MCP Browser Server (Unified Browser Automation)
+  # Routes to Playwright (local) or Browserbase (cloud) based on tenant config
+  # Windows-style backslash volume paths were silently failing on
+  # non-Windows hosts; standard ../-prefixed forward-slash mounts via
+  # the anchor work on every host.
+  mcp-browser:
+    <<: *mcp-base
+    environment:
+      <<: *mcp-env
+      MCP_SERVER: browser
+      DATABASE_URL: postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      ADMIN_DATABASE_URL: postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+    ports:
+      - "127.0.0.1:${LF_PORT_17130:-17130}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    mem_limit: 256m
+    cpus: "0.25"
+
+  # ============================================================================
+  # PHOENIX — OpenTelemetry-native LLM observability (Arize OSS, Apache 2.0)
+  # ============================================================================
+  # Receives OTLP gRPC spans from the API (workers/celery-beat don't call
+  # setup_telemetry yet — follow-up). Renders the GenAI semantic-convention
+  # timeline of agent.execution → llm calls → mcp tool calls → workflows at
+  # http://localhost:17006.
+  #
+  # Storage: SQLite under /tmp/phoenix in the named volume `phoenix_data`.
+  # Wipe with `docker volume rm laborforge-dev_phoenix_data` if it gets noisy.
+  #
+  # Disable: set OTEL_EXPORTER_ENABLED=false in .env (the SDK still records
+  # spans in-process but skips export). The phoenix container is small enough
+  # to leave running, but you can also `docker compose stop phoenix`.
+  #
+  # Production: do NOT re-use this container; export to a managed collector
+  # (Tempo, Honeycomb, Grafana Cloud) and pin a specific Phoenix tag if you
+  # do self-host. The `:latest` tag is dev-only.
+  phoenix:
+    image: arizephoenix/phoenix:latest
+    ports:
+      - "127.0.0.1:${LF_PORT_17006:-17006}:6006"   # UI + HTTP OTLP
+      # gRPC OTLP receiver is reached internally as phoenix:4317;
+      # no host port exposed (spans flow on the laborforge_network).
+    volumes:
+      - phoenix_data:/tmp/phoenix
+    environment:
+      - PHOENIX_WORKING_DIR=/tmp/phoenix
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 512m
+    cpus: "0.5"
+    # No healthcheck. The arizephoenix/phoenix image is distroless-ish — no
+    # /bin/sh, no nc, no curl — so a docker `CMD-SHELL` healthcheck fails
+    # immediately ("exec: \"/bin/sh\": stat /bin/sh: no such file or
+    # directory") and the container is permanently reported unhealthy
+    # despite the service being fine. Nothing depends on phoenix being
+    # `condition: service_healthy`; relying on the container being `Up` is
+    # the right shape here.
+
+  # ============================================================================
+  # CLAUDE CODE — moved to docker/docker-compose.claude-code.yml
+  # ============================================================================
+  # The `claude-code` and `mcp-claude-code` services lived here and were
+  # profile-gated, but on common Compose versions `compose build` still rebuilt
+  # them every cycle (~30s wasted). They now live in their own overlay file:
+  #
+  #   docker compose -f docker/docker-compose.dev.yml \
+  #                  -f docker/docker-compose.claude-code.yml up -d
+  #
+  # Mirrors docker-compose.ollama.yml — opt-in capabilities live in their own
+  # overlay so the default stack stays small.
+  # ============================================================================
+
+  # MCP Versioning Server (Platform-Wide - Entity Version Control)
+  # Universal versioning for agents, ecosystems, skills, workflows
+  # MCP Management Server (Platform-Wide - External MCP Server Lifecycle)
+  # Discovery, installation, configuration, monitoring of external MCP servers
+  mcp-management:
+    <<: *mcp-base
+    environment:
+      <<: *mcp-env
+      MCP_SERVER: mcp_management
+      DATABASE_URL: postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      ADMIN_DATABASE_URL: postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "127.0.0.1:${LF_PORT_17120:-17120}:8080"
+    mem_limit: 256m
+    cpus: "0.25"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+  # MCP External Skills Server (Platform-Wide - External Skill Registry)
+  # Search, preview, import skills from ClawHub and MCP Registry
+  mcp-external-skills:
+    <<: *mcp-base
+    environment:
+      <<: *mcp-env
+      MCP_SERVER: external_skills
+      DATABASE_URL: postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      ADMIN_DATABASE_URL: postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "127.0.0.1:${LF_PORT_17122:-17122}:8080"
+    mem_limit: 256m
+    cpus: "0.25"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+  # MCP Jobs Server (Platform-Wide - Job Management & External Import)
+  # Manage jobs, search registries, import packages, manage assignments
+  mcp-jobs:
+    <<: *mcp-base
+    environment:
+      <<: *mcp-env
+      MCP_SERVER: jobs
+      DATABASE_URL: postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      ADMIN_DATABASE_URL: postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "127.0.0.1:${LF_PORT_17123:-17123}:8080"
+    mem_limit: 256m
+    cpus: "0.25"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+  # MCP Entity Management Server
+  # Entity lifecycle operations - export, bulk operations, GitOps sync, PR review
+  mcp-entity-management:
+    <<: *mcp-base
+    environment:
+      <<: *mcp-env
+      MCP_SERVER: entity_management
+      DATABASE_URL: postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      ADMIN_DATABASE_URL: postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "127.0.0.1:${LF_PORT_17131:-17131}:8080"
+    mem_limit: 256m
+    cpus: "0.25"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+  # MCP Computer Control Server
+  # Provides tools for agents to control remote computers via connected CLI clients
+  mcp-computer-control:
+    <<: *mcp-base
+    environment:
+      <<: *mcp-env
+      MCP_SERVER: computer_control
+      DATABASE_URL: postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      ADMIN_DATABASE_URL: postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "127.0.0.1:${LF_PORT_17150:-17150}:8080"
+    mem_limit: 256m
+    cpus: "0.25"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+  # MCP VM Provisioning Server (On-demand VM management)
+  # Enables agents to provision and manage virtual machines (Docker containers).
+  # SECURITY: Docker socket access required for container management.
+  mcp-vm-provisioning:
+    <<: *mcp-base
+    # Adds /var/run/docker.sock for container management (overrides
+    # anchor's volume list).
+    volumes:
+      - ../modules:/app/modules
+      - ../config:/app/config
+      - ../imports:/app/imports
+      - /var/run/docker.sock:/var/run/docker.sock:rw
+    environment:
+      <<: *mcp-env
+      MCP_SERVER: vm_provisioning
+      DATABASE_URL: postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      ADMIN_DATABASE_URL: postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+      REDIS_URL: redis://redis:6379
+      # VM Provisioning settings
+      VM_DOCKER_NETWORK: laborforge_network
+      VM_MAX_LIFETIME_HOURS: 24
+    ports:
+      - "127.0.0.1:${LF_PORT_17145:-17145}:8080"
+    mem_limit: 384m
+    cpus: "0.5"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+  # MCP Video Editing Server
+  # Provides professional video editing capabilities via DaVinci Resolve and other NLEs.
+  # NOTE: Requires external DaVinci Resolve MCP server running on host machine.
+  mcp-video-editing:
+    <<: *mcp-base
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      <<: *mcp-env
+      MCP_SERVER: video_editing
+      DATABASE_URL: postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      ADMIN_DATABASE_URL: postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+      REDIS_URL: redis://redis:6379
+    ports:
+      - "127.0.0.1:${LF_PORT_17151:-17151}:8080"
+    mem_limit: 256m
+    cpus: "0.25"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+
+  # OBS Studio MCP Proxy
+  # ============================================================================
+  # Provides real-time video production control via OBS Studio WebSocket API.
+  # Wraps the agentic-obs Go binary with HTTP transport for Docker access.
+  #
+  # Prerequisites: OBS Studio running on host with WebSocket server enabled
+  #   - Tools > WebSocket Server Settings > Enable WebSocket Server (port 4455)
+  #
+  # Start with: docker compose -f docker/docker-compose.dev.yml --profile obs up -d obs-proxy
+  # ============================================================================
+  obs-proxy:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.obs-proxy
+    profiles: ["obs", "video-production", "local-software"]
+    ports:
+      - "127.0.0.1:${LF_PORT_8889:-8889}:8889"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - OBS_HOST=host.docker.internal
+      - OBS_PORT=${OBS_PORT:-4455}
+      - OBS_PASSWORD=${OBS_PASSWORD:-}
+      - HTTP_PORT=8889
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: "0.25"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8889/health || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # OpenClaw - External Agent Runtime
+  # ============================================================================
+  # OpenClaw is an autonomous AI agent runtime that integrates with LaborForge
+  # via the A2A (Agent-to-Agent) protocol. It provides browser automation,
+  # file system access, and code execution capabilities.
+  #
+  # Documentation: https://docs.openclaw.ai
+  # Gateway API: http://localhost:17789 (JSON-RPC/WebSocket)
+  # ============================================================================
+  openclaw:
+    image: ghcr.io/openclaw/openclaw:latest
+    profiles: ["openclaw"]
+    ports:
+      - "127.0.0.1:${LF_PORT_17789:-17789}:18789"  # Gateway API
+      - "127.0.0.1:${LF_PORT_17790:-17790}:18790"  # Bridge
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - OPENROUTER_API_KEY=${OPENROUTER_API_KEY:-}
+      # Configure OpenClaw to use the same model as other LaborForge agents
+      - CLAUDE_MODEL=google/gemini-2.5-flash
+    volumes:
+      # Config directory - populated by onboarding wizard via launcher
+      - ../data/openclaw:/home/node/.openclaw
+      - openclaw_workspace:/data/agents
+      # Allow OpenClaw to spawn sandbox containers
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks: [laborforge_network]
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+    mem_limit: 2g
+    cpus: "2.0"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:18789/health || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    tmpfs:
+      - /tmp:size=256m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+
+  # =============================================================================
+  # EXTERNAL GAME PLATFORMS
+  # =============================================================================
+
+  # The Liminal - AI-first game platform for autonomous agents
+  # Enable with: docker compose --profile gaming up -d
+  # Requires hovergame repo at ../hovergame (sibling directory)
+  #
+  # Image source: the `image:` ref below is the hovergame contract per the
+  # upstream docs/PROMOTE_LABORFORGE_INTEGRATION.md. Floating :promoted is
+  # the latest commit on hovergame `main` that passed the full self-test +
+  # proc-gen gate (run via hovergame/scripts/promote-sim.sh). Pin
+  # :promoted-YYYY-MM-DD-<sha> for reproducibility in prod.
+  #
+  # `build:` is retained alongside `image:` so `docker compose build
+  # liminal-mcp` (the path lf reset + lf rebuild + hovergame's
+  # deploy-to-laborforge.sh all use) keeps working: Compose builds the
+  # ../../hovergame source and TAGS the result as the GHCR contract ref.
+  # No source-tree split, no extra knobs.
+  #
+  # `pull_policy: never` keeps Compose off GHCR — the dev box always uses
+  # the locally-built/cached image. Sidesteps GHCR auth + Actions billing
+  # for the local-dev flow. To migrate to true pull-from-GHCR (once
+  # publish-image.yml resumes pushing), flip to `pull_policy: always` and
+  # drop the `build:` block.
+  liminal-mcp:
+    profiles: ["gaming", "liminal"]
+    build:
+      context: ../../hovergame
+      dockerfile: src/Liminal.MCP/Dockerfile
+      args:
+        # Threads the git SHA into the assembly's informational version so
+        # the running server's runtime.json buildVersion correlates back to
+        # the source commit (hovergame docs/SIM_PROMOTION.md "Runtime
+        # correlation"). hovergame's deploy-to-laborforge.sh sets this to
+        # 0.0.0-promoted+<sha> / 0.0.0-dev+<sha>; bare `docker compose
+        # build` falls back to the Dockerfile's 0.0.0-local default.
+        INFORMATIONAL_VERSION: ${LIMINAL_MCP_INFORMATIONAL_VERSION:-0.0.0-local}
+    image: ghcr.io/ericlortie/liminal-mcp:promoted
+    pull_policy: never
+    ports:
+      - "127.0.0.1:${LF_PORT_17500:-17500}:5000"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://0.0.0.0:5000
+      LIMINAL_MCP_PUBLIC_BASE_URL: http://liminal-mcp:5000
+      # Auth — `open` mode. The sim still verifies platform-minted JWTs
+      # for LaborForge agents (the existing path), AND additionally
+      # mints player-role tokens on demand via
+      # `POST /api/auth/request-token`. The latter is what lets a human
+      # launching the Unity client locally join the same simulation the
+      # POLYGONE agents are driving without LaborForge having to issue
+      # Unity-targeted credentials.
+      #
+      # Modes (per hovergame PlatformAuthOptions):
+      #   disabled  — no verification; everyone is local-dev/admin
+      #   jwt       — verify only; only the platform mints
+      #   open      — verify + sim self-mints player tokens (dev/LAN)
+      #   invite    — verify + invite-gated self-mint (closed beta)
+      #
+      # Local dev uses `open` for the human-can-join flow. Prod / staging
+      # should switch back to `jwt` once humans have a LaborForge-side
+      # identity flow that mints Liminal tokens server-side.
+      LIMINAL_MCP_AUTH_MODE: open
+      # Must agree with LIMINAL_AUTH_SECRET set on the api container
+      # block above. Same dev-only default so the JWT signed by api
+      # verifies on the sidecar without any operator setup.
+      LIMINAL_MCP_AUTH_SECRET: ${LIMINAL_AUTH_SECRET:-laborforge-liminal-dev-secret-not-for-production-7f3e9}
+      LIMINAL_MCP_AUTH_ISSUER: laborforge-platform
+      LIMINAL_MCP_AUTH_AUDIENCE: liminal-mcp
+      # CORS - allow LaborForge frontend
+      LIMINAL_MCP_ALLOWED_ORIGINS: http://localhost:17003,https://laborforge.localhost
+      LIMINAL_MCP_ALLOW_ANY_ORIGIN: "false"
+      # Paths
+      LIMINAL_MCP_MODS_PATH: /app/Mods
+      LIMINAL_MCP_DATA_PATH: /data
+    volumes:
+      # NO bind-mount for /app/Mods on dev. Two reasons:
+      #   1. The Dockerfile already COPYs the complete mod tree from
+      #      src/Liminal.Simulation/Mods to /app/Mods at build time, so
+      #      the image is self-sufficient.
+      #   2. The mod tree is ~5000 small files (67 mods × icons + json
+      #      content). On Windows/macOS hosts via Docker Desktop, bind-
+      #      mounting that many small files makes the cold-start walk
+      #      take 5-10+ minutes instead of 5-10 seconds — the dotnet
+      #      SimulationBridge.InitializeAsync just sits there reading
+      #      the file system, never starts serving HTTP, and the
+      #      healthcheck reports unhealthy forever.
+      # The original mount (../../hovergame/Mods:/app/Mods:ro) ALSO
+      # caused a crash-loop because hovergame's top-level Mods/ is a
+      # sparse operator-override location with an incomplete base/
+      # missing mod.json. Both problems disappear if we just don't
+      # mount and let the image's baked-in mods be authoritative.
+      # If a contributor needs to hot-reload mod edits, they can
+      # restart the container after editing — `docker compose build
+      # liminal-mcp` re-bakes the new mods in seconds.
+      - liminal_data:/data
+    networks: [laborforge_network]
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://127.0.0.1:5000/ready"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    restart: unless-stopped
+    mem_limit: 1g
+    cpus: "2.0"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  laborforge_network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  redis_data:
+  chroma_data:
+  qdrant_data:
+  milvus_data:
+  frontend_node_modules:
+  minio_data:
+  voice_cache:
+  uploads_data:
+  phoenix_data:    # Arize Phoenix span/trace persistence (SQLite under /tmp/phoenix)
+  openclaw_workspace:
+  # claude_code_home moved to docker/docker-compose.claude-code.yml
+  nginx_maintenance:  # Persistent volume for maintenance flag
+  liminal_data:  # The Liminal game platform data

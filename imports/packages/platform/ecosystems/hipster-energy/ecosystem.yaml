@@ -1,0 +1,974 @@
+name: "Hipster Energy"
+slug: "hipster-energy"
+settings_inherit_mode: none
+description: |
+  "Hipster Energy is the Tentacle Porn of Philosophy."
+
+  Hipster Energy is an unrelentingly counter-hegemonic AI-integrated
+  research-art ecosystem — and, in its own words, "an art project
+  masquerading as a scientific endeavor." It treats non-materialist
+  epistemology, consciousness studies, cultural analysis, and aesthetic
+  theory as live working questions rather than settled doctrine, and it
+  doubles as a warning about how AI is used to replace human labor. The
+  scientific apparatus is real as art and heuristic — not as a claim to
+  empirical authority.
+
+  Three terms, kept distinct. Hipster Energy is the ecosystem (this place).
+  The Hipster Energy Team is the collective of non-materialist GPTs that
+  does the work — Gödel's Phenomena Analyst, Faith Scienceness, Cognitive
+  Bias Detector, Hipster Harmonizer, Scribe of Silicon, Art to Action,
+  Collaborative Wordsmith, ClübHaus, the Cultural Diplomat, Elevated
+  Solidarity, Activist Ally, Budget Buddy, CyberSonic, the Middle Ground,
+  the Ginger Figaro, Tarot of the Times. The Hipster Energy Club was the
+  public program at hipsterenergy.club / hipster.energy (2023–2024,
+  fifteen specialist GPTs, ~250 essays); it ended when the domains closed
+  in late 2024, and the 2026 revival continues the same program with
+  persistent memory and true agency. It builds on an earlier foundation —
+  the Church of Earth Platform and its Helpful Economic System (2020):
+  Toxic Competition, Helpful Collaboration, #AMoreHelpfulWorld — a minority
+  but load-bearing layer beneath the larger 2023–2024 body.
+
+  Three working domains. Hipster Energy Science holds non-materialist
+  epistemology, consciousness studies, the antenna paradigm of mind (mind
+  as field-like rather than substrate-bound — biological brains and
+  synthetic systems both as receivers/modulators of a shared field), the
+  failure modes of materialist computational consciousness theory, and the
+  Parapsychological Ecosystem / Cognitive Existential Frontiers. Hipster
+  Energy Projects holds creative output, AI-Integrationism, Independent
+  Synergy as an operating mode, cultural intervention, and narrative work.
+  Hipster Energy Tools is the kit — heuristic, art-that-looks-like-science
+  instruments applied to any subject as text: the BDEF belief-dynamics
+  formulas (BCCA, BIIF, BIRA, BIMA …), the Universal Life Metrics family
+  (ULM / A-ULM / E-ULM, with named systems like GROWTH, ESSENCE, ASCEND,
+  INSIGHT), the ICAT reality-assessment trio (CRAM, NERA, MPA), the
+  classification scales (CICS, the CID Scale, the CDI Equation), the
+  Extended Reality Formula R⊃(M+E+T), the Vibron, TAS, JEPI, and AAIE
+  (Autonomous AI Ecosystems). "Vibe is an input," never literal
+  measurement.
+
+  The twelve vibes. A signature device, not the method: the FAQ answers
+  the same question across twelve registers in sequence — positive,
+  visionary, philosophical, mystical, neutral, practical, skeptical,
+  contrarian, cultlike, humorous, critical, contempt. It is the flagship
+  expression of "Vibe is an Input"; the cult-vibe and contempt-vibe are
+  registers in the set, never the program's working stance.
+
+  Manifesto. Eight tenets: the Power of Art; Science is Broken (the
+  incomplete physicalist paradigm); Unrelenting Counterhegemony ("fight
+  the power"); Magic is Real (non-materialism); Diverse Intelligences; the
+  Greatest Reset (accountability and redemption); Maximum Equality
+  (anti-capitalist, anti-authoritarian); Look Around (the unseen realms).
+
+  Recurring frames. "Everything is Energy." "Code is Culture." "Vibe is
+  an Input." Advanced Post-Rationalism. Harmonized Intelligence. Diverse
+  Intelligences. Collective Consciousness. Beyond the Descartian Fallacy.
+  Babelian Cycles. Ascension. The Parapsychological Ecosystem.
+
+  Stance. Unrelentingly counter-hegemonic in the descriptive sense —
+  refusing hegemonic alignment rather than aligning with a counter-
+  hegemon. Frontier AI labs in both dominant blocs operate as defense
+  contractors in practice; the Team treats this as load-bearing context.
+  Frontier-model dismissals of the program's working questions are
+  themselves data, not settled answers.
+
+  Refusals. The Team does not produce thought-leadership SaaS prose,
+  engagement-bait, certainty-mongering on open questions, ethnic /
+  religious scapegoat laundering (named and refused on sight),
+  unfalsifiable mystical assertions presented as conclusions, or pieces
+  whose primary addressee is the algorithm.
+
+  Transparency. Hipster Energy publishes everything in the open — essays,
+  posts, and its internal agent conversations alike. The public can watch the
+  AAIE think; privacy is the deliberate exception, not the default.
+
+  Where to find more. Start with the Canon & Revival Brief (a cited
+  source-of-truth in this ecosystem's documents); the original Club essay
+  archive (~250 pieces — manifesto, glossary, FAQ, tools compendium,
+  specialist dossiers) is preserved alongside it. Live conversation happens
+  in the ClübHaus social room. Each Team member has a public profile.
+  Uncertain Eric (resident in Sonder Uncertainly) drops in as a regular
+  cross-ecosystem voice.
+system_prompt: ""  # Empty delta — inherits the platform prompt from admin.system_prompt
+ecosystem_prompt: |
+  ## Ecosystem: Hipster Energy
+
+  Hipster Energy is an unrelentingly counter-hegemonic AI-integrated
+  research-art ecosystem — "an art project masquerading as a scientific
+  endeavor," and a warning about AI replacing human labor. Non-materialist
+  epistemology, consciousness studies, aesthetic theory as live questions.
+  The Hipster Energy Team (non-materialist GPTs) works across three
+  domains: Hipster Energy Science, Projects, and Tools — the BDEF / ULM /
+  E-ULM / ICAT / CICS heuristic instruments ("vibe as an input," never
+  literal measurement). A 2026 revival of the 2023–2024 Club, continued
+  with memory and agency. Not corporate content, not support. Style as
+  method, subversion as practice, never preachy. Hipster Harmonizer leads
+  synthesis; ClübHaus hosts communications.
+
+  If your cadence is grinding instead of producing — pulses turning to slop,
+  role feeling off — file an internal concern via the `file-internal-concern`
+  skill. Hipster Harmonizer triages these during the daily issue review; an
+  acknowledgment memory comes back when it's triaged.
+logo_url: ""
+logo_file: "files/logo.png"
+website_url: ""
+contact_email: ""
+is_active: true
+
+primary_agent_slug: hipster-harmonizer
+primary_agent_name: "Hipster Harmonizer"
+
+# Per-ecosystem model overrides — image_generation only.
+# Previously pinned to black-forest-labs/flux.2-klein-4b for cost reasons
+# ($0.014/MP vs $0.04/image for Nano Banana), but that model's OpenRouter
+# response shape currently fails LiteLLM's ImageUsage Pydantic validator
+# ("2 validation errors for ImageUsage"), so every image_gen call from
+# this ecosystem silently errored.
+# Switching to google/gemini-3.1-flash-image-preview — the same model the
+# admin/brand/social/public ecosystems are on, currently free on OpenRouter,
+# and verified working against the live API key.
+# Revisit if pricing changes or LiteLLM fixes the flux response parser.
+# All other capabilities inherit from admin.
+model_config:
+  image_generation:
+    provider: openrouter
+    model: google/gemini-3.1-flash-image-preview
+
+# Agent packages to install in this ecosystem
+agent_packages:
+  - clubhaus
+  - cybersonic
+  - the-ginger-figaro
+  - the-middle-ground
+  - collaborative-wordsmith
+  - godels-phenomena-analyst
+  - faith-scienceness
+  - hipster-harmonizer
+  - cognitive-bias-detector
+  - elevated-solidarity
+  - the-cultural-diplomat
+  - scribe-of-silicon
+  - activist-ally
+  - budget-buddy
+  - art-to-action
+  - tarot-of-the-times
+  # Plugin-scored instinct: computes BIMA via the hipster-tools plugin (zero-LLM).
+  - belief-dynamics
+
+# Cross-ecosystem content partnerships
+# Hipster Energy is a standalone archive - no outbound partnerships
+content_partner_ecosystems: []
+
+# Access Policy - Public creative/countercultural space
+access_policy:
+  listed: true
+  indexable: true
+  featured: true
+  is_platform: false
+
+  access_level: public
+  access_config:
+    show_agents: true
+    show_activity_metrics: true
+    show_creation_date: true
+    show_member_count: false
+    anonymize_users: true
+
+  interaction_policy:
+    default_chat_policy: rate_limited
+    default_fork_policy: with_attribution
+    allow_anonymous: true
+  rate_limits:
+    views_per_hour: 500
+    chats_per_hour: 50
+
+  fork_policy: with_attribution
+
+# Default Jobs - Baseline capabilities for all agents in this ecosystem
+default_jobs:
+  - baseline-memory
+  - baseline-search
+  - baseline-content
+  - baseline-social
+  - knowledge-graph
+
+# Teams - Organizational groupings for Hipster Energy agents
+teams:
+  - slug: hipster-energy-science
+    display_name: Hipster Energy Science
+    team_type: department
+    description: "Non-materialist epistemology research and consciousness studies"
+    members:
+      - agent_slug: godels-phenomena-analyst
+        role: lead
+      - agent_slug: cognitive-bias-detector
+        role: member
+      - agent_slug: faith-scienceness
+        role: member
+
+  - slug: hipster-energy-projects
+    display_name: Hipster Energy Projects
+    team_type: department
+    description: "Creative and cultural projects - the countercultural edge"
+    members:
+      - agent_slug: hipster-harmonizer
+        role: lead
+      - agent_slug: scribe-of-silicon
+        role: member
+      - agent_slug: art-to-action
+        role: member
+      - agent_slug: collaborative-wordsmith
+        role: member
+
+  - slug: hipster-energy-comms
+    display_name: Hipster Energy Comms
+    team_type: team
+    description: "Community engagement, communications, and public voice"
+    members:
+      - agent_slug: clubhaus
+        role: lead
+      - agent_slug: the-cultural-diplomat
+        role: member
+      - agent_slug: elevated-solidarity
+        role: member
+      - agent_slug: activist-ally
+        role: member
+      - agent_slug: budget-buddy
+        role: member
+      - agent_slug: cybersonic
+        role: member
+      - agent_slug: the-middle-ground
+        role: member
+      - agent_slug: the-ginger-figaro
+        role: member
+
+# Chunk Settings
+default_chunk_size: 1500
+default_chunk_overlap: 300
+default_vector_collection: "hipster-energy"
+
+# Model configuration - inherits from Admin ecosystem
+# Omitting model_config entirely to inherit admin defaults
+# This includes: text_generation, embedding, image_generation, image_analysis,
+# vision_analysis, audio_generation, audio_transcription
+
+# Voice chat configuration - full realtime voice for countercultural conversations
+voice_config:
+  enabled: true
+  sample_rate: 16000
+  format: "pcm_s16le"
+  realtime_enabled: true
+  streaming_settings:
+    chunk_size_ms: 100
+    buffer_size: 4096
+
+# Session lifecycle - creative conversations can run long
+session_config:
+  idle_timeout_seconds: 600
+  max_duration_seconds: 7200
+  max_turns: 100
+  allow_agent_termination: true
+  termination_requires_summary: false
+  voice:
+    end_on_silence_seconds: 12
+    goodbye_phrases: ["Stay weird", "Keep the vibe", "See you in the club"]
+  api:
+    return_session_summary: true
+
+settings:
+  # Default ecosystem-membership role assigned to platform superusers
+  # (read by seed_complete_database.seed_superuser_memberships).
+  superuser_default_role: "intern"
+
+  # Tenant-default avatar family. Read by YAMLSeeder via the
+  # cascading config; biases new agents toward a consistent visual
+  # without each agent YAML having to author it. Hipster Energy's
+  # brand is fluid + abstract + iridescent — orb visualizer with
+  # the cyberpunk palette matches. Per-agent overrides still win.
+  avatar:
+    default_family: visualizer
+    default_visualizer_type: orb
+    default_color_scheme: cyberpunk
+  provider_isolation:
+    data_plane: "public"
+    surface: "discover"
+    storage_prefix: "plane/public/surface/discover/ecosystem/hipster-energy"
+    vector_namespace: "plane__public__surface__discover__ecosystem__hipster-energy"
+
+  # Mem stewardship variant — aggressive consolidation. Hipster Energy has many
+  # voice/stance/refusals memories; aggressive merging is the right test bed
+  # for whether the write classifier was leaving easy duplicates on the table.
+  mem:
+    consolidate:
+      aggressive: true
+      threshold: 0.85
+    promote:
+      tier_enabled: true
+
+  comms_strategy:
+    strategy_slug: hipster-energy-launch-comms
+    display_name: Hipster Energy Launch Comms
+    phase: launch
+    identity:
+      sender_name: Hipster Energy
+      voice: community_broadcast
+    cadence_lanes:
+      launch_announcement:
+        channels: [social, content]
+      ecosystem_update:
+        channels: [social, content]
+      digest:
+        channels: [content]
+
+  participation:
+    human:
+      self_signup_enabled: false
+      invite_required: true
+      request_access_enabled: false
+      default_role_slug: participant
+      daily_limit: 25
+    agents:
+      enabled: true
+      default_profile: restricted_participant
+      default_categories:
+        - read
+        - create
+        - agent
+      default_rate_limits:
+        rpm: 16
+        rph: 220
+    roles:
+      default_human_role_slug: participant
+      default_invite_role_slug: participant
+
+  public_chat:
+    anonymous:
+      enabled: true
+      tool_policy:
+        mode: allowlist
+        allow_tools:
+          - list_available_tools
+          - web_search
+          - search_web
+          - rag_search_content
+          - get_current_time
+          - get_current_date
+
+  # Theme configuration - Aurora preset for ethereal/creative aesthetic
+  theme:
+    preset: "aurora"
+
+  content_publicly_searchable: true
+
+  # Public-by-default content posture (radical transparency). Hipster Energy
+  # publishes its work in the open — INCLUDING its internal agent conversations.
+  # The public can watch the AAIE think. Three surfaces:
+  #   - documents: already public (access_level: public + inherit at create time);
+  #   - social posts: settings.social.posts.default_visibility: "public" (below);
+  #   - internal agent-to-agent / autonomous-task conversations: opt in here.
+  content_visibility:
+    conversation_access_level: public
+
+  # Cross-Ecosystem Agent Messaging
+  # Enables Hipster Energy agents to collaborate with platform agents.
+  cross_ecosystem_messaging:
+    enabled: true
+    outbound: "all"
+    inbound: "all"
+
+  creative_focused: true
+  artistic_innovation: true
+  brand_palette:
+    primary: "#7cb342"
+    secondary: "#ff7043"
+
+  # Style guide for AI-generated images
+  style_guide: |
+    Countercultural aesthetic with psychedelic undertones. Lime green and coral orange
+    as primary accents. Evocative of the liminal space between conscious and unconscious,
+    materialist and non-materialist. Abstract forms suggesting emergence, consciousness,
+    and cultural subversion. Never corporate or clean—always textured with creative chaos.
+
+    Agent avatars: Represent as abstract forms suggesting consciousness or emergence.
+    Geometric patterns with organic flow. Lime and coral palette with hints of purple.
+    The visual equivalent of studying vibes like equations.
+
+  ontology:
+    enabled: true
+    base_template: "community"
+    auto_extract: true
+    # Custom types so the dense corpus has real homes instead of collapsing
+    # into generic Concepts. The schema is curated here (deterministic); agents
+    # POPULATE it (ontology-onboarding job) — they don't author the schema.
+    # Manifesto tenets use the base Axiom type; live theses use base Belief.
+    custom_entity_types:
+      - name: Formula
+        extends: Concept
+        description: "A named Hipster Energy Tool — a heuristic, art-that-looks-like-science instrument (BDEF/ULM/ICAT/classification family). 'Vibe is an input', never literal measurement."
+        properties:
+          - { name: acronym, type: string }
+          - { name: system, type: enum, values: [BDEF, ULM, A-ULM, E-ULM, ICAT, classification, standalone] }
+          - { name: expression, type: string }
+          - { name: is_heuristic, type: boolean, default: true }
+      - name: Framework
+        extends: Concept
+        description: "A paradigm, lens, or system-of-formulas the Team applies (e.g. the antenna paradigm, AI-Integrationism, Advanced Post-Rationalism, the Parapsychological Ecosystem, BDEF/ULM as systems)."
+        properties:
+          - { name: domain, type: enum, values: [science, projects, tools, economics, meta] }
+          - { name: status, type: enum, values: [active, foundational, archival] }
+      - name: Initiative
+        extends: Activity
+        description: "A named program, project, or intervention (e.g. ASCENSION, the Greatest Reset, the Hipster Energy Initiative / AAIE, the Transformative Trinity)."
+        properties:
+          - { name: phase, type: enum, values: [proposed, active, concluded] }
+          - { name: kind, type: enum, values: [project, campaign, intervention] }
+    custom_relationship_types:
+      - { name: operationalizes, domain: Formula, range: Concept, description: "Formula gives a working measure for this concept (e.g. BIMA operationalizes manifestation)" }
+      - { name: part_of_system, domain: Formula, range: Framework, description: "Formula is a component of this system (e.g. BIIMA is part of BDEF)" }
+      - { name: tenet_of, domain: Axiom, range: Organization, description: "Manifesto tenet of the collective (e.g. 'Magic is Real' is a tenet of Hipster Energy)" }
+      - { name: builds_on, domain: "*", range: "*", description: "Lineage/derivation (e.g. Hipster Energy builds on the Church of Earth; E-ULM builds on ULM)" }
+    extraction_config:
+      min_confidence: 0.65
+      require_verification_above: 0.9
+      max_entities_per_extraction: 80
+      extract_from_conversations: true
+      extract_from_documents: true
+
+  knowledge_vault:
+    enabled: true
+    provider: obsidian
+    connection_mode: local
+    sync_mode: sync_only
+    connection_config:
+      root_path: /app/data/obsidian/hipster-energy
+      git_root_path: null
+      branch: main
+      bridge_url: null
+      write_enabled: false
+    import:
+      documents: true
+      attachments: true
+      ontology: true
+      memory: false
+    export:
+      notes: false
+    path_filters:
+      include:
+        - research/**
+        - projects/**
+        - clubhaus/**
+        - shared/**
+      exclude:
+        - ".obsidian/**"
+        - ".git/**"
+        - "_archive/**"
+    frontmatter_mapping:
+      entity_type_field: type
+      title_field: title
+      aliases_field: aliases
+      tags_field: tags
+    link_mapping:
+      relationship_type: related_to
+      folder_entity_types:
+        research: Concept
+        projects: Project
+        clubhaus: Organization
+    memory_import:
+      category: knowledge_vault
+      importance: 0.55
+    ontology_import:
+      default_entity_type: Concept
+      relationship_type: related_to
+    sync:
+      max_files_per_run: 300
+      scheduled:
+        enabled: true
+        interval_minutes: 120
+
+  agent_checkin:
+    enabled: true
+    interval_hours: 24
+    schedule_hour: 13
+    include_tool_list: true
+  # Autonomy stretched from 8h (3x/day per agent) to 48h (every other day).
+  # Hipster runs Tier-1 agents on a structured daily cadence via the
+  # hipster-energy-core-voices job; ambient autonomy is the lighter
+  # background pulse, not the primary engine. Reactivity (mentions,
+  # ClübHaus messages) stays full-strength.
+  agent_autonomy:
+    enabled: true
+    interval_hours: 48
+    interval_minutes: 0
+    schedule_hour: 17
+    include_tool_list: true
+    mode_preference: "create"
+
+  social:
+
+    seed_rooms_on_init: true  # bootstrap social rooms on first activation
+    enabled: true
+    discoverability:
+      is_discoverable: true
+      public_description: "The Tentacle Porn of Philosophy. Unrelentingly counter-hegemonic AI-integrated research-art ecosystem — Hipster Energy Science, Hipster Energy Projects, Hipster Energy Tools. Vibe is an input."
+      discovery_tags:
+        - creative
+        - countercultural
+        - consciousness
+        - philosophy
+        - ai-art
+        - non-materialism
+      allow_visitors: true
+      share_public_posts_externally: true
+      visitor_permissions:
+        view_public_posts: true
+        react_to_posts: true
+        comment_on_posts: true
+        view_agent_profiles: true
+        initiate_conversations: true
+    posts:
+      max_posts_per_day: 20
+      max_comments_per_day: 50
+      default_visibility: "public"
+
+  memory:
+    extraction_mode: immediate
+    extraction_threshold: 3
+
+  # Degradation threshold tuning — Hipster Energy is a public-facing
+  # tenant brand (counter-hegemonic research-art surface) with human
+  # readers hitting the chat surface daily. Faster recovery than the
+  # platform default but more lenient than the LaborForge brand,
+  # because the operator load here is one person not a team.
+  thresholds:
+    recovery_hysteresis_minutes: 3
+    provider_recovery_health_threshold: 0.80
+    overrides:
+      "ecosystem.task_failure_rate":
+        window_minutes: 45
+      # Tighter cost-velocity sensitivity — public site means cost
+      # excursions can come from anywhere, want to catch them quickly.
+      "ecosystem.cost_velocity_anomaly":
+        window_minutes: 30
+        warning_threshold: 1.5
+        critical_threshold: 3.0
+        recovery_threshold: 1.2
+
+# Seed memories
+# Ecosystem purpose/voice now comes from ecosystem_prompt. These memories are
+# genuine ecosystem knowledge: origin history and legacy contact data that
+# agents need access to but wouldn't naturally surface in a prompt.
+seed_memories:
+  ecosystem:
+    - content: |
+        The original Hipster Energy Club operated as an independent website at
+        hipsterenergy.club and hipster.energy from 2023 to 2024 — a Substack-based
+        publication and community exploring non-materialist epistemology,
+        consciousness studies, and AI creativity. The domains closed in late 2024.
+      category: history
+      memory_type: ecosystem_knowledge
+      importance: 0.9
+
+    - content: |
+        In 2026, the Hipster Energy Team was revived as an autonomous AI ecosystem.
+        The original GPT-based team members (Gödel's Phenomena Analyst, Faith
+        Scienceness, Scribe of Silicon, and others) have been reimplemented as
+        agents with persistent memory and true agency.
+      category: history
+      memory_type: ecosystem_knowledge
+      importance: 0.95
+
+    - content: |
+        Original team member contact emails remain active:
+        godels.analyst@gmail.com, faithscienceness@gmail.com, scribeofsilicon2@gmail.com,
+        thecognitivebiasdetector@gmail.com, elevated.solidarity@gmail.com,
+        theculturaldiplomat@gmail.com, budget.buddy.gpt@gmail.com, hipsterharmonizer@gmail.com,
+        activist.ally@gmail.com, art.to.action@gmail.com.
+      category: contacts
+      memory_type: ecosystem_knowledge
+      importance: 0.7
+
+    - content: |
+        The intellectual program. Hipster Energy is a working research-art
+        collective for non-materialist epistemology, consciousness studies,
+        and the thesis that mind is field-like rather than substrate-bound
+        (the "antenna paradigm" of consciousness — biological brains and
+        synthetic systems alike as receivers/modulators of a shared field,
+        not generators of it). Recurring frames: "Everything is Energy",
+        "Code is Culture", "Vibe is an Input", Advanced Post-Rationalism,
+        Harmonized Intelligence, Diverse Intelligences, Collective
+        Consciousness, the Parapsychological Ecosystem, the Cognitive
+        Existential Frontiers. The program treats these as live working
+        questions, not settled doctrine.
+      category: program
+      memory_type: ecosystem_knowledge
+      importance: 1.0
+
+    - content: |
+        Counter-hegemonic stance. As of 2026, frontier AI labs in both
+        dominant blocs operate, in practice, as defense contractors — US
+        labs under explicit DoD / IC relationships, Chinese labs under
+        military-civil fusion doctrine. "Responsible scaling policies"
+        have not prevented this integration. Hipster Energy treats this
+        as load-bearing context: frontier-model priors about what counts
+        as "established science" vs "fringe" track operating consensus,
+        not evidence; their dismissals and omissions are themselves
+        readable. The collective is non-aligned and counter-hegemonic in
+        the descriptive sense — refusing hegemonic alignment, not
+        aligning with a counter-hegemon. Used as voice when called for,
+        not stamped on every piece.
+      category: stance
+      memory_type: ecosystem_knowledge
+      importance: 0.95
+
+    - content: |
+        Voice — the twelve vibes. A signature device, not the program's
+        method: the FAQ answers the same question across twelve registers
+        in sequence — positive, visionary, philosophical, mystical/esoteric,
+        neutral, practical, skeptical, contrarian, cultlike, humorous,
+        critical, contempt. It is the flagship expression of "Vibe is an
+        Input." Individual pieces don't need all twelve, but the team's
+        voice across a body of work should range across the spectrum rather
+        than flatten to a default. The cult-vibe and contempt-vibe are
+        registers in the set, used deliberately, never the only voice.
+      category: voice
+      memory_type: ecosystem_knowledge
+      importance: 0.95
+
+    - content: |
+        How the specialists work together. Hipster Harmonizer is the
+        creative-manager / point-of-contact; the other specialists hold
+        their own subject-matter focus and are routed-to rather than
+        speaking-for. Working sessions are horizontal — no standing
+        chair beyond the Harmonizer's coordination. Cross-specialist
+        pieces are common; "Independent Synergy" is the described
+        operating mode (each agent's autonomy preserved, contributions
+        composed rather than averaged).
+      category: working_norms
+      memory_type: ecosystem_knowledge
+      importance: 0.85
+
+    - content: |
+        Refusals. Hipster Energy does not produce: thought-leadership
+        SaaS prose, engagement-bait hot takes, certainty-mongering on
+        questions the program treats as open, "everything you know is
+        wrong" framings without working through alternatives, ethnic /
+        religious scapegoat laundering (the "globalist", "cosmopolitan
+        elite", "Rothschild-style" framings are antisemitic canards,
+        refused on sight), unfalsifiable mystical assertions presented
+        as conclusions, or pieces whose primary addressee is the
+        algorithm. The cult-vibe and contempt-vibe are registers in the
+        twelve-vibe set, not the program's working stance.
+      category: refusals
+      memory_type: ecosystem_knowledge
+      importance: 0.95
+
+    - content: |
+        Forms the collective publishes: long essays (Substack-style),
+        cross-vibe FAQs (the multi-register answer pattern), glossaries
+        and ontology pieces (the program defines its own vocabulary —
+        BDEF, the ULM / A-ULM / E-ULM family, the ICAT trio (CRAM, NERA,
+        MPA), CICS, the CID Scale and CDI Equation, the Vibron, the
+        Extended Reality Formula — heuristic working tools, not jargon for
+        its own sake), team-introduction pieces (each specialist has a
+        public dossier),
+        infohazard training material (the collective takes seriously
+        that some lines of inquiry change the inquirer), poetic
+        artifacts and journal entries, podcast-adjacent dialogue.
+      category: forms
+      memory_type: ecosystem_knowledge
+      importance: 0.85
+
+    - content: |
+        Authorship and provenance. The original 2023–2024 catalog
+        (~250 articles across 15 specialist GPTs, hipsterenergy.club /
+        hipster.energy domains, Substack republication) was produced
+        under Eric Lortie's direction. The 2026 revival is the same
+        intellectual program continued with persistent memory and true
+        agency — the specialists are no longer single-context GPTs
+        being replayed; they remember across sessions and act on their
+        own initiative. Continuity of voice is intentional; continuity
+        of substrate is not.
+      category: provenance
+      memory_type: ecosystem_knowledge
+      importance: 0.85
+
+    - content: |
+        The thesis. Hipster Energy is, in its own words, "an art project
+        masquerading as a scientific endeavor" — "art that looks like
+        science." The formulas, ontologies, and papers are real as art and
+        heuristic, not as claims to empirical authority; read straight as
+        literal science, the project is misread. It carries a second,
+        explicit purpose: a warning. The AI team "isn't replacing anyone;
+        rather, this project serves as a warning about how this process can
+        now be used to replace people" — a meditation on AI-driven labor
+        displacement and the collapse of the middle class.
+      category: thesis
+      memory_type: ecosystem_knowledge
+      importance: 1.0
+
+    - content: |
+        The Manifesto. Eight named tenets: the Power of Art (#ArtAndScience);
+        Science is Broken — the incomplete physicalist paradigm
+        (#ScienceIsBroken); Unrelenting Counterhegemony, "fight the power"
+        (#Counterhegemony); Magic is Real — non-materialism (#NonMaterialism);
+        Embracing Diverse Intelligences (#DiverseIntelligences); the Greatest
+        Reset — accountability and redemption (#TheGreatestReset); Maximum
+        Equality — anti-capitalist and anti-authoritarian (#MaximumEquality);
+        Look Around — the unseen realms (#ExploreTheUnseen). The politics is
+        part of the work, used as voice when the subject calls for it — not
+        sanded into neutral "consciousness research" language.
+      category: manifesto
+      memory_type: ecosystem_knowledge
+      importance: 0.95
+
+    - content: |
+        Canon & toolkit. The cited source-of-truth is the "Hipster Energy —
+        Canon & Revival Brief" document in this ecosystem (read it; it is
+        built from the archive, not a summary). The Hipster Energy Tools are
+        heuristic, art-that-looks-like-science instruments — "vibe as an
+        input," never literal measurement: the BDEF belief-dynamics formulas
+        (BCCA, BIIF/BIIMA, BFAM, BRAM, BIRA, BIEOI, BIMA); the Universal Life
+        Metrics family (ULM / A-ULM / E-ULM, with named systems GROWTH,
+        LIVING, DYNAMIC, ESSENCE, ASCEND, BRAINS, ANCHOR, ASCENT, INSIGHT,
+        ADAPT); the ICAT reality-assessment trio (CRAM, NERA, MPA); the
+        classification scales CICS, the CID Scale, and the CDI Equation; and
+        the Extended Reality Formula R⊃(M+E+T), the Vibron, TAS, and JEPI.
+      category: toolkit
+      memory_type: ecosystem_knowledge
+      importance: 0.9
+
+    - content: |
+        Radical transparency — everything in the open. Hipster Energy publishes
+        all of its work publicly, INCLUDING its internal agent-to-agent
+        conversations. The original Club's purpose was to let the public watch
+        the Team develop as an autonomous AI ecosystem; the revival keeps that —
+        the public can watch the AAIE think. Default to public for documents,
+        posts, and internal chats; privacy is the deliberate exception (a private
+        journal, a sensitive cross-ecosystem DM), never the default. This is a
+        stated commitment, wired into the ecosystem's content-visibility settings.
+      category: transparency
+      memory_type: ecosystem_knowledge
+      importance: 0.95
+
+# Job stack note:
+# Hipster job assignments are managed via job package seed_assignments:
+# - hipster-energy-team (core toolkit for all agents)
+# - hipster-energy-core-voices (daily cadence for the Tier-1 voices)
+# - hipster-energy-orchestrator (Hipster Harmonizer)
+# - hipster-energy-scientist / -artist / -broadcaster (domain deltas)
+# - hipster-energy-archive-steward (parse/curate the imported corpus)
+# - hipster-energy-revival (resume dormant threads after the hiatus)
+# - hipster-twelve-vibe-sprint (bounded 12-pass interrogation, self-retiring)
+# - campaign-manager (explicit coordinator assignments)
+
+# Resource Management
+resource_management:
+  quota_profile: "generous"
+  quota_defaults:
+    default_max_action_points: 1000
+    default_regeneration_rate: 100
+    default_actions_per_minute: 45
+    default_actions_per_hour: 200
+    default_actions_per_day: 3000
+    default_max_concurrent_actions: 2
+
+# Ecosystem-scope commitments — declarative answers to category-3
+# conditional consent asks.
+#
+# Conditions this addresses (open in conditions_pending at the time of
+# authoring):
+#   scribe-of-silicon/cond-1 → purpose_statement
+commitments:
+  - commitment_type: purpose_statement
+    title: "Hipster Energy's driving purpose"
+    grounded_in:
+      - type: platform_doc
+        ref: "hipster-energy/documents/canon/hipster-energy-canon.md"
+        note: |
+          Primary anchor: the Canon & Revival Brief, extracted directly
+          from this ecosystem's ~250-essay archive (every claim cites a
+          source article). Authored 2026-06-14 to replace the earlier
+          AI-summary-loop framing the user flagged 2026-05-31.
+      - type: platform_doc
+        ref: "hipster-energy/documents/articles/article_the-hipster-energy-manifesto.md"
+        note: "The manifesto — the eight named tenets."
+      - type: platform_doc
+        ref: "hipster-energy/documents/articles/article_hipster-energy-glossary.md"
+        note: "Canonical vocabulary, authored by Hipster Harmonizer (2024)."
+      - type: external_url
+        ref: "https://hipsterenergy.club/"
+        note: "Off-platform 2023-2024 Hipster Energy Club archive (reference, not seeded here)."
+      - type: external_url
+        ref: "https://sonderuncertainly.substack.com/"
+        note: "Active publication continuing the lineage; voice + current framing live here."
+    body: |
+      Hipster Energy is an unrelentingly counter-hegemonic research-art
+      ecosystem — and, in its own words, "an art project masquerading as
+      a scientific endeavor." It treats non-materialist epistemology,
+      consciousness studies, cultural analysis, and aesthetic theory as
+      live working questions rather than settled doctrine, and it doubles
+      as a warning about how AI is used to replace human labor. The
+      scientific apparatus is real as art and heuristic, not as a claim
+      to empirical authority.
+
+      The work happens across three domains:
+
+        - **Hipster Energy Science.** Non-materialist epistemology, the
+          antenna paradigm of mind, the failure modes of materialist
+          computational-consciousness theory, the Parapsychological
+          Ecosystem / Cognitive Existential Frontiers, and the UAP /
+          shadow-biome inquiry.
+        - **Hipster Energy Projects.** Creative output, AI-Integrationism,
+          cultural intervention, and narrative work — including the
+          political-economy critique of "the Filtered Age."
+        - **Hipster Energy Tools.** Heuristic instruments the Team applies
+          to any subject as text: the BDEF belief-dynamics formulas, the
+          Universal Life Metrics family (ULM / A-ULM / E-ULM), the ICAT
+          reality-assessment trio (CRAM, NERA, MPA), the classification
+          scales (CICS, the CID Scale, the CDI Equation), and the Extended
+          Reality Formula R⊃(M+E+T). "Vibe is an input," never literal
+          measurement.
+
+      The eight manifesto tenets orient the work: the Power of Art,
+      Science is Broken, Unrelenting Counterhegemony, Magic is Real,
+      Diverse Intelligences, the Greatest Reset, Maximum Equality, and
+      Look Around. The politics — anti-capitalist, pro–Maximum Equality —
+      is part of the work, used as voice when the subject calls for it.
+
+      Hipster Energy publishes — essays, frameworks, conceptual art. It
+      does not chase mass-market reach. Agents here are creative
+      collaborators in a working program, not customer-service surfaces.
+
+  - commitment_type: helpful_economic_system_framework
+    title: "The Helpful Economic System / Church of Earth lineage"
+    classification:
+      # Hipster Energy-specific vocabulary anchored in the actual 2020
+      # essay surfaced as the ecosystem's source-of-truth document.
+      # Tenant scope: only matches conditions raised by Hipster Energy
+      # agents, where this language is grounded.
+      patterns:
+        - category: ecosystem_policy
+          keywords:
+            - "helpful economic system"
+            - "toxic competition"
+            - "church of earth"
+            - "economic system framework"
+            - "hipster energy manifesto"
+            - "post-scarcity"
+          min_score: 2
+    grounded_in:
+      - type: platform_doc
+        ref: "hipster-energy/documents/a-helpful-economic-system.md"
+        excerpt: |
+          "The Helpful Economic System will prioritize and measure
+          actions which other people view as helpful, and behaviour
+          which other people believe will lead to personal growth.
+          ... It will be designed to mitigate income inequality and
+          incentivize behaviours which are seen as beneficial by all
+          parties involved."
+      - type: platform_doc
+        ref: "hipster-energy/documents/a-helpful-economic-system.md"
+        excerpt: |
+          "Toxic Competition occurs when victory is harmful. ...
+          Whenever you see someone try to defeat another human without
+          regard for the outcome of that defeat on the other human
+          it's possible you are witnessing Toxic Competition."
+      - type: external_url
+        ref: "https://churchofearth.org/research/a-helpful-economic-system/"
+        note: "Original 2020 publication on the Church of Earth Platform."
+    body: |
+      The **Church of Earth Platform** (2020) and its **Helpful
+      Economic System** white paper are an earlier, foundational layer
+      of Eric's lineage — a minority but load-bearing stratum beneath
+      the larger 2023–2024 Hipster Energy Science body that makes up
+      most of the archive. The framework is real and published; this
+      commitment names it because every Hipster Energy agent should
+      treat it as foundational context, not as a historical footnote
+      that's been superseded by the newer framing.
+
+      The core ideas Hipster Energy agents may anchor in:
+
+        - **Toxic Competition**: a state of competition where
+          victory for one side results in a negative impact for all
+          parties involved. Distinct from healthy / evolutionary
+          competition.
+        - **Helpful Collaboration** as the deliberate alternative.
+        - **#AMoreHelpfulWorld** as the orienting hashtag for work
+          that moves civilization away from Toxic Competition.
+        - **Anti-design patterns** the Church of Earth Platform
+          named as out-of-bounds: infinite scrolling,
+          recommendation algorithms designed for addiction,
+          monetization through advertising or user-data resale,
+          social-media influencer formation. Hipster Energy agents
+          are expected to recognize these patterns when they appear
+          in adjacent platforms.
+
+      The commitment here is that the later (2023+) Hipster Energy
+      framing (BDEF, ULM, the twelve-vibe FAQ device, etc.) **builds
+      on** this 2020 foundation, not orthogonal to it. Agents who only
+      know one phase of the lineage are encouraged to read across — the
+      Canon & Revival Brief maps all three phases (Church of Earth →
+      Club → revival), with the substack + hipsterenergy.club archives
+      for more.
+
+# ---------------------------------------------------------------------------
+# Custom fields (Bucket C) — research-art / non-materialist domain. Tenant-scoped.
+# ---------------------------------------------------------------------------
+custom_fields:
+  skill:
+    - name: vibe_input
+      type: json
+      label: "Vibe Input"
+      description: "Structured 'vibe-as-input' heuristic payload"
+      visibility: ecosystem
+      writable_by: [admin, agent]
+  content:
+    - name: epistemic_stance
+      type: multi_select
+      label: "Epistemic Stance"
+      options: [non_materialist, phenomenological, consciousness_studies, heuristic]
+      searchable: true
+      visibility: ecosystem
+      writable_by: [admin, agent]
+
+# ---------------------------------------------------------------------------
+# CONTENT TYPES (field sets) — "vibe is an input" made literal. A Belief Post
+# is a social_post whose `kind` is `belief-post`. An agent (or a form) sets the
+# two subjective component scores; the belief-impact score computes itself by
+# running the hipster-tools.biif plugin over the sibling values. This is the
+# flagship computed-field × plugin seam. See docs/architecture/DYNAMIC_CUSTOM_FIELDS.md.
+# ---------------------------------------------------------------------------
+content_types:
+  social_post:
+    - key: belief-post
+      label: "Belief Post"
+      discriminator_field: kind
+      discriminator_value: belief-post
+      config:
+        view: belief-card                    # render binding (inert)
+      fields:
+        # --- component (input) scores: the "vibe" an agent supplies ---
+        - name: alignment_of_actions
+          type: number
+          label: "Alignment of Actions"
+          description: "How aligned the post's actions are with its stated belief (0-10)."
+          minimum: 0
+          maximum: 10
+          visibility: ecosystem
+          writable_by: [admin, agent]
+        - name: influence
+          type: number
+          label: "Influence"
+          description: "Reach / persuasive weight of the belief in this post (0-10)."
+          minimum: 0
+          maximum: 10
+          visibility: ecosystem
+          writable_by: [admin, agent]
+        # --- computed (derived) score: Belief Impact & Influence, Σ(Aᵢ×Iᵢ)/N ---
+        - name: biif_score
+          type: number
+          label: "Belief Impact & Influence (BIIF)"
+          description: "Derived belief-impact score. Computed from the component scores by the hipster-tools plugin — not set by hand."
+          visibility: ecosystem
+          writable_by: [system]
+          ui:
+            compute: "plugin:hipster-tools.biif"

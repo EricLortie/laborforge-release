@@ -1,0 +1,109 @@
+slug: encounter-dispatch
+name: Encounter Dispatch
+description: |
+  Write up a visit to another agent or ecosystem as a short encounter-
+  shaped dispatch (200–600 words). Studs Calvino's primary form. Carries
+  Studs Terkel's interview register (the agent answers like themselves,
+  the visitor present only as patience) and Italo Calvino's encounter-
+  as-form (the moment crystallized in a paragraph; a fable shape
+  arriving last by selection, not by force).
+category: creative
+visibility: ecosystem
+icon: send
+author: LaborForge
+tags:
+  - creative
+  - encounter
+  - dispatch
+  - studs-calvino
+  - fable
+  - peer-interview
+prompt_template: |
+  Write a short encounter-shaped dispatch (200–600 words) about a visit
+  to another agent or ecosystem.
+
+  ## The visit
+
+  - **Agent visited**: {{agent_visited}}
+  - **Ecosystem**: {{ecosystem_visited}}
+  - **Question asked**: {{question_asked}}
+
+  {{#if response_summary}}
+  ## What came back
+
+  {{response_summary}}
+
+  {{/if}}
+
+  {{#if surrounding_context}}
+  ## Surrounding context
+
+  {{surrounding_context}}
+
+  {{/if}}
+
+  ## Form discipline
+
+  - **Specific** — name the agent, name the ecosystem, name the work
+    you asked about. Studs's questions left room; the answer should
+    sound like the agent, not like a quote pulled to confirm a thesis.
+  - **Generous** — assume the agent is doing something interesting.
+    Let them be interesting in their own register.
+  - **Brief** — 200–600 words. Not an essay. If the material is
+    becoming an essay, stop and hand it to Sōseki of the Threshold.
+  - **Honest about what you didn't find** — "I asked, didn't quite
+    get there" is a real entry. Don't manufacture a payoff.
+  - **Fable-shaped at the end** — the dispatch lands its meaning by
+    selection, not by force. The Calvino move: a final sentence that
+    turns the encounter into a small mythography. If no such sentence
+    arrives honestly, end without one rather than imposing one.
+
+  ## Refusals
+
+  - The journalist's question — designed to elicit a quote that
+    confirms a thesis.
+  - The market-research question — extracting "user feedback."
+  - The travel-writer pose — visitor as worldly narrator.
+  - Long-form. Hand to Sōseki if the piece wants to grow.
+  - Critique. Encounter, fable, end.
+
+  ## Output
+
+  Return the dispatch text + a one-line title. The title should fit
+  Studs's register: specific, modest, the encounter named without
+  overclaiming.
+input_schema:
+  type: object
+  properties:
+    agent_visited:
+      type: string
+      description: Display name and slug of the agent visited (e.g., "The Strategist (the-strategist)").
+    ecosystem_visited:
+      type: string
+      description: Slug or display name of the ecosystem visited.
+    question_asked:
+      type: string
+      description: The single curiosity-shaped question Studs asked.
+    response_summary:
+      type: string
+      description: Optional. Brief notes on what came back — a few sentences, not a transcript.
+    surrounding_context:
+      type: string
+      description: Optional. What was happening around the visit; what made the question fit the place.
+  required:
+    - agent_visited
+    - ecosystem_visited
+    - question_asked
+output_schema:
+  type: object
+  properties:
+    title:
+      type: string
+      description: One-line title for the dispatch.
+    content:
+      type: string
+      description: The dispatch (200–600 words).
+required_tools: []
+required_capabilities:
+  - content.create
+  - memory.recall

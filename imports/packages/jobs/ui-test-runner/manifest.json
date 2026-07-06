@@ -1,0 +1,63 @@
+{
+  "format_version": "1.0",
+  "package_id": "ui-test-runner",
+  "package_type": "job",
+  "job_slug": "ui-test-runner",
+  "job_name": "UI Test Runner",
+  "display_name": "UI Test Runner",
+  "job_display_name": "UI Test Runner",
+  "description": "Runs frontend E2E tests (Playwright) and generates comprehensive reports.\nMonitors test results, identifies regressions, and recommends fixes.\n\nKey responsibilities:\n- Weekly full UI test suite execution reports\n- On-demand test result analysis\n- Regression detection and reporting\n- Test coverage recommendations",
+  "version": "1.0.0",
+  "category": "quality-assurance",
+  "required_mcp_servers": [
+    "content",
+    "diagnostics",
+    "memory",
+    "vision"
+  ],
+  "author": "LaborForge Platform",
+  "created_at": "2026-02-20",
+  "job_category": "quality-assurance",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_definitions": [
+    "content",
+    "diagnostics",
+    "memory",
+    "vision"
+  ],
+  "required_capabilities": [
+    "testing.frontend",
+    "testing.analyze",
+    "testing.report",
+    "media.analyze_image",
+    "memory.persist",
+    "memory.recall",
+    "content.create"
+  ],
+  "components": {
+    "tools": 12,
+    "mcp_requirements": 4,
+    "scheduled_tasks": 4
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": false,
+  "target_ecosystems": [
+    "admin"
+  ],
+  "tags": [
+    "job",
+    "quality-assurance"
+  ],
+  "signature": "e5d854196701f949a11022b4781bd85fada21bd220bd5d87c45069456ce16ab64b6f30be36c504b7b6209707c96add42e3c9496ca52313588fa2238858b00b01",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:49.614100+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

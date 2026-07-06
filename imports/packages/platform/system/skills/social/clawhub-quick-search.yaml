@@ -1,0 +1,135 @@
+slug: clawhub-quick-search
+name: ClawHub Quick Search
+description: 'Quickly search ClawHub for skills matching a query. Use semantic, action-oriented
+
+  search terms rather than exact tool names. ClawHub skills are community-contributed
+
+  prompt templates optimized for the OpenClaw/LaborForge agent ecosystem.
+
+  '
+category: social
+visibility: system
+icon: search
+author: LaborForge
+tags:
+- clawhub
+- search
+- skills
+prompt_template: 'Search ClawHub for skills matching: "{{query}}"
+
+
+  Use `search_external_skills(registry="clawhub", query="{{query}}", limit={{limit}})`
+
+
+  ## Interpreting Results
+
+
+  For each skill found, note:
+
+  - **Name/Description**: What it does
+
+  - **Category**: Type of skill (automation, coding, research, etc.)
+
+  - **Author**: Who created it
+
+  - **Verified**: Whether it passed ClawHub''s security scan
+
+
+  ## ClawHub Skill Format
+
+
+  ClawHub skills use SKILL.md format:
+
+  - YAML frontmatter with metadata
+
+  - Markdown body with prompt template
+
+  - `{{variables}}` for parameterization
+
+  - `openclaw.requires.bins` for binary dependencies
+
+  - `openclaw.requires.env` for environment variables
+
+
+  To see full details: `preview_external_skill(registry="clawhub", skill_slug="<slug>")`
+
+  '
+input_schema:
+  type: object
+  properties:
+    query:
+      type: string
+      description: Search query (use natural language, not tool names)
+    limit:
+      type: integer
+      minimum: 1
+      maximum: 50
+      default: 10
+      description: Maximum results to return
+    category:
+      type: string
+      description: Optional category filter
+  required:
+  - query
+output_schema:
+  type: object
+  properties:
+    search_results:
+      type: array
+      items:
+        type: object
+        properties:
+          slug:
+            type: string
+          name:
+            type: string
+          description:
+            type: string
+          category:
+            type: string
+          author:
+            type: string
+          verified:
+            type: boolean
+          downloads:
+            type: integer
+          rating:
+            type: number
+    search_metadata:
+      type: object
+      properties:
+        query:
+          type: string
+        total_results:
+          type: integer
+        returned_count:
+          type: integer
+        search_time_ms:
+          type: integer
+    recommendations:
+      type: array
+      items:
+        type: object
+        properties:
+          skill_slug:
+            type: string
+          reason:
+            type: string
+          compatibility:
+            type: string
+      description: Top recommended skills based on query
+    categories_found:
+      type: array
+      items:
+        type: object
+        properties:
+          category:
+            type: string
+          count:
+            type: integer
+required_tools:
+- search_external_skills
+- preview_external_skill
+required_capabilities:
+- mcp.discover
+- content.search

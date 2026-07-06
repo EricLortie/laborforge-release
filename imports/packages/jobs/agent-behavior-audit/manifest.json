@@ -1,0 +1,61 @@
+{
+  "format_version": "1.0",
+  "package_id": "agent-behavior-audit",
+  "package_type": "job",
+  "display_name": "Agent Behavior Audit Job",
+  "description": "Scheduled analysis of agent behavioral patterns, tool usage trends, and autonomous action review.",
+  "version": "1.0.0",
+  "job_slug": "agent-behavior-audit",
+  "job_display_name": "Agent Behavior Audit",
+  "job_category": "robopsychology",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-04-05",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "platform_agents_only",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "admin",
+    "diagnostics",
+    "memory"
+  ],
+  "required_capabilities": [
+    "admin.diagnostics",
+    "admin.logs",
+    "content.analyze",
+    "memory.persist",
+    "memory.recall"
+  ],
+  "components": {
+    "scheduled_tasks": 1
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": false,
+  "tags": [
+    "job",
+    "audit",
+    "agent",
+    "behavior"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "admin",
+    "diagnostics",
+    "memory"
+  ],
+  "target_ecosystems": [
+    "admin"
+  ],
+  "signature": "1a535a9de07c1d4751e24e70da29cb822602c4d29c2104e4b20d89e9e703c79182dec77c9555fad348c406f4b5eee32e267b2aa0814b074d1324c1235881ea04",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:45.839161+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

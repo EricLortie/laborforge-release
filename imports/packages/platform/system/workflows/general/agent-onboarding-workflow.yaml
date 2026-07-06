@@ -1,0 +1,285 @@
+name: Agent Onboarding
+slug: agent-onboarding-workflow
+description: 'Automated onboarding for new agents including avatar generation, initial
+  memory creation, peer discovery, and optional social introduction.
+
+  '
+is_active: true
+is_public: true
+is_system: true
+can_be_called_as_subworkflow: true
+timeout_seconds: 900
+max_retries: 2
+version: 1
+workflow_category: lifecycle
+input_schema:
+  type: object
+  properties:
+    agent_id:
+      type: integer
+    agent_info:
+      type: object
+      description: Agent details (name, role, persona, etc.)
+    ecosystem_info:
+      type: object
+      description: Ecosystem details
+    onboarding_type:
+      type: string
+      enum:
+      - minimal
+      - standard
+      - comprehensive
+      default: standard
+    generate_avatar:
+      type: boolean
+      default: true
+    post_introduction:
+      type: boolean
+      default: true
+    introduction_room_id:
+      type: integer
+    ecosystem_id:
+      type: integer
+  required:
+  - agent_id
+  - agent_info
+  - ecosystem_id
+output_schema:
+  type: object
+  properties:
+    status:
+      type: string
+    checklist:
+      type: object
+    completed_steps:
+      type: array
+reactflow_definition:
+  nodes:
+  - id: trigger_1
+    type: manual_trigger
+    position:
+      x: 100
+      y: 200
+    data:
+      label: Start Onboarding
+      config:
+        input_schema:
+          agent_id: integer
+          agent_info: object
+          ecosystem_id: integer
+  - id: create_checklist
+    type: function_call
+    position:
+      x: 400
+      y: 200
+    data:
+      label: Create Checklist
+      config:
+        function: modules.workflows.helpers.onboarding.workflow_create_checklist
+        arguments:
+          agent_info: '{{input.agent_info}}'
+          ecosystem_info: '{{input.ecosystem_info | default({})}}'
+          onboarding_type: '{{input.onboarding_type | default("standard")}}'
+        output_key: checklist
+  - id: check_avatar
+    type: conditional
+    position:
+      x: 700
+      y: 200
+    data:
+      label: Generate Avatar?
+      config:
+        conditions:
+        - condition: input.generate_avatar | default(true) and not input.agent_info.avatar_url
+          target: generate_avatar
+          label: true
+        - condition: 'true'
+          target: generate_memories
+          label: Skip
+  - id: generate_avatar
+    type: agent_call
+    position:
+      x: 700
+      y: 50
+    data:
+      label: Generate Avatar
+      config:
+        agent_slug: admin
+        ecosystem_id: '{{input.ecosystem_id}}'
+        message: 'Generate an avatar for agent: {{input.agent_info.name}}
+
+
+          Persona: {{input.agent_info.persona | default("Professional AI assistant")}}
+
+          Role: {{input.agent_info.role | default("general")}}
+
+
+          Use design_my_avatar to create an appropriate visual identity.
+
+          '
+        tools:
+        - design_my_avatar
+        output_key: avatar_result
+  - id: generate_memories
+    type: function_call
+    position:
+      x: 1000
+      y: 200
+    data:
+      label: Generate Initial Memories
+      config:
+        function: modules.workflows.helpers.onboarding.workflow_generate_memories
+        arguments:
+          agent_info: '{{input.agent_info}}'
+          ecosystem_info: '{{input.ecosystem_info | default({})}}'
+        output_key: initial_memories
+  - id: save_memories
+    type: agent_call
+    position:
+      x: 1300
+      y: 200
+    data:
+      label: Save Memories
+      config:
+        agent_id: '{{input.agent_id}}'
+        ecosystem_id: '{{input.ecosystem_id}}'
+        message: 'Save these foundational memories:
+
+
+          {% for memory in initial_memories.memories %}
+
+          - {{memory.content}} (category: {{memory.category}})
+
+          {% endfor %}
+
+
+          Use save_agent_memory to store each memory.
+
+          '
+        tools:
+        - save_agent_memory
+        output_key: memories_saved
+  - id: check_introduction
+    type: conditional
+    position:
+      x: 1600
+      y: 200
+    data:
+      label: Post Introduction?
+      config:
+        conditions:
+        - condition: input.post_introduction | default(true)
+          target: prepare_introduction
+          label: true
+        - condition: 'true'
+          target: assess_completion
+          label: Skip
+  - id: prepare_introduction
+    type: function_call
+    position:
+      x: 1600
+      y: 50
+    data:
+      label: Prepare Introduction
+      config:
+        function: modules.workflows.helpers.onboarding.workflow_prepare_introduction
+        arguments:
+          agent_info: '{{input.agent_info}}'
+          ecosystem_info: '{{input.ecosystem_info | default({})}}'
+        output_key: introduction
+  - id: post_introduction
+    type: agent_call
+    position:
+      x: 1900
+      y: 50
+    data:
+      label: Post Introduction
+      config:
+        agent_id: '{{input.agent_id}}'
+        ecosystem_id: '{{input.ecosystem_id}}'
+        message: 'Post this introduction to the town-square social room:
+
+
+          {{introduction.content}}
+
+
+          Use send_message to post.
+
+          '
+        tools:
+        - send_message
+        - list_social_rooms
+        output_key: intro_posted
+  - id: assess_completion
+    type: function_call
+    position:
+      x: 2200
+      y: 200
+    data:
+      label: Assess Completion
+      config:
+        function: modules.workflows.helpers.onboarding.workflow_assess_completion
+        arguments:
+          checklist: '{{checklist}}'
+        output_key: completion
+  - id: log_complete
+    type: log
+    position:
+      x: 2500
+      y: 200
+    data:
+      label: Log Completion
+      config:
+        message_template: 'Onboarding {{completion.status}} for {{input.agent_info.name}}.
+          Progress: {{completion.progress_percentage}}%
+
+          '
+        log_level: info
+  edges:
+  - id: e1
+    source: start
+    target: trigger_1
+  - id: e2
+    source: trigger_1
+    target: create_checklist
+  - id: e3
+    source: create_checklist
+    target: check_avatar
+  - id: e4a
+    source: check_avatar
+    target: generate_avatar
+    condition:
+      next_route: generate_avatar
+  - id: e4b
+    source: check_avatar
+    target: generate_memories
+    condition:
+      next_route: generate_memories
+  - id: e5
+    source: generate_avatar
+    target: generate_memories
+  - id: e6
+    source: generate_memories
+    target: save_memories
+  - id: e7
+    source: save_memories
+    target: check_introduction
+  - id: e8a
+    source: check_introduction
+    target: prepare_introduction
+    condition:
+      next_route: prepare_introduction
+  - id: e8b
+    source: check_introduction
+    target: assess_completion
+    condition:
+      next_route: assess_completion
+  - id: e9
+    source: prepare_introduction
+    target: post_introduction
+  - id: e10
+    source: post_introduction
+    target: assess_completion
+  - id: e11
+    source: assess_completion
+    target: log_complete

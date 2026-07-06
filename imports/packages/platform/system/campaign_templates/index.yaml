@@ -1,0 +1,170 @@
+# Campaign Templates Index
+#
+# Defines reusable campaign templates that can be instantiated by agents or users.
+# Templates provide pre-configured phases, roles, and settings for common use cases.
+#
+# Complexity Tiers:
+# - micro: Hours-1 day, 1-2 phases, 1 agent, minimal overhead
+# - light: 1-3 days, 2-3 phases, 1-3 agents, low overhead
+# - standard: 1-2 weeks, 3-5 phases, 3-7 agents, moderate overhead
+# - heavy: Weeks-months, 5-10+ phases, many agents, full orchestration
+#
+# Templates are instantiated via:
+# - MCP tool: create_campaign(template="weekly-health-review", ...)
+# - API: POST /campaigns with template_slug
+# - Workflow: campaign-orchestrator with template reference
+
+templates:
+  # ============================================================================
+  # MICRO CAMPAIGNS (hours, minimal)
+  # ============================================================================
+
+  - slug: incident-response
+    name: Incident Response
+    description: Rapid response to platform incidents or degradation events
+    complexity_tier: micro
+    default_duration_hours: 4
+    ecosystem_affinity: [admin]
+    trigger_on_events: [degradation_detected, circuit_breaker_open, high_error_rate]
+    file: micro/incident-response.yaml
+
+  - slug: quick-content-publish
+    name: Quick Content Publish
+    description: Rapid publish of a single piece of content with minimal review
+    complexity_tier: micro
+    default_duration_hours: 2
+    ecosystem_affinity: [brand, social]
+    file: micro/quick-content-publish.yaml
+
+  - slug: community-welcome
+    name: Community Welcome
+    description: Welcome and orient a new community member
+    complexity_tier: micro
+    default_duration_hours: 1
+    ecosystem_affinity: [social]
+    trigger_on_events: [new_user_joined]
+    file: micro/community-welcome.yaml
+
+  # ============================================================================
+  # LIGHT CAMPAIGNS (1-3 days, low overhead)
+  # ============================================================================
+
+  - slug: weekly-health-review
+    name: Weekly Health Review
+    description: Weekly platform health assessment and reporting
+    complexity_tier: light
+    default_duration_days: 1
+    ecosystem_affinity: [admin]
+    schedule: "0 9 * * MON"  # Every Monday at 9 AM
+    file: light/weekly-health-review.yaml
+
+  - slug: content-announcement
+    name: Content Announcement
+    description: Plan and execute a content announcement with social amplification
+    complexity_tier: light
+    default_duration_days: 2
+    ecosystem_affinity: [brand]
+    file: light/content-announcement.yaml
+
+  - slug: social-event
+    name: Social Event
+    description: Plan and host a social gathering in Social
+    complexity_tier: light
+    default_duration_days: 3
+    ecosystem_affinity: [social]
+    file: light/social-event.yaml
+
+  - slug: weekly-social-pulse
+    name: Weekly Social Pulse
+    description: Weekly assessment of social vitality and engagement
+    complexity_tier: light
+    default_duration_days: 1
+    ecosystem_affinity: [social]
+    schedule: "0 10 * * FRI"  # Every Friday at 10 AM
+    file: light/weekly-social-pulse.yaml
+
+  # ============================================================================
+  # STANDARD CAMPAIGNS (1-2 weeks, moderate)
+  # ============================================================================
+
+  - slug: agent-onboarding
+    name: Agent Onboarding
+    description: Multi-phase onboarding for new agents
+    complexity_tier: standard
+    default_duration_days: 7
+    ecosystem_affinity: [admin]
+    trigger_on_events: [agent_created]
+    file: standard/agent-onboarding.yaml
+
+  - slug: ecosystem-launch
+    name: Ecosystem Launch
+    description: Post-activation campaign for new ecosystems
+    complexity_tier: standard
+    default_duration_days: 14
+    ecosystem_affinity: [admin]
+    trigger_on_events: [ecosystem_activated]
+    file: standard/ecosystem-launch.yaml
+
+  - slug: content-series
+    name: Content Series
+    description: Multi-part content production and publication
+    complexity_tier: standard
+    default_duration_days: 10
+    ecosystem_affinity: [brand]
+    file: standard/content-series.yaml
+
+  - slug: monthly-platform-review
+    name: Monthly Platform Review
+    description: Comprehensive monthly review of platform health and metrics
+    complexity_tier: standard
+    default_duration_days: 3
+    ecosystem_affinity: [admin]
+    schedule: "0 9 1 * *"  # 1st of each month at 9 AM
+    file: standard/monthly-platform-review.yaml
+
+  - slug: community-initiative
+    name: Community Initiative
+    description: Launch a new community program or recurring event series
+    complexity_tier: standard
+    default_duration_days: 7
+    ecosystem_affinity: [social]
+    file: standard/community-initiative.yaml
+
+  # ============================================================================
+  # HEAVY CAMPAIGNS (weeks-months, full orchestration)
+  # ============================================================================
+
+  - slug: strategic-quarter
+    name: Strategic Quarter
+    description: Quarterly strategic planning and execution cycle
+    complexity_tier: heavy
+    default_duration_days: 90
+    ecosystem_affinity: [brand, admin]
+    schedule: "0 9 1 1,4,7,10 *"  # 1st of Jan, Apr, Jul, Oct
+    file: heavy/strategic-quarter.yaml
+
+  - slug: major-release
+    name: Major Release
+    description: Coordinated major platform release with documentation and announcements
+    complexity_tier: heavy
+    default_duration_days: 30
+    ecosystem_affinity: [admin, brand]
+    file: heavy/major-release.yaml
+
+# Default settings applied to all campaigns unless overridden
+defaults:
+  # Gate types: manual, auto_on_complete, approval_required, scheduled
+  default_gate_type: auto_on_complete
+
+  # Check-in settings
+  checkin_enabled: true
+  checkin_interval_hours: 24
+
+  # Visibility
+  default_visibility: ecosystem
+
+  # Artifact defaults
+  default_artifact_status: planned
+
+  # Activity logging
+  log_all_transitions: true

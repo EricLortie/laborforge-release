@@ -1,0 +1,100 @@
+# Resource Reference Standardization - Quick Reference
+
+**Purpose**: Quick reference for AI agents working on resource linking in LaborForge.
+
+## Core Principle
+
+**ALL resource linking must use the standardized resource reference system.**
+
+## Quick Examples
+
+### Backend (Python)
+
+```python
+from modules.utils.resource_reference import (
+    create_resource_reference,
+    enrich_event_with_resource_refs
+)
+
+# Create resource reference
+agent_ref = create_resource_reference(
+    "agent",
+    agent_id,
+    db,
+    ecosystem_slug=ecosystem_slug
+)
+
+# Enrich event
+resource_refs = enrich_event_with_resource_refs(event, db, ecosystem_slug)
+```
+
+### Frontend (TypeScript)
+
+```typescript
+import { buildResourceUrl, getResourceDisplayName } from '../utils/resourceUrls';
+
+// Build URL
+const url = buildResourceUrl('agent', agentSlug, ecosystemSlug, { useSlug: true });
+
+// Get display name
+const name = getResourceDisplayName('conversation', { title: conv.title, id: conv.id });
+```
+
+## File Locations
+
+- **Backend**: `modules/utils/resource_reference.py`
+- **Frontend**: `frontend/src/utils/resourceUrls.ts`
+- **Types**: `frontend/src/types/timeline.ts`, `frontend/src/types/resourceReferences.ts`
+- **Documentation**: `docs/architecture/RESOURCE_REFERENCE_SYSTEM.md`
+
+## Common Patterns
+
+### Timeline Events
+
+```typescript
+import { transformToStandardizedEvent } from '../types/timeline';
+
+const event = transformToStandardizedEvent(apiEvent, ecosystemSlug);
+// event.displayName - always present
+// event.resourceRefs - standardized references
+// event.urls - direct URLs
+```
+
+### API Responses
+
+Always include `resource_refs` field:
+
+```python
+response.resource_refs = enrich_event_with_resource_refs(event, db, ecosystem_slug)
+response.display_name = get_event_display_name(event)
+```
+
+## When to Use
+
+- ✅ Building URLs to resources
+- ✅ Displaying resource names
+- ✅ Linking between related resources
+- ✅ Enriching API responses
+- ✅ Timeline event display
+
+## When NOT to Use
+
+- ❌ Internal database queries (use models directly)
+- ❌ Direct database operations
+- ❌ Non-user-facing operations
+
+## Resource Types
+
+- `agent` - Uses slug
+- `conversation` - Uses ID
+- `task` - Uses numeric ID
+- `memory` - Uses UUID
+- `content` - Uses ID
+- `ecosystem` - Uses slug
+- `user` - Uses ID
+- `workflow` - Uses ID
+
+## See Also
+
+- Full documentation: `docs/architecture/RESOURCE_REFERENCE_SYSTEM.md`
+- `.cursorrules` - Core development rules

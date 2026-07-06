@@ -1,0 +1,54 @@
+{
+  "format_version": "1.0",
+  "package_id": "agent-control",
+  "package_type": "mcp_server",
+  "display_name": "Agent Control Server",
+  "description": "Agent orchestration tools for sub-agent spawning and task delegation. Enables agents to spawn specialized sub-agents (like Bot) to execute tasks in isolated contexts with tool restrictions.",
+  "version": "1.0.0",
+  "server_name": "agent_control",
+  "server_display_name": "Agent Control Server",
+  "transport_type": "sse",
+  "scope": "platform",
+  "is_internal": true,
+  "is_official": false,
+  "provides_capabilities": [
+    "agent.orchestration",
+    "context-isolation",
+    "agent.delegation",
+    "sub-agent-spawning",
+    "agent.sub_agent",
+    "tool-restrictions",
+    "execution-resumption",
+    "spawn-depth-tracking",
+    "multi-tenant"
+  ],
+  "required_secrets": [],
+  "action_cost": 5,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "repository": "https://github.com/laborforge/laborforge",
+  "tags": [
+    "mcp-server",
+    "platform"
+  ],
+  "components": {
+    "tools": 6
+  },
+  "runtime": {
+    "compose_service_name": "mcp-agent-control",
+    "port": 17113,
+    "category": "core",
+    "env_profiles": [
+      "core"
+    ]
+  },
+  "signature": "5a0e2acaa246bfc509e536dc102abfefdfb944e6ba08a3d10b59e0c38fc1e471f9d6d4c335f5c6f9dc604c8b7ab4d4e51dae181cd6df09d1be36136745885a04",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:49.804514+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

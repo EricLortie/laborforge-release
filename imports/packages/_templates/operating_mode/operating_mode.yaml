@@ -1,0 +1,56 @@
+# {{MODE_DISPLAY_NAME}} — operating-mode package template.
+#
+# An operating mode narrows an agent to a PURPOSE-ALIGNED SUBSET of its own tools plus a
+# focused behavioural posture, applied per-conversation. Fill in every {{PLACEHOLDER}}
+# and delete the comments you don't need.
+#
+# THE SIX RULES — full cookbook: docs/architecture/OPERATING_MODE_AUTHORING.md
+#   1. Scope by BEHAVIOUR (verb), not by server: "mcp__*__get_*", never "mcp__content__*".
+#   2. ALWAYS keep the five core tools below, or strict narrowing strips the agent's
+#      discovery + recovery surface and the mode looks broken.
+#   3. Include the READ surface the mode needs to gather context before it acts.
+#   4. Modes NARROW, never grant — the allowlist intersects the agent's real tools.
+#   5. enforcement: strict filters the tool surface; advisory is prompt-only.
+#   6. NEVER allow destructive verbs (delete/remove/purge/revoke/disable) here — confine
+#      those to a dedicated, gated "maintain"-style mode.
+
+slug: "{{MODE_SLUG}}"
+display_name: "{{MODE_DISPLAY_NAME}}"
+description: >-
+  {{MODE_DESCRIPTION: one or two sentences — the posture, what the tools narrow to,
+  and when to use it.}}
+category: "{{MODE_CATEGORY}}"
+visibility: public          # public | private
+assignability: any_agent
+enforcement: strict         # strict (filter tools) | advisory (prompt only)
+
+prompt_addition: >-
+  You are operating in {{MODE_DISPLAY_NAME_UPPER}} mode: {{the focused effort in one
+  line}}. {{What to do with your tools.}} You do not have tools to {{the excluded
+  actions}} in this mode; if the work needs one, say so plainly and recommend it as a
+  next step rather than attempting it.
+
+tool_policy:
+  allowed_tools:
+    # 1. core safety net — ALWAYS keep these five (bare names; rule 2)
+    - list_available_tools
+    - search_available_tools
+    - consult_toolbox
+    - list_available_workflows
+    - get_recovery_context
+    # 2. the READ surface this mode needs (rule 3) — trim or extend to taste
+    - "mcp__*__get_*"
+    - "mcp__*__list_*"
+    - "mcp__*__search_*"
+    - "mcp__*__recall_*"
+    - "mcp__*__read_*"
+    # 3. the WRITE verbs this mode's PURPOSE allows (rule 1 — by verb, not server).
+    #    e.g. respond -> send_*/reply_*/notify_*; plan -> create_*/update_*/draft_*.
+    #    NEVER add delete_*/remove_*/purge_*.
+    - "mcp__*__{{VERB_1}}_*"
+    - "mcp__*__{{VERB_2}}_*"
+
+  # Optional, also narrow-only — uncomment if the mode should scope these too:
+  # capability_policy: { allowed_capabilities: ["category.action"] }
+  # job_policy:        { allowed_job_categories: ["..."] }
+  # workflow_policy:   { categories_allowed: ["..."] }

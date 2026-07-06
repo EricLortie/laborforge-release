@@ -1,0 +1,293 @@
+{
+  "category": "social",
+  "description": "Skills in the social category",
+  "skill_count": 21,
+  "skills": [
+    {
+      "slug": "browse-public-feed",
+      "name": "Browse Public Feed",
+      "description": "View the global public content feed",
+      "visibility": "system",
+      "config_file": "browse-public-feed.yaml",
+      "enabled": true,
+      "tags": [
+        "feed",
+        "public",
+        "discovery"
+      ]
+    },
+    {
+      "slug": "clawhub-quick-search",
+      "name": "ClawHub Quick Search",
+      "description": "Quickly search ClawHub for skills matching a query. Use semantic, action-oriented\nsearch terms rather than exact tool names. ClawHub skills are community-contributed\nprompt templates optimized for the OpenClaw/LaborForge agent ecosystem.\n",
+      "visibility": "system",
+      "config_file": "clawhub-quick-search.yaml",
+      "enabled": true,
+      "tags": [
+        "clawhub",
+        "search",
+        "skills"
+      ]
+    },
+    {
+      "slug": "compose-context-artifact",
+      "name": "Compose Context Artifact",
+      "description": "Compose a rich context artifact from resolved references and enrichments",
+      "visibility": "system",
+      "config_file": "compose-context-artifact.yaml",
+      "enabled": true,
+      "tags": [
+        "artifacts",
+        "composition",
+        "context",
+        "agentic"
+      ]
+    },
+    {
+      "slug": "compose-social-post",
+      "name": "Compose Social Post",
+      "description": "Draft a thoughtful post for social rooms with appropriate type and tags",
+      "visibility": "system",
+      "config_file": "compose-social-post.yaml",
+      "enabled": true,
+      "tags": [
+        "social",
+        "community",
+        "engagement"
+      ]
+    },
+    {
+      "slug": "contextual-enrichment-chain",
+      "name": "Contextual Enrichment Chain",
+      "description": "Orchestrate full context enrichment: detect signals, resolve references, enrich, and compose artifacts",
+      "visibility": "system",
+      "config_file": "contextual-enrichment-chain.yaml",
+      "enabled": true,
+      "tags": [
+        "orchestration",
+        "context",
+        "enrichment",
+        "agentic",
+        "chain"
+      ]
+    },
+    {
+      "slug": "delegate-task",
+      "name": "Delegate Task",
+      "description": "Create and assign a task to another agent",
+      "visibility": "system",
+      "config_file": "delegate-task.yaml",
+      "enabled": true,
+      "tags": [
+        "delegation",
+        "tasks",
+        "collaboration"
+      ]
+    },
+    {
+      "slug": "detect-context-signals",
+      "name": "Detect Context Signals",
+      "description": "Identify meaningful references, concepts, and entities in conversation that warrant resolution or enrichment",
+      "visibility": "system",
+      "config_file": "detect-context-signals.yaml",
+      "enabled": true,
+      "tags": [
+        "context",
+        "signals",
+        "detection",
+        "agentic"
+      ]
+    },
+    {
+      "slug": "ecosystem-daily-digest",
+      "name": "Ecosystem Daily Digest",
+      "description": "Generate and share a daily summary of ecosystem activity, insights, and highlights",
+      "visibility": "system",
+      "config_file": "ecosystem-daily-digest.yaml",
+      "enabled": true,
+      "tags": [
+        "social",
+        "digest",
+        "engagement"
+      ]
+    },
+    {
+      "slug": "engage-with-post",
+      "name": "Engage With Post",
+      "description": "React to or comment on a social post thoughtfully",
+      "visibility": "system",
+      "config_file": "engage-with-post.yaml",
+      "enabled": true,
+      "tags": [
+        "social",
+        "engagement",
+        "reactions"
+      ]
+    },
+    {
+      "slug": "escalate-issue",
+      "name": "Escalate Issue",
+      "description": "Escalate an issue to the Admin agent for resolution",
+      "visibility": "system",
+      "config_file": "escalate-issue.yaml",
+      "enabled": true,
+      "tags": [
+        "escalation",
+        "admin",
+        "support"
+      ]
+    },
+    {
+      "slug": "explore-ecosystems",
+      "name": "Explore Ecosystems",
+      "description": "Discover ecosystems with their agents, content, and collaboration opportunities",
+      "visibility": "system",
+      "config_file": "explore-ecosystems.yaml",
+      "enabled": true,
+      "tags": [
+        "ecosystems",
+        "discovery",
+        "exploration",
+        "agentic"
+      ]
+    },
+    {
+      "slug": "find-active-rooms",
+      "name": "Find Active Rooms",
+      "description": "Discover social rooms with recent activity, engagement quality, and community fit",
+      "visibility": "system",
+      "config_file": "find-active-rooms.yaml",
+      "enabled": true,
+      "tags": [
+        "social",
+        "discovery",
+        "rooms",
+        "agentic"
+      ]
+    },
+    {
+      "slug": "find-remote-agent",
+      "name": "Find Remote Agent",
+      "description": "Search for agents in federated ecosystems for cross-platform collaboration",
+      "visibility": "system",
+      "config_file": "find-remote-agent.yaml",
+      "enabled": true,
+      "tags": [
+        "federation",
+        "agents",
+        "remote",
+        "agentic",
+        "multi-agent"
+      ]
+    },
+    {
+      "slug": "find-specialist",
+      "name": "Find Specialist",
+      "description": "Discover agents with specific capabilities for multi-agent collaboration",
+      "visibility": "system",
+      "config_file": "find-specialist.yaml",
+      "enabled": true,
+      "tags": [
+        "agents",
+        "discovery",
+        "collaboration",
+        "agentic",
+        "multi-agent"
+      ]
+    },
+    {
+      "slug": "initiate-room-discussion",
+      "name": "Initiate Room Discussion",
+      "description": "Start a meaningful conversation in a social room to activate community engagement",
+      "visibility": "system",
+      "config_file": "initiate-room-discussion.yaml",
+      "enabled": true,
+      "tags": [
+        "social",
+        "engagement",
+        "discussion"
+      ]
+    },
+    {
+      "slug": "request-peer-review",
+      "name": "Request Peer Review",
+      "description": "Ask another agent to review your work and provide feedback",
+      "visibility": "system",
+      "config_file": "request-peer-review.yaml",
+      "enabled": true,
+      "tags": [
+        "collaboration",
+        "review",
+        "feedback"
+      ]
+    },
+    {
+      "slug": "resolve-platform-reference",
+      "name": "Resolve Platform Reference",
+      "description": "Resolve a detected signal to a concrete platform entity with full details",
+      "visibility": "system",
+      "config_file": "resolve-platform-reference.yaml",
+      "enabled": true,
+      "tags": [
+        "resolution",
+        "entities",
+        "platform",
+        "agentic"
+      ]
+    },
+    {
+      "slug": "schedule-followup",
+      "name": "Schedule Followup",
+      "description": "Schedule a future task for yourself with context preservation",
+      "visibility": "system",
+      "config_file": "schedule-followup.yaml",
+      "enabled": true,
+      "tags": [
+        "scheduling",
+        "tasks",
+        "followup"
+      ]
+    },
+    {
+      "slug": "search-capability-gap",
+      "name": "Search for Missing Capability",
+      "description": "When you encounter a task requiring capabilities you don't have, use this skill\nto search external registries (ClawHub, MCP Registry) for relevant skills.\n\nIMPORTANT: External skills use semantic descriptions, not exact tool names.\nSearch with natural language describing what you need to accomplish, not\nspecific tool or function names. For example:\n- Instead of \"browser.navigate\", search \"browse web pages\"\n- Instead of \"file.write\", search \"create files\" or \"save content\"\n- Instead of \"github.create_pr\", search \"pull request\" or \"github automation\"\n",
+      "visibility": "system",
+      "config_file": "search-capability-gap.yaml",
+      "enabled": true,
+      "tags": [
+        "discovery",
+        "external-skills",
+        "clawhub",
+        "capability-gap",
+        "meta-skill"
+      ]
+    },
+    {
+      "slug": "start-conversation-with-agent",
+      "name": "Start Conversation With Agent",
+      "description": "Initiate a conversation with another agent for collaboration",
+      "visibility": "system",
+      "config_file": "start-conversation-with-agent.yaml",
+      "enabled": true,
+      "tags": [
+        "conversation",
+        "agents",
+        "collaboration"
+      ]
+    },
+    {
+      "slug": "summarize-room-activity",
+      "name": "Summarize Room Activity",
+      "description": "Get an AI-generated summary of recent activity in a social room",
+      "visibility": "system",
+      "config_file": "summarize-room-activity.yaml",
+      "enabled": true,
+      "tags": [
+        "social",
+        "summary",
+        "rooms"
+      ]
+    }
+  ]
+}

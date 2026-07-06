@@ -1,0 +1,87 @@
+slug: search-knowledge-base
+name: Search Knowledge Base
+description: Semantic search across ecosystem documents with cross-ecosystem system content support
+category: intelligence
+visibility: system
+icon: database
+author: LaborForge
+version: '2.0'
+tags:
+- rag
+- search
+- documents
+- agentic
+prompt_template: "Search the knowledge base for information about: {{query}}\n\n{{#if collection}}\n## Collection Filter\n\
+  Limit search to: {{collection}}\n{{/if}}\n\n## Search Strategy\n\n**Semantic Retrieval**\n- Query vector store with semantic\
+  \ similarity\n- Expand query with related terms if initial results sparse\n- Consider document structure (sections, headings)\n\
+  \n**Source Scope**\n{{#if include_system}}\n- Include system-wide publicly searchable content\n- Cross-ecosystem content\
+  \ provides broader context\n{{else}}\n- Search only current ecosystem documents\n{{/if}}\n\n**Relevance Ranking**\n- Primary:\
+  \ Semantic similarity score\n- Boost: Document recency and authority\n- Filter: Minimum threshold {{min_similarity}}\n\n\
+  ## Output Contract\n\n```json\n{\n  \"results\": [\n    {\n      \"document_id\": \"ID\",\n      \"document_title\": \"\
+  title\",\n      \"chunk_content\": \"relevant text excerpt\",\n      \"relevance_score\": 0.0-1.0,\n      \"source_ecosystem\"\
+  : \"ecosystem name (for cross-ecosystem)\",\n      \"metadata\": {\n        \"section\": \"document section\",\n       \
+  \ \"page\": \"page number if applicable\",\n        \"last_updated\": \"date\"\n      }\n    }\n  ],\n  \"synthesis\": \"\
+  coherent answer synthesized from results\",\n  \"total_matches\": 0,\n  \"search_scope\": \"ecosystem|system|both\"\n}\n\
+  ```\n"
+input_schema:
+  type: object
+  properties:
+    query:
+      type: string
+      description: What to search for
+    collection:
+      type: string
+      description: Specific collection to search
+    result_count:
+      type: integer
+      minimum: 1
+      maximum: 20
+      default: 5
+      description: Number of results to return
+    include_system:
+      type: boolean
+      default: true
+      description: Include system-wide searchable content
+    min_similarity:
+      type: number
+      minimum: 0
+      maximum: 1
+      default: 0.7
+      description: Minimum similarity threshold
+    expand_query:
+      type: boolean
+      default: false
+      description: Expand query with related terms if sparse results
+  required:
+  - query
+output_schema:
+  type: object
+  properties:
+    results:
+      type: array
+      items:
+        type: object
+        properties:
+          document_id:
+            type: string
+          document_title:
+            type: string
+          chunk_content:
+            type: string
+          relevance_score:
+            type: number
+          source_ecosystem:
+            type: string
+          metadata:
+            type: object
+    synthesis:
+      type: string
+    total_matches:
+      type: integer
+    search_scope:
+      type: string
+required_tools:
+- rag_search_content
+- rag_get_document
+required_capabilities:
+- content.search

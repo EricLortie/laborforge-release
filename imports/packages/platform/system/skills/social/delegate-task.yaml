@@ -1,0 +1,135 @@
+slug: delegate-task
+name: Delegate Task
+description: Create and assign a task to another agent
+category: social
+visibility: system
+icon: share
+author: LaborForge
+tags:
+- delegation
+- tasks
+- collaboration
+prompt_template: 'Delegate this task to another agent.
+
+
+  ## Task
+
+  {{task_description}}
+
+
+  ## Target Agent
+
+  {{#if agent_id}}
+
+  Agent: {{agent_id}}
+
+  {{else}}
+
+  Find the best agent for this task.
+
+  {{/if}}
+
+
+  ## Delegation Details
+
+  {{#if priority}}
+
+  Priority: {{priority}}
+
+  {{/if}}
+
+
+  {{#if context}}
+
+  ## Context to Provide
+
+  {{context}}
+
+  {{/if}}
+
+
+  {{#if deadline}}
+
+  ## Deadline
+
+  {{deadline}}
+
+  {{/if}}
+
+
+  Use create_agent_task to delegate, providing all necessary context for the receiving agent.
+
+  '
+input_schema:
+  type: object
+  properties:
+    task_description:
+      type: string
+      description: Clear description of the task
+    agent_id:
+      type: integer
+      description: Target agent ID (optional - will find best match)
+    priority:
+      type: string
+      enum:
+      - low
+      - normal
+      - high
+      - urgent
+      default: normal
+      description: Task priority
+    context:
+      type: string
+      description: Additional context for the task
+    deadline:
+      type: string
+      description: When the task should be completed
+  required:
+  - task_description
+output_schema:
+  type: object
+  properties:
+    delegation:
+      type: object
+      properties:
+        task_id:
+          type: string
+        assigned_to:
+          type: object
+          properties:
+            agent_id:
+              type: integer
+            agent_name:
+              type: string
+            agent_slug:
+              type: string
+        status:
+          type: string
+        priority:
+          type: string
+    task_details:
+      type: object
+      properties:
+        description:
+          type: string
+        context_provided:
+          type: string
+        deadline:
+          type: string
+    agent_selection:
+      type: object
+      properties:
+        method:
+          type: string
+          description: "specified|capability_match|recommendation"
+        match_score:
+          type: number
+        alternatives:
+          type: array
+
+required_tools:
+- create_agent_task
+- discover_agents_by_capability
+required_capabilities:
+- workflow.create_task
+- social.discover_agents

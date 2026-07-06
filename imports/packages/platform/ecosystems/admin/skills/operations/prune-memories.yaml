@@ -1,0 +1,71 @@
+slug: prune-memories
+name: Prune Memories
+description: Remove old, low-importance, or rarely-accessed memories
+category: operations
+visibility: ecosystem
+icon: scissors
+author: LaborForge
+tags:
+- memory
+- cleanup
+- maintenance
+prompt_template: 'Prune low-value memories.
+
+
+  {{#if ecosystem_id}}
+
+  ## Ecosystem
+
+  {{ecosystem_id}}
+
+  {{/if}}
+
+
+  ## Pruning Criteria
+
+  1. Importance below threshold (default: 0.3)
+
+  2. Age above limit (default: 180 days)
+
+  3. Access count below threshold
+
+  4. Combined decay score
+
+
+  {{#if dry_run}}
+
+  ## Dry Run
+
+  Preview what would be pruned without actually deleting.
+
+  {{/if}}
+
+
+  This operation helps maintain memory store performance.
+
+  '
+input_schema:
+  type: object
+  properties:
+    ecosystem_id:
+      type: integer
+      description: Specific ecosystem (omit for all)
+    importance_threshold:
+      type: number
+      minimum: 0
+      maximum: 1
+      default: 0.3
+      description: Prune memories below this importance
+    age_days:
+      type: integer
+      minimum: 30
+      default: 180
+      description: Prune memories older than this
+    dry_run:
+      type: boolean
+      default: true
+      description: Preview only, don't delete
+  required: []
+required_tools: []
+required_capabilities:
+- admin.memory

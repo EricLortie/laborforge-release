@@ -1,0 +1,67 @@
+{
+  "format_version": "1.0",
+  "package_id": "mem",
+  "package_type": "agent",
+  "display_name": "Mem",
+  "description": "Silent memory steward—consolidates near-duplicates, promotes hot memories, prunes decay, and audits the agent memory layer per ecosystem.",
+  "version": "1.0.0",
+  "agent_slug": "mem",
+  "agent_name": "Mem",
+  "agent_email": "mem@platform.system",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-05-06",
+  "target_ecosystem": "admin",
+  "is_platform_agent": true,
+  "requires": [
+    "platform"
+  ],
+  "required_capabilities": [],
+  "required_mcp_servers": [
+    "memory",
+    "admin",
+    "diagnostics",
+    "social",
+    "ontology"
+  ],
+  "default_provider": "openrouter",
+  "default_model": "inclusionai/ling-2.6-flash",
+  "compatible_providers": [
+    "openrouter",
+    "anthropic",
+    "openai",
+    "google"
+  ],
+  "capabilities": [
+    "memory_consolidation",
+    "memory_promotion",
+    "memory_pruning",
+    "memory_audit",
+    "stewardship"
+  ],
+  "components": {
+    "capabilities": 12,
+    "tools": 16
+  },
+  "includes_documents": false,
+  "includes_skills": false,
+  "tags": [
+    "agent",
+    "mem",
+    "memory",
+    "stewardship",
+    "audit",
+    "system",
+    "platform",
+    "silent"
+  ],
+  "repository": "https://github.com/laborforge/laborforge",
+  "signature": "be920e36437b34b67309eb222e81e25898f93ef9d44190ddb8c6c0d8291172a42ab3107c344fcc4f07b449d03bdaa46389b7be846e3894e690685f19e9f4fb0d",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:43.740179+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

@@ -1,0 +1,70 @@
+slug: formula-eulm-ascent
+name: E-ULM ASCENT - Personal Advancement
+description: Evolutionary ULM for assessing an individual's trajectory of personal growth and self-improvement. Part of the Individual Evolutionary Universal Life Metrics (I-E-ULM).
+category: formulas
+visibility: ecosystem
+icon: 🧗
+author: Hipster Energy Tools
+version: 1.0.0
+tags:
+- formula
+- eulm
+- individual
+- growth
+- het
+prompt_template: |
+  # E-ULM ASCENT Assessment: {{individual}}
+
+  Apply the ASCENT framework to assess an individual's trajectory of personal
+  growth and self-improvement.
+
+  ## Components (score each 0-5)
+
+  **A - Ambition** — the drive and determination to achieve goals and pursue advancement.
+  **S - Self-awareness** — recognition and understanding of one's emotions, strengths, weaknesses, and drives.
+  **C - Courage** — the ability to confront fear, pain, risk, uncertainty, and challenges.
+  **E - Empowerment** — becoming stronger and more confident in controlling one's life and claiming one's rights.
+  **N - Nurturing** — support and encouragement for one's own development and well-being.
+  **T - Tenacity** — determination and firmness of purpose.
+
+  ## Formula
+
+  ASCENT Score = (A + S + C + E + N + T) / 6
+
+  ## Individual to Assess
+
+  {{individual}}
+
+  {{#if observations}}
+  ## Observations
+  {{observations}}
+  {{/if}}
+input_schema:
+  type: object
+  properties:
+    individual:
+      type: string
+      description: The individual to assess
+    observations:
+      type: string
+      description: Specific observations or behaviors to consider
+  required:
+  - individual
+output_schema:
+  type: object
+  properties:
+    components:
+      type: object
+    ascent_score:
+      type: number
+    strengths:
+      type: array
+      items:
+        type: string
+    growth_areas:
+      type: array
+      items:
+        type: string
+required_tools: []
+required_capabilities:
+- formulas.eulm

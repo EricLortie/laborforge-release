@@ -1,0 +1,77 @@
+# Job: System Full Access
+#
+# Grants the assigned agent visibility of every enabled MCP tool the
+# platform surfaces, by setting `tool_policy.fallback_to_all: true`
+# with an empty allow-list. Intended for platform-level system agents
+# (the "admin" agent primarily) that need to operate on any new tool
+# the instant it's discovered — without requiring each new tool to be
+# hand-added to an always_include list.
+#
+# Why this exists
+# ---------------
+# LaborForge surfaces tools to agents through the jobs system. Each
+# assigned job contributes an allow-list (`tool_policy.always_include`)
+# to the agent's effective tool set. That works for role-scoped agents
+# ("researcher", "liaison", etc.) but falls apart for the platform-wide
+# admin agent — every new MCP tool would need to be re-added to admin's
+# 15-ish assigned jobs, which is unmaintainable. Without this job, admin
+# cannot see newly-discovered tools (e.g. the Phase-8 `remote_dom_demo`
+# tool) even though they exist in the DB with admin.* capability tags.
+#
+# Scope
+# -----
+# This job should ONLY be seeded to platform admin agents. It does not
+# grant write access to any individual tool — MCP permission gating
+# still applies — but it lets the admin LLM SEE every tool and reason
+# about platform operations without new-tool blind spots.
+#
+# For per-ecosystem admins who shouldn't see cross-ecosystem tools,
+# prefer scoped jobs with explicit allow-lists.
+
+slug: system-full-access
+display_name: System Full Access
+description: |
+  Grants visibility of every enabled MCP tool via fallback_to_all.
+  Reserved for platform-level system agents (admin). Not a substitute
+  for per-role scoped jobs — use sparingly.
+category: platform
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: platform_agents_only
+is_published: true
+
+# The capability list below is deliberately broad. The primary reason
+# this job grants tool access is the `tool_policy.fallback_to_all: true`
+# flag below, not capability matching — but we still list capabilities
+# so auto-assignment can surface the job to newly-minted system agents
+# if the operator opts in.
+required_capabilities:
+  - admin.diagnostics
+  - admin.logs
+  - admin.platform_stats
+  - mcp.*
+
+mcp_requirements:
+  requirements: []
+
+tool_policy:
+  # The load-bearing flag: with an empty always_include, fallback_to_all
+  # expands the agent's tool set to every enabled MCP tool available in
+  # the ecosystem. Combined with the symmetric merge semantics shipped
+  # alongside this job (modules/tools/effective_tool_policy.py — jobs
+  # can now ENABLE fallback_to_all, not just disable), this grants the
+  # platform admin a true universal view.
+  fallback_to_all: true
+  always_include: []
+  always_exclude: []
+
+seed_installs:
+  - admin
+
+# Seed assignment: only the admin agent in the admin ecosystem.
+# Explicit rather than `match_system_agents: true` so that adding new
+# system agents doesn't silently grant them platform-wide reach.
+seed_assignments:
+  - ecosystem_slug: admin
+    agent_slug: admin

@@ -1,0 +1,34 @@
+# Base Assistant Template
+# This is an abstract template that can be extended by other agents
+# using the 'extends: base_assistant' keyword.
+
+name: "Base Assistant"
+abstract: true  # Cannot be instantiated directly
+
+# Default provider configuration (inherits from ecosystem if not overridden)
+provider: null
+model: null
+
+# Default memory behavior
+memory_scope: conversation
+
+# Base tools that all assistants should have
+tools:
+  - save_agent_memory
+  - recall_agent_memory
+
+# Base capabilities
+capabilities:
+  - memory_management
+  - conversation_context
+
+# Default settings
+confidence: 0.8
+enabled: true
+
+# Example instructions that child agents can reference
+instructions: |
+  You are a helpful assistant. Follow these general guidelines:
+  - Be concise and accurate in your responses
+  - Ask clarifying questions when needed
+  - Use tools appropriately to help the user

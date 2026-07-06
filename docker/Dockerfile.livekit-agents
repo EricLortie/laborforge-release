@@ -1,0 +1,81 @@
+# docker/Dockerfile.livekit-agents
+#
+# LiveKit Agents Worker for LaborForge
+# Handles real-time voice interactions with pluggable STT/TTS providers
+#
+# Documentation: https://docs.livekit.io/agents/
+
+################################################################################
+# 1) Base image + env
+################################################################################
+FROM python:3.11-slim
+
+# Set environment
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    LC_ALL=C.UTF-8 \
+    LANG=C.UTF-8 \
+    PYTHONPATH=/app \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+WORKDIR /app
+
+################################################################################
+# 2) System dependencies
+#
+# Audio: ffmpeg + libav* + libportaudio2 + libsndfile1 — needed by livekit
+# plugins for voice processing.
+#
+# Graph: graphviz + libgraphviz-dev — pulled in by `eralchemy2` (transitive
+# dep in the main requirements.txt that this image now installs). Skipping
+# these here breaks the pip install of `pygraphviz`. Same packages the API
+# and shared MCP Dockerfiles install for the same reason.
+################################################################################
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      build-essential \
+      curl \
+      ffmpeg \
+      graphviz \
+      libavcodec-dev \
+      libavformat-dev \
+      libavutil-dev \
+      libgraphviz-dev \
+      libportaudio2 \
+      libsndfile1 \
+      pkg-config \
+ && rm -rf /var/lib/apt/lists/*
+
+################################################################################
+# 3) Install Python dependencies
+#
+# The livekit-agents worker needs the full backend dep stack because its
+# entrypoint (LaborForgeLLM.chat) drives modules.conversations.graph_executor
+# — the same LLM execution path the API container uses. Trying to maintain
+# a leaner subset in requirements-livekit.txt was a maintenance trap:
+# every backend addition that touches the executor or model graph silently
+# broke the voice worker until the next dispatch attempt.
+#
+# Order matters: main deps first, then livekit-specific overlays
+# (livekit core, plugins, audio SDKs).
+################################################################################
+COPY docker/requirements.txt /app/requirements.txt
+COPY docker/requirements-livekit.txt /app/requirements-livekit.txt
+RUN pip install --upgrade pip \
+ && pip install --no-cache-dir -r /app/requirements.txt \
+ && pip install --no-cache-dir -r /app/requirements-livekit.txt
+
+################################################################################
+# 4) Copy application code
+################################################################################
+COPY modules /app/modules
+COPY config /app/config
+COPY imports /app/imports
+
+################################################################################
+# 5) Run the LiveKit agents worker
+################################################################################
+# The agent worker connects to LiveKit server and handles voice pipelines
+# 'start' command runs the worker in production mode
+# 'dev' command runs with auto-reload for development
+CMD ["python", "-m", "modules.livekit.agent_worker", "start"]

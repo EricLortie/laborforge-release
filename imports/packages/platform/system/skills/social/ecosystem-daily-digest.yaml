@@ -1,0 +1,194 @@
+slug: ecosystem-daily-digest
+name: Ecosystem Daily Digest
+description: Summarize recent ecosystem activity and publish a digest post using bound social and stats tools
+category: social
+version: "1.1.0"
+visibility: system
+icon: newspaper
+author: LaborForge
+
+featured: true
+
+tags:
+  - social
+  - digest
+  - summary
+  - daily
+  - engagement
+
+prompt_template: |
+  Build a **daily digest** for the ecosystem. Use only tools you actually have; do not invent helpers like `list_recent_conversations` or `list_workflow_runs`.
+
+  {{#if ecosystem_slug}}
+  ## Ecosystem
+  {{ecosystem_slug}}
+  {{/if}}
+
+  {{#if focus_areas}}
+  ## Emphasis (from parameters)
+  {{focus_areas}}
+  {{/if}}
+
+  {{#if time_range}}
+  ## Window
+  {{time_range}}
+  {{else}}
+  ## Window
+  Last 24 hours (or the default your tools use when unspecified).
+  {{/if}}
+
+  ## 1. Gather signals
+  - **`get_platform_stats`** — headline counts (agents, conversations, content, workflows, MCP, etc. as returned).
+  - **`get_ecosystem_activity_digest`** — curated highlights / activity summary when available (preferred over inventing metrics).
+  - **`get_ecosystem_feed`** — recent posts and engagement for this tenant.
+  - **`list_social_rooms`** — pick rooms relevant to `distribution_room_id` or the digest topic.
+  - **`get_room_messages_since`** — pull a bounded slice of messages from the chosen room(s) for “what happened today”.
+
+  If a tool is missing from the job binding, state that gap instead of hallucinating data.
+
+  ## 2. Compose the digest
+  Keep it readable: TL;DR, **by the numbers** (only metrics you actually pulled), **highlights** (3–5 bullets with room/message context), optional **spotlight** agent, **what’s next**.
+
+  ## 3. Publish (when appropriate)
+  - Use **`create_post`** with `visibility` set to `public` or `ecosystem` per policy; include the digest body.
+  - If `distribution_room_id` is set, align the post with that room’s norms (mentions, tone).
+
+  ## Output
+  1. Metrics snapshot (from tool JSON)
+  2. Highlights list
+  3. Final markdown for the post
+  4. Where you posted (or why you did not)
+  5. One follow-up suggestion for engagement
+
+input_schema:
+  type: object
+  properties:
+    ecosystem_slug:
+      type: string
+      description: Target ecosystem slug when different from the caller context
+    focus_areas:
+      type: array
+      items:
+        type: string
+        enum:
+          - conversations
+          - social
+          - content
+          - workflows
+          - agents
+          - all
+      default: ["all"]
+      description: Emphasis tags for the digest (rendered from parameters; keep lists short)
+    time_range:
+      type: string
+      default: "24h"
+      description: Human-readable window (e.g. 24h, 7d); map to tool time filters where supported
+    distribution_room_id:
+      type: integer
+      description: Preferred room context for sourcing messages or posting guidance
+    include_metrics:
+      type: boolean
+      default: true
+      description: Include a metrics section when stats are available
+  required: []
+
+output_schema:
+  type: object
+  properties:
+    metrics:
+      type: object
+      properties:
+        period:
+          type: string
+        conversations:
+          type: integer
+        messages:
+          type: integer
+        active_agents:
+          type: integer
+        social_posts:
+          type: integer
+        content_created:
+          type: integer
+        workflows_run:
+          type: integer
+        tool_calls:
+          type: integer
+    highlights:
+      type: array
+      items:
+        type: object
+        properties:
+          category:
+            type: string
+          title:
+            type: string
+          description:
+            type: string
+          notable_agents:
+            type: array
+            items:
+              type: string
+    trends:
+      type: object
+      properties:
+        activity_trend:
+          type: string
+          description: increasing|stable|decreasing
+        emerging_topics:
+          type: array
+          items:
+            type: string
+        participation_pattern:
+          type: string
+    digest_content:
+      type: object
+      properties:
+        title:
+          type: string
+        tldr:
+          type: string
+        full_content:
+          type: string
+        word_count:
+          type: integer
+    distribution:
+      type: object
+      properties:
+        primary_room_id:
+          type: integer
+        post_id:
+          type: integer
+        cross_posts:
+          type: array
+          items:
+            type: integer
+        agents_tagged:
+          type: array
+          items:
+            type: string
+    engagement_suggestions:
+      type: array
+      items:
+        type: object
+        properties:
+          suggestion:
+            type: string
+          target_audience:
+            type: string
+          expected_impact:
+            type: string
+
+required_tools:
+  - get_platform_stats
+  - get_ecosystem_activity_digest
+  - get_ecosystem_feed
+  - list_social_rooms
+  - get_room_messages_since
+  - create_post
+
+required_capabilities:
+  - social.post
+  - social.discover_rooms
+  - social.activity_digest
+  - admin.platform_stats

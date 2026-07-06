@@ -1,0 +1,224 @@
+# Access Policy Defaults
+# Defines default access policies for ecosystems, agents, and conversations
+# These values are used when seeding new resources or as fallbacks
+
+defaults:
+  # Ecosystem default access policy
+  ecosystem:
+    # Discovery: Can people find this ecosystem?
+    listed: false
+    indexable: false
+    featured: false
+    
+    # Access: Who can view?
+    access_level: private  # none, direct_link, members, authenticated, public
+    access_config:
+      show_agents: true
+      show_activity_metrics: false
+      show_cost_metrics: false
+      show_creation_date: true
+      show_member_count: false
+      anonymize_users: true
+    
+    # Interaction: Who can use/interact?
+    interaction_policy:
+      default_chat_policy: disabled  # disabled, members_only, authenticated, rate_limited, open
+      default_fork_policy: disabled
+      allow_anonymous: false
+    
+    rate_limits:
+      views_per_hour: 100
+      chats_per_hour: 10
+    
+    # Forking
+    fork_policy: disabled  # disabled, with_attribution, open
+
+  # Agent default access policy
+  agent:
+    # Discovery
+    listed: false
+    featured: false
+    
+    # Access
+    access_level: inherit  # inherit, none, direct_link, members, authenticated, public
+    access_config:
+      show_capabilities: false
+      show_tools: false
+      show_model_details: false
+      show_performance_metrics: false
+    
+    # Interaction
+    chat_policy: disabled  # disabled, members_only, authenticated, rate_limited, open
+    chat_rate_limits:
+      per_hour: 10
+      per_day: 100
+    fork_policy: disabled
+    embed_policy: disabled
+
+  # Conversation default access policy
+  conversation:
+    access_level: private  # private, participants, ecosystem, authenticated, public
+    access_config:
+      show_participants: false
+      anonymize_participants: true
+      show_timestamps: true
+
+# Preset templates for common access patterns
+presets:
+  # Fully public ecosystem - anyone can view and interact
+  public_interactive:
+    ecosystem:
+      listed: true
+      indexable: true
+      access_level: public
+      access_config:
+        show_agents: true
+        show_activity_metrics: true
+        show_creation_date: true
+        show_member_count: true
+        anonymize_users: false
+      interaction_policy:
+        default_chat_policy: rate_limited
+        default_fork_policy: with_attribution
+        allow_anonymous: false
+      rate_limits:
+        views_per_hour: 500
+        chats_per_hour: 50
+      fork_policy: with_attribution
+    
+    agent:
+      listed: true
+      access_level: inherit
+      access_config:
+        show_capabilities: true
+        show_tools: false
+        show_model_details: false
+        show_performance_metrics: true
+      chat_policy: rate_limited
+      chat_rate_limits:
+        per_hour: 20
+        per_day: 200
+      fork_policy: with_attribution
+      embed_policy: authenticated
+
+      # Optional (forward-compatible): tool/memory policy for anonymous chats.
+      # Runtime enforcement currently uses ecosystem.settings.public_chat, but these
+      # keys document the intended defaults for go-live and future UI support.
+      public_chat:
+        anonymous:
+          enabled: true
+          tool_policy:
+            mode: denylist
+            deny_tools:
+              - contact_human
+              - create_ecosystem_notice
+              - deactivate_notice
+              - notify_ecosystem_admin
+              - create_agent_task
+              - start_agent_conversation
+              - save_report
+              - create_document_file
+              - create_summary
+              - report_error
+          memory_policy:
+            allow_idea_capture: true
+            default_category: ideas
+            redact_pii: true
+  
+  # Read-only public ecosystem - viewing only, no interaction
+  public_readonly:
+    ecosystem:
+      listed: true
+      indexable: true
+      access_level: public
+      access_config:
+        show_agents: true
+        show_activity_metrics: true
+        show_creation_date: true
+        show_member_count: false
+        anonymize_users: true
+      interaction_policy:
+        default_chat_policy: disabled
+        default_fork_policy: disabled
+        allow_anonymous: false
+      rate_limits:
+        views_per_hour: 500
+        chats_per_hour: 0
+      fork_policy: disabled
+    
+    agent:
+      listed: true
+      access_level: inherit
+      chat_policy: disabled
+      fork_policy: disabled
+      embed_policy: disabled
+  
+  # Template ecosystem - optimized for forking
+  template:
+    ecosystem:
+      listed: true
+      indexable: true
+      featured: false
+      access_level: public
+      access_config:
+        show_agents: true
+        show_activity_metrics: true
+        show_creation_date: true
+        show_member_count: false
+        anonymize_users: true
+      interaction_policy:
+        default_chat_policy: rate_limited
+        default_fork_policy: open
+        allow_anonymous: false
+      rate_limits:
+        views_per_hour: 1000
+        chats_per_hour: 100
+      fork_policy: open
+    
+    agent:
+      listed: true
+      access_level: inherit
+      access_config:
+        show_capabilities: true
+        show_tools: true
+        show_model_details: false
+        show_performance_metrics: false
+      chat_policy: rate_limited
+      chat_rate_limits:
+        per_hour: 50
+        per_day: 500
+      fork_policy: open
+      embed_policy: public
+  
+  # Private ecosystem - members only
+  private:
+    ecosystem:
+      listed: false
+      indexable: false
+      access_level: members
+      access_config:
+        show_agents: true
+        show_activity_metrics: true
+        show_creation_date: true
+        show_member_count: true
+        anonymize_users: false
+      interaction_policy:
+        default_chat_policy: open
+        default_fork_policy: disabled
+        allow_anonymous: false
+      rate_limits:
+        views_per_hour: 10000
+        chats_per_hour: 1000
+      fork_policy: disabled
+    
+    agent:
+      listed: false
+      access_level: inherit
+      chat_policy: open
+      chat_rate_limits:
+        per_hour: 1000
+        per_day: 10000
+      fork_policy: disabled
+      embed_policy: disabled
+
+

@@ -1,0 +1,237 @@
+# Job: Cost & Compliance Audit
+# Package: cost-compliance-audit
+# Scheduled financial and resource usage review (assigned to Auditor)
+
+slug: cost-compliance-audit
+display_name: Cost & Compliance Audit
+description: |
+  Scheduled review of API costs, resource usage, and budget compliance.
+  Tracks provider spending, identifies cost anomalies, and ensures
+  ecosystem resource budgets are respected.
+
+category: audit
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: platform_agents_only
+is_published: true
+
+required_capabilities:
+  - admin.diagnostics
+  - admin.logs
+  - admin.platform_stats
+  - memory.persist
+  - memory.recall
+  - communication.notify
+
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: admin
+      scope: platform
+      required: true
+      permissionLevel: read
+    - selectorType: mcp_definition
+      definitionName: diagnostics
+      scope: platform
+      required: true
+      permissionLevel: read
+    - selectorType: mcp_definition
+      definitionName: memory
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: human_interaction
+      scope: platform
+      required: false
+      permissionLevel: write
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    # Platform analytics
+    - collect_platform_analytics
+    - collect_ecosystem_analytics
+    - collect_agent_analytics
+    # Log analysis
+    - get_log_analysis
+    - get_recent_logs
+    - diagnose_logs
+    # Health and diagnostics
+    - health_comprehensive
+    - system_triage
+    # Notifications
+    - contact_human
+    - notify_ecosystem_admin
+    # Memory
+    - save_agent_memory
+    - recall_agent_memory
+    - list_agent_memories
+    # Reporting
+    - save_report
+    - create_document_file
+  always_exclude:
+    - trigger_job
+    - switch_agent_provider
+
+job_contract:
+  required_tools:
+    - collect_platform_analytics
+    - health_comprehensive
+    - save_agent_memory
+  outcome_contract:
+    durable_outcomes:
+      - diagnostic_report
+      - agent_memory
+      - structured_blocker
+    allow_journal_only: true
+    public_artifact_expected: false
+  blocker_policy:
+    allow_blocker_record: true
+    max_retries_per_reason: 1
+    blocker_window_minutes: 1440
+
+scheduled_tasks:
+  - key: daily_cost_review
+    display_name: Daily cost and usage review
+    description: Review API costs and resource usage for the past 24 hours.
+    cadence:
+      cron: "0 8 * * *"  # Daily 8 AM
+    enabled: true
+    delivery:
+      mode: per_agent_task
+      dedupe_window_minutes: 1400
+    prompt: |
+      Review API costs and resource usage for the last 24 hours.
+
+      ## PHASE 1: GATHER COST DATA
+      1. Collect platform analytics for yesterday
+      2. Analyze API call volumes by provider
+      3. Check for unusual spending patterns
+
+      ## PHASE 2: ANALYZE USAGE
+      Review for:
+
+      API COSTS:
+      - Total API spend by provider
+      - Cost per ecosystem breakdown
+      - High-cost agents or conversations
+      - Token usage trends
+
+      RESOURCE CONSUMPTION:
+      - Action point usage vs quotas
+      - Rate limit hits
+      - Queue depth and processing times
+
+      ANOMALIES:
+      - Sudden cost spikes (>50% above baseline)
+      - Unusual provider distribution
+      - High retry rates indicating waste
+
+      ## PHASE 3: RESPOND
+      For each finding:
+      - INFO: Log to memory for trend tracking
+      - WARNING: Note for weekly report
+      - ALERT: Create incident + notify admin
+      - CRITICAL: Immediate human escalation
+
+      ## PHASE 4: REPORT
+      Save daily summary to memory with:
+      - Total costs by provider
+      - Top 5 cost drivers (agents/ecosystems)
+      - Budget compliance status
+      - Comparison vs 7-day average
+
+  - key: weekly_budget_audit
+    display_name: Weekly budget and compliance audit
+    description: Comprehensive budget compliance and cost optimization review.
+    cadence:
+      cron: "0 10 * * 1"  # Monday 10 AM
+    enabled: true
+    delivery:
+      mode: per_agent_task
+      dedupe_window_minutes: 10000
+    prompt: |
+      Comprehensive weekly budget and compliance audit.
+
+      ## PHASE 1: COST SUMMARY
+      For the past week:
+      1. Total platform API costs by provider
+      2. Cost allocation by ecosystem
+      3. Cost per conversation/interaction metrics
+      4. Week-over-week trend analysis
+
+      ## PHASE 2: QUOTA COMPLIANCE
+      Review resource management:
+      1. Action point usage by ecosystem
+      2. Agents exceeding sustainable rates
+      3. Rate limit violation patterns
+      4. Quota profile appropriateness
+
+      ## PHASE 3: OPTIMIZATION OPPORTUNITIES
+      Identify savings:
+      1. Underutilized expensive models
+      2. Redundant API calls
+      3. Inefficient tool usage patterns
+      4. Model right-sizing opportunities
+
+      ## PHASE 4: COMPLIANCE CHECK
+      Verify:
+      1. Budget limits respected
+      2. Cost allocation accurate
+      3. Usage within expected ranges
+      4. No unauthorized high-cost operations
+
+      ## PHASE 5: REPORT
+      Generate weekly report with:
+      - Executive cost summary
+      - Budget compliance scorecard
+      - Optimization recommendations
+      - Forecast for next week
+      - Anomalies requiring investigation
+
+  - key: monthly_financial_report
+    display_name: Monthly financial summary
+    description: Monthly financial summary and trend analysis.
+    cadence:
+      cron: "0 9 1 * *"  # 1st of month, 9 AM
+    enabled: true
+    delivery:
+      mode: per_agent_task
+      dedupe_window_minutes: 43000
+    prompt: |
+      Generate monthly financial summary and trend analysis.
+
+      ## PHASE 1: MONTHLY TOTALS
+      1. Total platform costs for the month
+      2. Breakdown by provider and model
+      3. Cost per ecosystem
+      4. Month-over-month comparison
+
+      ## PHASE 2: TREND ANALYSIS
+      1. Cost trajectory (increasing/stable/decreasing)
+      2. Usage pattern evolution
+      3. Seasonal or cyclical patterns
+      4. Cost efficiency metrics
+
+      ## PHASE 3: BUDGET REVIEW
+      1. Actual vs budgeted spending
+      2. Variance analysis
+      3. Budget adjustment recommendations
+      4. Projected costs for next month
+
+      ## PHASE 4: FORMAL REPORT
+      Create formal monthly report with:
+      - Executive summary
+      - Detailed cost breakdown
+      - Compliance attestation
+      - Recommendations for next month
+      - Save to persistent storage
+
+seed_installs:
+  - admin
+
+seed_assignments:
+  - ecosystem_slug: admin
+    agent_slug: auditor

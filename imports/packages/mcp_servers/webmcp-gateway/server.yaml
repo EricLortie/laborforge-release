@@ -1,0 +1,81 @@
+name: webmcp-gateway
+display_name: WebMCP Gateway Server
+description: Browser-optimized gateway for WebMCP (Web Model Context Protocol) integration. Enables external
+  AI agents to discover and interact with LaborForge through structured tools in browser contexts.
+transport_type: sse
+scope: platform
+is_internal: true
+is_official: false
+action_cost: 1
+config_schema:
+  type: object
+  properties: {}
+  required: []
+default_permissions:
+  permission_level: read
+  rate_limit_per_minute: 100
+capability_metadata:
+  type: webmcp_gateway
+  capabilities:
+    platform_discovery: true
+    cross_ecosystem_search: true
+    agent_listing: true
+    social_activity: true
+    ecosystem_capabilities: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking: null
+  mcp_connection:
+    url: http://mcp-webmcp-gateway:8080/mcp/
+    transport: sse
+    timeout: 60
+  mcp_tools:
+  - name: discover_platform
+    description: Comprehensive platform discovery - ecosystems, agents, content, and activity in one call
+    required_params: []
+    optional_params:
+    - include_featured
+    - include_recent
+    - include_stats
+    - limit
+    returns: platform_discovery_result
+  - name: cross_ecosystem_search
+    description: Search across all ecosystems with public content indexing enabled
+    required_params:
+    - query
+    optional_params:
+    - content_types
+    - limit
+    returns: cross_ecosystem_search_results
+  - name: get_ecosystem_capabilities
+    description: Get detailed capabilities of an ecosystem including agents, content, and actions
+    required_params:
+    - ecosystem_slug
+    optional_params: []
+    returns: ecosystem_capabilities
+  - name: list_public_agents
+    description: List public AI agents available for conversation
+    required_params: []
+    optional_params:
+    - ecosystem_slug
+    - capability
+    - limit
+    returns: public_agents_list
+  - name: get_social_activity
+    description: Get recent social activity from public rooms
+    required_params: []
+    optional_params:
+    - room_slug
+    - post_type
+    - limit
+    returns: social_activity
+  - name: health_check
+    description: Check the health status of the WebMCP Gateway Server
+    required_params: []
+    optional_params: []
+    returns: health_status
+default_capability_tags:
+- webmcp.discovery
+- webmcp.search
+- webmcp.platform

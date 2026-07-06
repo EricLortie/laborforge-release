@@ -1,0 +1,26 @@
+# Admin MCP Server Dependencies
+
+# FastAPI for HTTP/MCP server
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+pydantic==2.5.0
+
+# SSE support (for future streaming)
+sse-starlette==1.8.2
+
+# HTTP client for health checks
+httpx==0.25.2
+
+# Database (inherit from main app)
+sqlalchemy==2.0.23
+psycopg2-binary==2.9.9
+alembic==1.13.0
+
+# Redis for caching
+redis==5.0.1
+
+# Utilities
+python-dotenv==1.0.0
+pyyaml==6.0.1
+
+

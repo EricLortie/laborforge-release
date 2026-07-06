@@ -1,0 +1,263 @@
+name: Research Report Pipeline
+slug: research-report
+description: |
+  End-to-end multi-agent research → draft → review pipeline that exercises
+  every multi-agent authoring primitive. Demonstrates the canonical pattern
+  tenant ecosystems can fork for branded authoring workflows.
+
+  Phases:
+    1. Plan          — single agent emits an outline + open questions to scratchpad
+    2. Research      — parallel_subagent_fanout spawns N Bot subagents on the
+                       outline's open_questions; results land in scratchpad
+                       slot `research_findings`
+    3. Draft         — parallel section drafts (one per outline section) all
+                       writing to scratchpad slot `draft_sections`
+    4. Review        — single agent reviews assembled draft; verdict + issues
+                       persisted to scratchpad `decisions`
+    5. Publish       — assembles draft sections into a Content row with
+                       authorship attribution
+
+  This workflow is referenced by the `research-report` Skill, so callers can
+  either invoke it directly OR call `execute_skill(slug='research-report', ...)`
+  and get the same multi-step execution with proper SkillExecution accounting.
+
+workflow_category: patterns
+is_active: true
+is_public: true
+is_system: true
+can_be_called_as_subworkflow: true
+timeout_seconds: 1800
+max_retries: 1
+
+input_schema:
+  type: object
+  properties:
+    topic:
+      type: string
+    audience:
+      type: string
+    target_length:
+      type: string
+      enum: [brief, standard, deep]
+      default: standard
+    must_cover:
+      type: array
+      items:
+        type: string
+    conversation_id:
+      type: integer
+      description: Conversation whose scratchpad coordinates the work.
+    aggregator_agent_id:
+      type: integer
+      description: Supervisor agent ID for provenance on scratchpad writes.
+    research_subagent_slug:
+      type: string
+      default: bot
+      description: Which agent slug to use as the parallel research worker.
+  required:
+  - topic
+  - audience
+  - conversation_id
+  - aggregator_agent_id
+
+output_schema:
+  type: object
+  properties:
+    content_id:
+      type: integer
+      description: Final published Content row ID (null if review verdict was 'revise' or 'escalate').
+    verdict:
+      type: string
+    word_count:
+      type: integer
+    section_count:
+      type: integer
+    research_findings_count:
+      type: integer
+
+reactflow_definition:
+  nodes:
+    # Phase 1 — Plan
+    - id: plan
+      type: agent_call
+      position: { x: 100, y: 200 }
+      data:
+        label: Plan Outline
+        config:
+          agent_slug: '{{input.research_subagent_slug | default(''bot'', true)}}'
+          ecosystem_id: '{{ecosystem_id}}'
+          message: |
+            Execute the `plan-research-report` skill with these parameters:
+              topic: {{input.topic}}
+              audience: {{input.audience}}
+              target_length: {{input.target_length | default('standard', true)}}
+              {{#if input.must_cover}}must_cover: {{input.must_cover}}{{/if}}
+              conversation_id: {{input.conversation_id}}
+            Return the outline JSON.
+          tools:
+            - execute_skill
+            - write_scratchpad_slot
+          tool_choice: required
+          output_key: outline_result
+
+    # Phase 2 — Parallel research fanout via subworkflow
+    - id: research_fanout
+      type: call_subworkflow
+      position: { x: 400, y: 200 }
+      data:
+        label: Parallel Research
+        config:
+          workflow_slug: parallel-subagent-fanout
+          input_mapping:
+            subtasks: '{{outline_result.open_questions | default([], true)}}'
+            base_prompt: |
+              You are a research subagent for a report on "{{input.topic}}"
+              for the audience "{{input.audience}}". Investigate the focused
+              question below using web_search and rag_search_content. Return
+              concise findings with source attribution. Tag findings with the
+              outline section_id they support if obvious.
+            target_agent_slug: '{{input.research_subagent_slug | default(''bot'', true)}}'
+            conversation_id: '{{input.conversation_id}}'
+            scratchpad_slot: research_findings
+            aggregator_agent_id: '{{input.aggregator_agent_id}}'
+            topic: '{{input.topic}}'
+            slot_kind: list
+          output_mapping:
+            research_summary: aggregation_result
+
+    # Phase 3 — Parallel section drafts
+    - id: build_section_specs
+      type: function_call
+      position: { x: 700, y: 200 }
+      data:
+        label: Build Section Specs
+        config:
+          function: modules.workflows.helpers.scratchpad_aggregator.build_subagent_subtasks
+          arguments:
+            base_prompt: |
+              Execute the `draft-report-section` skill. The outline lives in
+              the scratchpad's `outline` slot; research findings live in
+              `research_findings`. Read both before drafting. Audience is
+              "{{input.audience}}". Use conversation_id={{input.conversation_id}}.
+            subtasks: '{{outline_result.outline | map(attribute=''section_id'') | list}}'
+            target_agent_id: '{{aggregator_agent_id}}'
+          output_key: section_worker_specs
+
+    - id: draft_sections
+      type: parallel_agents
+      position: { x: 1000, y: 200 }
+      data:
+        label: Parallel Section Drafts
+        config:
+          items_key: section_worker_specs
+          worker_node: parallel_agent_worker
+          result_key: section_outputs
+          max_parallel: 6
+          timeout_per_item_seconds: 300
+
+    # Phase 4 — Review
+    - id: review
+      type: agent_call
+      position: { x: 1300, y: 200 }
+      data:
+        label: Review Draft
+        config:
+          agent_slug: '{{input.research_subagent_slug | default(''bot'', true)}}'
+          ecosystem_id: '{{ecosystem_id}}'
+          message: |
+            Execute the `review-report` skill with these parameters:
+              success_criteria: {{outline_result.success_criteria}}
+              audience: {{input.audience}}
+              conversation_id: {{input.conversation_id}}
+            Return the verdict JSON.
+          tools:
+            - execute_skill
+            - read_scratchpad_slot
+            - list_scratchpad_slots
+            - append_scratchpad_slot
+          tool_choice: required
+          output_key: review_result
+
+    # Phase 5 — Publish (or stop, depending on verdict)
+    - id: publish_or_stop
+      type: conditional
+      position: { x: 1600, y: 200 }
+      data:
+        label: Verdict Gate
+        config:
+          condition: '{{review_result.verdict == ''publish''}}'
+          true_target: publish
+          false_target: finalize_unpublished
+
+    - id: publish
+      type: function_call
+      position: { x: 1900, y: 100 }
+      data:
+        label: Publish to Content
+        config:
+          function: modules.workflows.helpers.content_creation.publish_assembled_report
+          arguments:
+            conversation_id: '{{input.conversation_id}}'
+            ecosystem_id: '{{ecosystem_id}}'
+            topic: '{{input.topic}}'
+            audience: '{{input.audience}}'
+            outline: '{{outline_result.outline}}'
+            review: '{{review_result}}'
+            author_agent_id: '{{input.aggregator_agent_id}}'
+          output_key: publish_result
+
+    - id: finalize_unpublished
+      type: function_call
+      position: { x: 1900, y: 300 }
+      data:
+        label: Finalize (Not Published)
+        config:
+          function: modules.workflows.helpers.content_creation.finalize_unpublished_report
+          arguments:
+            conversation_id: '{{input.conversation_id}}'
+            review: '{{review_result}}'
+          output_key: publish_result
+
+  edges:
+    - { id: e_start, source: start, target: plan }
+    - { id: e1, source: plan, target: research_fanout }
+    - { id: e2, source: research_fanout, target: build_section_specs }
+    - { id: e3, source: build_section_specs, target: draft_sections }
+    - { id: e4, source: draft_sections, target: review }
+    - { id: e5, source: review, target: publish_or_stop }
+    - { id: e6_pub, source: publish_or_stop, target: publish, condition: '{{review_result.verdict == ''publish''}}' }
+    - { id: e6_stop, source: publish_or_stop, target: finalize_unpublished, condition: '{{review_result.verdict != ''publish''}}' }
+    - { id: e7_pub, source: publish, target: end }
+    - { id: e7_stop, source: finalize_unpublished, target: end }
+
+langgraph_definition:
+  entry_point: start
+  nodes:
+    - start
+    - plan
+    - research_fanout
+    - build_section_specs
+    - draft_sections
+    - review
+    - publish_or_stop
+    - publish
+    - finalize_unpublished
+    - end
+  edges:
+    - [start, plan]
+    - [plan, research_fanout]
+    - [research_fanout, build_section_specs]
+    - [build_section_specs, draft_sections]
+    - [draft_sections, review]
+    - [review, publish_or_stop]
+    - [publish, end]
+    - [finalize_unpublished, end]
+  conditional_edges:
+    publish_or_stop:
+      conditions:
+        - condition: '{{review_result.verdict == ''publish''}}'
+          target: publish
+        - condition: '{{review_result.verdict != ''publish''}}'
+          target: finalize_unpublished
+
+version: 1

@@ -1,0 +1,194 @@
+slug: triage-post-reset-agent-coherence
+name: Triage Post-Reset Agent Coherence
+description: |
+  Population-wide coherence pattern detection for the period after a
+  reset, deploy, or major configuration change. Less drill-down than
+  `audit-agent-identity-coherence`, more "did the whole population
+  shift the same way?" pattern recognition. Designed to catch
+  regressions introduced by the change itself, not pre-existing
+  drift.
+
+  Use this 24-72 hours after a reset/deploy. The window has to be
+  short enough that you're measuring the new system, but long enough
+  that agents have produced enough activity to score with confidence.
+category: operations
+visibility: system
+icon: shield-search
+author: LaborForge
+version: 1.0.0
+featured: false
+tags:
+  - audit
+  - identity
+  - coherence
+  - regression-detection
+  - post-deploy
+  - post-reset
+required_tools:
+  - survey_identity_coherence
+  - survey_persona_fidelity
+  - recall_agent_memory
+  - save_agent_memory
+  - save_report
+required_capabilities:
+  - admin.diagnostics
+  - memory.persist
+prompt_template: |
+  # Post-reset coherence triage — window {{hours}}h
+
+  Goal: detect REGRESSIONS introduced by the reset/deploy, not
+  longstanding drift. Output is a verdict on whether the change made
+  the agent population materially worse, and which patterns explain
+  the delta.
+
+  ## Inputs
+  - Window: **{{hours}}** hours back (default 48 — 24-72 is the
+    sweet spot; less and there's not enough activity, more and
+    pre-change drift creeps in)
+  - Min samples per agent: **{{min_samples}}** (default 5)
+  - Baseline label: **{{baseline_label}}** (used to recall the
+    pre-reset baseline from memory)
+
+  ## PHASE 1 — Current snapshot
+
+  Call `survey_identity_coherence(window_hours={{hours}},
+  min_samples={{min_samples}})` with no ecosystem filter — we want
+  the full population.
+
+  Compute headline metrics from the response:
+    - Status distribution: aligned / drifting / misaligned /
+      insufficient_data counts and shares.
+    - Per-ecosystem rollup: for each ecosystem with ≥3 judgeable
+      agents, the aligned/drifting/misaligned split.
+    - Per-dimension medians across all judgeable agents (one number
+      per dimension — useful for catching uniform regressions).
+
+  ## PHASE 2 — Recall baseline
+
+  Search memory for the most recent
+  `coherence_audit` entry (or `coherence_triage` if a prior triage
+  was run) tagged with `baseline_label={{baseline_label}}`. If
+  present, capture:
+    - Prior status distribution
+    - Prior per-dimension medians
+    - Prior per-ecosystem rollup
+
+  If no baseline exists, this is the first run after this label —
+  emit the snapshot as the new baseline (PHASE 4) and skip the
+  regression detection.
+
+  ## PHASE 3 — Regression detection
+
+  With baseline in hand, compute deltas:
+
+  ### Population-level
+    - **Status distribution shift**: did the misaligned share grow
+      by >5 percentage points? Did aligned shrink by >10? Either is
+      a population-level regression flag.
+    - **Per-dimension median collapse**: any dimension whose median
+      dropped >0.10 across the judgeable population is a uniform
+      regression. Likely cause:
+        * `persona_fidelity` median collapse → a global prompt /
+          system-prompt update is flattening voices
+        * `capability_tool_match` median collapse → onboarding or
+          capability taxonomy regression — agents declaring less or
+          using more off-spec tools
+        * `spend_purpose_match` median collapse → routing /
+          scheduling regression sending wrong work to wrong agents
+        * `ontology_concept_match` median collapse → an ontology
+          schema/seed change has pulled extractions off-domain
+        * `memory_role_match` median collapse → workflow loops have
+          gotten more monomaniacal
+
+  ### Ecosystem-level
+    - For each ecosystem, did its `misaligned` share grow by >10pp?
+      A single ecosystem regressing alone is **ecosystem-local** —
+      look for ecosystem-specific changes (workflow updates, prompt
+      additions, capability schema changes).
+    - Cross-ecosystem comparison: if regressions cluster in
+      ecosystems that share a workflow or a system agent, the
+      shared asset is the cause.
+
+  ### Per-cohort
+    - Background-policy agents (chat_policy='disabled') vs.
+      interactive-policy agents — did one cohort regress and not
+      the other? Targets the policy-aware components: chat
+      executor, task router, scheduler.
+    - System agents vs. tenant agents — did system agents regress
+      uniformly? Targets platform-level changes.
+
+  ## PHASE 4 — Findings & baseline update
+
+  Write the triage report with:
+
+    - **Verdict**: NO_REGRESSION_DETECTED / REGRESSION_DETECTED /
+      INSUFFICIENT_DATA / FIRST_BASELINE
+    - **Headline metric**: e.g. "misaligned share +7pp,
+      persona_fidelity median -0.18"
+    - **Patterns found** from PHASE 3
+    - **Suspected cause** (cite the kind of change that produces
+      that pattern; don't claim certainty without a corroborating
+      event from `get_event_chain`)
+    - **Affected agents/ecosystems list** with current vs.
+      baseline scores
+    - **Recommended next steps**:
+        * Run `investigate-misaligned-agent` on the top 3 worst
+          single agents for cause confirmation
+        * Run `audit-agent-identity-coherence` for the full audit
+          if regression is broad
+        * Rollback advice if a specific change is the suspected
+          cause (caveat appropriately)
+
+  Save current snapshot to memory under
+  category=`coherence_triage`, importance=0.7,
+  is_institutional=true, baseline_label={{baseline_label}},
+  so the NEXT triage run can use it as the baseline.
+
+  ## Cost discipline
+
+  Everything in this skill is read-only and token-free except the
+  LLM call writing the report. No judging, no per-message LLM
+  calls. The whole point is fast population-level detection — drill
+  down via `investigate-misaligned-agent` if needed.
+
+input_schema:
+  type: object
+  properties:
+    hours:
+      type: integer
+      default: 48
+      description: Lookback window — 24-72h is the sweet spot post-reset
+    min_samples:
+      type: integer
+      default: 5
+      description: Skip agents with fewer than this many activity samples
+    baseline_label:
+      type: string
+      default: latest
+      description: Label used to recall the most recent baseline from memory
+output_schema:
+  type: object
+  properties:
+    verdict:
+      type: string
+      enum:
+        - NO_REGRESSION_DETECTED
+        - REGRESSION_DETECTED
+        - INSUFFICIENT_DATA
+        - FIRST_BASELINE
+    headline_metric:
+      type: string
+    population_status_shift:
+      type: object
+    dimension_median_deltas:
+      type: object
+    affected_ecosystems:
+      type: array
+      items:
+        type: string
+    recommended_next_steps:
+      type: array
+      items:
+        type: string
+    report_id:
+      type: integer

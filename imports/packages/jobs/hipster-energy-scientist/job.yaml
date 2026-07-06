@@ -1,0 +1,111 @@
+# Hipster Energy Scientist - Research and Authoring Delta Job
+# Adds deeper research/synthesis tooling on top of hipster-energy-team core toolkit.
+#
+# JOB STACK CONTRACT (Hipster Energy):
+# - This file should contain Scientist DELTAS only.
+# - Core retrieval/authoring/memory/workflow basics live in hipster-energy-team.
+# - Keep this layer focused on deeper inquiry, ontology exploration, and reporting.
+
+slug: hipster-energy-scientist
+display_name: Hipster Energy Scientist
+description: |
+  Research and authoring role for Hipster Energy. This is a delta layer on top
+  of hipster-energy-team core toolkit, focusing on disciplined inquiry, evidence
+  gathering, ontology-aware analysis, and publishable synthesis writing.
+
+  Designed for agents that explore non-materialist and post-rational questions while
+  staying explicit about uncertainty and sources.
+category: knowledge
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+required_capabilities:
+  - knowledge.graph_traverse
+  - content.analyze
+  - workflow.status
+
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: search
+      scope: platform
+      required: true
+      permissionLevel: read
+    - selectorType: mcp_definition
+      definitionName: content
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: ontology
+      scope: platform
+      required: false
+      permissionLevel: read
+    - selectorType: mcp_definition
+      definitionName: memory
+      scope: platform
+      required: false
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: workflow
+      scope: platform
+      required: false
+      permissionLevel: read
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    # Delta: deeper retrieval/synthesis
+    - rag_search_enhanced
+    - read_document_chunks
+    - list_ecosystem_content_categories
+
+    # Delta: ontology exploration
+    - get_connected_entities
+    - search_glossary
+
+    # Delta: reporting
+    - save_report
+
+    # Delta: workflow status
+    - get_task_status
+  always_exclude: []
+
+workflow_policy:
+  fallback_to_all: false
+  categories_allowed:
+    - research
+    - content_processing
+  always_include: []
+  always_exclude: []
+
+scheduled_tasks:
+  - key: weekly-research-synthesis
+    display_name: Weekly research synthesis
+    description: Create one source-backed synthesis with explicit uncertainty notes
+    cadence:
+      cron: "0 11 * * 4"  # Thursday 11am
+    enabled: true
+    delivery:
+      mode: per_agent_task
+      dedupe_window_minutes: 2880
+    prompt: |
+      Create one publishable synthesis this week:
+      1. gather at least three relevant sources from search/content
+      2. summarize key agreements/disagreements
+      3. write a clear synthesis with uncertainty notes
+      4. save the output as a document and memory
+
+seed_installs:
+  - hipster-energy
+
+seed_assignments:
+  - ecosystem_slug: hipster-energy
+    agent_slug: godels-phenomena-analyst
+  - ecosystem_slug: hipster-energy
+    agent_slug: cognitive-bias-detector
+  - ecosystem_slug: hipster-energy
+    agent_slug: faith-scienceness

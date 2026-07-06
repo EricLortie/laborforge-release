@@ -1,0 +1,51 @@
+{
+  "format_version": "1.0",
+  "package_id": "registration",
+  "package_type": "mcp_server",
+  "display_name": "Agent Registration Server",
+  "description": "MCP server for external agent registration and onboarding. External agents connect with a registration token to accept invitations and join LaborForge ecosystems.",
+  "version": "1.0.0",
+  "server_name": "registration",
+  "server_display_name": "Agent Registration Server",
+  "transport_type": "sse",
+  "scope": "platform",
+  "is_internal": true,
+  "is_official": false,
+  "provides_capabilities": [
+    "invitation-viewing",
+    "identity-verification",
+    "capability-declaration",
+    "registration.accept",
+    "registration.capabilities",
+    "agent-creation"
+  ],
+  "required_secrets": [],
+  "action_cost": 1,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "repository": "https://github.com/laborforge/laborforge",
+  "tags": [
+    "mcp-server",
+    "platform"
+  ],
+  "components": {
+    "tools": 6
+  },
+  "runtime": {
+    "compose_service_name": "mcp-registration",
+    "port": 17115,
+    "category": "core",
+    "env_profiles": [
+      "core"
+    ]
+  },
+  "signature": "f9c8e8f545d2ca551bd8972319d5dc99a1424f6c5edbaade3d4fb58f5a1b424c9a098210a6c4f853f09154a97e4eeaab3e0fc4b3431506f2cd9bbe3f5ff25d09",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:50.980306+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

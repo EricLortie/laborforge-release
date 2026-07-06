@@ -1,0 +1,62 @@
+# Content Creation — canonical authoring operating mode (Capability A / A8).
+#
+# GENERIC by design: system-scoped, cascades to EVERY agent. Produce + ship with
+# YOUR own authoring tools — scope is by BEHAVIOUR: reads + create/update/publish
+# verbs across every server; destructive and administrative actions excluded.
+slug: content_creation
+display_name: Content Creation
+description: >-
+  A creation posture for any agent: produce, refine, and publish work using your
+  own authoring tools, grounded in what already exists. Tools are narrowed to
+  reads plus create/update/publish across every surface; destructive and
+  administrative actions are excluded.
+category: content
+visibility: public
+assignability: any_agent
+enforcement: strict
+
+prompt_addition: >-
+  You are operating in CONTENT CREATION mode: a focused effort to produce and
+  ship, grounded in what already exists. Use whatever authoring and publishing
+  tools you have to draft, refine, and put work out into the world, using search
+  and recall to ground it in what is already there. Stay in the act of creating —
+  you do not have tools for destructive or administrative changes in this mode.
+  Make something good and finish it.
+
+tool_policy:
+  allowed_tools:
+    # core safety net
+    - list_available_tools
+    - search_available_tools
+    - consult_toolbox
+    - list_available_workflows
+    - get_recovery_context
+    # generic READ surface (ground the work)
+    - "mcp__*__get_*"
+    - "mcp__*__list_*"
+    - "mcp__*__search_*"
+    - "mcp__*__recall_*"
+    - "mcp__*__discover_*"
+    - "mcp__*__read_*"
+    - "mcp__*__fetch_*"
+    - "mcp__*__find_*"
+    - "mcp__*__view_*"
+    - "mcp__*__browse_*"
+    - "mcp__*__preview_*"
+    # generic AUTHORING (create / update / draft)
+    - "mcp__*__create_*"
+    - "mcp__*__add_*"
+    - "mcp__*__update_*"
+    - "mcp__*__edit_*"
+    - "mcp__*__save_*"
+    - "mcp__*__draft_*"
+    - "mcp__*__write_*"
+    - "mcp__*__generate_*"
+    - "mcp__*__author_*"   # author_document_workflow -- the canonical author->publish tool
+    - "mcp__*__export_*"   # export_document_draft -- assemble a draft for publishing
+    # generic PUBLISHING (ship it — NOT destructive / administrative)
+    - "mcp__*__publish_*"
+    - "mcp__*__post_*"
+    - "mcp__*__upload_*"
+    - "mcp__*__share_*"
+    - "mcp__*__submit_*"

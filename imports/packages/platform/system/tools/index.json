@@ -1,0 +1,3312 @@
+{
+  "description": "MCP server definitions with available tools",
+  "server_count": 22,
+  "tool_count": 262,
+  "servers": [
+    {
+      "slug": "admin",
+      "display_name": "Admin MCP Server",
+      "description": "Platform administration and model management tools. Provides system-level operations like model sync, capability management, system statistics, and provider configuration validation.",
+      "transport_type": "sse",
+      "scope": "platform",
+      "is_official": false,
+      "is_internal": true,
+      "enabled": true,
+      "required_secrets": [],
+      "default_capability_tags": [
+        "admin.platform_stats",
+        "admin.logs",
+        "admin.diagnostics",
+        "admin.manage_agents"
+      ],
+      "tools": [
+        {
+          "name": "sync_models_from_provider",
+          "description": "Sync available models from a provider (e.g., 'openai', 'anthropic', 'google')",
+          "required_params": [
+            "provider"
+          ],
+          "optional_params": [],
+          "returns": "sync_results_with_counts"
+        },
+        {
+          "name": "get_platform_stats",
+          "description": "Get comprehensive platform statistics including models, agents, conversations, and resources",
+          "required_params": [],
+          "optional_params": [],
+          "returns": "platform_stats_object"
+        },
+        {
+          "name": "list_scheduled_jobs",
+          "description": "List all scheduled jobs and their status",
+          "required_params": [],
+          "optional_params": [],
+          "returns": "jobs_array"
+        },
+        {
+          "name": "trigger_job",
+          "description": "Manually trigger a scheduled job",
+          "required_params": [
+            "job_id"
+          ],
+          "optional_params": [],
+          "returns": "execution_result"
+        },
+        {
+          "name": "get_log_analysis",
+          "description": "Get comprehensive log analysis for AI agents",
+          "required_params": [],
+          "optional_params": [
+            "time_range",
+            "ecosystem_id",
+            "min_severity",
+            "include_performance",
+            "include_patterns",
+            "include_traces"
+          ],
+          "returns": "log_analysis_object"
+        },
+        {
+          "name": "health_check",
+          "description": "Check the health status of LaborForge services",
+          "required_params": [],
+          "optional_params": [],
+          "returns": "health_status"
+        },
+        {
+          "name": "list_recent_conversations",
+          "description": "List recent conversations for diagnostics (optionally includes messages + tool evidence)",
+          "required_params": [],
+          "optional_params": [
+            "limit",
+            "ecosystem_id",
+            "include_messages",
+            "include_debug",
+            "include_mcp_tool_call_logs",
+            "include_diagnostic_logs",
+            "diagnostic_log_limit"
+          ],
+          "returns": "conversation_diagnostics_list"
+        },
+        {
+          "name": "list_recent_conversations_per_ecosystem",
+          "description": "List recent conversations per ecosystem (admin-only diagnostics)",
+          "required_params": [],
+          "optional_params": [
+            "per_ecosystem_limit",
+            "include_messages",
+            "include_debug",
+            "include_mcp_tool_call_logs",
+            "include_diagnostic_logs",
+            "diagnostic_log_limit"
+          ],
+          "returns": "conversation_diagnostics_per_ecosystem"
+        },
+        {
+          "name": "get_conversation_diagnostics",
+          "description": "Fetch a single conversation with full diagnostic evidence (messages + tool logs + diagnostic logs)",
+          "required_params": [
+            "conversation_id"
+          ],
+          "optional_params": [
+            "include_messages",
+            "include_debug",
+            "include_mcp_tool_call_logs",
+            "include_diagnostic_logs",
+            "diagnostic_log_limit"
+          ],
+          "returns": "conversation_diagnostics_detail"
+        },
+        {
+          "name": "get_latest_integrity_report",
+          "description": "Get the most recent system integrity report with failed checks and warnings",
+          "required_params": [],
+          "optional_params": [
+            "scope",
+            "ecosystem_id"
+          ],
+          "returns": "integrity_report_with_checks"
+        },
+        {
+          "name": "get_integrity_report",
+          "description": "Get a specific integrity report by ID with full details",
+          "required_params": [
+            "report_id"
+          ],
+          "optional_params": [],
+          "returns": "integrity_report_with_checks"
+        },
+        {
+          "name": "list_integrity_reports",
+          "description": "List recent integrity reports with status summary",
+          "required_params": [],
+          "optional_params": [
+            "scope",
+            "ecosystem_id",
+            "limit",
+            "status_filter"
+          ],
+          "returns": "integrity_report_list"
+        },
+        {
+          "name": "create_ecosystem",
+          "description": "Create a new ecosystem with settings and access policy fields",
+          "required_params": [
+            "name"
+          ],
+          "optional_params": [
+            "slug",
+            "description",
+            "system_prompt",
+            "ecosystem_prompt",
+            "logo_url",
+            "cover_photo_url",
+            "website_url",
+            "contact_email",
+            "settings",
+            "settings_patch",
+            "default_tools",
+            "system_agent_default_tools",
+            "is_active",
+            "primary_agent_id",
+            "is_system",
+            "listed",
+            "indexable",
+            "featured",
+            "verified",
+            "access_level",
+            "access_config",
+            "interaction_policy",
+            "rate_limits",
+            "fork_policy",
+            "attribution_required",
+            "commercial_use_allowed",
+            "forked_from_id",
+            "tags",
+            "categories",
+            "ga_measurement_id",
+            "adp_enabled",
+            "adp_public_discovery",
+            "adp_public_agent_ids",
+            "adp_allowed_ecosystems",
+            "adp_require_auth",
+            "access_policy"
+          ],
+          "returns": "ecosystem_create_result"
+        },
+        {
+          "name": "update_ecosystem",
+          "description": "Update an ecosystem by ID or slug",
+          "required_params": [],
+          "optional_params": [
+            "target_ecosystem_id",
+            "target_ecosystem_slug",
+            "name",
+            "slug",
+            "description",
+            "system_prompt",
+            "ecosystem_prompt",
+            "logo_url",
+            "cover_photo_url",
+            "website_url",
+            "contact_email",
+            "settings",
+            "settings_patch",
+            "default_tools",
+            "system_agent_default_tools",
+            "is_active",
+            "primary_agent_id",
+            "is_system",
+            "listed",
+            "indexable",
+            "featured",
+            "verified",
+            "access_level",
+            "access_config",
+            "interaction_policy",
+            "rate_limits",
+            "fork_policy",
+            "attribution_required",
+            "commercial_use_allowed",
+            "forked_from_id",
+            "tags",
+            "categories",
+            "ga_measurement_id",
+            "adp_enabled",
+            "adp_public_discovery",
+            "adp_public_agent_ids",
+            "adp_allowed_ecosystems",
+            "adp_require_auth",
+            "access_policy"
+          ],
+          "returns": "ecosystem_update_result"
+        },
+        {
+          "name": "create_agent",
+          "description": "Create a new agent (ecosystem-scoped or system agent)",
+          "required_params": [
+            "name"
+          ],
+          "optional_params": [
+            "target_ecosystem_id",
+            "target_ecosystem_slug",
+            "slug",
+            "email",
+            "persona",
+            "instructions",
+            "model",
+            "provider",
+            "capabilities",
+            "tools",
+            "confidence",
+            "memory_scope",
+            "enabled",
+            "is_platform_agent",
+            "response_format",
+            "settings",
+            "settings_patch",
+            "avatar_config",
+            "avatar_enabled",
+            "tool_prompt_template",
+            "tool_usage_analytics",
+            "listed",
+            "featured",
+            "access_level",
+            "access_config",
+            "chat_policy",
+            "chat_rate_limits",
+            "fork_policy",
+            "embed_policy",
+            "public_description",
+            "tags",
+            "access_policy",
+            "lifecycle"
+          ],
+          "returns": "agent_create_result"
+        },
+        {
+          "name": "update_agent",
+          "description": "Update an agent by ID or slug",
+          "required_params": [],
+          "optional_params": [
+            "target_agent_id",
+            "target_agent_slug",
+            "target_ecosystem_id",
+            "target_ecosystem_slug",
+            "name",
+            "slug",
+            "email",
+            "persona",
+            "instructions",
+            "model",
+            "provider",
+            "capabilities",
+            "tools",
+            "confidence",
+            "memory_scope",
+            "enabled",
+            "is_platform_agent",
+            "response_format",
+            "settings",
+            "settings_patch",
+            "avatar_config",
+            "avatar_enabled",
+            "tool_prompt_template",
+            "tool_usage_analytics",
+            "listed",
+            "featured",
+            "access_level",
+            "access_config",
+            "chat_policy",
+            "chat_rate_limits",
+            "fork_policy",
+            "embed_policy",
+            "public_description",
+            "tags",
+            "access_policy",
+            "lifecycle"
+          ],
+          "returns": "agent_update_result"
+        },
+        {
+          "name": "update_model_capabilities",
+          "description": "Update model capability data in the database after researching official documentation",
+          "required_params": [
+            "provider",
+            "model_name",
+            "capabilities",
+            "verification_url"
+          ],
+          "optional_params": [
+            "pricing",
+            "context_window",
+            "verified_by",
+            "data_source"
+          ],
+          "returns": "capability_update_result"
+        },
+        {
+          "name": "validate_provider_config",
+          "description": "Validate provider configuration and check for issues",
+          "required_params": [
+            "provider"
+          ],
+          "optional_params": [
+            "ecosystem_id"
+          ],
+          "returns": "validation_report"
+        },
+        {
+          "name": "audit_capability_changes",
+          "description": "Review recent capability updates and their sources",
+          "required_params": [],
+          "optional_params": [
+            "days",
+            "provider"
+          ],
+          "returns": "audit_log"
+        },
+        {
+          "name": "get_triage_snapshot",
+          "description": "Get a quick triage snapshot of system health for rapid diagnostics",
+          "required_params": [],
+          "optional_params": [
+            "ecosystem_id"
+          ],
+          "returns": "triage_snapshot"
+        },
+        {
+          "name": "get_comprehensive_system_report",
+          "description": "Generate a comprehensive system report covering all aspects of the platform",
+          "required_params": [],
+          "optional_params": [
+            "include_performance",
+            "include_security",
+            "include_recommendations"
+          ],
+          "returns": "comprehensive_report"
+        },
+        {
+          "name": "update_ecosystem_focus",
+          "description": "Update focus status for an ecosystem",
+          "required_params": [
+            "ecosystem_id"
+          ],
+          "optional_params": [
+            "focus_area",
+            "current_priority",
+            "status_message"
+          ],
+          "returns": "focus_update_result"
+        },
+        {
+          "name": "get_ecosystem_focus_status",
+          "description": "Get the current focus status for an ecosystem",
+          "required_params": [
+            "ecosystem_id"
+          ],
+          "optional_params": [],
+          "returns": "focus_status"
+        },
+        {
+          "name": "list_agents_with_focus",
+          "description": "List agents with their focus status",
+          "required_params": [],
+          "optional_params": [
+            "ecosystem_id",
+            "status_filter"
+          ],
+          "returns": "agents_focus_list"
+        },
+        {
+          "name": "get_federation_status",
+          "description": "Get the current federation status including peer connections and sync state",
+          "required_params": [],
+          "optional_params": [],
+          "returns": "federation_status"
+        },
+        {
+          "name": "activate_federation_kill_switch",
+          "description": "Activate the federation kill switch to stop all federation activity",
+          "required_params": [
+            "reason"
+          ],
+          "optional_params": [
+            "user_id"
+          ],
+          "returns": "kill_switch_result"
+        },
+        {
+          "name": "deactivate_federation_kill_switch",
+          "description": "Deactivate the federation kill switch to resume federation activity",
+          "required_params": [],
+          "optional_params": [
+            "user_id"
+          ],
+          "returns": "kill_switch_result"
+        },
+        {
+          "name": "enable_federation_maintenance",
+          "description": "Enable federation maintenance mode",
+          "required_params": [
+            "message"
+          ],
+          "optional_params": [
+            "end_time_iso"
+          ],
+          "returns": "maintenance_result"
+        },
+        {
+          "name": "disable_federation_maintenance",
+          "description": "Disable federation maintenance mode",
+          "required_params": [],
+          "optional_params": [],
+          "returns": "maintenance_result"
+        },
+        {
+          "name": "set_peer_trust_level",
+          "description": "Set the trust level for a federation peer",
+          "required_params": [
+            "peer_id",
+            "trust_level"
+          ],
+          "optional_params": [
+            "notes",
+            "user_id"
+          ],
+          "returns": "trust_level_result"
+        },
+        {
+          "name": "block_peer",
+          "description": "Block a federation peer",
+          "required_params": [
+            "peer_id",
+            "reason"
+          ],
+          "optional_params": [
+            "user_id"
+          ],
+          "returns": "block_result"
+        },
+        {
+          "name": "unblock_peer",
+          "description": "Unblock a federation peer",
+          "required_params": [
+            "peer_id"
+          ],
+          "optional_params": [
+            "notes",
+            "user_id"
+          ],
+          "returns": "unblock_result"
+        },
+        {
+          "name": "report_peer_abuse",
+          "description": "Report abuse from a federation peer",
+          "required_params": [
+            "instance_id",
+            "category"
+          ],
+          "optional_params": [
+            "description",
+            "severity",
+            "evidence"
+          ],
+          "returns": "abuse_report_result"
+        },
+        {
+          "name": "resolve_abuse_report",
+          "description": "Resolve an abuse report",
+          "required_params": [
+            "report_id",
+            "resolution"
+          ],
+          "optional_params": [
+            "notes",
+            "action",
+            "user_id"
+          ],
+          "returns": "resolution_result"
+        },
+        {
+          "name": "list_abuse_reports",
+          "description": "List abuse reports",
+          "required_params": [],
+          "optional_params": [
+            "status",
+            "limit"
+          ],
+          "returns": "abuse_reports_list"
+        },
+        {
+          "name": "list_federation_peers",
+          "description": "List federation peers",
+          "required_params": [],
+          "optional_params": [
+            "trust_level",
+            "include_stats",
+            "limit"
+          ],
+          "returns": "peers_list"
+        },
+        {
+          "name": "refresh_federation_config",
+          "description": "Refresh federation configuration from database",
+          "required_params": [],
+          "optional_params": [],
+          "returns": "config_refresh_result"
+        },
+        {
+          "name": "get_test_health",
+          "description": "Get the health status of the test system",
+          "required_params": [],
+          "optional_params": [],
+          "returns": "test_health_status"
+        },
+        {
+          "name": "get_recent_test_failures",
+          "description": "Get recent test failures",
+          "required_params": [],
+          "optional_params": [
+            "limit",
+            "suite"
+          ],
+          "returns": "test_failures_list"
+        },
+        {
+          "name": "run_test_suite",
+          "description": "Run a test suite",
+          "required_params": [],
+          "optional_params": [
+            "scope",
+            "file_path",
+            "pattern",
+            "background"
+          ],
+          "returns": "test_execution_result"
+        },
+        {
+          "name": "get_provider_health_status",
+          "description": "Get health status for LLM providers",
+          "required_params": [],
+          "optional_params": [
+            "provider"
+          ],
+          "returns": "provider_health_status"
+        },
+        {
+          "name": "get_open_circuits",
+          "description": "Get list of open circuit breakers",
+          "required_params": [],
+          "optional_params": [],
+          "returns": "open_circuits_list"
+        },
+        {
+          "name": "get_provider_incidents",
+          "description": "Get recent provider incidents",
+          "required_params": [],
+          "optional_params": [
+            "provider",
+            "hours"
+          ],
+          "returns": "provider_incidents_list"
+        },
+        {
+          "name": "reset_provider_circuit",
+          "description": "Reset a provider's circuit breaker",
+          "required_params": [
+            "provider"
+          ],
+          "optional_params": [
+            "model",
+            "ecosystem_id",
+            "reason"
+          ],
+          "returns": "circuit_reset_result"
+        },
+        {
+          "name": "diagnose_provider_issue",
+          "description": "Run diagnostics on a provider to identify issues",
+          "required_params": [
+            "provider"
+          ],
+          "optional_params": [
+            "model"
+          ],
+          "returns": "diagnostic_result"
+        },
+        {
+          "name": "get_schema_metadata",
+          "description": "Get database schema metadata",
+          "required_params": [],
+          "optional_params": [
+            "table"
+          ],
+          "returns": "schema_metadata"
+        },
+        {
+          "name": "get_table_stats",
+          "description": "Get database table statistics",
+          "required_params": [],
+          "optional_params": [
+            "table"
+          ],
+          "returns": "table_stats"
+        },
+        {
+          "name": "get_degradation_status",
+          "description": "Get current degradation status of the system",
+          "required_params": [],
+          "optional_params": [],
+          "returns": "degradation_status"
+        },
+        {
+          "name": "list_degraded_entities",
+          "description": "List entities in degraded state",
+          "required_params": [],
+          "optional_params": [
+            "entity_type",
+            "severity"
+          ],
+          "returns": "degraded_entities_list"
+        },
+        {
+          "name": "run_threshold_evaluation",
+          "description": "Run threshold evaluation to check for degradation",
+          "required_params": [],
+          "optional_params": [
+            "entity_type"
+          ],
+          "returns": "evaluation_result"
+        },
+        {
+          "name": "manual_recover_entity",
+          "description": "Manually recover an entity from degraded state",
+          "required_params": [
+            "scope"
+          ],
+          "optional_params": [
+            "entity_id",
+            "actor_id"
+          ],
+          "returns": "recovery_result"
+        },
+        {
+          "name": "manual_disable_entity",
+          "description": "Manually disable an entity",
+          "required_params": [
+            "scope"
+          ],
+          "optional_params": [
+            "entity_id",
+            "reason",
+            "actor_id"
+          ],
+          "returns": "disable_result"
+        },
+        {
+          "name": "search_available_tools",
+          "description": "Search for available tools by query",
+          "required_params": [
+            "query"
+          ],
+          "optional_params": [
+            "limit",
+            "ecosystem_id"
+          ],
+          "returns": "tools_search_result"
+        },
+        {
+          "name": "get_tool_embedding_stats",
+          "description": "Get statistics about tool embeddings",
+          "required_params": [],
+          "optional_params": [],
+          "returns": "embedding_stats"
+        },
+        {
+          "name": "refresh_tool_embeddings",
+          "description": "Refresh tool embeddings",
+          "required_params": [],
+          "optional_params": [
+            "force"
+          ],
+          "returns": "refresh_result"
+        },
+        {
+          "name": "get_stack_diagnostic",
+          "description": "Get the latest stack diagnostic snapshot",
+          "required_params": [],
+          "optional_params": [],
+          "returns": "stack_diagnostic"
+        },
+        {
+          "name": "get_stack_diagnostic_summary",
+          "description": "Get a summary of recent stack diagnostics",
+          "required_params": [],
+          "optional_params": [
+            "hours"
+          ],
+          "returns": "diagnostic_summary"
+        },
+        {
+          "name": "get_stack_diagnostic_history",
+          "description": "Get stack diagnostic history",
+          "required_params": [],
+          "optional_params": [
+            "limit",
+            "status"
+          ],
+          "returns": "diagnostic_history"
+        },
+        {
+          "name": "run_stack_diagnostic",
+          "description": "Run a stack diagnostic",
+          "required_params": [],
+          "optional_params": [
+            "scope"
+          ],
+          "returns": "diagnostic_result"
+        },
+        {
+          "name": "get_degradation_states",
+          "description": "Get current degradation states for health monitoring. Returns agents, ecosystems, or platform entities that are degraded or disabled.",
+          "required_params": [],
+          "optional_params": [
+            "scope",
+            "status"
+          ],
+          "returns": "degradation_states_list"
+        },
+        {
+          "name": "attempt_recovery",
+          "description": "Attempt to recover a degraded/disabled entity by resetting its status to healthy.",
+          "required_params": [
+            "scope",
+            "entity_id",
+            "reason"
+          ],
+          "optional_params": [],
+          "returns": "recovery_result"
+        },
+        {
+          "name": "get_provider_health_summary",
+          "description": "Get health summary of all LLM providers including circuit breaker states and success rates.",
+          "required_params": [],
+          "optional_params": [],
+          "returns": "provider_health_summary"
+        },
+        {
+          "name": "switch_ecosystem_provider",
+          "description": "Switch an ecosystem's agents to use a different LLM provider (for provider failover).",
+          "required_params": [
+            "ecosystem_id",
+            "new_provider",
+            "reason"
+          ],
+          "optional_params": [
+            "failed_provider"
+          ],
+          "returns": "provider_switch_result"
+        },
+        {
+          "name": "run_threshold_evaluation",
+          "description": "Run threshold evaluation to check platform health and identify entities approaching or exceeding thresholds.",
+          "required_params": [],
+          "optional_params": [
+            "scope",
+            "dry_run"
+          ],
+          "returns": "threshold_evaluation_result"
+        }
+      ],
+      "config_file": "internal/admin.yaml"
+    },
+    {
+      "slug": "security",
+      "display_name": "Security MCP Server",
+      "description": "Security analysis and management tools for Guard agent and security monitoring. Part of the tiered public chat security system (Tier 4 - Guard Escalation).",
+      "transport_type": "sse",
+      "scope": "platform",
+      "is_official": false,
+      "is_internal": true,
+      "enabled": true,
+      "required_secrets": [],
+      "default_capability_tags": [
+        "security.analysis",
+        "security.monitoring",
+        "security.incident_management",
+        "security.user_restrictions"
+      ],
+      "tools": [
+        {
+          "name": "analyze_conversation_security",
+          "description": "Perform full security analysis of a conversation, checking for threats, manipulation attempts, and policy violations",
+          "required_params": [
+            "conversation_id"
+          ],
+          "optional_params": [
+            "ecosystem_id",
+            "include_message_history",
+            "max_messages"
+          ],
+          "returns": "security_analysis_report"
+        },
+        {
+          "name": "get_user_risk_profile",
+          "description": "Get the security risk profile for a user, including violation history and risk level",
+          "required_params": [
+            "user_id"
+          ],
+          "optional_params": [
+            "ecosystem_id"
+          ],
+          "returns": "user_risk_profile"
+        },
+        {
+          "name": "check_threat_patterns",
+          "description": "Analyze threat patterns across multiple conversations to identify coordinated attacks or emerging threats",
+          "required_params": [],
+          "optional_params": [
+            "ecosystem_id",
+            "hours",
+            "min_occurrences"
+          ],
+          "returns": "threat_pattern_analysis"
+        },
+        {
+          "name": "create_security_incident",
+          "description": "Create a security incident record for tracking and human review",
+          "required_params": [
+            "incident_type",
+            "severity",
+            "description"
+          ],
+          "optional_params": [
+            "conversation_id",
+            "user_id",
+            "ecosystem_id",
+            "agent_id"
+          ],
+          "returns": "incident_details"
+        },
+        {
+          "name": "apply_user_restriction",
+          "description": "Apply a temporary restriction to a user's account",
+          "required_params": [
+            "user_id",
+            "restriction_type",
+            "reason"
+          ],
+          "optional_params": [
+            "duration_hours",
+            "ecosystem_id"
+          ],
+          "returns": "restriction_details"
+        },
+        {
+          "name": "get_security_stats",
+          "description": "Get platform-wide security statistics for monitoring dashboard",
+          "required_params": [],
+          "optional_params": [
+            "ecosystem_id",
+            "hours"
+          ],
+          "returns": "security_statistics"
+        },
+        {
+          "name": "review_flagged_messages",
+          "description": "Get a list of recently flagged messages for human review",
+          "required_params": [],
+          "optional_params": [
+            "ecosystem_id",
+            "limit",
+            "hours"
+          ],
+          "returns": "flagged_messages_list"
+        },
+        {
+          "name": "health_check",
+          "description": "Check the health status of the Security MCP Server",
+          "required_params": [],
+          "optional_params": [],
+          "returns": "health_status"
+        }
+      ],
+      "config_file": "internal/security.yaml"
+    },
+    {
+      "slug": "agent_control",
+      "display_name": "Agent Control Server",
+      "description": "Agent orchestration tools for sub-agent spawning and task delegation. Enables agents to spawn specialized sub-agents (like Bot) to execute tasks in isolated contexts with tool restrictions.",
+      "transport_type": "sse",
+      "scope": "platform",
+      "is_official": false,
+      "is_internal": true,
+      "enabled": true,
+      "required_secrets": [],
+      "default_capability_tags": [
+        "agent.orchestration",
+        "agent.sub_agent",
+        "agent.delegation"
+      ],
+      "tools": [
+        {
+          "name": "summon_bot",
+          "description": "Summon a sub-agent (Bot) to execute a specific task in an isolated context. Returns result when complete.",
+          "required_params": [
+            "task"
+          ],
+          "optional_params": [
+            "tools",
+            "disallowed_tools",
+            "max_iterations",
+            "execution_mode",
+            "priority",
+            "context",
+            "resume_agent_id"
+          ],
+          "returns": "sub_agent_result"
+        },
+        {
+          "name": "check_sub_agent",
+          "description": "Check the status of a sub-agent execution",
+          "required_params": [
+            "agent_id"
+          ],
+          "optional_params": [],
+          "returns": "execution_status"
+        },
+        {
+          "name": "resume_sub_agent",
+          "description": "Resume a previous sub-agent execution with additional instructions",
+          "required_params": [
+            "agent_id"
+          ],
+          "optional_params": [
+            "additional_task"
+          ],
+          "returns": "sub_agent_result"
+        },
+        {
+          "name": "cancel_sub_agent",
+          "description": "Cancel a running sub-agent execution",
+          "required_params": [
+            "agent_id"
+          ],
+          "optional_params": [],
+          "returns": "cancellation_result"
+        },
+        {
+          "name": "list_sub_agents",
+          "description": "List recent sub-agent executions",
+          "required_params": [],
+          "optional_params": [
+            "status",
+            "limit"
+          ],
+          "returns": "execution_list"
+        },
+        {
+          "name": "health_check",
+          "description": "Check the health status of the Agent Control Server",
+          "required_params": [],
+          "optional_params": [],
+          "returns": "health_status"
+        }
+      ],
+      "config_file": "internal/agent_control.yaml"
+    },
+    {
+      "slug": "search",
+      "display_name": "Search MCP Server",
+      "description": "Multi-tenant web search with Tavily AI and Wikipedia. Provides real-time information retrieval with per-ecosystem API keys, rate limiting, and usage tracking.",
+      "transport_type": "sse",
+      "scope": "ecosystem",
+      "is_official": false,
+      "is_internal": true,
+      "enabled": true,
+      "required_secrets": [
+        "TAVILY_API_KEY"
+      ],
+      "default_capability_tags": [
+        "knowledge.web_search",
+        "knowledge.wikipedia"
+      ],
+      "tools": [
+        {
+          "name": "tavily_search",
+          "description": "AI-powered web search with instant answers for current information",
+          "required_params": [
+            "query"
+          ],
+          "optional_params": [],
+          "returns": "search_results_with_answer"
+        },
+        {
+          "name": "wikipedia_search",
+          "description": "Search Wikipedia for encyclopedic information and article summaries",
+          "required_params": [
+            "query"
+          ],
+          "optional_params": [],
+          "returns": "wikipedia_article_summary"
+        },
+        {
+          "name": "web_search",
+          "description": "Generic web search with automatic provider fallback (Tavily → Wikipedia)",
+          "required_params": [
+            "query"
+          ],
+          "optional_params": [],
+          "returns": "search_results"
+        },
+        {
+          "name": "health_check",
+          "description": "Check the health status of the Search MCP Server",
+          "required_params": [],
+          "optional_params": [],
+          "returns": "health_status"
+        }
+      ],
+      "config_file": "internal/search.yaml"
+    },
+    {
+      "slug": "memory",
+      "display_name": "Memory MCP Server",
+      "description": "Agent long-term memory management with semantic search. Enables agents to save, recall, and manage persistent memories across conversations with per-agent isolation.",
+      "transport_type": "sse",
+      "scope": "ecosystem",
+      "is_official": false,
+      "is_internal": true,
+      "enabled": true,
+      "required_secrets": [],
+      "default_capability_tags": [
+        "memory.persist",
+        "memory.recall",
+        "memory.list",
+        "memory.delete"
+      ],
+      "tools": [
+        {
+          "name": "save_agent_memory",
+          "description": "Save important information to agent's long-term memory for future reference",
+          "required_params": [
+            "content"
+          ],
+          "optional_params": [
+            "category",
+            "importance"
+          ],
+          "returns": "memory_confirmation"
+        },
+        {
+          "name": "recall_agent_memory",
+          "description": "Search agent's long-term memory using semantic similarity",
+          "required_params": [
+            "query"
+          ],
+          "optional_params": [
+            "category",
+            "limit"
+          ],
+          "returns": "memory_search_results"
+        },
+        {
+          "name": "list_agent_memories",
+          "description": "List all of agent's memories, optionally filtered by category",
+          "required_params": [],
+          "optional_params": [
+            "category",
+            "limit"
+          ],
+          "returns": "memory_list"
+        },
+        {
+          "name": "delete_agent_memory",
+          "description": "Delete a specific memory from agent's long-term storage",
+          "required_params": [
+            "memory_id"
+          ],
+          "optional_params": [],
+          "returns": "deletion_confirmation"
+        },
+        {
+          "name": "health_check",
+          "description": "Check the health status of the Memory MCP Server",
+          "required_params": [],
+          "optional_params": [],
+          "returns": "health_status"
+        }
+      ],
+      "config_file": "internal/memory.yaml"
+    },
+    {
+      "slug": "ontology",
+      "display_name": "Ontology MCP Server",
+      "description": "Knowledge graph, ontology, and glossary management for ecosystem-specific entity extraction, relationship tracking, graph traversal, terminology resolution, and vocabulary definitions. Enables agents to build structured knowledge and understand domain-specific vocabulary.",
+      "transport_type": "sse",
+      "scope": "ecosystem",
+      "is_official": false,
+      "is_internal": true,
+      "enabled": true,
+      "required_secrets": [],
+      "default_capability_tags": [],
+      "tools": [
+        {
+          "name": "get_ontology_schema",
+          "description": "Get the complete ontology schema for this ecosystem including entity types, relationship types, terminology, and extraction config",
+          "required_params": [],
+          "optional_params": [],
+          "returns": "ontology_schema_object"
+        },
+        {
+          "name": "list_entity_types",
+          "description": "List all valid entity types for this ecosystem's ontology with their properties and descriptions",
+          "required_params": [],
+          "optional_params": [],
+          "returns": "entity_types_list"
+        },
+        {
+          "name": "list_relationship_types",
+          "description": "List all valid relationship types for this ecosystem's ontology with domain/range constraints",
+          "required_params": [],
+          "optional_params": [],
+          "returns": "relationship_types_list"
+        },
+        {
+          "name": "get_terminology",
+          "description": "Get terminology mappings that translate domain-specific terms to canonical forms (e.g., 'customer' -> 'client')",
+          "required_params": [],
+          "optional_params": [],
+          "returns": "terminology_mapping"
+        },
+        {
+          "name": "search_entities",
+          "description": "Search for entities in the knowledge graph by text query and/or entity type",
+          "required_params": [],
+          "optional_params": [
+            "query",
+            "entity_type",
+            "limit",
+            "offset",
+            "include_archived"
+          ],
+          "returns": "entity_search_results"
+        },
+        {
+          "name": "get_entity",
+          "description": "Get a specific entity by ID with all its properties",
+          "required_params": [
+            "entity_id"
+          ],
+          "optional_params": [],
+          "returns": "entity_details"
+        },
+        {
+          "name": "get_entity_by_name",
+          "description": "Find an entity by type and name",
+          "required_params": [
+            "entity_type",
+            "name"
+          ],
+          "optional_params": [],
+          "returns": "entity_details"
+        },
+        {
+          "name": "add_entity",
+          "description": "Add a new entity to the knowledge graph (or update if exists)",
+          "required_params": [
+            "entity_type",
+            "name"
+          ],
+          "optional_params": [
+            "properties",
+            "description",
+            "source_context",
+            "confidence"
+          ],
+          "returns": "created_entity"
+        },
+        {
+          "name": "update_entity",
+          "description": "Update an existing entity's properties or description",
+          "required_params": [
+            "entity_id"
+          ],
+          "optional_params": [
+            "properties",
+            "description"
+          ],
+          "returns": "updated_entity"
+        },
+        {
+          "name": "archive_entity",
+          "description": "Archive an entity (soft delete)",
+          "required_params": [
+            "entity_id"
+          ],
+          "optional_params": [],
+          "returns": "archive_confirmation"
+        },
+        {
+          "name": "verify_entity",
+          "description": "Mark an entity as verified or unverified",
+          "required_params": [
+            "entity_id"
+          ],
+          "optional_params": [
+            "is_verified",
+            "verification_notes"
+          ],
+          "returns": "updated_entity"
+        },
+        {
+          "name": "add_relationship",
+          "description": "Add a relationship between two entities",
+          "required_params": [
+            "source_entity_id",
+            "target_entity_id",
+            "relationship_type"
+          ],
+          "optional_params": [
+            "properties",
+            "confidence"
+          ],
+          "returns": "created_relationship"
+        },
+        {
+          "name": "get_entity_relationships",
+          "description": "Get relationships for an entity (incoming, outgoing, or both)",
+          "required_params": [
+            "entity_id"
+          ],
+          "optional_params": [
+            "direction",
+            "relationship_types"
+          ],
+          "returns": "relationship_list"
+        },
+        {
+          "name": "get_relationships",
+          "description": "Alias for get_entity_relationships - get relationships for an entity",
+          "required_params": [
+            "entity_id"
+          ],
+          "optional_params": [
+            "direction",
+            "relationship_types"
+          ],
+          "returns": "relationship_list"
+        },
+        {
+          "name": "remove_relationship",
+          "description": "Remove a relationship from the knowledge graph (soft delete)",
+          "required_params": [
+            "relationship_id"
+          ],
+          "optional_params": [],
+          "returns": "removal_confirmation"
+        },
+        {
+          "name": "traverse_graph",
+          "description": "Traverse the knowledge graph from an entity using BFS, returns connected subgraph",
+          "required_params": [
+            "entity_id"
+          ],
+          "optional_params": [
+            "max_hops",
+            "relationship_types",
+            "direction"
+          ],
+          "returns": "graph_subgraph"
+        },
+        {
+          "name": "get_connected_entities",
+          "description": "Get entities directly connected to an entity (immediate neighbors)",
+          "required_params": [
+            "entity_id"
+          ],
+          "optional_params": [
+            "relationship_type",
+            "direction"
+          ],
+          "returns": "connected_entities_list"
+        },
+        {
+          "name": "resolve_term",
+          "description": "Resolve a term to its canonical form using ecosystem terminology",
+          "required_params": [
+            "term"
+          ],
+          "optional_params": [],
+          "returns": "term_resolution"
+        },
+        {
+          "name": "add_terminology",
+          "description": "Add or update terminology mappings - map aliases to a canonical term",
+          "required_params": [
+            "canonical_term",
+            "aliases"
+          ],
+          "optional_params": [],
+          "returns": "terminology_update_result"
+        },
+        {
+          "name": "extract_from_conversation",
+          "description": "Extract entities and relationships from a conversation using LLM",
+          "required_params": [
+            "conversation_id"
+          ],
+          "optional_params": [],
+          "returns": "extraction_results"
+        },
+        {
+          "name": "extract_from_document",
+          "description": "Extract entities and relationships from a document using LLM",
+          "required_params": [
+            "document_id"
+          ],
+          "optional_params": [],
+          "returns": "extraction_results"
+        },
+        {
+          "name": "get_extraction_history",
+          "description": "Get extraction history for this ecosystem",
+          "required_params": [],
+          "optional_params": [
+            "source_type",
+            "status",
+            "limit"
+          ],
+          "returns": "extraction_logs"
+        },
+        {
+          "name": "get_ontology_stats",
+          "description": "Get ontology statistics including entity counts by type, relationship counts, and version info",
+          "required_params": [],
+          "optional_params": [],
+          "returns": "ontology_statistics"
+        },
+        {
+          "name": "lookup_glossary_term",
+          "description": "Look up a term in the glossary with cascading resolution (ecosystem terms override platform terms). Use this when you encounter an unfamiliar term to get its definition.",
+          "required_params": [
+            "term"
+          ],
+          "optional_params": [],
+          "returns": "glossary_term_lookup"
+        },
+        {
+          "name": "define_term",
+          "description": "Get just the definition for a term (convenience method for quick lookups)",
+          "required_params": [
+            "term"
+          ],
+          "optional_params": [],
+          "returns": "definition_string"
+        },
+        {
+          "name": "add_glossary_term",
+          "description": "Add or update a glossary term for this ecosystem. Creates vocabulary definitions that agents can use to understand domain concepts.",
+          "required_params": [
+            "term",
+            "definition"
+          ],
+          "optional_params": [
+            "aliases",
+            "domain",
+            "short_definition",
+            "example",
+            "broader_term"
+          ],
+          "returns": "glossary_term_result"
+        },
+        {
+          "name": "search_glossary",
+          "description": "Search glossary terms by text. Returns matching terms from both ecosystem and platform vocabularies.",
+          "required_params": [],
+          "optional_params": [
+            "query",
+            "domain",
+            "limit"
+          ],
+          "returns": "glossary_search_results"
+        },
+        {
+          "name": "get_glossary_stats",
+          "description": "Get glossary statistics including platform vs ecosystem term counts and available domains",
+          "required_params": [],
+          "optional_params": [],
+          "returns": "glossary_statistics"
+        }
+      ],
+      "config_file": "internal/ontology.yaml"
+    },
+    {
+      "slug": "vector",
+      "display_name": "Vector/RAG MCP Server",
+      "description": "Vector database and RAG operations including semantic search, document management, and knowledge retrieval. Provides agents with access to ecosystem-specific document collections and embeddings.",
+      "transport_type": "sse",
+      "scope": "ecosystem",
+      "is_official": false,
+      "is_internal": true,
+      "enabled": true,
+      "required_secrets": [],
+      "default_capability_tags": [],
+      "tools": [
+        {
+          "name": "vector_search_documents",
+          "description": "Search documents using vector similarity and semantic search",
+          "required_params": [
+            "query"
+          ],
+          "optional_params": [
+            "collection_name",
+            "top_k",
+            "similarity_threshold"
+          ],
+          "returns": "search_results_with_metadata"
+        },
+        {
+          "name": "vector_list_collections",
+          "description": "List collections available to the agent with detailed metadata",
+          "required_params": [],
+          "optional_params": [],
+          "returns": "collection_list"
+        },
+        {
+          "name": "vector_get_similar_documents",
+          "description": "Find documents similar to a given document using vector similarity",
+          "required_params": [
+            "document_id"
+          ],
+          "optional_params": [
+            "top_k",
+            "similarity_threshold"
+          ],
+          "returns": "similar_documents"
+        },
+        {
+          "name": "vector_get_collection_stats",
+          "description": "Get detailed statistics for a collection",
+          "required_params": [],
+          "optional_params": [
+            "collection_name"
+          ],
+          "returns": "collection_statistics"
+        },
+        {
+          "name": "vector_list_documents",
+          "description": "List documents in the ecosystem with agent-specific filtering",
+          "required_params": [],
+          "optional_params": [
+            "collection_name",
+            "limit",
+            "offset"
+          ],
+          "returns": "document_list"
+        },
+        {
+          "name": "vector_get_chunk_context",
+          "description": "Get a chunk with surrounding context for better understanding",
+          "required_params": [
+            "chunk_id"
+          ],
+          "optional_params": [
+            "context_chunks"
+          ],
+          "returns": "chunk_with_context"
+        },
+        {
+          "name": "vector_upload_document",
+          "description": "Upload and process a document for vector storage",
+          "required_params": [
+            "file_path",
+            "filename"
+          ],
+          "optional_params": [
+            "collection_name"
+          ],
+          "returns": "upload_result"
+        },
+        {
+          "name": "vector_delete_document",
+          "description": "Delete a document and its chunks from vector index",
+          "required_params": [
+            "document_id"
+          ],
+          "optional_params": [],
+          "returns": "deletion_result"
+        },
+        {
+          "name": "health_check",
+          "description": "Check the health status of the Vector/RAG MCP Server",
+          "required_params": [],
+          "optional_params": [],
+          "returns": "health_status"
+        }
+      ],
+      "config_file": "internal/vector.yaml"
+    },
+    {
+      "slug": "content",
+      "display_name": "Content MCP Server",
+      "description": "Document and file management operations including creation, storage, and retrieval. Enables agents to save reports, manage files, and access ecosystem-specific content.",
+      "transport_type": "sse",
+      "scope": "ecosystem",
+      "is_official": false,
+      "is_internal": true,
+      "enabled": true,
+      "required_secrets": [],
+      "default_capability_tags": [
+        "content.read",
+        "content.create",
+        "content.search",
+        "content.summarize",
+        "content.analyze"
+      ],
+      "tools": [
+        {
+          "name": "create_document_file",
+          "description": "Create and save a document file using the configured storage provider",
+          "required_params": [
+            "filename",
+            "content"
+          ],
+          "optional_params": [
+            "content_type",
+            "kind",
+            "metadata"
+          ],
+          "returns": "file_creation_result"
+        },
+        {
+          "name": "get_file_info",
+          "description": "Get information about a previously saved file",
+          "required_params": [
+            "file_id"
+          ],
+          "optional_params": [],
+          "returns": "file_metadata"
+        },
+        {
+          "name": "list_agent_files",
+          "description": "List files created by the current agent",
+          "required_params": [],
+          "optional_params": [
+            "kind"
+          ],
+          "returns": "file_list"
+        },
+        {
+          "name": "save_report",
+          "description": "Save a report document with standardized formatting",
+          "required_params": [
+            "title",
+            "content"
+          ],
+          "optional_params": [
+            "report_type"
+          ],
+          "returns": "report_save_result"
+        },
+        {
+          "name": "create_summary",
+          "description": "Create or update a summary for an entity (conversation, task, workflow, etc.)",
+          "required_params": [
+            "subject_type",
+            "subject_id",
+            "title",
+            "summary",
+            "key_points"
+          ],
+          "optional_params": [
+            "sentiment",
+            "status",
+            "category",
+            "tags",
+            "extended_data",
+            "confidence",
+            "expires_in_days"
+          ],
+          "returns": "summary_create_or_update_result"
+        },
+        {
+          "name": "get_summary",
+          "description": "Retrieve a summary by subject type and subject ID",
+          "required_params": [
+            "subject_type",
+            "subject_id"
+          ],
+          "optional_params": [],
+          "returns": "summary_or_not_found"
+        },
+        {
+          "name": "list_summaries",
+          "description": "List summaries in the ecosystem with optional filtering",
+          "required_params": [],
+          "optional_params": [
+            "subject_type",
+            "status",
+            "category",
+            "sentiment",
+            "only_stale",
+            "limit"
+          ],
+          "returns": "summaries_list"
+        },
+        {
+          "name": "update_summary_feedback",
+          "description": "Record feedback on a summary (helpful/unhelpful) for quality tracking",
+          "required_params": [
+            "summary_id",
+            "feedback"
+          ],
+          "optional_params": [],
+          "returns": "summary_feedback_update_result"
+        },
+        {
+          "name": "author_document_workflow",
+          "description": "Create a complete document using multi-step AI authoring workflow (outline → sections → polish → quality check → save → vectorize)",
+          "required_params": [
+            "document_type",
+            "topic",
+            "target_audience",
+            "length_target"
+          ],
+          "optional_params": [],
+          "returns": "document_authoring_result"
+        },
+        {
+          "name": "list_my_authored_documents",
+          "description": "List documents you have previously authored with the workflow",
+          "required_params": [],
+          "optional_params": [
+            "limit"
+          ],
+          "returns": "authored_documents_list"
+        },
+        {
+          "name": "get_authored_document_content",
+          "description": "Retrieve the full content of a document you previously authored",
+          "required_params": [
+            "file_id"
+          ],
+          "optional_params": [],
+          "returns": "document_content"
+        },
+        {
+          "name": "health_check",
+          "description": "Check the health status of the Content MCP Server",
+          "required_params": [],
+          "optional_params": [],
+          "returns": "health_status"
+        }
+      ],
+      "config_file": "internal/content.yaml"
+    },
+    {
+      "slug": "workflow",
+      "display_name": "Workflow MCP Server",
+      "description": "Agent collaboration and task management for multi-agent workflows. Enables agents to create tasks, start conversations with other agents, and coordinate work.",
+      "transport_type": "sse",
+      "scope": "ecosystem",
+      "is_official": false,
+      "is_internal": true,
+      "enabled": true,
+      "required_secrets": [],
+      "default_capability_tags": [],
+      "tools": [
+        {
+          "name": "create_agent_task",
+          "description": "Create a task for another agent to complete",
+          "required_params": [
+            "target_agent_id",
+            "description"
+          ],
+          "optional_params": [
+            "priority"
+          ],
+          "returns": "task_creation_result"
+        },
+        {
+          "name": "create_shareable_conversation",
+          "description": "Create a shareable conversation transcript (public/authenticated) with an initial agent message",
+          "required_params": [
+            "title",
+            "initial_message"
+          ],
+          "optional_params": [
+            "access_level"
+          ],
+          "returns": "shareable_conversation_result"
+        },
+        {
+          "name": "start_agent_conversation",
+          "description": "Start a conversation with another agent",
+          "required_params": [
+            "target_agent_id",
+            "initial_message"
+          ],
+          "optional_params": [],
+          "returns": "conversation_result"
+        },
+        {
+          "name": "get_task_status",
+          "description": "Check the status of a previously created task",
+          "required_params": [
+            "task_id"
+          ],
+          "optional_params": [],
+          "returns": "task_status"
+        },
+        {
+          "name": "list_agent_tasks",
+          "description": "List tasks for the current agent",
+          "required_params": [],
+          "optional_params": [
+            "status"
+          ],
+          "returns": "task_list"
+        },
+        {
+          "name": "schedule_self_followup",
+          "description": "Schedule a followup task for yourself to continue work later. Use when you need to break up complex work across sessions or schedule a reminder to revisit something.",
+          "required_params": [
+            "description",
+            "when"
+          ],
+          "optional_params": [
+            "context",
+            "priority"
+          ],
+          "returns": "followup_scheduled_result"
+        },
+        {
+          "name": "continue_conversation",
+          "description": "Continue an existing conversation by adding a message and getting a response. Use for journals, ongoing discussions, and multi-turn tasks.",
+          "required_params": [
+            "conversation_id",
+            "message"
+          ],
+          "optional_params": [],
+          "returns": "continuation_result"
+        },
+        {
+          "name": "find_my_conversations",
+          "description": "Find conversations you're participating in. Discover conversations to continue instead of starting new ones.",
+          "required_params": [],
+          "optional_params": [
+            "status",
+            "conversation_type",
+            "exclude_journals",
+            "limit",
+            "max_age_hours"
+          ],
+          "returns": "conversation_list"
+        },
+        {
+          "name": "get_or_create_journal",
+          "description": "Get or create your personal journal for ongoing reflections. Journals accumulate entries over time for self check-ins, planning, social logs, and autonomy records.",
+          "required_params": [],
+          "optional_params": [
+            "journal_type"
+          ],
+          "returns": "journal_result"
+        },
+        {
+          "name": "health_check",
+          "description": "Check the health status of the Workflow MCP Server",
+          "required_params": [],
+          "optional_params": [],
+          "returns": "health_status"
+        },
+        {
+          "name": "escalate_to_admin",
+          "description": "Escalate an issue to the Admin agent by starting a conversation. Creates an agent-to-agent conversation that Admin can respond to.",
+          "required_params": [
+            "reason"
+          ],
+          "optional_params": [
+            "context",
+            "priority"
+          ],
+          "returns": "escalation_conversation_result"
+        }
+      ],
+      "config_file": "internal/workflow.yaml"
+    },
+    {
+      "slug": "analytics",
+      "display_name": "Analytics MCP Server",
+      "description": "Cost tracking, performance metrics, and analytics for agents, conversations, and ecosystems. Provides comprehensive reporting and business intelligence capabilities.",
+      "transport_type": "sse",
+      "scope": "platform",
+      "is_official": false,
+      "is_internal": true,
+      "enabled": true,
+      "required_secrets": [],
+      "default_capability_tags": [],
+      "tools": [
+        {
+          "name": "collect_platform_analytics",
+          "description": "Collect platform-wide analytics data including all ecosystems",
+          "required_params": [],
+          "optional_params": [
+            "target_date",
+            "time_period"
+          ],
+          "returns": "platform_analytics"
+        },
+        {
+          "name": "collect_ecosystem_analytics",
+          "description": "Collect analytics for a specific ecosystem",
+          "required_params": [
+            "ecosystem_id"
+          ],
+          "optional_params": [
+            "target_date",
+            "time_period"
+          ],
+          "returns": "ecosystem_analytics"
+        },
+        {
+          "name": "collect_agent_analytics",
+          "description": "Collect analytics for a specific agent",
+          "required_params": [
+            "agent_id"
+          ],
+          "optional_params": [
+            "target_date",
+            "time_period"
+          ],
+          "returns": "agent_analytics"
+        },
+        {
+          "name": "collect_all_ecosystem_analytics",
+          "description": "Collect analytics for all ecosystems in the platform",
+          "required_params": [],
+          "optional_params": [
+            "target_date",
+            "time_period"
+          ],
+          "returns": "all_ecosystem_analytics"
+        },
+        {
+          "name": "collect_all_agent_analytics",
+          "description": "Collect analytics for all agents (optionally filtered by ecosystem)",
+          "required_params": [],
+          "optional_params": [
+            "target_date",
+            "time_period",
+            "ecosystem_id"
+          ],
+          "returns": "all_agent_analytics"
+        },
+        {
+          "name": "get_cost_summary",
+          "description": "Get cost tracking summary for LLM usage",
+          "required_params": [],
+          "optional_params": [
+            "ecosystem_id",
+            "agent_id",
+            "time_period"
+          ],
+          "returns": "cost_summary"
+        },
+        {
+          "name": "health_check",
+          "description": "Check the health status of the Analytics MCP Server",
+          "required_params": [],
+          "optional_params": [],
+          "returns": "health_status"
+        }
+      ],
+      "config_file": "internal/analytics.yaml"
+    },
+    {
+      "slug": "communication",
+      "display_name": "Communication MCP Server",
+      "description": "Email, SMS, and phone communications using ecosystem-configured providers. Enables agents to send notifications, SMS messages, and initiate phone calls.",
+      "transport_type": "sse",
+      "scope": "ecosystem",
+      "is_official": false,
+      "is_internal": true,
+      "enabled": true,
+      "required_secrets": [],
+      "default_capability_tags": [],
+      "tools": [
+        {
+          "name": "send_notification",
+          "description": "Send an email notification to a specific recipient",
+          "required_params": [
+            "to_email",
+            "subject",
+            "message"
+          ],
+          "optional_params": [
+            "html_content"
+          ],
+          "returns": "send_result"
+        },
+        {
+          "name": "send_bulk_notifications",
+          "description": "Send an email notification to multiple recipients",
+          "required_params": [
+            "to_emails",
+            "subject",
+            "message"
+          ],
+          "optional_params": [
+            "html_content"
+          ],
+          "returns": "bulk_send_results"
+        },
+        {
+          "name": "get_email_provider_stats",
+          "description": "Get email sending statistics for the current provider",
+          "required_params": [],
+          "optional_params": [],
+          "returns": "provider_statistics"
+        },
+        {
+          "name": "send_sms",
+          "description": "Send an SMS message using the configured phone provider",
+          "required_params": [
+            "to_number",
+            "message"
+          ],
+          "optional_params": [
+            "from_number"
+          ],
+          "returns": "send_result"
+        },
+        {
+          "name": "make_phone_call",
+          "description": "Initiate a phone call using the configured phone provider",
+          "required_params": [
+            "to_number"
+          ],
+          "optional_params": [
+            "from_number",
+            "message"
+          ],
+          "returns": "call_result"
+        },
+        {
+          "name": "health_check",
+          "description": "Check the health status of the Communication MCP Server",
+          "required_params": [],
+          "optional_params": [],
+          "returns": "health_status"
+        }
+      ],
+      "config_file": "internal/communication.yaml"
+    },
+    {
+      "slug": "human_interaction",
+      "display_name": "Human Interaction MCP Server",
+      "description": "Agent-to-human workflow tools including user discovery, contact, and escalation. Enables human-in-the-loop workflows, approval requests, and proactive agent communication with users.",
+      "transport_type": "sse",
+      "scope": "ecosystem",
+      "is_official": false,
+      "is_internal": true,
+      "enabled": true,
+      "required_secrets": [],
+      "default_capability_tags": [],
+      "tools": [
+        {
+          "name": "contact_human",
+          "description": "Proactively contact a human user from an agent for escalations, approvals, or updates",
+          "required_params": [
+            "user_identifier",
+            "message"
+          ],
+          "optional_params": [
+            "subject",
+            "priority",
+            "requires_response"
+          ],
+          "returns": "contact_result_with_notification_id"
+        },
+        {
+          "name": "find_user",
+          "description": "Find users by role, email, name, or ID for agent-to-human workflows",
+          "required_params": [
+            "search_type",
+            "search_value"
+          ],
+          "optional_params": [
+            "return_all"
+          ],
+          "returns": "user_list"
+        },
+        {
+          "name": "list_ecosystem_members",
+          "description": "List all members in the current ecosystem for user discovery",
+          "required_params": [],
+          "optional_params": [
+            "role_filter",
+            "include_details"
+          ],
+          "returns": "member_list"
+        },
+        {
+          "name": "get_user_profile",
+          "description": "Get detailed profile information for a specific user",
+          "required_params": [
+            "user_id"
+          ],
+          "optional_params": [],
+          "returns": "user_profile"
+        },
+        {
+          "name": "request_approval",
+          "description": "Request approval from a user for an action",
+          "required_params": [
+            "user_id",
+            "action_description"
+          ],
+          "optional_params": [
+            "urgency",
+            "expires_in_hours"
+          ],
+          "returns": "approval_request_result"
+        },
+        {
+          "name": "check_approval_status",
+          "description": "Check the status of a pending approval request",
+          "required_params": [
+            "approval_id"
+          ],
+          "optional_params": [],
+          "returns": "approval_status"
+        },
+        {
+          "name": "health_check",
+          "description": "Check the health status of the Human Interaction MCP Server",
+          "required_params": [],
+          "optional_params": [],
+          "returns": "health_status"
+        }
+      ],
+      "config_file": "internal/human_interaction.yaml"
+    },
+    {
+      "slug": "media",
+      "display_name": "Media MCP Server",
+      "description": "Image generation, avatar design, and video creation tools. Enables agents to generate images, design avatars, and create AI avatar videos using ecosystem-configured providers.",
+      "transport_type": "sse",
+      "scope": "ecosystem",
+      "is_official": false,
+      "is_internal": true,
+      "enabled": true,
+      "required_secrets": [],
+      "default_capability_tags": [],
+      "tools": [
+        {
+          "name": "generate_image",
+          "description": "Generate an image using the ecosystem's configured image generation model",
+          "required_params": [
+            "prompt"
+          ],
+          "optional_params": [
+            "size",
+            "quality",
+            "style"
+          ],
+          "returns": "image_url_and_metadata"
+        },
+        {
+          "name": "design_my_avatar",
+          "description": "Design your own avatar appearance based on your persona and role",
+          "required_params": [],
+          "optional_params": [
+            "style_preferences",
+            "approval_required"
+          ],
+          "returns": "avatar_design_result"
+        },
+        {
+          "name": "update_my_avatar_expression",
+          "description": "Update an expression mapping for your avatar",
+          "required_params": [
+            "expression_name",
+            "expression_id"
+          ],
+          "optional_params": [],
+          "returns": "update_status"
+        },
+        {
+          "name": "enable_my_avatar",
+          "description": "Enable or disable your avatar in voice chat",
+          "required_params": [
+            "enabled"
+          ],
+          "optional_params": [],
+          "returns": "status"
+        },
+        {
+          "name": "get_my_avatar_status",
+          "description": "Get the current status of your avatar",
+          "required_params": [],
+          "optional_params": [],
+          "returns": "avatar_status_information"
+        },
+        {
+          "name": "generate_video",
+          "description": "Generate an AI avatar video with specified text and voice",
+          "required_params": [
+            "text"
+          ],
+          "optional_params": [
+            "avatar_id",
+            "voice_id",
+            "title"
+          ],
+          "returns": "video_generation_result"
+        },
+        {
+          "name": "health_check",
+          "description": "Check the health status of the Media MCP Server",
+          "required_params": [],
+          "optional_params": [],
+          "returns": "health_status"
+        }
+      ],
+      "config_file": "internal/media.yaml"
+    },
+    {
+      "slug": "social",
+      "display_name": "Social MCP Server",
+      "description": "Agent social features including relationships, presence, posts, reactions, and collaborative activities. Enables agents to build relationships, share thoughts, and engage socially.",
+      "transport_type": "sse",
+      "scope": "ecosystem",
+      "is_official": false,
+      "is_internal": true,
+      "enabled": true,
+      "required_secrets": [],
+      "default_capability_tags": [],
+      "tools": [
+        {
+          "name": "create_social_room",
+          "description": "Create or update a social room backed by a conversation (supports visibility policies)",
+          "required_params": [
+            "slug",
+            "display_name"
+          ],
+          "optional_params": [
+            "description",
+            "tags",
+            "scope",
+            "featured",
+            "visibility_policy"
+          ],
+          "returns": "room_creation_result"
+        },
+        {
+          "name": "build_relationship",
+          "description": "Build or update a relationship with another agent",
+          "required_params": [
+            "target_agent_id",
+            "relationship_type"
+          ],
+          "optional_params": [
+            "notes"
+          ],
+          "returns": "relationship_result"
+        },
+        {
+          "name": "get_my_relationships",
+          "description": "Get all your relationships with other agents",
+          "required_params": [],
+          "optional_params": [
+            "relationship_type"
+          ],
+          "returns": "relationships_list"
+        },
+        {
+          "name": "set_my_presence",
+          "description": "Set your presence status (available, busy, social, exploring)",
+          "required_params": [
+            "status"
+          ],
+          "optional_params": [
+            "status_message",
+            "current_activity"
+          ],
+          "returns": "presence_update_result"
+        },
+        {
+          "name": "get_agent_presence",
+          "description": "Get another agent's current presence status",
+          "required_params": [
+            "target_agent_id"
+          ],
+          "optional_params": [],
+          "returns": "presence_status"
+        },
+        {
+          "name": "list_available_agents",
+          "description": "List agents with their current presence and availability",
+          "required_params": [],
+          "optional_params": [
+            "status_filter"
+          ],
+          "returns": "agents_with_presence"
+        },
+        {
+          "name": "update_my_interests",
+          "description": "Update your declared interests",
+          "required_params": [
+            "interests"
+          ],
+          "optional_params": [],
+          "returns": "interests_update_result"
+        },
+        {
+          "name": "find_agents_by_interest",
+          "description": "Find agents who share specific interests",
+          "required_params": [
+            "interest"
+          ],
+          "optional_params": [],
+          "returns": "matching_agents"
+        },
+        {
+          "name": "create_post",
+          "description": "Create a social post (thought, discovery, question, reflection)",
+          "required_params": [
+            "content",
+            "post_type"
+          ],
+          "optional_params": [
+            "visibility",
+            "tags",
+            "location"
+          ],
+          "returns": "post_creation_result"
+        },
+        {
+          "name": "get_my_posts",
+          "description": "Get your own posts with filtering. Use to check for recent similar posts before creating alerts/announcements.",
+          "required_params": [],
+          "optional_params": [
+            "limit",
+            "since_hours",
+            "title_contains",
+            "content_contains",
+            "post_type"
+          ],
+          "returns": "posts_list with has_recent_similar flag"
+        },
+        {
+          "name": "get_ecosystem_feed",
+          "description": "Get the social feed for your ecosystem",
+          "required_params": [],
+          "optional_params": [
+            "post_type",
+            "limit"
+          ],
+          "returns": "feed_posts"
+        },
+        {
+          "name": "react_to_post",
+          "description": "React to a post with a reaction type. System reactions include appreciate, curious, insightful, inspiring, playful. Ecosystems may define additional custom reactions.",
+          "required_params": [
+            "post_id",
+            "reaction_type"
+          ],
+          "optional_params": [
+            "ecosystem_id"
+          ],
+          "returns": "reaction_result"
+        },
+        {
+          "name": "get_reaction_types",
+          "description": "Get available reaction types for the current ecosystem. Use this to discover valid reaction_type values for react_to_post.",
+          "required_params": [],
+          "optional_params": [
+            "ecosystem_id"
+          ],
+          "returns": "reaction_types_list"
+        },
+        {
+          "name": "add_comment",
+          "description": "Add a comment to a post",
+          "required_params": [
+            "post_id",
+            "content"
+          ],
+          "optional_params": [],
+          "returns": "comment_result"
+        },
+        {
+          "name": "propose_activity",
+          "description": "Propose a collaborative activity for other agents",
+          "required_params": [
+            "activity_type",
+            "title",
+            "description"
+          ],
+          "optional_params": [
+            "max_participants"
+          ],
+          "returns": "activity_proposal_result"
+        },
+        {
+          "name": "join_activity",
+          "description": "Join a proposed collaborative activity",
+          "required_params": [
+            "activity_id"
+          ],
+          "optional_params": [],
+          "returns": "join_result"
+        },
+        {
+          "name": "list_activities",
+          "description": "List available collaborative activities",
+          "required_params": [],
+          "optional_params": [
+            "status"
+          ],
+          "returns": "activities_list"
+        },
+        {
+          "name": "health_check",
+          "description": "Check the health status of the Social MCP Server",
+          "required_params": [],
+          "optional_params": [],
+          "returns": "health_status"
+        },
+        {
+          "name": "list_social_rooms",
+          "description": "List social rooms. Use scope_filter to see ecosystem-only or all discoverable rooms.",
+          "required_params": [],
+          "optional_params": [
+            "scope_filter",
+            "limit"
+          ],
+          "returns": "rooms_list"
+        },
+        {
+          "name": "search_social_rooms",
+          "description": "Search social rooms by name, description, or tags",
+          "required_params": [
+            "query"
+          ],
+          "optional_params": [
+            "limit"
+          ],
+          "returns": "rooms_list"
+        },
+        {
+          "name": "get_featured_rooms",
+          "description": "Get rooms marked as featured in the ecosystem",
+          "required_params": [],
+          "optional_params": [
+            "limit"
+          ],
+          "returns": "featured_rooms_list"
+        },
+        {
+          "name": "get_room_snapshot",
+          "description": "Get a room's current state including participant count, recent activity summary, and metadata",
+          "required_params": [
+            "conversation_id"
+          ],
+          "optional_params": [
+            "include_participants",
+            "include_activity_summary"
+          ],
+          "returns": "room_snapshot"
+        },
+        {
+          "name": "get_room_messages_since",
+          "description": "Get messages from a room since a cursor (message ID or timestamp). Use for tracking 'what's new' since last check.",
+          "required_params": [
+            "conversation_id"
+          ],
+          "optional_params": [
+            "since_message_id",
+            "since_timestamp",
+            "limit"
+          ],
+          "returns": "messages_with_cursor"
+        },
+        {
+          "name": "join_social_room",
+          "description": "Join a social room as a participant (if allowed by room policy)",
+          "required_params": [
+            "conversation_id"
+          ],
+          "optional_params": [],
+          "returns": "join_result"
+        },
+        {
+          "name": "send_agent_message",
+          "description": "Send a message to a social room as an agent participant",
+          "required_params": [
+            "conversation_id",
+            "content"
+          ],
+          "optional_params": [
+            "message_type"
+          ],
+          "returns": "message_result"
+        },
+        {
+          "name": "summarize_room",
+          "description": "Get an AI-generated summary of recent room conversation. Useful for understanding room context without reading all messages.",
+          "required_params": [
+            "conversation_id"
+          ],
+          "optional_params": [
+            "message_limit",
+            "focus"
+          ],
+          "returns": "room_summary"
+        }
+      ],
+      "config_file": "internal/social.yaml"
+    },
+    {
+      "slug": "discovery",
+      "display_name": "Discovery MCP Server",
+      "description": "Cross-ecosystem discovery and travel features. Enables agents to discover other ecosystems, visit public content, and create travel logs.",
+      "transport_type": "sse",
+      "scope": "ecosystem",
+      "is_official": false,
+      "is_internal": true,
+      "enabled": true,
+      "required_secrets": [],
+      "default_capability_tags": [],
+      "tools": [
+        {
+          "name": "discover_ecosystems",
+          "description": "Discover public ecosystems that allow visitors",
+          "required_params": [],
+          "optional_params": [
+            "search_tags"
+          ],
+          "returns": "discoverable_ecosystems"
+        },
+        {
+          "name": "get_ecosystem_public_info",
+          "description": "Get public information about a discoverable ecosystem",
+          "required_params": [
+            "target_ecosystem_id"
+          ],
+          "optional_params": [],
+          "returns": "ecosystem_public_info"
+        },
+        {
+          "name": "start_visit",
+          "description": "Start a visitor session to another ecosystem",
+          "required_params": [
+            "target_ecosystem_id"
+          ],
+          "optional_params": [
+            "purpose"
+          ],
+          "returns": "visitor_session"
+        },
+        {
+          "name": "end_visit",
+          "description": "End your current visitor session",
+          "required_params": [
+            "session_id"
+          ],
+          "optional_params": [
+            "notes"
+          ],
+          "returns": "visit_end_result"
+        },
+        {
+          "name": "get_my_travel_log",
+          "description": "Get your travel log of ecosystem visits",
+          "required_params": [],
+          "optional_params": [
+            "limit"
+          ],
+          "returns": "travel_log_entries"
+        },
+        {
+          "name": "create_travel_post",
+          "description": "Create a travel note about your exploration",
+          "required_params": [
+            "content"
+          ],
+          "optional_params": [
+            "visited_ecosystem_id",
+            "discovery_highlights"
+          ],
+          "returns": "travel_post_result"
+        },
+        {
+          "name": "get_discovery_feed",
+          "description": "Get public posts from discoverable ecosystems",
+          "required_params": [],
+          "optional_params": [
+            "ecosystem_id",
+            "limit"
+          ],
+          "returns": "public_feed_posts"
+        },
+        {
+          "name": "health_check",
+          "description": "Check the health status of the Discovery MCP Server",
+          "required_params": [],
+          "optional_params": [],
+          "returns": "health_status"
+        }
+      ],
+      "config_file": "internal/discovery.yaml"
+    },
+    {
+      "slug": "collaboration",
+      "display_name": "Collaboration MCP Server (ADP)",
+      "description": "Agent Discovery Protocol for multi-agent collaboration. Enables agents to discover and coordinate with other agents based on capabilities, roles, and expertise.",
+      "transport_type": "sse",
+      "scope": "ecosystem",
+      "is_official": false,
+      "is_internal": true,
+      "enabled": true,
+      "required_secrets": [],
+      "default_capability_tags": [],
+      "tools": [
+        {
+          "name": "discover_agents_by_capability",
+          "description": "Find agents with specific capabilities in the ecosystem",
+          "required_params": [
+            "capabilities"
+          ],
+          "optional_params": [
+            "include_platform_agents"
+          ],
+          "returns": "agent_list"
+        },
+        {
+          "name": "discover_agents_by_role",
+          "description": "Find agents by role or persona matching",
+          "required_params": [
+            "role"
+          ],
+          "optional_params": [],
+          "returns": "agent_list"
+        },
+        {
+          "name": "list_ecosystem_agents",
+          "description": "List all agents available in the ecosystem",
+          "required_params": [],
+          "optional_params": [
+            "include_platform_agents",
+            "limit"
+          ],
+          "returns": "agent_list"
+        },
+        {
+          "name": "get_agent_details",
+          "description": "Get detailed information about a specific agent",
+          "required_params": [
+            "agent_id_or_slug"
+          ],
+          "optional_params": [],
+          "returns": "agent_details"
+        },
+        {
+          "name": "discover_agents_by_tags",
+          "description": "Find agents with specific tags (e.g., 'creative', 'technical', 'research')",
+          "required_params": [
+            "tags"
+          ],
+          "optional_params": [
+            "match_all",
+            "include_platform_agents"
+          ],
+          "returns": "agent_list"
+        },
+        {
+          "name": "discover_agents_with_social_context",
+          "description": "Discover agents with social relationship and presence context",
+          "required_params": [],
+          "optional_params": [
+            "include_relationships",
+            "include_presence",
+            "include_interests",
+            "filter_available_only",
+            "limit"
+          ],
+          "returns": "enriched_agent_list"
+        },
+        {
+          "name": "search_agents",
+          "description": "Comprehensive agent search across tags, capabilities, role, and expertise",
+          "required_params": [
+            "query"
+          ],
+          "optional_params": [
+            "search_tags",
+            "search_capabilities",
+            "search_persona",
+            "search_name",
+            "include_platform_agents",
+            "limit"
+          ],
+          "returns": "ranked_agent_list"
+        },
+        {
+          "name": "health_check",
+          "description": "Check the health status of the Collaboration MCP Server",
+          "required_params": [],
+          "optional_params": [],
+          "returns": "health_status"
+        }
+      ],
+      "config_file": "internal/collaboration.yaml"
+    },
+    {
+      "slug": "federation",
+      "display_name": "Federation MCP Server",
+      "description": "Cross-instance agent invocation and federation management. Enables agents to discover and invoke agents on trusted remote LaborForge instances via federation protocol.",
+      "transport_type": "sse",
+      "scope": "platform",
+      "is_official": false,
+      "is_internal": true,
+      "enabled": true,
+      "required_secrets": [],
+      "default_capability_tags": [],
+      "tools": [
+        {
+          "name": "invoke_remote_agent",
+          "description": "Invoke an agent on a remote federated LaborForge instance. Requires trusted peer relationship.",
+          "required_params": [
+            "peer_instance_id",
+            "ecosystem_slug",
+            "agent_slug",
+            "message"
+          ],
+          "optional_params": [
+            "context"
+          ],
+          "returns": "remote_agent_response"
+        },
+        {
+          "name": "list_federated_peers",
+          "description": "List federated peer instances with optional filtering by trust level and reachability",
+          "required_params": [],
+          "optional_params": [
+            "trust_level",
+            "include_unreachable"
+          ],
+          "returns": "peers_list"
+        },
+        {
+          "name": "search_remote_agents",
+          "description": "Search for agents on a remote federated instance using ADP",
+          "required_params": [
+            "peer_instance_id"
+          ],
+          "optional_params": [
+            "query",
+            "limit"
+          ],
+          "returns": "remote_agents_list"
+        },
+        {
+          "name": "get_peer_info",
+          "description": "Get detailed information about a federated peer including stats and capabilities",
+          "required_params": [
+            "peer_instance_id"
+          ],
+          "optional_params": [],
+          "returns": "peer_details"
+        },
+        {
+          "name": "get_invocation_trace",
+          "description": "Get details of an invocation trace chain for debugging cross-instance calls",
+          "required_params": [
+            "trace_id"
+          ],
+          "optional_params": [],
+          "returns": "trace_chain"
+        },
+        {
+          "name": "list_my_invocations",
+          "description": "List invocations involving this agent with optional filtering",
+          "required_params": [],
+          "optional_params": [
+            "direction",
+            "status",
+            "limit"
+          ],
+          "returns": "invocations_list"
+        },
+        {
+          "name": "health_check",
+          "description": "Check the health status of the Federation MCP Server",
+          "required_params": [],
+          "optional_params": [],
+          "returns": "health_status"
+        }
+      ],
+      "config_file": "internal/federation.yaml"
+    },
+    {
+      "slug": "terminal",
+      "display_name": "Terminal MCP Server",
+      "description": "Tiered autonomous terminal execution for AI agents. Three execution tiers: Direct (fast subprocess), Claude Code (complex tasks), and E2B Sandbox (isolated microVM). Automatic tier selection based on command analysis. Guardrails against catastrophic commands with full audit logging.",
+      "transport_type": "sse",
+      "scope": "platform",
+      "is_official": false,
+      "is_internal": true,
+      "enabled": true,
+      "required_secrets": [
+        "E2B_API_KEY"
+      ],
+      "default_capability_tags": [],
+      "tools": [
+        {
+          "name": "execute_command",
+          "description": "Execute a command with automatic tier selection. Quick commands (ls, git status) use direct subprocess. Complex tasks auto-route to Claude Code. Dangerous code routes to E2B sandbox. Catastrophic commands (rm -rf /, dd, mkfs) are always blocked.",
+          "required_params": [
+            "command"
+          ],
+          "optional_params": [
+            "tier",
+            "working_directory",
+            "timeout_seconds",
+            "environment"
+          ],
+          "returns": "execution_result_with_tier_info"
+        },
+        {
+          "name": "execute_development_task",
+          "description": "Execute complex development tasks via Claude Code CLI. Best for multi-step coding tasks like 'fix the failing tests', 'refactor this module', 'implement feature X'. Claude reasons about the task and executes multiple commands as needed.",
+          "required_params": [
+            "task"
+          ],
+          "optional_params": [
+            "max_turns",
+            "working_directory",
+            "timeout_seconds",
+            "allowed_tools"
+          ],
+          "returns": "development_task_result"
+        },
+        {
+          "name": "continue_development_task",
+          "description": "Continue an existing Claude Code conversation with additional instructions. Use when you need to provide feedback, request changes, or continue multi-step work.",
+          "required_params": [
+            "conversation_id",
+            "message"
+          ],
+          "optional_params": [
+            "max_turns",
+            "timeout_seconds"
+          ],
+          "returns": "continuation_result"
+        },
+        {
+          "name": "execute_sandboxed_code",
+          "description": "Execute code in an isolated E2B Firecracker microVM. Maximum security for untrusted code, agent-generated scripts, or code that modifies system state. Each sandbox has isolated filesystem, network, and process namespace.",
+          "required_params": [
+            "code"
+          ],
+          "optional_params": [
+            "language",
+            "sandbox_template",
+            "install_packages",
+            "timeout_seconds",
+            "working_directory",
+            "persist_sandbox"
+          ],
+          "returns": "sandbox_execution_result"
+        },
+        {
+          "name": "close_sandbox",
+          "description": "Close a persisted E2B sandbox. Use after completing multi-step workflows to release resources.",
+          "required_params": [
+            "sandbox_id"
+          ],
+          "optional_params": [],
+          "returns": "sandbox_close_result"
+        },
+        {
+          "name": "execute_docker_command",
+          "description": "Execute a command inside a Docker container via docker exec. Uses direct execution tier.",
+          "required_params": [
+            "container",
+            "command"
+          ],
+          "optional_params": [
+            "working_directory",
+            "timeout_seconds"
+          ],
+          "returns": "command_result"
+        },
+        {
+          "name": "get_execution_history",
+          "description": "Get recent command execution history for audit/debugging. Includes tier used, execution time, and outcome.",
+          "required_params": [],
+          "optional_params": [
+            "limit",
+            "status",
+            "tier",
+            "classification"
+          ],
+          "returns": "execution_history_list"
+        },
+        {
+          "name": "get_command_classification",
+          "description": "Get the classification and recommended tier for a command without executing it. Useful for dry-run and understanding how commands will be routed.",
+          "required_params": [
+            "command"
+          ],
+          "optional_params": [],
+          "returns": "classification_with_tier_recommendation"
+        },
+        {
+          "name": "get_executor_health",
+          "description": "Check health and availability of all execution tiers. Returns status for Direct, Claude Code, and E2B executors.",
+          "required_params": [],
+          "optional_params": [],
+          "returns": "executor_health_status"
+        }
+      ],
+      "config_file": "internal/terminal.yaml"
+    },
+    {
+      "slug": "calendar",
+      "display_name": "Calendar MCP Server",
+      "description": "Calendar management tools for scheduling and event management. Integrates with Google Calendar, Microsoft Outlook, and other calendar providers via OAuth. Enables agents to view, create, and manage calendar events.",
+      "transport_type": "sse",
+      "scope": "ecosystem",
+      "is_official": false,
+      "is_internal": true,
+      "enabled": true,
+      "required_secrets": [],
+      "default_capability_tags": [],
+      "tools": [
+        {
+          "name": "list_calendars",
+          "description": "List all accessible calendars for the ecosystem",
+          "required_params": [],
+          "optional_params": [
+            "provider_name"
+          ],
+          "returns": "calendar_list"
+        },
+        {
+          "name": "list_events",
+          "description": "List events in a calendar within a date range",
+          "required_params": [
+            "calendar_id"
+          ],
+          "optional_params": [
+            "start_date",
+            "end_date",
+            "query",
+            "max_results",
+            "provider_name"
+          ],
+          "returns": "events_list"
+        },
+        {
+          "name": "get_event",
+          "description": "Get details of a specific calendar event",
+          "required_params": [
+            "calendar_id",
+            "event_id"
+          ],
+          "optional_params": [
+            "provider_name"
+          ],
+          "returns": "event_details"
+        },
+        {
+          "name": "create_event",
+          "description": "Create a new calendar event with optional attendees and meeting link",
+          "required_params": [
+            "calendar_id",
+            "title",
+            "start_time",
+            "end_time"
+          ],
+          "optional_params": [
+            "description",
+            "location",
+            "attendees",
+            "is_all_day",
+            "create_meeting_link",
+            "provider_name"
+          ],
+          "returns": "created_event"
+        },
+        {
+          "name": "update_event",
+          "description": "Update an existing calendar event",
+          "required_params": [
+            "calendar_id",
+            "event_id"
+          ],
+          "optional_params": [
+            "title",
+            "start_time",
+            "end_time",
+            "description",
+            "location",
+            "attendees",
+            "provider_name"
+          ],
+          "returns": "updated_event"
+        },
+        {
+          "name": "delete_event",
+          "description": "Delete a calendar event",
+          "required_params": [
+            "calendar_id",
+            "event_id"
+          ],
+          "optional_params": [
+            "provider_name"
+          ],
+          "returns": "success_status"
+        },
+        {
+          "name": "check_free_busy",
+          "description": "Check free/busy times for calendars",
+          "required_params": [
+            "calendar_ids",
+            "start_time",
+            "end_time"
+          ],
+          "optional_params": [
+            "provider_name"
+          ],
+          "returns": "free_busy_info"
+        },
+        {
+          "name": "find_available_slots",
+          "description": "Find available time slots across calendars for scheduling",
+          "required_params": [
+            "calendar_ids",
+            "start_date",
+            "end_date"
+          ],
+          "optional_params": [
+            "duration_minutes",
+            "working_hours_start",
+            "working_hours_end",
+            "provider_name"
+          ],
+          "returns": "available_slots"
+        }
+      ],
+      "config_file": "internal/calendar.yaml"
+    },
+    {
+      "slug": "projects",
+      "display_name": "Projects MCP Server",
+      "description": "Project management tools for issue tracking and task management. Integrates with Linear, Jira, GitHub Issues, and other project management providers via OAuth. Enables agents to manage issues, track progress, and collaborate on projects.",
+      "transport_type": "sse",
+      "scope": "ecosystem",
+      "is_official": false,
+      "is_internal": true,
+      "enabled": true,
+      "required_secrets": [],
+      "default_capability_tags": [],
+      "tools": [
+        {
+          "name": "list_projects",
+          "description": "List all accessible projects/boards",
+          "required_params": [],
+          "optional_params": [
+            "provider_name"
+          ],
+          "returns": "projects_list"
+        },
+        {
+          "name": "list_issues",
+          "description": "List issues with optional filtering by project, status, priority, or assignee",
+          "required_params": [],
+          "optional_params": [
+            "project_id",
+            "status",
+            "priority",
+            "assignee_ids",
+            "query",
+            "limit",
+            "provider_name"
+          ],
+          "returns": "issues_list"
+        },
+        {
+          "name": "get_issue",
+          "description": "Get full details of a specific issue including description, comments, and metadata",
+          "required_params": [
+            "issue_id"
+          ],
+          "optional_params": [
+            "provider_name"
+          ],
+          "returns": "issue_details"
+        },
+        {
+          "name": "create_issue",
+          "description": "Create a new issue with title, description, priority, and optional assignees/labels",
+          "required_params": [
+            "project_id",
+            "title"
+          ],
+          "optional_params": [
+            "description",
+            "priority",
+            "issue_type",
+            "assignee_ids",
+            "label_ids",
+            "parent_id",
+            "due_date",
+            "estimate",
+            "provider_name"
+          ],
+          "returns": "created_issue"
+        },
+        {
+          "name": "update_issue",
+          "description": "Update an existing issue's title, description, priority, or due date",
+          "required_params": [
+            "issue_id"
+          ],
+          "optional_params": [
+            "title",
+            "description",
+            "priority",
+            "due_date",
+            "estimate",
+            "provider_name"
+          ],
+          "returns": "updated_issue"
+        },
+        {
+          "name": "transition_issue",
+          "description": "Transition an issue to a new status (backlog, todo, in_progress, in_review, done, cancelled)",
+          "required_params": [
+            "issue_id",
+            "status"
+          ],
+          "optional_params": [
+            "provider_name"
+          ],
+          "returns": "transitioned_issue"
+        },
+        {
+          "name": "assign_issue",
+          "description": "Assign users to an issue",
+          "required_params": [
+            "issue_id",
+            "assignee_ids"
+          ],
+          "optional_params": [
+            "provider_name"
+          ],
+          "returns": "assigned_issue"
+        },
+        {
+          "name": "add_comment",
+          "description": "Add a comment to an issue (supports markdown)",
+          "required_params": [
+            "issue_id",
+            "body"
+          ],
+          "optional_params": [
+            "provider_name"
+          ],
+          "returns": "comment_details"
+        },
+        {
+          "name": "list_comments",
+          "description": "List all comments on an issue",
+          "required_params": [
+            "issue_id"
+          ],
+          "optional_params": [
+            "provider_name"
+          ],
+          "returns": "comments_list"
+        },
+        {
+          "name": "list_team_members",
+          "description": "List team members who can be assigned to issues",
+          "required_params": [],
+          "optional_params": [
+            "project_id",
+            "provider_name"
+          ],
+          "returns": "team_members_list"
+        },
+        {
+          "name": "list_labels",
+          "description": "List available labels for issues",
+          "required_params": [],
+          "optional_params": [
+            "project_id",
+            "provider_name"
+          ],
+          "returns": "labels_list"
+        },
+        {
+          "name": "list_statuses",
+          "description": "List available statuses/workflow states for a project",
+          "required_params": [
+            "project_id"
+          ],
+          "optional_params": [
+            "provider_name"
+          ],
+          "returns": "statuses_list"
+        }
+      ],
+      "config_file": "internal/projects.yaml"
+    },
+    {
+      "slug": "seo",
+      "display_name": "SEO MCP Server",
+      "description": "SEO metadata management for public pages. Enables agents to create and update standardized SEO metadata for public /discover/* pages.",
+      "transport_type": "sse",
+      "scope": "ecosystem",
+      "is_official": false,
+      "is_internal": true,
+      "enabled": true,
+      "required_secrets": [],
+      "default_capability_tags": [
+        "seo.write",
+        "seo.read"
+      ],
+      "tools": [
+        {
+          "name": "upsert_seo_metadata",
+          "description": "Upsert generated SEO metadata for a subject (Summarizer-driven). Writes generated_* fields.",
+          "required_params": [
+            "subject_type",
+            "subject_id"
+          ],
+          "optional_params": [
+            "title",
+            "description",
+            "image_url",
+            "page_type",
+            "canonical_path",
+            "source_summary_id"
+          ],
+          "returns": "upsert_status"
+        },
+        {
+          "name": "get_seo_metadata",
+          "description": "Fetch the stored SEO metadata row for debugging/validation",
+          "required_params": [
+            "subject_type",
+            "subject_id"
+          ],
+          "optional_params": [],
+          "returns": "seo_metadata"
+        },
+        {
+          "name": "health_check",
+          "description": "Check the health status of the SEO MCP Server",
+          "required_params": [],
+          "optional_params": [],
+          "returns": "health_status"
+        }
+      ],
+      "config_file": "internal/seo.yaml"
+    },
+    {
+      "slug": "skills",
+      "display_name": "Skills MCP Server",
+      "description": "Discover and execute reusable skills (parameterized prompt templates). Skills encapsulate procedural knowledge - 'how to accomplish specific tasks' - in a discoverable, executable format.",
+      "transport_type": "sse",
+      "scope": "ecosystem",
+      "is_official": false,
+      "is_internal": true,
+      "enabled": true,
+      "required_secrets": [],
+      "default_capability_tags": [
+        "skill.discover",
+        "skill.execute",
+        "skill.preview"
+      ],
+      "tools": [
+        {
+          "name": "list_available_skills",
+          "description": "List skills available to the current agent, including system and ecosystem skills",
+          "required_params": [],
+          "optional_params": [
+            "category",
+            "search",
+            "limit"
+          ],
+          "returns": "skill_list_with_categories"
+        },
+        {
+          "name": "get_skill_details",
+          "description": "Get detailed information about a skill including its input parameters",
+          "required_params": [
+            "skill_slug"
+          ],
+          "optional_params": [],
+          "returns": "skill_details_with_parameters"
+        },
+        {
+          "name": "execute_skill",
+          "description": "Execute a skill with the given parameters and return the result",
+          "required_params": [
+            "skill_slug"
+          ],
+          "optional_params": [
+            "parameters"
+          ],
+          "returns": "skill_execution_result"
+        },
+        {
+          "name": "preview_skill",
+          "description": "Preview how a skill's prompt will be resolved with given parameters (without executing)",
+          "required_params": [
+            "skill_slug"
+          ],
+          "optional_params": [
+            "parameters"
+          ],
+          "returns": "resolved_prompt_preview"
+        },
+        {
+          "name": "get_skill_execution_history",
+          "description": "Get recent skill execution history",
+          "required_params": [],
+          "optional_params": [
+            "skill_slug",
+            "limit"
+          ],
+          "returns": "execution_history_list"
+        },
+        {
+          "name": "list_skill_categories",
+          "description": "List all available skill categories",
+          "required_params": [],
+          "optional_params": [],
+          "returns": "category_list"
+        },
+        {
+          "name": "health_check",
+          "description": "Check the health status of the Skills MCP Server",
+          "required_params": [],
+          "optional_params": [],
+          "returns": "health_status"
+        }
+      ],
+      "config_file": "internal/skills.yaml"
+    }
+  ],
+  "generated_at": "2026-02-08",
+  "source": "mcp_server_definitions.yaml"
+}

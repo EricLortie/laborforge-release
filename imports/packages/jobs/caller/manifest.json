@@ -1,0 +1,58 @@
+{
+  "format_version": "1.0",
+  "package_id": "caller",
+  "package_type": "job",
+  "display_name": "Caller Job",
+  "description": "Make phone calls and send SMS messages for outreach, check-ins, alerts, or interviews.",
+  "version": "2.0.0",
+  "job_slug": "caller",
+  "job_display_name": "Caller",
+  "job_category": "communication",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "communication"
+  ],
+  "required_capabilities": [
+    "communication.call",
+    "communication.sms",
+    "communication.notify",
+    "memory.persist",
+    "memory.recall"
+  ],
+  "components": {
+    "tools": 3,
+    "mcp_requirements": 1,
+    "scheduled_tasks": 0
+  },
+  "has_scheduled_tasks": false,
+  "has_workflow_policy": false,
+  "tags": [
+    "job",
+    "communication"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "communication"
+  ],
+  "target_ecosystems": [
+    "admin",
+    "brand"
+  ],
+  "signature": "08dba3103a1973b8a880782b3e01c7b261b19d2eaac57423015825774402621110de0aa5c68cfd43c1ec262bb71b09a39a01ee48bba6bd279aa043b347d51304",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-07-05T17:45:39.283013+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

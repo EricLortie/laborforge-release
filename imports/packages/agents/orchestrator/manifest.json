@@ -1,0 +1,66 @@
+{
+  "format_version": "1.0",
+  "package_id": "orchestrator",
+  "package_type": "agent",
+  "display_name": "Orchestrator",
+  "description": "Workflow coordinator—breaks down complex goals, optimizes resource allocation, and coordinates multiple agents to execute multi-step processes efficiently.",
+  "version": "1.0.0",
+  "agent_slug": "orchestrator",
+  "agent_name": "Orchestrator",
+  "agent_email": null,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-17",
+  "target_ecosystem": "admin",
+  "is_platform_agent": true,
+  "requires": [
+    "platform"
+  ],
+  "required_capabilities": [],
+  "required_mcp_servers": [
+    "admin",
+    "content",
+    "human_interaction",
+    "search"
+  ],
+  "default_provider": "openrouter",
+  "default_model": "moonshotai/kimi-k2.6",
+  "compatible_providers": [
+    "openrouter",
+    "anthropic",
+    "openai",
+    "google"
+  ],
+  "capabilities": [
+    "workflow_orchestration",
+    "multi_agent_coordination",
+    "process_analysis",
+    "resource_optimization",
+    "risk_assessment",
+    "diagnostics.health",
+    "diagnostics.triage"
+  ],
+  "components": {
+    "capabilities": 7,
+    "tools": 11
+  },
+  "includes_documents": false,
+  "includes_skills": false,
+  "tags": [
+    "agent",
+    "orchestrator",
+    "admin",
+    "workflow-orchestration",
+    "multi-agent-coordination",
+    "process-analysis"
+  ],
+  "repository": "https://github.com/laborforge/laborforge",
+  "signature": "b9b38979bcd463bd21abff7c4b08b21527ade0c903217bd9fbc4f1e62823d1060cdfdf6684fd5bc69b4b2ddf8e6814583121103ba8cd28a0469f17184c514106",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:43.869622+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

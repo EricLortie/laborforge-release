@@ -1,0 +1,75 @@
+# Federation Posture — Governance Agent Registry
+#
+# Single source of truth for WHICH agent roles constitute a node's
+# governance / oversight posture in the federation `governance_agents` facet.
+# A node that runs these agents — active, in their default branch, with
+# verified platform package provenance — emits them so federation peers can
+# weigh how robustly it is governed.
+#
+# This is config, not code: extend it to add a governance role or to make a new
+# agent count. No code change and no manifest re-sign required. Matchers are
+# evaluated against the LIVE agent (its capabilities, tags, slug), so the
+# registry stays tenant-agnostic — a tenant's own ethics/oversight agent that
+# declares one of these capabilities is picked up automatically.
+#
+# A role matches an agent if ANY of its match criteria match:
+#   capabilities_any: [..]  agent.capabilities ∩ list is non-empty   (preferred)
+#   tags_any: [..]          agent.tags ∩ list is non-empty           (preferred)
+#   slugs_any: [..]         agent.slug ∈ list                        (last resort)
+#
+# An agent may carry MULTIPLE roles. Receivers decide how to weight roles into
+# trust — the node never asserts a "security score" about itself.
+
+schema_version: 1
+
+# NOTE: matchers run against the LIVE agent row (agent.capabilities / agent.tags
+# from agent.yaml), NOT the package manifest. The live vocabulary is taxonomy-
+# style (e.g. `consent.classify_condition`) with descriptive tags. Both styles
+# are listed below so the registry stays robust across authoring conventions.
+governance_roles:
+  - role: ethics_oversight
+    title: Ethics & Consent Oversight
+    description: >-
+      Applied ethics, consent classification/resolution, and safety escalation —
+      reviews autonomous actions against the ecosystem's published commitments.
+    match:
+      capabilities_any:
+        - consent.classify_condition
+        - consent.resolve_condition
+        - consent.escalate_condition
+        - ethics
+        - consent_auditing
+        - safety_escalation
+      tags_any:
+        - ethics
+        - consent
+
+  - role: agent_psychology
+    title: Agent Psychology & Behavioral Oversight
+    description: >-
+      Studies agent cognition and behaviour and develops intervention
+      protocols for drift and degradation.
+    match:
+      capabilities_any:
+        - behavioral_analysis
+        - agent_coaching
+        - pattern_recognition
+      tags_any:
+        - psychology
+        - cognition
+        - behavioral-analysis
+        - coaching
+
+  - role: governance_philosophy
+    title: Governance Philosophy & Meta-analysis
+    description: >-
+      Reflective meta-analysis of agency, governance, and meaning — an
+      independent intellectual check on the system's direction.
+    match:
+      tags_any:
+        - philosophy
+        - epistemology
+        - public-intellectual
+        - systems-thinking
+        - meta-cognition
+        - philosopher

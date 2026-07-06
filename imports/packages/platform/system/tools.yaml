@@ -1,0 +1,573 @@
+# ========================================================================
+# Tools Registry
+# ========================================================================
+# Web search functionality is provided by the MCP Search Server.
+# See: modules/mcp_servers/search/server.py
+# Tools: tavily_search, wikipedia_search, web_search
+# ========================================================================
+
+- tool_name: "browser_tool"
+  display_name: "Web Browser"
+  description: "Tool for browsing and extracting content from web pages"
+  requires_api_key: false
+  api_key_name: ""
+  
+  # Phase 3: Implementation details for dynamic execution
+  implementation:
+    module_path: "tools.browser"
+    function_name: "browse_page"
+  
+  # Phase 3: Tool capabilities for dynamic discovery
+  capabilities:
+    freshness_enabled: true
+    parallel_safe: false
+    requires_api_key: false
+    supports_streaming: false
+    max_input_length: 2000
+    rate_limit_per_minute: 5
+  
+  default_when_to_use_prompt: |
+    Use this tool when you need to read specific web pages or get detailed content 
+    from a particular URL. This is useful for reading articles, documentation, or 
+    specific web content.
+  default_how_to_use_prompt: |
+    Provide the full URL of the webpage you want to read. Make sure the URL is 
+    complete and accessible.
+  default_system_prompt_addition: |
+    You can browse and read web pages directly. Use this for accessing specific 
+    websites and reading their content.
+  config_data:
+    timeout: 15
+    max_content_length: 3000
+    user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+    remove_elements: ["script", "style", "nav", "footer", "header", "aside"]
+  usage_limits:
+    requests_per_minute: 5
+    requests_per_hour: 50
+    max_url_length: 2000
+    daily_limit: 500
+
+- tool_name: "wikipedia_tool"
+  display_name: "Wikipedia Search"
+  description: "Search and retrieve information from Wikipedia"
+  requires_api_key: false
+  api_key_name: ""
+  
+  # Phase 3: Implementation details for dynamic execution
+  implementation:
+    module_path: "tools.wikipedia"
+    function_name: "search_wikipedia"
+  
+  # Phase 3: Tool capabilities for dynamic discovery
+  capabilities:
+    freshness_enabled: false
+    parallel_safe: true
+    requires_api_key: false
+    supports_streaming: false
+    max_input_length: 200
+    rate_limit_per_minute: 15
+  
+  default_when_to_use_prompt: |
+    Use this tool when you need factual encyclopedia-style information about topics, 
+    people, places, or concepts. This is best for historical facts, definitions, 
+    and established knowledge.
+  default_how_to_use_prompt: |
+    Provide the topic name you want to search for. Use specific, well-known terms 
+    that are likely to have Wikipedia articles.
+  default_system_prompt_addition: |
+    You can search Wikipedia for factual information and established knowledge about 
+    various topics.
+  config_data:
+    max_results: 3
+    language: "en"
+    include_summary: true
+  usage_limits:
+    requests_per_minute: 15
+    requests_per_hour: 200
+    max_query_length: 200
+    daily_limit: 2000
+
+- tool_name: "vector_upload_document_tool"
+  display_name: "Vector Document Upload"
+  description: "Upload and process documents for vector storage and retrieval"
+  requires_api_key: false
+  api_key_name: ""
+  
+  implementation:
+    module_path: "tools.vector_tools"
+    function_name: "upload_document"
+  
+  capabilities:
+    freshness_enabled: false
+    parallel_safe: false
+    requires_api_key: false
+    supports_streaming: false
+    max_input_length: 1000
+    rate_limit_per_minute: 5
+  
+  default_when_to_use_prompt: |
+    Use this tool when you need to upload documents for vector storage and retrieval.
+  default_how_to_use_prompt: |
+    Provide the file path, filename, and optionally a collection name.
+  default_system_prompt_addition: |
+    You can upload documents to the vector database for semantic search and retrieval.
+  config_data:
+    max_file_size: 100
+    supported_formats: ["pdf", "txt", "md", "docx"]
+    chunk_size: 1000
+    chunk_overlap: 200
+  usage_limits:
+    requests_per_minute: 5
+    requests_per_hour: 50
+    max_file_size_mb: 100
+    daily_limit: 100
+
+- tool_name: "vector_search_documents_tool"
+  display_name: "Vector Document Search"
+  description: "Search through vectorized documents using semantic similarity. Searchable file types include: text (.txt, .md, .csv, .html, .xml, .json, .yaml), PDFs, and code files (.py, .js, .ts, .sh, .sql, .css)."
+  requires_api_key: false
+  api_key_name: ""
+
+  implementation:
+    module_path: "tools.vector_tools"
+    function_name: "search_documents"
+
+  capabilities:
+    freshness_enabled: false
+    parallel_safe: true
+    requires_api_key: false
+    supports_streaming: false
+    max_input_length: 500
+    rate_limit_per_minute: 20
+
+  default_when_to_use_prompt: |
+    Use this tool when you need to search through vectorized documents using semantic similarity.
+  default_how_to_use_prompt: |
+    Provide a search query and optionally specify collection name, number of results, and similarity threshold.
+  default_system_prompt_addition: |
+    You can search through documents using semantic similarity. Searchable documents include text files, markdown, PDFs, JSON, YAML, and code files.
+  config_data:
+    max_results: 10
+    similarity_threshold: 0.7
+    include_metadata: true
+  usage_limits:
+    requests_per_minute: 20
+    requests_per_hour: 200
+    max_query_length: 500
+    daily_limit: 2000
+
+- tool_name: "vector_get_similar_documents_tool"
+  display_name: "Vector Similar Documents"
+  description: "Find documents similar to a given document using vector similarity"
+  requires_api_key: false
+  api_key_name: ""
+  
+  implementation:
+    module_path: "tools.vector_tools"
+    function_name: "get_similar_documents"
+  
+  capabilities:
+    freshness_enabled: false
+    parallel_safe: true
+    requires_api_key: false
+    supports_streaming: false
+    max_input_length: 200
+    rate_limit_per_minute: 15
+  
+  default_when_to_use_prompt: |
+    Use this tool when you need to find documents similar to a given document.
+  default_how_to_use_prompt: |
+    Provide the document ID and optionally specify number of results and similarity threshold.
+  default_system_prompt_addition: |
+    You can find documents similar to a given document using vector similarity.
+  config_data:
+    max_results: 10
+    similarity_threshold: 0.7
+  usage_limits:
+    requests_per_minute: 15
+    requests_per_hour: 150
+    daily_limit: 1000
+
+- tool_name: "vector_get_collection_stats_tool"
+  display_name: "Vector Collection Statistics"
+  description: "Get statistics and metadata about vector collections"
+  requires_api_key: false
+  api_key_name: ""
+  
+  implementation:
+    module_path: "tools.vector_tools"
+    function_name: "get_collection_stats"
+  
+  capabilities:
+    freshness_enabled: false
+    parallel_safe: true
+    requires_api_key: false
+    supports_streaming: false
+    max_input_length: 100
+    rate_limit_per_minute: 30
+  
+  default_when_to_use_prompt: |
+    Use this tool when you need to get statistics about a vector collection.
+  default_how_to_use_prompt: |
+    Provide the collection name to get document count, chunk count, and other metrics.
+  default_system_prompt_addition: |
+    You can get statistics about vector collections.
+  config_data:
+    include_detailed_stats: true
+    include_metadata: true
+  usage_limits:
+    requests_per_minute: 30
+    requests_per_hour: 300
+    daily_limit: 3000
+
+- tool_name: "vector_list_documents_tool"
+  display_name: "Vector List Documents"
+  description: "List all documents in a vector collection with metadata"
+  requires_api_key: false
+  api_key_name: ""
+  
+  implementation:
+    module_path: "tools.vector_tools"
+    function_name: "list_documents"
+  
+  capabilities:
+    freshness_enabled: false
+    parallel_safe: true
+    requires_api_key: false
+    supports_streaming: false
+    max_input_length: 200
+    rate_limit_per_minute: 20
+  
+  default_when_to_use_prompt: |
+    Use this tool when you need to list documents in the vector database.
+  default_how_to_use_prompt: |
+    Optionally specify collection name, limit, and offset for pagination.
+  default_system_prompt_addition: |
+    You can list documents in the vector database with filtering options.
+  config_data:
+    default_limit: 50
+    include_metadata: true
+    sort_by: "created_at"
+  usage_limits:
+    requests_per_minute: 20
+    requests_per_hour: 200
+    daily_limit: 2000
+
+- tool_name: "vector_delete_document_tool"
+  display_name: "Vector Delete Document"
+  description: "Remove documents from vector collections"
+  requires_api_key: false
+  api_key_name: ""
+  
+  implementation:
+    module_path: "tools.vector_tools"
+    function_name: "delete_document"
+  
+  capabilities:
+    freshness_enabled: false
+    parallel_safe: false
+    requires_api_key: false
+    supports_streaming: false
+    max_input_length: 100
+    rate_limit_per_minute: 10
+  
+  default_when_to_use_prompt: |
+    Use this tool when you need to remove documents from vector collections.
+  default_how_to_use_prompt: |
+    Provide the document ID and optionally the collection name.
+  default_system_prompt_addition: |
+    You can remove documents from vector collections.
+  config_data:
+    require_confirmation: true
+    soft_delete: true
+  usage_limits:
+    requests_per_minute: 10
+    requests_per_hour: 100
+    daily_limit: 500
+
+- tool_name: "vector_get_chunk_context_tool"
+  display_name: "Vector Chunk Context"
+  description: "Get a document chunk with surrounding context for better understanding"
+  requires_api_key: false
+  api_key_name: ""
+  
+  implementation:
+    module_path: "tools.vector_tools"
+    function_name: "get_chunk_context"
+  
+  capabilities:
+    freshness_enabled: false
+    parallel_safe: true
+    requires_api_key: false
+    supports_streaming: false
+    max_input_length: 100
+    rate_limit_per_minute: 25
+  
+  default_when_to_use_prompt: |
+    Use this tool when you need to get a document chunk with surrounding context.
+  default_how_to_use_prompt: |
+    Provide the chunk ID and optionally specify context window size.
+  default_system_prompt_addition: |
+    You can get document chunks with surrounding context for better understanding.
+  config_data:
+    context_window: 2
+    include_metadata: true
+  usage_limits:
+    requests_per_minute: 25
+    requests_per_hour: 250
+    daily_limit: 2500
+
+- tool_name: "vector_navigate_document_tool"
+  display_name: "Vector Navigate Document"
+  description: "Navigate through document chunks (forward/backward)"
+  requires_api_key: false
+  api_key_name: ""
+  
+  implementation:
+    module_path: "tools.vector_tools"
+    function_name: "navigate_document"
+  
+  capabilities:
+    freshness_enabled: false
+    parallel_safe: false
+    requires_api_key: false
+    supports_streaming: false
+    max_input_length: 150
+    rate_limit_per_minute: 20
+  
+  default_when_to_use_prompt: |
+    Use this tool when you need to navigate through document chunks.
+  default_how_to_use_prompt: |
+    Provide the current chunk ID and navigation direction (forward/backward).
+  default_system_prompt_addition: |
+    You can navigate through document chunks in sequence.
+  config_data:
+    navigation_step: 1
+    include_metadata: true
+  usage_limits:
+    requests_per_minute: 20
+    requests_per_hour: 200
+    daily_limit: 2000
+
+- tool_name: "vector_synthesize_knowledge_tool"
+  display_name: "Vector Synthesize Knowledge"
+  description: "Combine multiple chunks into synthesized knowledge"
+  requires_api_key: false
+  api_key_name: ""
+  
+  implementation:
+    module_path: "tools.vector_tools"
+    function_name: "synthesize_knowledge"
+  
+  capabilities:
+    freshness_enabled: false
+    parallel_safe: false
+    requires_api_key: false
+    supports_streaming: false
+    max_input_length: 1000
+    rate_limit_per_minute: 5
+  
+  default_when_to_use_prompt: |
+    Use this tool when you need to combine multiple chunks into synthesized knowledge.
+  default_how_to_use_prompt: |
+    Provide the chunk IDs and optionally specify synthesis method and output format.
+  default_system_prompt_addition: |
+    You can combine multiple chunks into synthesized knowledge.
+  config_data:
+    synthesis_method: "hierarchical"
+    output_format: "structured"
+    include_metadata: true
+  usage_limits:
+    requests_per_minute: 5
+    requests_per_hour: 50
+    daily_limit: 500
+
+# ============================================================================
+# Document Authoring Tools (Phase 1 MVP - v0.27.2)
+# ============================================================================
+
+- tool_name: "author_document"
+  display_name: "Document Authoring Workflow"
+  description: "Create complete, structured documents (blog posts, newsletters, documentation, reports) using a multi-step AI workflow"
+  requires_api_key: false
+  api_key_name: ""
+  
+  # Phase 1: Document authoring workflow integration
+  implementation:
+    module_path: "modules.tools.document_authoring_tools"
+    function_name: "author_document"
+  
+  capabilities:
+    freshness_enabled: false
+    parallel_safe: false
+    requires_api_key: false
+    supports_streaming: false
+    max_input_length: 500
+    rate_limit_per_minute: 2  # Workflow is intensive
+  
+  default_when_to_use_prompt: |
+    Use this tool when the user asks you to write a complete, structured document:
+    
+    **Use for:**
+    - Blog posts or articles (500-3000 words)
+    - Email newsletters or updates
+    - Technical documentation
+    - Business reports or analyses
+    - Proposals or pitches
+    - Any multi-section written content
+    
+    **Don't use for:**
+    - Short messages or chat responses (just write directly)
+    - Code files (use code generation tools)
+    - Simple outlines without full expansion
+    - Quick answers or summaries
+    
+    This tool handles the full authoring process:
+    - Outline generation based on topic and audience
+    - Section-by-section expansion with key points
+    - Polishing and quality checks
+    - Automatic storage and vectorization
+    
+    The document will be saved to storage, attributed to you, and vectorized
+    so you can reference it later using vector_search tools.
+  
+  default_how_to_use_prompt: |
+    Required parameters:
+    - document_type: "blog_post", "newsletter", "documentation", "report", "proposal", or "article"
+    - topic: Clear topic or title for the document
+    - target_audience: Who will read this (e.g., "developers", "business owners", "general public")
+    - length_target: Target word count (100-10,000 words)
+    
+    The workflow will:
+    1. Generate a detailed outline
+    2. Expand each section iteratively
+    3. Polish the complete draft
+    4. Check quality (readability, structure, length)
+    5. Save to storage and trigger vectorization
+    
+    Returns file ID, storage location, word count, quality score, and vector collection ID.
+    The entire process takes 1-5 minutes depending on document length.
+  
+  default_system_prompt_addition: |
+    You have access to a powerful document authoring workflow that can create complete,
+    professional documents. Use it when users need full documents, not just outlines or drafts.
+    
+    The workflow handles:
+    - Multi-section document structure
+    - Iterative expansion of each section
+    - Quality validation and polishing
+    - Automatic storage and vectorization
+    
+    Documents are saved with your attribution and become searchable in your knowledge base.
+  
+  config_data:
+    max_document_length: 10000  # words
+    min_document_length: 100
+    default_quality_threshold: 70
+    max_revisions: 2
+    supported_types: ["blog_post", "newsletter", "documentation", "report", "proposal", "article"]
+  
+  usage_limits:
+    requests_per_minute: 2  # Intensive workflow
+    requests_per_hour: 10
+    max_length_words: 10000
+    daily_limit: 50
+
+- tool_name: "list_my_authored_documents"
+  display_name: "List My Authored Documents"
+  description: "List documents you have previously created using the authoring workflow"
+  requires_api_key: false
+  api_key_name: ""
+  
+  implementation:
+    module_path: "modules.tools.document_authoring_tools"
+    function_name: "list_my_authored_documents"
+  
+  capabilities:
+    freshness_enabled: false
+    parallel_safe: true
+    requires_api_key: false
+    supports_streaming: false
+    max_input_length: 50
+    rate_limit_per_minute: 20
+  
+  default_when_to_use_prompt: |
+    Use this tool when:
+    - User asks "What have I written?" or "Show me my past work"
+    - User wants to see their previously authored documents
+    - User wants to reference their document history
+    - You need to check if you've written about a topic before
+  
+  default_how_to_use_prompt: |
+    Optional parameter:
+    - limit: Number of documents to return (default: 10, max: 50)
+    
+    Returns a list of documents you've authored, including:
+    - File ID and topic
+    - Document type (blog post, report, etc.)
+    - Word count
+    - Quality score
+    - Creation date
+  
+  default_system_prompt_addition: |
+    You can view your document authoring history. This helps you reference past work
+    and avoid duplicating content.
+  
+  config_data:
+    default_limit: 10
+    max_limit: 50
+    include_metadata: true
+  
+  usage_limits:
+    requests_per_minute: 20
+    requests_per_hour: 200
+    daily_limit: 1000
+
+- tool_name: "get_authored_document_content"
+  display_name: "Get Authored Document Content"
+  description: "Retrieve the full content of a document you previously authored"
+  requires_api_key: false
+  api_key_name: ""
+  
+  implementation:
+    module_path: "modules.tools.document_authoring_tools"
+    function_name: "get_authored_document_content"
+  
+  capabilities:
+    freshness_enabled: false
+    parallel_safe: true
+    requires_api_key: false
+    supports_streaming: false
+    max_input_length: 50
+    rate_limit_per_minute: 15
+  
+  default_when_to_use_prompt: |
+    Use this tool when you need to:
+    - Review what you wrote in a previous document
+    - Reference specific details from your past work
+    - Create an updated version of a document
+    - Extract information to use in other contexts
+    - Quote or cite your own previous work
+  
+  default_how_to_use_prompt: |
+    Required parameter:
+    - file_id: The file ID of the document to retrieve (from list_my_authored_documents)
+    
+    Returns the full markdown content of the document, including:
+    - Document metadata (topic, type, creation date, word count)
+    - Complete formatted content
+    
+    Note: You can only retrieve documents you authored.
+  
+  default_system_prompt_addition: |
+    You can retrieve the full content of documents you've authored. This is useful
+    for referencing your past work, creating updates, or repurposing content.
+  
+  config_data:
+    include_metadata: true
+    format: "markdown"
+  
+  usage_limits:
+    requests_per_minute: 15
+    requests_per_hour: 150
+    daily_limit: 1000

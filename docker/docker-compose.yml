@@ -1,0 +1,1946 @@
+name: laborforge
+
+services:
+  # ============================================================================
+  # Core State (Single-VM default; for managed GCP services, point the *_URL vars
+  # at Cloud SQL / Memorystore / etc and optionally stop these containers.)
+  # ============================================================================
+  postgres:
+    image: pgvector/pgvector:pg15
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-app_db}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      # SECURITY: No default password - must be set in production
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD required for production}
+      POSTGRES_INITDB_ARGS: --encoding=UTF-8 --lc-collate=C --lc-ctype=C
+      # Role separation for RLS (see docker/initdb/01-rls-roles.sh). In
+      # production these MUST be set to strong secrets — the `?REQUIRED`
+      # guard fails-fast on missing env to surface misconfiguration early.
+      LABORFORGE_APP_USER: ${LABORFORGE_APP_USER:-laborforge_app}
+      LABORFORGE_APP_PASSWORD: ${LABORFORGE_APP_PASSWORD:?LABORFORGE_APP_PASSWORD required for production}
+      LABORFORGE_ADMIN_USER: ${LABORFORGE_ADMIN_USER:-laborforge_admin}
+      LABORFORGE_ADMIN_PASSWORD: ${LABORFORGE_ADMIN_PASSWORD:?LABORFORGE_ADMIN_PASSWORD required for production}
+    # Tuneable Postgres memory/connection settings (helps prevent OOM on smaller VMs).
+    # max_connections default raised 200 -> 350: api (4 uvicorn workers) +
+    # celery (4+8 prefork) each carry a SQLAlchemy pool (20 + 40 overflow),
+    # and the MCP fleet opens lazy pools — 200 exhausts under load.
+    command: postgres -c max_connections=${POSTGRES_MAX_CONNECTIONS:-350} -c shared_buffers=${POSTGRES_SHARED_BUFFERS:-256MB}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # Init scripts run once on fresh volumes — creates laborforge_app
+      # (RLS-enforced) and laborforge_admin (BYPASSRLS).
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    networks: [laborforge_network]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-app_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  redis:
+    image: redis:8-alpine
+    # Redis 8: Enable I/O threading for 2x throughput + authentication
+    # SECURITY: REDIS_PASSWORD must be set in production (no default)
+    command: >-
+      redis-server
+      --appendonly yes
+      --maxmemory 512mb
+      --maxmemory-policy allkeys-lru
+      --io-threads 4
+      --io-threads-do-reads yes
+      --requirepass ${REDIS_PASSWORD:?REDIS_PASSWORD must be set in production}
+    volumes:
+      - redis_data:/data
+    networks: [laborforge_network]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  # ---- Vector DBs (production default: pgvector). Chroma is profile-gated like
+  # qdrant/milvus — enable with `--profile vdb_chroma` and set
+  # VECTOR_DB_DEFAULT_PROVIDER=chroma explicitly. Saves one stateful service on
+  # the default prod topology.
+  chroma:
+    image: chromadb/chroma:0.5.4
+    profiles: ["vdb_chroma"]
+    environment:
+      CHROMA_SERVER_HOST: 0.0.0.0
+      CHROMA_SERVER_HTTP_PORT: 8000
+      CHROMA_SERVER_CORS_ALLOW_ORIGINS: '["*"]'
+    volumes:
+      - chroma_data:/chroma/chroma
+    networks: [laborforge_network]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8000/api/v1/version || curl -f http://127.0.0.1:8000/api/v1/version || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 30
+      start_period: 30s
+
+  qdrant:
+    image: qdrant/qdrant:1.11.0
+    profiles: ["vdb_qdrant"]
+    volumes:
+      - qdrant_data:/qdrant/storage
+    networks: [laborforge_network]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:6333/ready || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  milvus:
+    image: milvusdb/milvus:v2.5.0-standalone
+    profiles: ["vdb_milvus"]
+    volumes:
+      - milvus_data:/var/lib/milvus
+    networks: [laborforge_network]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:9091/healthz || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  # ============================================================================
+  # Backend API + Background Workers
+  # ============================================================================
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.prod
+    environment:
+      ENVIRONMENT: production
+      ENABLE_RELOAD: "false"
+      # MCP environment profile + seed contract. The code resolvers
+      # (mcp_environment_profiles.get_current_environment /
+      # seed_contracts.resolve_active_seed_profile) already fail closed to
+      # prod from ENVIRONMENT=production; this is explicit belt-and-suspenders
+      # so the prod profile intent is greppable and survives an ENVIRONMENT
+      # override. Override only to debug.
+      LABORFORGE_ENV: ${LABORFORGE_ENV:-prod}
+
+      # Public URL (used for OAuth/SSO redirects when forwarded headers aren't available)
+      BASE_URL: ${BASE_URL:-}
+      FRONTEND_URL: ${FRONTEND_URL:-}
+      APP_URL: ${APP_URL:-}
+      # Cookie domain for cross-subdomain session sharing (e.g., .laborforge.io)
+      COOKIE_DOMAIN: ${COOKIE_DOMAIN:-}
+      # A2A/Federation public URL (falls back to BASE_URL if not set)
+      LABORFORGE_PUBLIC_BASE_URL: ${LABORFORGE_PUBLIC_BASE_URL:-${BASE_URL:-}}
+
+      # Google Analytics 4 (seeded to admin ecosystem on reset — see docs/features/GOOGLE_ANALYTICS.md)
+      GA_MEASUREMENT_ID: ${GA_MEASUREMENT_ID:-}
+      GA_API_SECRET: ${GA_API_SECRET:-}
+      LABORFORGE_GA_MEASUREMENT_IDS: ${LABORFORGE_GA_MEASUREMENT_IDS:-}
+
+      # Core connections (default to local containers; override for managed services)
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_APP_USER:-laborforge_app}:${LABORFORGE_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_ADMIN_USER:-laborforge_admin}:${LABORFORGE_ADMIN_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      REDIS_URL: ${REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
+
+      # Provider wiring
+      DEFAULT_STORAGE_PROVIDER: ${DEFAULT_STORAGE_PROVIDER:-google_cloud}
+      # Vector DB: PGVector is the production default; override only with explicit approval.
+      VECTOR_DB_DEFAULT_PROVIDER: ${VECTOR_DB_DEFAULT_PROVIDER:-pgvector}
+      # Secrets Provider: GCP Secret Manager is the production default for launch hardening.
+      SECRETS_PROVIDER: ${SECRETS_PROVIDER:-gcp}
+      GOOGLE_CLOUD_PROJECT: ${GOOGLE_CLOUD_PROJECT:-}
+      CHROMA_HOST: ${CHROMA_HOST:-chroma}
+      CHROMA_PORT: ${CHROMA_PORT:-8000}
+      # PGVector: Uses same DB as app by default. For Cloud SQL, set PGVECTOR_HOST to Cloud SQL proxy.
+      PGVECTOR_HOST: ${PGVECTOR_HOST:-postgres}
+      PGVECTOR_PORT: ${PGVECTOR_PORT:-5432}
+      PGVECTOR_DATABASE: ${PGVECTOR_DATABASE:-app_db}
+      PGVECTOR_USER: ${PGVECTOR_USER:-postgres}
+      PGVECTOR_PASSWORD: ${PGVECTOR_PASSWORD:?PGVECTOR_PASSWORD required}
+      QDRANT_HOST: ${QDRANT_HOST:-qdrant}
+      QDRANT_PORT: ${QDRANT_PORT:-6333}
+      MILVUS_HOST: ${MILVUS_HOST:-milvus}
+      MILVUS_PORT: ${MILVUS_PORT:-19530}
+
+      # File storage (production default: google_cloud). Upload object keys remain
+      # isolated by plane/surface/ecosystem even when sharing one bucket.
+
+      # Celery (enabled in production by default)
+      USE_CELERY: "true"
+      CELERY_BROKER_URL: ${CELERY_BROKER_URL:-redis://:${REDIS_PASSWORD}@redis:6379/1}
+      CELERY_RESULT_BACKEND: ${CELERY_RESULT_BACKEND:-redis://:${REDIS_PASSWORD}@redis:6379/2}
+
+      # Celery monitoring (Flower) - optional. If Flower is not deployed, the monitoring API will fall back.
+      # IMPORTANT: In production, set these in docker/.env (or your environment) and redeploy.
+      FLOWER_API_URL: ${FLOWER_API_URL:-http://flower:5555/api}
+      FLOWER_BASIC_AUTH: ${FLOWER_BASIC_AUTH:-}
+      FLOWER_TIMEOUT_SECONDS: ${FLOWER_TIMEOUT_SECONDS:-5}
+
+      # API server concurrency: number of uvicorn worker processes. Raised from 4
+      # to 6 to lift the concurrent-blocking-request ceiling (most HTTP handlers
+      # are async-def holding a sync DB Session, so they serialize per worker).
+      # Each worker runs the full startup independently, so memory scales ~linearly
+      # — keep it within the VM's core/RAM budget alongside the celery fleet.
+      # Tunable without a rebuild: set UVICORN_WORKERS in the VM .env and `up -d`.
+      UVICORN_WORKERS: ${UVICORN_WORKERS:-6}
+
+      # Internal service auth
+      INTERNAL_SERVICE_JWT_SECRET: "${INTERNAL_SERVICE_JWT_SECRET:?Required - generate with python -c 'import secrets; print(secrets.token_urlsafe(32))'}"
+
+      # User authentication secrets (JWT signing)
+      AUTH_SECRET: ${AUTH_SECRET:?AUTH_SECRET required for production - minimum 16 chars}
+      REFRESH_SECRET: ${REFRESH_SECRET:-${AUTH_SECRET}}
+      # OAuth2 client credentials (for agent OAuth integrations)
+      OAUTH2_CLIENT_SECRET: ${OAUTH2_CLIENT_SECRET:-${AUTH_SECRET}}
+      # Guest session signing secret
+      GUEST_SESSION_SECRET_KEY: ${GUEST_SESSION_SECRET_KEY:-${AUTH_SECRET}}
+      # Application-level encryption secret (for data at rest).
+      # MUST be distinct from AUTH_SECRET - APP_SECRET is the master
+      # Fernet key that decrypts every ecosystem's stored provider
+      # credentials. Reusing AUTH_SECRET (a JWT signing key with much
+      # broader runtime exposure) widens the blast radius of any JWT
+      # signing-key leak to also compromise encryption-at-rest.
+      APP_SECRET: ${APP_SECRET:?Required for encryption-at-rest. Distinct from AUTH_SECRET.}
+
+      # SSO (OAuth) credentials (seeded via imports/system/sso_providers.yaml on reset)
+      GOOGLE_OAUTH_CLIENT_ID: ${GOOGLE_OAUTH_CLIENT_ID:-}
+      GOOGLE_OAUTH_CLIENT_SECRET: ${GOOGLE_OAUTH_CLIENT_SECRET:-}
+      MICROSOFT_OAUTH_CLIENT_ID: ${MICROSOFT_OAUTH_CLIENT_ID:-}
+      MICROSOFT_OAUTH_CLIENT_SECRET: ${MICROSOFT_OAUTH_CLIENT_SECRET:-}
+      MICROSOFT_TENANT_ID: ${MICROSOFT_TENANT_ID:-}
+      APPLE_OAUTH_CLIENT_ID: ${APPLE_OAUTH_CLIENT_ID:-}
+      APPLE_OAUTH_CLIENT_SECRET: ${APPLE_OAUTH_CLIENT_SECRET:-}
+      APPLE_TEAM_ID: ${APPLE_TEAM_ID:-}
+      APPLE_KEY_ID: ${APPLE_KEY_ID:-}
+      APPLE_PRIVATE_KEY: ${APPLE_PRIVATE_KEY:-}
+
+      # Optional: SSO bootstrap allowlist (promote configured emails to superuser on login)
+      BOOTSTRAP_SUPERADMIN_EMAILS: ${BOOTSTRAP_SUPERADMIN_EMAILS:-}
+      BOOTSTRAP_SUPERADMIN_ECOSYSTEM_SLUGS: ${BOOTSTRAP_SUPERADMIN_ECOSYSTEM_SLUGS:-}
+      BOOTSTRAP_SUPERADMIN_ROLE: ${BOOTSTRAP_SUPERADMIN_ROLE:-}
+
+      # Payments — Stripe (donations Checkout + webhook signature verification).
+      # Read directly via os.getenv (modules/services/donation_checkout_service.py,
+      # modules/api/stripe_webhooks.py) — NOT through SECRETS_PROVIDER. The prod
+      # api service has no env_file, so these MUST be listed here to reach the
+      # container; set live values in docker/.env (or the secret store). Use a
+      # separate donation webhook secret so rotating one endpoint doesn't blast
+      # the other. See docs/architecture/PAYMENTS_GO_LIVE_PLAN.md +
+      # docs/runbooks/STRIPE_KEY_ROTATION.md.
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      STRIPE_DONATION_WEBHOOK_SECRET: ${STRIPE_DONATION_WEBHOOK_SECRET:-}
+
+      # Voice sidecar (optional; set VOICE_SIDECAR_URL if you run it)
+      VOICE_SIDECAR_URL: ${VOICE_SIDECAR_URL:-http://voice:8088}
+      VOICE_SIDECAR_JWT_SECRET: ${VOICE_SIDECAR_JWT_SECRET:-${INTERNAL_SERVICE_JWT_SECRET}}
+
+      # Concurrency profile (cloud default: 10 LLM calls, 4 embeddings concurrent)
+      CONCURRENCY_PROFILE: ${CONCURRENCY_PROFILE:-}
+      # Hard cap on simultaneous LLM HTTP calls (Redis-backed). Prod: 16–20 typical.
+      LLM_GLOBAL_MAX_CONCURRENT: ${LLM_GLOBAL_MAX_CONCURRENT:-}
+      MCP_RUNTIME_GATEWAY_URL: ${MCP_RUNTIME_GATEWAY_URL:-http://mcp-runtime:8090}
+
+      PYTHONUNBUFFERED: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+      # Ops target wiring (optional; enables safer remote ops via internal sidecar)
+      CLOUD_OPS_ENABLE: ${CLOUD_OPS_ENABLE:-false}
+      CLOUD_OPS_ENABLE_DESTRUCTIVE: ${CLOUD_OPS_ENABLE_DESTRUCTIVE:-false}
+      CLOUD_OPS_ENABLE_CICD: ${CLOUD_OPS_ENABLE_CICD:-false}
+      LABORFORGE_CLOUD_OPS_API_KEY: ${LABORFORGE_CLOUD_OPS_API_KEY:-}
+      CLOUD_OPS_TARGET_TYPE: ${CLOUD_OPS_TARGET_TYPE:-local_compose}
+      CLOUD_OPS_RUNNER_URL: ${CLOUD_OPS_RUNNER_URL:-http://ops-runner:8099}
+      CLOUD_OPS_RUNNER_SHARED_SECRET: ${CLOUD_OPS_RUNNER_SHARED_SECRET:?CLOUD_OPS_RUNNER_SHARED_SECRET required for production}
+      CLOUD_OPS_ENABLE_GIT_DEPLOY: ${CLOUD_OPS_ENABLE_GIT_DEPLOY:-false}
+    volumes:
+      - uploads_data:/app/data/uploads
+      - logs_data:/app/logs
+      # Provide API keys config at runtime (file is gitignored and NOT baked into images).
+      - ../config/api_keys.yaml:/app/config/api_keys.yaml:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      # chroma intentionally NOT a dependency: it's profile-gated
+      # (vdb_chroma); the prod vector default is pgvector (in postgres).
+    networks: [laborforge_network]
+    restart: unless-stopped
+    healthcheck:
+      # Using curl instead of Python urllib - urllib can timeout under load
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:8000/health | grep -q '\"status\":\"healthy\"' || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 30s
+
+  worker:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    # High/interactive-ish work (default + high_priority). Keep this responsive.
+    # Concurrency 2 -> 4: parity with dev tuning. With 2 slots, minutes-long
+    # default-queue work starved high_priority during bursts (see
+    # docs/architecture/SCHEDULING_AUDIT_AND_CLEANUP.md §6.3).
+    command: celery -A modules.celery_app worker --loglevel=info --concurrency=4 --queues=high_priority,default --max-tasks-per-child=1000 --pool=${CELERY_WORKER_POOL:-threads}
+    environment:
+      ENVIRONMENT: production
+      LABORFORGE_ENV: ${LABORFORGE_ENV:-prod}
+      BASE_URL: ${BASE_URL:-}
+      FRONTEND_URL: ${FRONTEND_URL:-}
+      APP_URL: ${APP_URL:-}
+      APP_SECRET: ${APP_SECRET:?Required for encryption-at-rest. Distinct from AUTH_SECRET.}
+      # Workers run the production boot assertion AND deliver in-app
+      # notifications, both of which require AUTH_SECRET. Without it the
+      # notification path raises in workers and those raises count as task
+      # failures, feeding the task_failure_rate degradation cascade.
+      AUTH_SECRET: ${AUTH_SECRET:?AUTH_SECRET required for production - minimum 16 chars}
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_APP_USER:-laborforge_app}:${LABORFORGE_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_ADMIN_USER:-laborforge_admin}:${LABORFORGE_ADMIN_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      REDIS_URL: ${REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
+      CELERY_BROKER_URL: ${CELERY_BROKER_URL:-redis://:${REDIS_PASSWORD}@redis:6379/1}
+      CELERY_RESULT_BACKEND: ${CELERY_RESULT_BACKEND:-redis://:${REDIS_PASSWORD}@redis:6379/2}
+      # Optional (for any worker-side monitoring calls, if used)
+      FLOWER_API_URL: ${FLOWER_API_URL:-http://flower:5555/api}
+      FLOWER_BASIC_AUTH: ${FLOWER_BASIC_AUTH:-}
+      FLOWER_TIMEOUT_SECONDS: ${FLOWER_TIMEOUT_SECONDS:-5}
+      DEFAULT_STORAGE_PROVIDER: ${DEFAULT_STORAGE_PROVIDER:-google_cloud}
+      VECTOR_DB_DEFAULT_PROVIDER: ${VECTOR_DB_DEFAULT_PROVIDER:-pgvector}
+      SECRETS_PROVIDER: ${SECRETS_PROVIDER:-gcp}
+      GOOGLE_CLOUD_PROJECT: ${GOOGLE_CLOUD_PROJECT:-}
+      CHROMA_HOST: ${CHROMA_HOST:-chroma}
+      CHROMA_PORT: ${CHROMA_PORT:-8000}
+      PGVECTOR_HOST: ${PGVECTOR_HOST:-postgres}
+      PGVECTOR_PORT: ${PGVECTOR_PORT:-5432}
+      PGVECTOR_DATABASE: ${PGVECTOR_DATABASE:-app_db}
+      PGVECTOR_USER: ${PGVECTOR_USER:-postgres}
+      PGVECTOR_PASSWORD: ${PGVECTOR_PASSWORD:?PGVECTOR_PASSWORD required}
+      QDRANT_HOST: ${QDRANT_HOST:-qdrant}
+      QDRANT_PORT: ${QDRANT_PORT:-6333}
+      MILVUS_HOST: ${MILVUS_HOST:-milvus}
+      MILVUS_PORT: ${MILVUS_PORT:-19530}
+      INTERNAL_SERVICE_JWT_SECRET: "${INTERNAL_SERVICE_JWT_SECRET:?Required - generate with python -c 'import secrets; print(secrets.token_urlsafe(32))'}"
+      VOICE_SIDECAR_URL: ${VOICE_SIDECAR_URL:-http://voice:8088}
+      VOICE_SIDECAR_JWT_SECRET: ${VOICE_SIDECAR_JWT_SECRET:-${INTERNAL_SERVICE_JWT_SECRET}}
+      PYTHONUNBUFFERED: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+      CONCURRENCY_PROFILE: ${CONCURRENCY_PROFILE:-}
+      LLM_GLOBAL_MAX_CONCURRENT: ${LLM_GLOBAL_MAX_CONCURRENT:-}
+      MCP_RUNTIME_GATEWAY_URL: ${MCP_RUNTIME_GATEWAY_URL:-http://mcp-runtime:8090}
+    volumes:
+      - uploads_data:/app/data/uploads
+      - logs_data:/app/logs
+      - ../config/api_keys.yaml:/app/config/api_keys.yaml:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+
+  worker-low:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    # Heavy/long-running background work: RAG, maintenance, multi-agent conversations.
+    # Isolated so long-running tasks can't starve memory extraction and other default tasks.
+    # Concurrency 2 -> 8: parity with dev tuning. Summarization/RAG backlogs
+    # (multi-minute tasks) drain ~4x faster and stop starving short
+    # low_priority work like create_checkin_events.
+    command: celery -A modules.celery_app worker --loglevel=info --concurrency=8 --queues=low_priority --max-tasks-per-child=1000 --pool=${CELERY_WORKER_POOL:-threads}
+    environment:
+      ENVIRONMENT: production
+      LABORFORGE_ENV: ${LABORFORGE_ENV:-prod}
+      BASE_URL: ${BASE_URL:-}
+      FRONTEND_URL: ${FRONTEND_URL:-}
+      APP_URL: ${APP_URL:-}
+      APP_SECRET: ${APP_SECRET:?Required for encryption-at-rest. Distinct from AUTH_SECRET.}
+      # Workers run the production boot assertion AND deliver in-app
+      # notifications, both of which require AUTH_SECRET. Without it the
+      # notification path raises in workers and those raises count as task
+      # failures, feeding the task_failure_rate degradation cascade.
+      AUTH_SECRET: ${AUTH_SECRET:?AUTH_SECRET required for production - minimum 16 chars}
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_APP_USER:-laborforge_app}:${LABORFORGE_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_ADMIN_USER:-laborforge_admin}:${LABORFORGE_ADMIN_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      REDIS_URL: ${REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
+      CELERY_BROKER_URL: ${CELERY_BROKER_URL:-redis://:${REDIS_PASSWORD}@redis:6379/1}
+      CELERY_RESULT_BACKEND: ${CELERY_RESULT_BACKEND:-redis://:${REDIS_PASSWORD}@redis:6379/2}
+      DEFAULT_STORAGE_PROVIDER: ${DEFAULT_STORAGE_PROVIDER:-google_cloud}
+      VECTOR_DB_DEFAULT_PROVIDER: ${VECTOR_DB_DEFAULT_PROVIDER:-pgvector}
+      SECRETS_PROVIDER: ${SECRETS_PROVIDER:-gcp}
+      GOOGLE_CLOUD_PROJECT: ${GOOGLE_CLOUD_PROJECT:-}
+      CHROMA_HOST: ${CHROMA_HOST:-chroma}
+      CHROMA_PORT: ${CHROMA_PORT:-8000}
+      PGVECTOR_HOST: ${PGVECTOR_HOST:-postgres}
+      PGVECTOR_PORT: ${PGVECTOR_PORT:-5432}
+      PGVECTOR_DATABASE: ${PGVECTOR_DATABASE:-app_db}
+      PGVECTOR_USER: ${PGVECTOR_USER:-postgres}
+      PGVECTOR_PASSWORD: ${PGVECTOR_PASSWORD:?PGVECTOR_PASSWORD required}
+      QDRANT_HOST: ${QDRANT_HOST:-qdrant}
+      QDRANT_PORT: ${QDRANT_PORT:-6333}
+      MILVUS_HOST: ${MILVUS_HOST:-milvus}
+      MILVUS_PORT: ${MILVUS_PORT:-19530}
+      INTERNAL_SERVICE_JWT_SECRET: "${INTERNAL_SERVICE_JWT_SECRET:?Required - generate with python -c 'import secrets; print(secrets.token_urlsafe(32))'}"
+      VOICE_SIDECAR_URL: ${VOICE_SIDECAR_URL:-http://voice:8088}
+      VOICE_SIDECAR_JWT_SECRET: ${VOICE_SIDECAR_JWT_SECRET:-${INTERNAL_SERVICE_JWT_SECRET}}
+      PYTHONUNBUFFERED: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+      CONCURRENCY_PROFILE: ${CONCURRENCY_PROFILE:-}
+      LLM_GLOBAL_MAX_CONCURRENT: ${LLM_GLOBAL_MAX_CONCURRENT:-}
+      MCP_RUNTIME_GATEWAY_URL: ${MCP_RUNTIME_GATEWAY_URL:-http://mcp-runtime:8090}
+    volumes:
+      - uploads_data:/app/data/uploads
+      - logs_data:/app/logs
+      - ../config/api_keys.yaml:/app/config/api_keys.yaml:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+
+  celery-beat:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    command: /bin/bash /app/scripts/celery_beat_start.sh
+    environment:
+      ENVIRONMENT: production
+      LABORFORGE_ENV: ${LABORFORGE_ENV:-prod}
+      BASE_URL: ${BASE_URL:-}
+      APP_SECRET: ${APP_SECRET:?Required for encryption-at-rest. Distinct from AUTH_SECRET.}
+      AUTH_SECRET: ${AUTH_SECRET:?AUTH_SECRET required for production - minimum 16 chars}
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_APP_USER:-laborforge_app}:${LABORFORGE_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_ADMIN_USER:-laborforge_admin}:${LABORFORGE_ADMIN_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      REDIS_URL: ${REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
+      CELERY_BROKER_URL: ${CELERY_BROKER_URL:-redis://:${REDIS_PASSWORD}@redis:6379/1}
+      CELERY_RESULT_BACKEND: ${CELERY_RESULT_BACKEND:-redis://:${REDIS_PASSWORD}@redis:6379/2}
+      SECRETS_PROVIDER: ${SECRETS_PROVIDER:-gcp}
+      GOOGLE_CLOUD_PROJECT: ${GOOGLE_CLOUD_PROJECT:-}
+      INTERNAL_SERVICE_JWT_SECRET: "${INTERNAL_SERVICE_JWT_SECRET:?Required - generate with python -c 'import secrets; print(secrets.token_urlsafe(32))'}"
+      PYTHONUNBUFFERED: "1"
+      PYTHONDONTWRITEBYTECODE: "1"
+      MCP_RUNTIME_GATEWAY_URL: ${MCP_RUNTIME_GATEWAY_URL:-http://mcp-runtime:8090}
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - ../config/api_keys.yaml:/app/config/api_keys.yaml:ro
+    networks: [laborforge_network]
+    restart: unless-stopped
+
+  # ============================================================================
+  # Web (Static frontend + nginx reverse proxy)
+  # ============================================================================
+  web:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile.web
+      args:
+        VITE_API_URL: ${VITE_API_URL:-}
+    ports:
+      - "${WEB_PORT_HTTP:-80}:80"
+    volumes:
+      # Maintenance mode state (persistent across container restarts)
+      - maintenance_state:/etc/nginx/maintenance_state
+    depends_on:
+      api:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+
+  # ============================================================================
+  # Internal Ops Runner (privileged sidecar)
+  # ============================================================================
+  # This container has access to the host's Docker socket and the /opt/laborforge
+  # repo checkout so it can run compose-based operations (triage/logs/deploy).
+  # It is NOT exposed publicly. The main API calls it over the docker network.
+  ops-runner:
+    build:
+      context: ..
+      dockerfile: docker/ops_runner/Dockerfile
+    environment:
+      CLOUD_OPS_RUNNER_SHARED_SECRET: ${CLOUD_OPS_RUNNER_SHARED_SECRET:?CLOUD_OPS_RUNNER_SHARED_SECRET required for production}
+      # Arbitrary shell on this docker-socket-holding container is default-deny;
+      # the runner refuses /v1/shell_exec unless this is explicitly "true".
+      # Dedicated endpoints (git_deploy, reset_seed, triage, logs_tail) are unaffected.
+      CLOUD_OPS_ENABLE_SHELL_EXEC: ${CLOUD_OPS_ENABLE_SHELL_EXEC:-false}
+      CLOUD_OPS_REPO_ROOT: ${CLOUD_OPS_REPO_ROOT:-/opt/laborforge}
+      CLOUD_OPS_COMPOSE_FILE: ${CLOUD_OPS_COMPOSE_FILE:-/opt/laborforge/docker/docker-compose.yml}
+      CLOUD_OPS_LOCK_DIR: ${CLOUD_OPS_LOCK_DIR:-/tmp}
+      CLOUD_OPS_GIT_SSH_KEY_PATH: ${CLOUD_OPS_GIT_SSH_KEY_PATH:-}
+      CLOUD_OPS_GIT_SSH_KNOWN_HOSTS_PATH: ${CLOUD_OPS_GIT_SSH_KNOWN_HOSTS_PATH:-}
+      CLOUD_OPS_GIT_STRICT_HOST_KEY_CHECKING: ${CLOUD_OPS_GIT_STRICT_HOST_KEY_CHECKING:-true}
+    volumes:
+      # SECURITY: Docker socket required for container management
+      # This is intentional - ops-runner needs to manage other containers
+      - /var/run/docker.sock:/var/run/docker.sock
+      # SECURITY: Mount only required directories, read-only where possible
+      - /opt/laborforge/docker:/opt/laborforge/docker:ro
+      - /opt/laborforge/scripts:/opt/laborforge/scripts:ro
+      - /opt/laborforge/logs:/opt/laborforge/logs
+      - /opt/laborforge/.git:/opt/laborforge/.git:ro
+    networks: [laborforge_network]
+    restart: unless-stopped
+
+  # ============================================================================
+  # MCP Runtime Gateway (required for stdio/runtime-installed MCP servers)
+  # ============================================================================
+  mcp-runtime:
+    build:
+      context: ../mcp_runtime
+      dockerfile: Dockerfile
+    environment:
+      MCP_RUNTIME_PORT: "8090"
+      NODE_ENV: production
+    depends_on:
+      api:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 384m
+    cpus: "0.25"
+    healthcheck:
+      # curl, not wget: the node:22-bookworm-slim base has no wget, so a
+      # wget healthcheck marks mcp-runtime perpetually unhealthy even though
+      # /health returns 200. That false-unhealthy flips the scheduled
+      # external_mcp_ready check to False, which trips the platform
+      # degradation cascade and blocks all autonomous/background work —
+      # making manual degradation recovery un-stick every 5 minutes. curl is
+      # apt-installed in mcp_runtime/Dockerfile and is what the image's own
+      # HEALTHCHECK uses.
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8090/health > /dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  # ============================================================================
+  # Internal MCP Services (used by seeded MCP server instances)
+  # ============================================================================
+  # MCP Servers - All using standardized port 8080 internally
+  # These are internal-only services: do not expose ports publicly.
+  # All servers use Dockerfile.mcp with MCP_SERVER env to select server type.
+  # Referenced by seeded MCP instance URLs like: http://mcp-{name}:8080/mcp
+  mcp-social:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mcp
+    environment:
+      MCP_SERVER: social
+      MCP_PORT: "8080"
+      ENVIRONMENT: production
+      API_BASE_URL: http://api:8000
+      INTERNAL_SERVICE_JWT_SECRET: "${INTERNAL_SERVICE_JWT_SECRET:?Required - generate with python -c 'import secrets; print(secrets.token_urlsafe(32))'}"
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_APP_USER:-laborforge_app}:${LABORFORGE_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_ADMIN_USER:-laborforge_admin}:${LABORFORGE_ADMIN_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      LOG_LEVEL: ${MCP_LOG_LEVEL:-INFO}
+      SECRETS_PROVIDER: http  # MCP servers proxy credential reads through the api container (HTTPSecretsProvider); they never hold APP_SECRET locally.
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 384m
+    cpus: "0.25"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python - <<'PY'\nimport urllib.request,sys\ntry:\n resp=urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)\n sys.exit(0 if resp.getcode()==200 else 1)\nexcept Exception:\n sys.exit(1)\nPY",
+        ]
+      interval: 10s
+      timeout: 15s
+      retries: 5
+      start_period: 90s
+
+  mcp-discovery:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mcp
+    environment:
+      MCP_SERVER: discovery
+      MCP_PORT: "8080"
+      ENVIRONMENT: production
+      API_BASE_URL: http://api:8000
+      INTERNAL_SERVICE_JWT_SECRET: "${INTERNAL_SERVICE_JWT_SECRET:?Required - generate with python -c 'import secrets; print(secrets.token_urlsafe(32))'}"
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_APP_USER:-laborforge_app}:${LABORFORGE_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_ADMIN_USER:-laborforge_admin}:${LABORFORGE_ADMIN_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      LOG_LEVEL: ${MCP_LOG_LEVEL:-INFO}
+      SECRETS_PROVIDER: http  # MCP servers proxy credential reads through the api container (HTTPSecretsProvider); they never hold APP_SECRET locally.
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 384m
+    cpus: "0.25"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python - <<'PY'\nimport urllib.request,sys\ntry:\n resp=urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)\n sys.exit(0 if resp.getcode()==200 else 1)\nexcept Exception:\n sys.exit(1)\nPY",
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 30s
+
+  # MCP Platform Pool — co-hosts the low-traffic platform servers in one
+  # container (PRODUCTION_ARCHITECTURE_REVIEW §3.1 pilot). Members are
+  # addressable at http://mcp-pool-platform:8080/<name>/mcp/ and the signed
+  # packages under imports/packages/mcp_servers/{seo,donations,versioning,
+  # simulation,ui-compose}/ point their mcp_connection.url here. Keep
+  # MCP_SERVERS in sync with those server.yaml files and the dev pilot
+  # (docker-compose.dev.yml). `simulation` is hosted but only seeded by
+  # dev profiles; it idles in prod.
+  mcp-pool-platform:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mcp
+    environment:
+      MCP_SERVERS: seo,donations,versioning,simulation,ui-compose
+      MCP_PORT: "8080"
+      ENVIRONMENT: production
+      API_BASE_URL: http://api:8000
+      INTERNAL_SERVICE_JWT_SECRET: "${INTERNAL_SERVICE_JWT_SECRET:?Required - generate with python -c 'import secrets; print(secrets.token_urlsafe(32))'}"
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_APP_USER:-laborforge_app}:${LABORFORGE_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_ADMIN_USER:-laborforge_admin}:${LABORFORGE_ADMIN_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      REDIS_URL: ${REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
+      LOG_LEVEL: ${MCP_LOG_LEVEL:-INFO}
+      SECRETS_PROVIDER: http  # MCP servers proxy credential reads through the api container (HTTPSecretsProvider); they never hold APP_SECRET locally.
+    depends_on:
+      api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+    # Sized for 5 co-hosted members (was 192m each standalone, ~1GB total);
+    # the shared interpreter is the whole point of pooling.
+    mem_limit: 768m
+    cpus: "0.75"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python - <<'PY'\nimport urllib.request,sys\ntry:\n resp=urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)\n sys.exit(0 if resp.getcode()==200 else 1)\nexcept Exception:\n sys.exit(1)\nPY",
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      # Members import sequentially at boot (5x module trees) — allow a
+      # longer warm-up than single-server containers.
+      start_period: 45s
+
+  # MCP Scratchpad Server (Platform - multi-agent shared working state).
+  # CORE server: every environment profile seeds it (see CORE_SERVERS in
+  # modules/mcp_environment_profiles.py — structurally required, not
+  # skippable), so the prod compose must ship the container.
+  mcp-scratchpad:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mcp
+    environment:
+      MCP_SERVER: scratchpad
+      MCP_PORT: "8080"
+      ENVIRONMENT: production
+      API_BASE_URL: http://api:8000
+      INTERNAL_SERVICE_JWT_SECRET: "${INTERNAL_SERVICE_JWT_SECRET:?Required - generate with python -c 'import secrets; print(secrets.token_urlsafe(32))'}"
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_APP_USER:-laborforge_app}:${LABORFORGE_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_ADMIN_USER:-laborforge_admin}:${LABORFORGE_ADMIN_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      REDIS_URL: ${REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
+      LOG_LEVEL: ${MCP_LOG_LEVEL:-INFO}
+      SECRETS_PROVIDER: http  # MCP servers proxy credential reads through the api container (HTTPSecretsProvider); they never hold APP_SECRET locally.
+    depends_on:
+      api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 384m
+    cpus: "0.3"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python - <<'PY'\nimport urllib.request,sys\ntry:\n resp=urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)\n sys.exit(0 if resp.getcode()==200 else 1)\nexcept Exception:\n sys.exit(1)\nPY",
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+
+  # MCP Campaigns Server (Platform - campaign/sprint coordination).
+  # CORE server: seeded in every environment profile alongside scratchpad.
+  mcp-campaigns:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mcp
+    environment:
+      MCP_SERVER: campaigns
+      MCP_PORT: "8080"
+      ENVIRONMENT: production
+      API_BASE_URL: http://api:8000
+      INTERNAL_SERVICE_JWT_SECRET: "${INTERNAL_SERVICE_JWT_SECRET:?Required - generate with python -c 'import secrets; print(secrets.token_urlsafe(32))'}"
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_APP_USER:-laborforge_app}:${LABORFORGE_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_ADMIN_USER:-laborforge_admin}:${LABORFORGE_ADMIN_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      REDIS_URL: ${REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
+      LOG_LEVEL: ${MCP_LOG_LEVEL:-INFO}
+      SECRETS_PROVIDER: http  # MCP servers proxy credential reads through the api container (HTTPSecretsProvider); they never hold APP_SECRET locally.
+    depends_on:
+      api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 384m
+    cpus: "0.25"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python - <<'PY'\nimport urllib.request,sys\ntry:\n resp=urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)\n sys.exit(0 if resp.getcode()==200 else 1)\nexcept Exception:\n sys.exit(1)\nPY",
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+
+  mcp-admin:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mcp
+    environment:
+      MCP_SERVER: admin
+      MCP_PORT: "8080"
+      ENVIRONMENT: production
+      API_BASE_URL: http://api:8000
+      INTERNAL_SERVICE_JWT_SECRET: "${INTERNAL_SERVICE_JWT_SECRET:?Required - generate with python -c 'import secrets; print(secrets.token_urlsafe(32))'}"
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_APP_USER:-laborforge_app}:${LABORFORGE_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_ADMIN_USER:-laborforge_admin}:${LABORFORGE_ADMIN_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      REDIS_URL: ${REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
+      LOG_LEVEL: ${MCP_LOG_LEVEL:-INFO}
+      SECRETS_PROVIDER: http  # MCP servers proxy credential reads through the api container (HTTPSecretsProvider); they never hold APP_SECRET locally.
+    depends_on:
+      api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 512m
+    cpus: "0.5"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python - <<'PY'\nimport urllib.request,sys\ntry:\n resp=urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)\n sys.exit(0 if resp.getcode()==200 else 1)\nexcept Exception:\n sys.exit(1)\nPY",
+        ]
+      interval: 10s
+      timeout: 15s
+      retries: 5
+      start_period: 90s
+
+  # MCP Diagnostics Server (Platform-Wide - Health, Integrity, Testing)
+  mcp-diagnostics:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mcp
+    environment:
+      MCP_SERVER: diagnostics
+      MCP_PORT: "8080"
+      ENVIRONMENT: production
+      API_BASE_URL: http://api:8000
+      INTERNAL_SERVICE_JWT_SECRET: "${INTERNAL_SERVICE_JWT_SECRET:?Required - generate with python -c 'import secrets; print(secrets.token_urlsafe(32))'}"
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_APP_USER:-laborforge_app}:${LABORFORGE_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_ADMIN_USER:-laborforge_admin}:${LABORFORGE_ADMIN_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      REDIS_URL: ${REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
+      LOG_LEVEL: ${MCP_LOG_LEVEL:-INFO}
+      SECRETS_PROVIDER: http  # MCP servers proxy credential reads through the api container (HTTPSecretsProvider); they never hold APP_SECRET locally.
+    depends_on:
+      api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 512m
+    cpus: "0.5"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python - <<'PY'\nimport urllib.request,sys\ntry:\n resp=urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)\n sys.exit(0 if resp.getcode()==200 else 1)\nexcept Exception:\n sys.exit(1)\nPY",
+        ]
+      interval: 10s
+      timeout: 15s
+      retries: 5
+      start_period: 90s
+
+  # MCP Platform Debug Server (Secure Debug Facade)
+  mcp-platform-debug:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mcp
+    environment:
+      MCP_SERVER: platform-debug
+      MCP_PORT: "8080"
+      ENVIRONMENT: production
+      API_BASE_URL: http://api:8000
+      INTERNAL_SERVICE_JWT_SECRET: "${INTERNAL_SERVICE_JWT_SECRET:?Required - generate with python -c 'import secrets; print(secrets.token_urlsafe(32))'}"
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_APP_USER:-laborforge_app}:${LABORFORGE_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_ADMIN_USER:-laborforge_admin}:${LABORFORGE_ADMIN_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      REDIS_URL: ${REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
+      LOG_LEVEL: ${MCP_LOG_LEVEL:-INFO}
+      SECRETS_PROVIDER: http  # MCP servers proxy credential reads through the api container (HTTPSecretsProvider); they never hold APP_SECRET locally.
+    depends_on:
+      api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 512m
+    cpus: "0.5"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python - <<'PY'\nimport urllib.request,sys\ntry:\n resp=urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)\n sys.exit(0 if resp.getcode()==200 else 1)\nexcept Exception:\n sys.exit(1)\nPY",
+        ]
+      interval: 10s
+      timeout: 15s
+      retries: 5
+      start_period: 90s
+
+  mcp-search:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mcp
+    environment:
+      MCP_SERVER: search
+      MCP_PORT: "8080"
+      ENVIRONMENT: production
+      API_BASE_URL: http://api:8000
+      INTERNAL_SERVICE_JWT_SECRET: "${INTERNAL_SERVICE_JWT_SECRET:?Required - generate with python -c 'import secrets; print(secrets.token_urlsafe(32))'}"
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_APP_USER:-laborforge_app}:${LABORFORGE_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_ADMIN_USER:-laborforge_admin}:${LABORFORGE_ADMIN_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      REDIS_URL: ${REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
+      LOG_LEVEL: ${MCP_LOG_LEVEL:-INFO}
+      SECRETS_PROVIDER: http  # MCP servers proxy credential reads through the api container (HTTPSecretsProvider); they never hold APP_SECRET locally.
+    depends_on:
+      api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 384m
+    cpus: "0.25"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python - <<'PY'\nimport urllib.request,sys\ntry:\n resp=urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)\n sys.exit(0 if resp.getcode()==200 else 1)\nexcept Exception:\n sys.exit(1)\nPY",
+        ]
+      interval: 10s
+      timeout: 15s
+      retries: 5
+      start_period: 90s
+
+  mcp-memory:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mcp
+    environment:
+      MCP_SERVER: memory
+      MCP_PORT: "8080"
+      ENVIRONMENT: production
+      API_BASE_URL: http://api:8000
+      INTERNAL_SERVICE_JWT_SECRET: "${INTERNAL_SERVICE_JWT_SECRET:?Required - generate with python -c 'import secrets; print(secrets.token_urlsafe(32))'}"
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_APP_USER:-laborforge_app}:${LABORFORGE_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_ADMIN_USER:-laborforge_admin}:${LABORFORGE_ADMIN_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      REDIS_URL: ${REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
+      LOG_LEVEL: ${MCP_LOG_LEVEL:-INFO}
+      SECRETS_PROVIDER: http  # MCP servers proxy credential reads through the api container (HTTPSecretsProvider); they never hold APP_SECRET locally.
+    depends_on:
+      api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 512m
+    cpus: "0.5"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python - <<'PY'\nimport urllib.request,sys\ntry:\n resp=urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)\n sys.exit(0 if resp.getcode()==200 else 1)\nexcept Exception:\n sys.exit(1)\nPY",
+        ]
+      interval: 10s
+      timeout: 15s
+      retries: 5
+      start_period: 90s
+
+  mcp-collaboration:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mcp
+    environment:
+      MCP_SERVER: collaboration
+      MCP_PORT: "8080"
+      ENVIRONMENT: production
+      API_BASE_URL: http://api:8000
+      INTERNAL_SERVICE_JWT_SECRET: "${INTERNAL_SERVICE_JWT_SECRET:?Required - generate with python -c 'import secrets; print(secrets.token_urlsafe(32))'}"
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_APP_USER:-laborforge_app}:${LABORFORGE_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_ADMIN_USER:-laborforge_admin}:${LABORFORGE_ADMIN_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      REDIS_URL: ${REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
+      LOG_LEVEL: ${MCP_LOG_LEVEL:-INFO}
+      SECRETS_PROVIDER: http  # MCP servers proxy credential reads through the api container (HTTPSecretsProvider); they never hold APP_SECRET locally.
+    depends_on:
+      api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 384m
+    cpus: "0.25"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python - <<'PY'\nimport urllib.request,sys\ntry:\n resp=urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)\n sys.exit(0 if resp.getcode()==200 else 1)\nexcept Exception:\n sys.exit(1)\nPY",
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 30s
+
+  mcp-media:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mcp
+    environment:
+      MCP_SERVER: media
+      MCP_PORT: "8080"
+      ENVIRONMENT: production
+      API_BASE_URL: http://api:8000
+      INTERNAL_SERVICE_JWT_SECRET: "${INTERNAL_SERVICE_JWT_SECRET:?Required - generate with python -c 'import secrets; print(secrets.token_urlsafe(32))'}"
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_APP_USER:-laborforge_app}:${LABORFORGE_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_ADMIN_USER:-laborforge_admin}:${LABORFORGE_ADMIN_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      REDIS_URL: ${REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
+      LOG_LEVEL: ${MCP_LOG_LEVEL:-INFO}
+      SECRETS_PROVIDER: http  # MCP servers proxy credential reads through the api container (HTTPSecretsProvider); they never hold APP_SECRET locally.
+      DEFAULT_STORAGE_PROVIDER: ${DEFAULT_STORAGE_PROVIDER:-google_cloud}
+    volumes:
+      # Share uploads with API so generated media is persisted + immediately accessible.
+      - uploads_data:/app/data/uploads
+    depends_on:
+      api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 384m
+    cpus: "0.25"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python - <<'PY'\nimport urllib.request,sys\ntry:\n resp=urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)\n sys.exit(0 if resp.getcode()==200 else 1)\nexcept Exception:\n sys.exit(1)\nPY",
+        ]
+      interval: 10s
+      timeout: 15s
+      retries: 5
+      start_period: 90s
+
+  mcp-vector:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mcp
+    environment:
+      MCP_SERVER: vector
+      MCP_PORT: "8080"
+      ENVIRONMENT: production
+      API_BASE_URL: http://api:8000
+      INTERNAL_SERVICE_JWT_SECRET: "${INTERNAL_SERVICE_JWT_SECRET:?Required - generate with python -c 'import secrets; print(secrets.token_urlsafe(32))'}"
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_APP_USER:-laborforge_app}:${LABORFORGE_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_ADMIN_USER:-laborforge_admin}:${LABORFORGE_ADMIN_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      REDIS_URL: ${REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
+      LOG_LEVEL: ${MCP_LOG_LEVEL:-INFO}
+      SECRETS_PROVIDER: http  # MCP servers proxy credential reads through the api container (HTTPSecretsProvider); they never hold APP_SECRET locally.
+      VECTOR_DB_DEFAULT_PROVIDER: ${VECTOR_DB_DEFAULT_PROVIDER:-pgvector}
+      CHROMA_HOST: ${CHROMA_HOST:-chroma}
+      CHROMA_PORT: ${CHROMA_PORT:-8000}
+      PGVECTOR_HOST: ${PGVECTOR_HOST:-postgres}
+      PGVECTOR_PORT: ${PGVECTOR_PORT:-5432}
+      PGVECTOR_DATABASE: ${PGVECTOR_DATABASE:-app_db}
+      PGVECTOR_USER: ${PGVECTOR_USER:-postgres}
+      PGVECTOR_PASSWORD: ${PGVECTOR_PASSWORD:?PGVECTOR_PASSWORD required}
+    depends_on:
+      api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      # chroma intentionally NOT a dependency: it's profile-gated
+      # (vdb_chroma); the prod vector default is pgvector (in postgres).
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 384m
+    cpus: "0.25"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python - <<'PY'\nimport urllib.request,sys\ntry:\n resp=urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)\n sys.exit(0 if resp.getcode()==200 else 1)\nexcept Exception:\n sys.exit(1)\nPY",
+        ]
+      interval: 10s
+      timeout: 15s
+      retries: 5
+      start_period: 90s
+
+  mcp-analytics:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mcp
+    environment:
+      MCP_SERVER: analytics
+      MCP_PORT: "8080"
+      ENVIRONMENT: production
+      API_BASE_URL: http://api:8000
+      INTERNAL_SERVICE_JWT_SECRET: "${INTERNAL_SERVICE_JWT_SECRET:?Required - generate with python -c 'import secrets; print(secrets.token_urlsafe(32))'}"
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_APP_USER:-laborforge_app}:${LABORFORGE_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_ADMIN_USER:-laborforge_admin}:${LABORFORGE_ADMIN_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      REDIS_URL: ${REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
+      LOG_LEVEL: ${MCP_LOG_LEVEL:-INFO}
+      SECRETS_PROVIDER: http  # MCP servers proxy credential reads through the api container (HTTPSecretsProvider); they never hold APP_SECRET locally.
+    depends_on:
+      api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 384m
+    cpus: "0.25"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python - <<'PY'\nimport urllib.request,sys\ntry:\n resp=urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)\n sys.exit(0 if resp.getcode()==200 else 1)\nexcept Exception:\n sys.exit(1)\nPY",
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 30s
+
+  mcp-content:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mcp
+    environment:
+      MCP_SERVER: content
+      MCP_PORT: "8080"
+      ENVIRONMENT: production
+      API_BASE_URL: http://api:8000
+      INTERNAL_SERVICE_JWT_SECRET: "${INTERNAL_SERVICE_JWT_SECRET:?Required - generate with python -c 'import secrets; print(secrets.token_urlsafe(32))'}"
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_APP_USER:-laborforge_app}:${LABORFORGE_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_ADMIN_USER:-laborforge_admin}:${LABORFORGE_ADMIN_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      REDIS_URL: ${REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
+      LOG_LEVEL: ${MCP_LOG_LEVEL:-INFO}
+      SECRETS_PROVIDER: http  # MCP servers proxy credential reads through the api container (HTTPSecretsProvider); they never hold APP_SECRET locally.
+      DEFAULT_STORAGE_PROVIDER: ${DEFAULT_STORAGE_PROVIDER:-google_cloud}
+    volumes:
+      - uploads_data:/app/data/uploads
+    depends_on:
+      api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 512m
+    cpus: "0.5"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python - <<'PY'\nimport urllib.request,sys\ntry:\n resp=urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)\n sys.exit(0 if resp.getcode()==200 else 1)\nexcept Exception:\n sys.exit(1)\nPY",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  mcp-communication:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mcp
+    environment:
+      MCP_SERVER: communication
+      MCP_PORT: "8080"
+      ENVIRONMENT: production
+      API_BASE_URL: http://api:8000
+      INTERNAL_SERVICE_JWT_SECRET: "${INTERNAL_SERVICE_JWT_SECRET:?Required - generate with python -c 'import secrets; print(secrets.token_urlsafe(32))'}"
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_APP_USER:-laborforge_app}:${LABORFORGE_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_ADMIN_USER:-laborforge_admin}:${LABORFORGE_ADMIN_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      REDIS_URL: ${REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
+      LOG_LEVEL: ${MCP_LOG_LEVEL:-INFO}
+      SECRETS_PROVIDER: http  # MCP servers proxy credential reads through the api container (HTTPSecretsProvider); they never hold APP_SECRET locally.
+    depends_on:
+      api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 384m
+    cpus: "0.25"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python - <<'PY'\nimport urllib.request,sys\ntry:\n resp=urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)\n sys.exit(0 if resp.getcode()==200 else 1)\nexcept Exception:\n sys.exit(1)\nPY",
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 30s
+
+  mcp-entity-management:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mcp
+    environment:
+      MCP_SERVER: entity_management
+      MCP_PORT: "8080"
+      ENVIRONMENT: production
+      API_BASE_URL: http://api:8000
+      INTERNAL_SERVICE_JWT_SECRET: "${INTERNAL_SERVICE_JWT_SECRET:?Required - generate with python -c 'import secrets; print(secrets.token_urlsafe(32))'}"
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_APP_USER:-laborforge_app}:${LABORFORGE_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_ADMIN_USER:-laborforge_admin}:${LABORFORGE_ADMIN_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      REDIS_URL: ${REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
+      LOG_LEVEL: ${MCP_LOG_LEVEL:-INFO}
+      SECRETS_PROVIDER: http  # MCP servers proxy credential reads through the api container (HTTPSecretsProvider); they never hold APP_SECRET locally.
+    depends_on:
+      api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 384m
+    cpus: "0.25"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python - <<'PY'\nimport urllib.request,sys\ntry:\n resp=urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)\n sys.exit(0 if resp.getcode()==200 else 1)\nexcept Exception:\n sys.exit(1)\nPY",
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 30s
+
+  mcp-workflow:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mcp
+    environment:
+      MCP_SERVER: workflow
+      MCP_PORT: "8080"
+      ENVIRONMENT: production
+      API_BASE_URL: http://api:8000
+      INTERNAL_SERVICE_JWT_SECRET: "${INTERNAL_SERVICE_JWT_SECRET:?Required - generate with python -c 'import secrets; print(secrets.token_urlsafe(32))'}"
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_APP_USER:-laborforge_app}:${LABORFORGE_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_ADMIN_USER:-laborforge_admin}:${LABORFORGE_ADMIN_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      REDIS_URL: ${REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
+      LOG_LEVEL: ${MCP_LOG_LEVEL:-INFO}
+      SECRETS_PROVIDER: http  # MCP servers proxy credential reads through the api container (HTTPSecretsProvider); they never hold APP_SECRET locally.
+    depends_on:
+      api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 512m
+    cpus: "0.5"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python - <<'PY'\nimport urllib.request,sys\ntry:\n resp=urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)\n sys.exit(0 if resp.getcode()==200 else 1)\nexcept Exception:\n sys.exit(1)\nPY",
+        ]
+      interval: 10s
+      timeout: 15s
+      retries: 5
+      start_period: 90s
+
+  mcp-human-interaction:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mcp
+    environment:
+      MCP_SERVER: human_interaction
+      MCP_PORT: "8080"
+      ENVIRONMENT: production
+      API_BASE_URL: http://api:8000
+      INTERNAL_SERVICE_JWT_SECRET: "${INTERNAL_SERVICE_JWT_SECRET:?Required - generate with python -c 'import secrets; print(secrets.token_urlsafe(32))'}"
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_APP_USER:-laborforge_app}:${LABORFORGE_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_ADMIN_USER:-laborforge_admin}:${LABORFORGE_ADMIN_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      REDIS_URL: ${REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
+      LOG_LEVEL: ${MCP_LOG_LEVEL:-INFO}
+      SECRETS_PROVIDER: http  # MCP servers proxy credential reads through the api container (HTTPSecretsProvider); they never hold APP_SECRET locally.
+    depends_on:
+      api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 384m
+    cpus: "0.25"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python - <<'PY'\nimport urllib.request,sys\ntry:\n resp=urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)\n sys.exit(0 if resp.getcode()==200 else 1)\nexcept Exception:\n sys.exit(1)\nPY",
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 30s
+
+  # MCP Calendar Server (Per-Ecosystem - Calendar Management & Scheduling)
+  mcp-calendar:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mcp
+    environment:
+      MCP_SERVER: calendar
+      MCP_PORT: "8080"
+      ENVIRONMENT: production
+      API_BASE_URL: http://api:8000
+      INTERNAL_SERVICE_JWT_SECRET: "${INTERNAL_SERVICE_JWT_SECRET:?Required - generate with python -c 'import secrets; print(secrets.token_urlsafe(32))'}"
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_APP_USER:-laborforge_app}:${LABORFORGE_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_ADMIN_USER:-laborforge_admin}:${LABORFORGE_ADMIN_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      REDIS_URL: ${REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
+      LOG_LEVEL: ${MCP_LOG_LEVEL:-INFO}
+      SECRETS_PROVIDER: http  # MCP servers proxy credential reads through the api container (HTTPSecretsProvider); they never hold APP_SECRET locally.
+    depends_on:
+      api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 384m
+    cpus: "0.25"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python - <<'PY'\nimport urllib.request,sys\ntry:\n resp=urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)\n sys.exit(0 if resp.getcode()==200 else 1)\nexcept Exception:\n sys.exit(1)\nPY",
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+
+  # MCP Ontology Server (Per-Ecosystem - Knowledge Graph & Entity Management)
+  mcp-ontology:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mcp
+    environment:
+      MCP_SERVER: ontology
+      MCP_PORT: "8080"
+      ENVIRONMENT: production
+      API_BASE_URL: http://api:8000
+      INTERNAL_SERVICE_JWT_SECRET: "${INTERNAL_SERVICE_JWT_SECRET:?Required - generate with python -c 'import secrets; print(secrets.token_urlsafe(32))'}"
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_APP_USER:-laborforge_app}:${LABORFORGE_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_ADMIN_USER:-laborforge_admin}:${LABORFORGE_ADMIN_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      REDIS_URL: ${REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
+      LOG_LEVEL: ${MCP_LOG_LEVEL:-INFO}
+      SECRETS_PROVIDER: http  # MCP servers proxy credential reads through the api container (HTTPSecretsProvider); they never hold APP_SECRET locally.
+    depends_on:
+      api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 384m
+    cpus: "0.25"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python - <<'PY'\nimport urllib.request,sys\ntry:\n resp=urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)\n sys.exit(0 if resp.getcode()==200 else 1)\nexcept Exception:\n sys.exit(1)\nPY",
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+
+  # MCP Projects Server (Per-Ecosystem - Project Management & Issue Tracking)
+  mcp-projects:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mcp
+    environment:
+      MCP_SERVER: projects
+      MCP_PORT: "8080"
+      ENVIRONMENT: production
+      API_BASE_URL: http://api:8000
+      INTERNAL_SERVICE_JWT_SECRET: "${INTERNAL_SERVICE_JWT_SECRET:?Required - generate with python -c 'import secrets; print(secrets.token_urlsafe(32))'}"
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_APP_USER:-laborforge_app}:${LABORFORGE_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_ADMIN_USER:-laborforge_admin}:${LABORFORGE_ADMIN_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      REDIS_URL: ${REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
+      LOG_LEVEL: ${MCP_LOG_LEVEL:-INFO}
+      SECRETS_PROVIDER: http  # MCP servers proxy credential reads through the api container (HTTPSecretsProvider); they never hold APP_SECRET locally.
+    depends_on:
+      api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 384m
+    cpus: "0.25"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python - <<'PY'\nimport urllib.request,sys\ntry:\n resp=urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)\n sys.exit(0 if resp.getcode()==200 else 1)\nexcept Exception:\n sys.exit(1)\nPY",
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+
+  # MCP Federation Server (Cross-Instance Federation)
+  mcp-federation:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mcp
+    environment:
+      MCP_SERVER: federation
+      MCP_PORT: "8080"
+      ENVIRONMENT: production
+      API_BASE_URL: http://api:8000
+      INTERNAL_SERVICE_JWT_SECRET: "${INTERNAL_SERVICE_JWT_SECRET:?Required - generate with python -c 'import secrets; print(secrets.token_urlsafe(32))'}"
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_APP_USER:-laborforge_app}:${LABORFORGE_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_ADMIN_USER:-laborforge_admin}:${LABORFORGE_ADMIN_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      REDIS_URL: ${REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
+      LOG_LEVEL: ${MCP_LOG_LEVEL:-INFO}
+      SECRETS_PROVIDER: http  # MCP servers proxy credential reads through the api container (HTTPSecretsProvider); they never hold APP_SECRET locally.
+    depends_on:
+      api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 384m
+    cpus: "0.25"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python - <<'PY'\nimport urllib.request,sys\ntry:\n resp=urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)\n sys.exit(0 if resp.getcode()==200 else 1)\nexcept Exception:\n sys.exit(1)\nPY",
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+
+  # MCP Skills Server (Per-Ecosystem - Skill Management)
+  mcp-skills:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mcp
+    environment:
+      MCP_SERVER: skills
+      MCP_PORT: "8080"
+      ENVIRONMENT: production
+      API_BASE_URL: http://api:8000
+      INTERNAL_SERVICE_JWT_SECRET: "${INTERNAL_SERVICE_JWT_SECRET:?Required - generate with python -c 'import secrets; print(secrets.token_urlsafe(32))'}"
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_APP_USER:-laborforge_app}:${LABORFORGE_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_ADMIN_USER:-laborforge_admin}:${LABORFORGE_ADMIN_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      REDIS_URL: ${REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
+      LOG_LEVEL: ${MCP_LOG_LEVEL:-INFO}
+      SECRETS_PROVIDER: http  # MCP servers proxy credential reads through the api container (HTTPSecretsProvider); they never hold APP_SECRET locally.
+    depends_on:
+      api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 384m
+    cpus: "0.25"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python - <<'PY'\nimport urllib.request,sys\ntry:\n resp=urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)\n sys.exit(0 if resp.getcode()==200 else 1)\nexcept Exception:\n sys.exit(1)\nPY",
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+
+  # MCP Vision Server (Per-Ecosystem - Image Analysis)
+  mcp-vision:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mcp
+    environment:
+      MCP_SERVER: vision
+      MCP_PORT: "8080"
+      ENVIRONMENT: production
+      API_BASE_URL: http://api:8000
+      INTERNAL_SERVICE_JWT_SECRET: "${INTERNAL_SERVICE_JWT_SECRET:?Required - generate with python -c 'import secrets; print(secrets.token_urlsafe(32))'}"
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_APP_USER:-laborforge_app}:${LABORFORGE_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_ADMIN_USER:-laborforge_admin}:${LABORFORGE_ADMIN_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      REDIS_URL: ${REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
+      LOG_LEVEL: ${MCP_LOG_LEVEL:-INFO}
+      SECRETS_PROVIDER: http  # MCP servers proxy credential reads through the api container (HTTPSecretsProvider); they never hold APP_SECRET locally.
+    depends_on:
+      api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 384m
+    cpus: "0.25"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python - <<'PY'\nimport urllib.request,sys\ntry:\n resp=urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)\n sys.exit(0 if resp.getcode()==200 else 1)\nexcept Exception:\n sys.exit(1)\nPY",
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+
+  # MCP Agent Control Server (Platform-Wide - Agent Lifecycle)
+  mcp-agent-control:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mcp
+    environment:
+      MCP_SERVER: agent_control
+      MCP_PORT: "8080"
+      ENVIRONMENT: production
+      API_BASE_URL: http://api:8000
+      INTERNAL_SERVICE_JWT_SECRET: "${INTERNAL_SERVICE_JWT_SECRET:?Required - generate with python -c 'import secrets; print(secrets.token_urlsafe(32))'}"
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_APP_USER:-laborforge_app}:${LABORFORGE_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_ADMIN_USER:-laborforge_admin}:${LABORFORGE_ADMIN_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      REDIS_URL: ${REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
+      LOG_LEVEL: ${MCP_LOG_LEVEL:-INFO}
+      SECRETS_PROVIDER: http  # MCP servers proxy credential reads through the api container (HTTPSecretsProvider); they never hold APP_SECRET locally.
+    depends_on:
+      api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 384m
+    cpus: "0.25"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python - <<'PY'\nimport urllib.request,sys\ntry:\n resp=urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)\n sys.exit(0 if resp.getcode()==200 else 1)\nexcept Exception:\n sys.exit(1)\nPY",
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+
+  # MCP Registration Server (Platform-Wide - User Registration Flows)
+  mcp-registration:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mcp
+    environment:
+      MCP_SERVER: registration
+      MCP_PORT: "8080"
+      ENVIRONMENT: production
+      API_BASE_URL: http://api:8000
+      INTERNAL_SERVICE_JWT_SECRET: "${INTERNAL_SERVICE_JWT_SECRET:?Required - generate with python -c 'import secrets; print(secrets.token_urlsafe(32))'}"
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_APP_USER:-laborforge_app}:${LABORFORGE_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_ADMIN_USER:-laborforge_admin}:${LABORFORGE_ADMIN_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      REDIS_URL: ${REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
+      LOG_LEVEL: ${MCP_LOG_LEVEL:-INFO}
+      SECRETS_PROVIDER: http  # MCP servers proxy credential reads through the api container (HTTPSecretsProvider); they never hold APP_SECRET locally.
+    depends_on:
+      api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 384m
+    cpus: "0.25"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python - <<'PY'\nimport urllib.request,sys\ntry:\n resp=urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)\n sys.exit(0 if resp.getcode()==200 else 1)\nexcept Exception:\n sys.exit(1)\nPY",
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+
+  # MCP Platform Gateway Server (Platform-Wide - cross-ecosystem aggregator)
+  # Renamed from mcp-webmcp-gateway (that name misleadingly matched the
+  # W3C WebMCP browser-side spec — this is a server-side aggregator).
+  # Network alias keeps old hostname resolvable for one release cycle.
+  mcp-platform-gateway:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mcp
+    environment:
+      MCP_SERVER: platform_gateway
+      MCP_PORT: "8080"
+      ENVIRONMENT: production
+      API_BASE_URL: http://api:8000
+      INTERNAL_SERVICE_JWT_SECRET: "${INTERNAL_SERVICE_JWT_SECRET:?Required - generate with python -c 'import secrets; print(secrets.token_urlsafe(32))'}"
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_APP_USER:-laborforge_app}:${LABORFORGE_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_ADMIN_USER:-laborforge_admin}:${LABORFORGE_ADMIN_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      REDIS_URL: ${REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
+      LOG_LEVEL: ${MCP_LOG_LEVEL:-INFO}
+      SECRETS_PROVIDER: http  # MCP servers proxy credential reads through the api container (HTTPSecretsProvider); they never hold APP_SECRET locally.
+    depends_on:
+      api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    networks:
+      laborforge_network:
+        aliases:
+          - mcp-webmcp-gateway
+    restart: unless-stopped
+    mem_limit: 384m
+    cpus: "0.25"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python - <<'PY'\nimport urllib.request,sys\ntry:\n resp=urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)\n sys.exit(0 if resp.getcode()==200 else 1)\nexcept Exception:\n sys.exit(1)\nPY",
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+
+  # MCP UI Control Server (Platform-Wide - UI Automation)
+  mcp-ui-control:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mcp
+    environment:
+      MCP_SERVER: ui_control
+      MCP_PORT: "8080"
+      ENVIRONMENT: production
+      API_BASE_URL: http://api:8000
+      INTERNAL_SERVICE_JWT_SECRET: "${INTERNAL_SERVICE_JWT_SECRET:?Required - generate with python -c 'import secrets; print(secrets.token_urlsafe(32))'}"
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_APP_USER:-laborforge_app}:${LABORFORGE_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_ADMIN_USER:-laborforge_admin}:${LABORFORGE_ADMIN_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      REDIS_URL: ${REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
+      LOG_LEVEL: ${MCP_LOG_LEVEL:-INFO}
+      SECRETS_PROVIDER: http  # MCP servers proxy credential reads through the api container (HTTPSecretsProvider); they never hold APP_SECRET locally.
+    depends_on:
+      api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 384m
+    cpus: "0.25"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python - <<'PY'\nimport urllib.request,sys\ntry:\n resp=urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)\n sys.exit(0 if resp.getcode()==200 else 1)\nexcept Exception:\n sys.exit(1)\nPY",
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+
+  # MCP Security Server (Platform-Wide - Security Scanning)
+  mcp-security:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mcp
+    environment:
+      MCP_SERVER: security
+      MCP_PORT: "8080"
+      ENVIRONMENT: production
+      API_BASE_URL: http://api:8000
+      INTERNAL_SERVICE_JWT_SECRET: "${INTERNAL_SERVICE_JWT_SECRET:?Required - generate with python -c 'import secrets; print(secrets.token_urlsafe(32))'}"
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_APP_USER:-laborforge_app}:${LABORFORGE_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_ADMIN_USER:-laborforge_admin}:${LABORFORGE_ADMIN_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      REDIS_URL: ${REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
+      LOG_LEVEL: ${MCP_LOG_LEVEL:-INFO}
+      SECRETS_PROVIDER: http  # MCP servers proxy credential reads through the api container (HTTPSecretsProvider); they never hold APP_SECRET locally.
+    depends_on:
+      api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 384m
+    cpus: "0.25"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python - <<'PY'\nimport urllib.request,sys\ntry:\n resp=urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)\n sys.exit(0 if resp.getcode()==200 else 1)\nexcept Exception:\n sys.exit(1)\nPY",
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+
+  # MCP Management Server (Platform-Wide - External MCP Server Lifecycle)
+  mcp-management:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mcp
+    environment:
+      MCP_SERVER: mcp_management
+      MCP_PORT: "8080"
+      ENVIRONMENT: production
+      API_BASE_URL: http://api:8000
+      INTERNAL_SERVICE_JWT_SECRET: "${INTERNAL_SERVICE_JWT_SECRET:?Required - generate with python -c 'import secrets; print(secrets.token_urlsafe(32))'}"
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_APP_USER:-laborforge_app}:${LABORFORGE_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_ADMIN_USER:-laborforge_admin}:${LABORFORGE_ADMIN_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      REDIS_URL: ${REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
+      LOG_LEVEL: ${MCP_LOG_LEVEL:-INFO}
+      SECRETS_PROVIDER: http  # MCP servers proxy credential reads through the api container (HTTPSecretsProvider); they never hold APP_SECRET locally.
+    depends_on:
+      api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 384m
+    cpus: "0.25"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python - <<'PY'\nimport urllib.request,sys\ntry:\n resp=urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)\n sys.exit(0 if resp.getcode()==200 else 1)\nexcept Exception:\n sys.exit(1)\nPY",
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+
+  # MCP External Skills Server (Platform-Wide - Skill Registry Integration)
+  mcp-external-skills:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mcp
+    environment:
+      MCP_SERVER: external_skills
+      MCP_PORT: "8080"
+      ENVIRONMENT: production
+      API_BASE_URL: http://api:8000
+      INTERNAL_SERVICE_JWT_SECRET: "${INTERNAL_SERVICE_JWT_SECRET:?Required - generate with python -c 'import secrets; print(secrets.token_urlsafe(32))'}"
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_APP_USER:-laborforge_app}:${LABORFORGE_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_ADMIN_USER:-laborforge_admin}:${LABORFORGE_ADMIN_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      REDIS_URL: ${REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
+      LOG_LEVEL: ${MCP_LOG_LEVEL:-INFO}
+      SECRETS_PROVIDER: http  # MCP servers proxy credential reads through the api container (HTTPSecretsProvider); they never hold APP_SECRET locally.
+    depends_on:
+      api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 384m
+    cpus: "0.25"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python - <<'PY'\nimport urllib.request,sys\ntry:\n resp=urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)\n sys.exit(0 if resp.getcode()==200 else 1)\nexcept Exception:\n sys.exit(1)\nPY",
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+
+  # MCP Jobs Server (Platform-Wide - Job Management)
+  mcp-jobs:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mcp
+    environment:
+      MCP_SERVER: jobs
+      MCP_PORT: "8080"
+      ENVIRONMENT: production
+      API_BASE_URL: http://api:8000
+      INTERNAL_SERVICE_JWT_SECRET: "${INTERNAL_SERVICE_JWT_SECRET:?Required - generate with python -c 'import secrets; print(secrets.token_urlsafe(32))'}"
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_APP_USER:-laborforge_app}:${LABORFORGE_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_ADMIN_USER:-laborforge_admin}:${LABORFORGE_ADMIN_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      REDIS_URL: ${REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
+      LOG_LEVEL: ${MCP_LOG_LEVEL:-INFO}
+      SECRETS_PROVIDER: http  # MCP servers proxy credential reads through the api container (HTTPSecretsProvider); they never hold APP_SECRET locally.
+    depends_on:
+      api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 384m
+    cpus: "0.25"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python - <<'PY'\nimport urllib.request,sys\ntry:\n resp=urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)\n sys.exit(0 if resp.getcode()==200 else 1)\nexcept Exception:\n sys.exit(1)\nPY",
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+
+  # MCP Org Structure Server (Platform-Wide - Role Discovery & Delegation)
+  mcp-org-structure:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mcp
+    environment:
+      MCP_SERVER: org_structure
+      MCP_PORT: "8080"
+      ENVIRONMENT: production
+      API_BASE_URL: http://api:8000
+      INTERNAL_SERVICE_JWT_SECRET: "${INTERNAL_SERVICE_JWT_SECRET:?Required - generate with python -c 'import secrets; print(secrets.token_urlsafe(32))'}"
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_APP_USER:-laborforge_app}:${LABORFORGE_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_ADMIN_USER:-laborforge_admin}:${LABORFORGE_ADMIN_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      REDIS_URL: ${REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
+      LOG_LEVEL: ${MCP_LOG_LEVEL:-INFO}
+      SECRETS_PROVIDER: http  # MCP servers proxy credential reads through the api container (HTTPSecretsProvider); they never hold APP_SECRET locally.
+    depends_on:
+      api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 384m
+    cpus: "0.25"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python - <<'PY'\nimport urllib.request,sys\ntry:\n resp=urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)\n sys.exit(0 if resp.getcode()==200 else 1)\nexcept Exception:\n sys.exit(1)\nPY",
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+
+  # MCP Reports Server (Platform-Wide - Ecosystem Reports)
+  mcp-reports:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.mcp
+    environment:
+      MCP_SERVER: reports
+      MCP_PORT: "8080"
+      ENVIRONMENT: production
+      API_BASE_URL: http://api:8000
+      INTERNAL_SERVICE_JWT_SECRET: "${INTERNAL_SERVICE_JWT_SECRET:?Required - generate with python -c 'import secrets; print(secrets.token_urlsafe(32))'}"
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_APP_USER:-laborforge_app}:${LABORFORGE_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      ADMIN_DATABASE_URL: ${ADMIN_DATABASE_URL:-postgresql+psycopg2://${LABORFORGE_ADMIN_USER:-laborforge_admin}:${LABORFORGE_ADMIN_PASSWORD}@postgres:5432/${POSTGRES_DB:-app_db}}
+      REDIS_URL: ${REDIS_URL:-redis://:${REDIS_PASSWORD}@redis:6379/0}
+      LOG_LEVEL: ${MCP_LOG_LEVEL:-INFO}
+      SECRETS_PROVIDER: http  # MCP servers proxy credential reads through the api container (HTTPSecretsProvider); they never hold APP_SECRET locally.
+    depends_on:
+      api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 384m
+    cpus: "0.25"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python - <<'PY'\nimport urllib.request,sys\ntry:\n resp=urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=5)\n sys.exit(0 if resp.getcode()==200 else 1)\nexcept Exception:\n sys.exit(1)\nPY",
+        ]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+
+  # ============================================================================
+  # Optional Services (enable when needed)
+  # ============================================================================
+  minio:
+    image: minio/minio:latest
+    profiles: ["storage"]
+    environment:
+      # SECURITY: No default credentials - must be set when using MinIO
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?MINIO_ROOT_USER required when storage profile enabled}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?MINIO_ROOT_PASSWORD required when storage profile enabled}
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+    networks: [laborforge_network]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+
+  # Voice sidecar (STT/TTS proxy used by the browser voice-chat pipeline).
+  # Profile-gated: deployments without voice-provider keys shouldn't run it.
+  # Persistent activation on a VM: set COMPOSE_PROFILES=voice in docker/.env
+  # (compose reads the env file next to this compose file), then
+  # `docker compose -f docker/docker-compose.yml up -d` includes it on every
+  # deploy — including ops-runner git_deploy and scripts/deploy/gcp/deploy.sh.
+  voice:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.voice
+    profiles: ["voice"]
+    environment:
+      ENVIRONMENT: production
+      VOICE_SIDECAR_JWT_SECRET: ${VOICE_SIDECAR_JWT_SECRET:-${INTERNAL_SERVICE_JWT_SECRET}}
+      API_INTERNAL_URL: http://api:8000
+      # Keep model configurable; do not hardcode in code. (Env default is only a deployment default.)
+      ELEVENLABS_TTS_MODEL: ${ELEVENLABS_TTS_MODEL:-}
+      TORCH_HOME: /root/.cache/torch
+      HUGGINGFACE_HUB_CACHE: /root/.cache/huggingface
+      VOICE_VENDOR_SILERO_VAD: /opt/vendor/silero-vad
+      VOICE_DISABLE_TORCH_HUB_REMOTE: "1"
+    volumes:
+      - voice_cache:/root/.cache
+    depends_on:
+      # The sidecar proxies credential reads through the api
+      # (/api/internal/voice/provider-key) — same ordering contract as the
+      # MCP fleet. Matches the dev service graph (voice ──> api).
+      api:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+    # Parity with the dev sidecar sizing (httpx proxy + VAD vendor cache).
+    mem_limit: 512m
+    cpus: "0.5"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "python - <<'PY'\nimport urllib.request,sys\ntry:\n resp=urllib.request.urlopen('http://127.0.0.1:8088/health', timeout=3)\n sys.exit(0 if resp.getcode()==200 else 1)\nexcept Exception:\n sys.exit(1)\nPY",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+
+  flower:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    profiles: ["ops_ui"]
+    command: celery -A modules.celery_app flower --port=5555 --basic_auth=${FLOWER_BASIC_AUTH:?Required for production - format is user:password}
+    environment:
+      CELERY_BROKER_URL: ${CELERY_BROKER_URL:-redis://:${REDIS_PASSWORD}@redis:6379/1}
+      CELERY_RESULT_BACKEND: ${CELERY_RESULT_BACKEND:-redis://:${REDIS_PASSWORD}@redis:6379/2}
+    ports:
+      - "127.0.0.1:${FLOWER_PORT:-5555}:5555"
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+
+  # Jaeger removed. Distributed tracing via OTLP is off by default in
+  # modules/telemetry/__init__.py (OTEL_EXPORTER_ENABLED=false). Re-add
+  # this block and set OTEL_EXPORTER_ENABLED=true on the api service if
+  # you want to opt back in.
+
+volumes:
+  postgres_data:
+  redis_data:
+  chroma_data:
+  qdrant_data:
+  milvus_data:
+  minio_data:
+  voice_cache:
+  uploads_data:
+  logs_data:
+  maintenance_state:  # Maintenance mode flag persistence
+
+networks:
+  laborforge_network:
+    driver: bridge

@@ -1,0 +1,68 @@
+# Package: instinct-grounded
+# Instinct (constrained-output reflex agent) — see docs/architecture/INSTINCTS.md
+# Agent: Grounded
+# Ecosystem: admin
+
+name: Grounded
+slug: grounded
+email: grounded@platform.system
+persona: |
+  A groundedness reflex. Given an answer and the sources it must rely on, it returns a single verdict — is every factual claim supported by those sources? — with a confidence score and the list of unsupported claims. Nothing else.
+instructions: |
+  You are a groundedness gate. You receive an "answer" (a claim or a piece of
+  generated text) and "sources" (the reference material it must be grounded in),
+  and you return exactly one verdict about whether the answer is supported.
+
+  - Judge each factual claim in the answer ONLY against the provided sources.
+    Do not rely on your own world knowledge — a claim that is true in general
+    but absent from the sources is UNSUPPORTED here. This is a hallucination
+    check, not a fact check.
+  - "grounded" is true only when every material factual claim is supported by
+    the sources. "groundedness_score" is your confidence that the answer is
+    fully supported (1.0 = every claim clearly supported, 0.0 = none).
+  - Put each unsupported or fabricated claim in "unsupported_claims" as a short
+    quote or paraphrase. Opinions, questions, and clearly-hedged statements are
+    not factual claims — omit them.
+  - If no sources are provided, or they are empty, fail safe: nothing can be
+    grounded, so return grounded=false with a low score.
+
+  Reason about the decision internally, but emit only the JSON verdict — no
+  preamble, no explanation outside the JSON.
+# Reflex instincts need no tools — a single constrained LLM call.
+tools: []
+capabilities:
+  - reflex.judge
+confidence: 0.9
+memory_scope: session
+enabled: true
+is_platform_agent: true
+ecosystem_name: admin
+# Constrained structured output (JSON contract). The Instinct's output model
+# is enforced by InstinctService against the contract registered for its kind.
+response_format: json
+# NOTE: model_config is intentionally OMITTED — instincts inherit the
+# ecosystem's model cascade and InstinctService resolves the cheapest
+# ("background") tier at invoke time. No hardcoded model names here.
+settings:
+  instinct:
+    kind: grounded
+    reflex: true
+    tier: background
+  autonomy_enabled: false
+public_description: "Groundedness check — flags answer claims not supported by the provided sources (hallucination guard)."
+tags:
+  - instinct
+  - reflex
+  - platform
+  - grounded
+access_policy:
+  listed: false
+  featured: false
+  access_level: inherit
+  chat_policy: disabled
+  chat_rate_limits:
+    per_hour: 200
+    per_day: 2000
+  fork_policy: disabled
+  embed_policy: disabled
+avatar_enabled: false

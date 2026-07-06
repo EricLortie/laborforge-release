@@ -1,0 +1,56 @@
+{
+  "format_version": "1.0",
+  "package_id": "writer",
+  "package_type": "job",
+  "job_slug": "writer",
+  "job_display_name": "Writer",
+  "job_category": "creation",
+  "display_name": "Writer Job",
+  "description": "Create written artifacts - reports, stories, guides, documentation, scripts, or any text-based content. The universal creation tool for any domain.",
+  "version": "2.0.0",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "is_published": true,
+  "required_mcp_definitions": [
+    "content",
+    "memory"
+  ],
+  "required_capabilities": [
+    "content.create",
+    "content.read",
+    "content.summarize",
+    "memory.persist",
+    "memory.recall"
+  ],
+  "target_ecosystems": [
+    "admin",
+    "brand",
+    "social"
+  ],
+  "dependencies": [],
+  "author": "LaborForge",
+  "license": "MIT",
+  "required_mcp_servers": [
+    "content",
+    "memory"
+  ],
+  "components": {
+    "tools": 8,
+    "mcp_requirements": 2,
+    "scheduled_tasks": 1
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": false,
+  "tags": [
+    "job",
+    "creation"
+  ],
+  "signature": "9e80566092dd7fe9ff5e1f73edd1e6c265972edf4c32ca8898433094e1cd8ccd360e91930e28959ca52d3232a17778219d2942faa12f71f7c4fffc03e4092601",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:49.732696+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

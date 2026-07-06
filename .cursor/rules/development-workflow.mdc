@@ -1,0 +1,236 @@
+# Development Workflow and Testing Procedures
+
+## Development Environment Setup
+
+### Initial Setup
+```bash
+# Clone and setup
+git clone <repository-url>
+cd laborforge
+
+# Start development environment
+docker-compose -f docker/docker-compose.yml up -d
+
+# Wait for services and run migrations
+sleep 30
+docker-compose -f docker/docker-compose.yml exec api alembic upgrade head
+docker-compose -f docker/docker-compose.yml exec api python -m modules.seed_complete_database
+```
+
+### Local Development
+```bash
+# Backend development (optional - for direct Python development)
+cd modules
+python -m venv .venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
+pip install poetry
+poetry install
+
+# Frontend development (optional - for direct Node.js development)
+cd frontend
+npm install
+npm run dev
+```
+
+## Testing Strategy
+
+### Backend Testing
+```bash
+# Run all tests
+pytest tests/ -v
+
+# Run specific test file
+pytest tests/test_agents.py -v
+
+# Run with coverage
+pytest tests/ --cov=modules --cov-report=html
+
+# Run linting
+flake8 modules/
+black modules/
+isort modules/
+```
+
+### Frontend Testing
+```bash
+# Run unit tests
+cd frontend
+npm test
+
+# Run with coverage
+npm test -- --coverage
+
+# Run E2E tests
+npm run test:e2e
+
+# Run linting
+npm run lint
+npm run type-check
+```
+
+### API Testing
+```bash
+# Test API endpoints
+python test_analytics_endpoints.py
+python test_analytics_system.py
+python test_cost_panels.py
+```
+
+## Code Quality Standards
+
+### Python Backend Standards
+- **Type Hints**: All functions must have type annotations
+- **Docstrings**: Comprehensive documentation for all functions
+- **Error Handling**: Proper exception handling with logging
+- **Testing**: 80%+ test coverage required
+
+### TypeScript Frontend Standards
+- **Type Safety**: Strict TypeScript configuration
+- **Component Structure**: Proper prop types and interfaces
+- **Error Boundaries**: Global error handling
+- **Testing**: 70%+ test coverage required
+
+## Debugging Procedures
+
+### Backend Debugging
+```bash
+# View API logs
+docker-compose -f docker/docker-compose.yml logs -f api
+
+# Execute Python in container
+docker-compose -f docker/docker-compose.yml exec api python -c "
+from modules.models import Agent, Ecosystem
+from modules.database import SessionLocal
+db = SessionLocal()
+agents = db.query(Agent).all()
+print(f'Found {len(agents)} agents')
+db.close()
+"
+
+# Check database directly
+docker-compose -f docker/docker-compose.yml exec postgres psql -U user -d laborforge -c "
+SELECT COUNT(*) FROM agents;
+SELECT COUNT(*) FROM conversations;
+SELECT COUNT(*) FROM messages;
+"
+```
+
+### Frontend Debugging
+```bash
+# View frontend logs
+docker-compose -f docker/docker-compose.yml logs -f frontend
+
+# Access frontend container
+docker-compose -f docker/docker-compose.yml exec frontend sh
+
+# Check build output
+docker-compose -f docker/docker-compose.yml exec frontend npm run build
+```
+
+### Database Debugging
+```bash
+# Check database connections
+docker-compose -f docker/docker-compose.yml exec postgres psql -U user -d laborforge -c "
+SELECT COUNT(*) FROM pg_stat_activity;
+SELECT datname, numbackends FROM pg_stat_database;
+"
+
+# Check table sizes
+docker-compose -f docker/docker-compose.yml exec postgres psql -U user -d laborforge -c "
+SELECT schemaname, tablename, pg_size_pretty(pg_total_relation_size(schemaname||'.'||tablename)) as size
+FROM pg_tables WHERE schemaname = 'public'
+ORDER BY pg_total_relation_size(schemaname||'.'||tablename) DESC;
+"
+```
+
+## Common Issues and Solutions
+
+### Docker Issues
+```bash
+# Container not starting
+docker-compose -f docker/docker-compose.yml down -v
+docker-compose -f docker/docker-compose.yml up -d
+
+# Build cache issues
+docker-compose -f docker/docker-compose.yml build --no-cache
+
+# Port conflicts
+netstat -tulpn | grep :80
+netstat -tulpn | grep :8080
+```
+
+### Database Issues
+```bash
+# Reset database
+docker-compose -f docker/docker-compose.yml down -v
+docker-compose -f docker/docker-compose.yml up -d
+docker-compose -f docker/docker-compose.yml exec api alembic upgrade head
+docker-compose -f docker/docker-compose.yml exec api python -m modules.seed_complete_database
+
+# Check migration status
+docker-compose -f docker/docker-compose.yml exec api alembic current
+docker-compose -f docker/docker-compose.yml exec api alembic history
+```
+
+### API Issues
+```bash
+# Check API health
+curl http://localhost:8080/health
+
+# Test authentication
+curl -X POST http://localhost:8080/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email": "user@example.com", "password": "password123"}'
+
+# Test protected endpoint
+curl -H "Authorization: Bearer <token>" \
+  -H "X-Ecosystem-ID: 1" \
+  http://localhost:8080/api/agents
+```
+
+## Deployment Procedures
+
+### Development Deployment
+```bash
+# Deploy to development
+docker-compose -f docker/docker-compose.yml up -d --build
+
+# Check deployment
+docker-compose -f docker/docker-compose.yml ps
+docker-compose -f docker/docker-compose.yml logs api
+```
+
+### Production Deployment
+```bash
+# Deploy to production
+docker-compose -f docker/docker-compose.production.yml up -d --build
+
+# Health checks
+curl https://api.laborforge.com/health
+curl https://laborforge.com/
+
+# Monitor deployment
+docker-compose -f docker/docker-compose.production.yml logs -f
+```
+
+## Key Development Files
+
+### Configuration Files
+- **Docker Compose**: [docker/docker-compose.yml](mdc:docker/docker-compose.yml)
+- **Python Dependencies**: [pyproject.toml](mdc:pyproject.toml)
+- **Frontend Dependencies**: [frontend/package.json](mdc:frontend/package.json)
+- **Database Migrations**: [alembic/](mdc:alembic/)
+
+### Testing Files
+- **Backend Tests**: [tests/](mdc:tests/) - Comprehensive test suite
+- **Frontend Tests**: [frontend/src/__tests__/](mdc:frontend/src/__tests__/) - React component tests
+- **API Tests**: Root directory test files for API validation
+
+### Development Scripts
+- **Start Scripts**: [start_laborforge.ps1](mdc:start_laborforge.ps1), [run_all.ps1](mdc:run_all.ps1)
+- **Database Scripts**: [scripts/](mdc:scripts/) - Database management scripts
+- **Test Scripts**: Various test files for different components
+description:
+globs:
+alwaysApply: false
+---

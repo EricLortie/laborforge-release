@@ -1,0 +1,78 @@
+{
+  "category": "security",
+  "description": "Security skills — Guard's playbooks for imports, OAuth, computer control, chat escalation, and federation analysis. Enforcement lives in deterministic platform layers; these skills encode the human-readable procedures Guard runs when incidents arrive.",
+  "skill_count": 5,
+  "skills": [
+    {
+      "slug": "computer-control-oversight",
+      "name": "Computer Control Oversight",
+      "description": "Apply risk-based routing to an agent computer-control session \u2014 AUTO, GUARD_ASYNC, GUARD_SYNC, or HUMAN approval.",
+      "visibility": "ecosystem",
+      "config_file": "computer-control-oversight.yaml",
+      "enabled": true,
+      "tags": [
+        "security",
+        "computer-control",
+        "oversight",
+        "risk-routing"
+      ]
+    },
+    {
+      "slug": "federation-pattern-analysis",
+      "name": "Federation Pattern Analysis",
+      "description": "Analyze federation signatures, rate-limit patterns, and redaction effectiveness. Analysis-only \u2014 enforcement is deterministic.",
+      "visibility": "ecosystem",
+      "config_file": "federation-pattern-analysis.yaml",
+      "enabled": true,
+      "tags": [
+        "security",
+        "federation",
+        "analysis",
+        "a2a"
+      ]
+    },
+    {
+      "slug": "oauth-escalation-response",
+      "name": "OAuth Escalation Response",
+      "description": "Triage and contain an OAuth security escalation (SEC-021) \u2014 token leak, scope violation, cross-ecosystem access, statistical anomaly.",
+      "visibility": "ecosystem",
+      "config_file": "oauth-escalation-response.yaml",
+      "enabled": true,
+      "tags": [
+        "security",
+        "oauth",
+        "integrations",
+        "escalation",
+        "sec-021"
+      ]
+    },
+    {
+      "slug": "package-import-review",
+      "name": "Package Import Review",
+      "description": "Scan an incoming package for signature, capability, and prompt-injection issues, then emit a risk score and verdict.",
+      "visibility": "ecosystem",
+      "config_file": "package-import-review.yaml",
+      "enabled": true,
+      "tags": [
+        "security",
+        "packages",
+        "imports",
+        "risk-scoring"
+      ]
+    },
+    {
+      "slug": "public-chat-escalation",
+      "name": "Public Chat Escalation",
+      "description": "Investigate a Tier-0/Tier-1 chat escalation \u2014 assess user risk, decide to dismiss, monitor, or restrict.",
+      "visibility": "ecosystem",
+      "config_file": "public-chat-escalation.yaml",
+      "enabled": true,
+      "tags": [
+        "security",
+        "public-chat",
+        "escalation",
+        "user-risk"
+      ]
+    }
+  ]
+}

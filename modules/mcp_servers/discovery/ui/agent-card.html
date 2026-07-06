@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agent Profile</title>
+    <meta name="mcp:name" content="Agent Card">
+    <meta name="mcp:description" content="Agent profile with capabilities and chat action">
+    <style>
+        .agent-card {
+            max-width: 380px;
+        }
+
+        .agent-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .agent-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--mcp-accent), #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: white;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .agent-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .agent-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .agent-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--mcp-text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .agent-slug {
+            font-size: 12px;
+            color: var(--mcp-text-secondary);
+        }
+
+        .agent-badges {
+            display: flex;
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        .badge {
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-system {
+            background: #8b5cf6;
+            color: white;
+        }
+
+        .badge-available {
+            background: var(--mcp-success);
+            color: white;
+        }
+
+        .badge-unavailable {
+            background: var(--mcp-error);
+            color: white;
+        }
+
+        .agent-persona {
+            color: var(--mcp-text-secondary);
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+        .capabilities-section {
+            margin-bottom: 16px;
+        }
+
+        .section-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--mcp-text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .capabilities-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .capability-tag {
+            font-size: 12px;
+            padding: 4px 10px;
+            background: var(--mcp-bg-secondary);
+            border: 1px solid var(--mcp-border);
+            border-radius: 4px;
+            color: var(--mcp-text-primary);
+        }
+
+        .ecosystem-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px;
+            background: var(--mcp-bg-secondary);
+            border-radius: var(--mcp-radius);
+            margin-bottom: 16px;
+        }
+
+        .ecosystem-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            background: var(--mcp-accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: white;
+        }
+
+        .ecosystem-name {
+            font-size: 13px;
+            color: var(--mcp-text-primary);
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            flex: 1;
+        }
+
+        .chat-btn {
+            background: linear-gradient(135deg, var(--mcp-accent), #8b5cf6);
+        }
+    </style>
+</head>
+<body>
+    <div class="agent-card mcp-card" id="card">
+        <div class="mcp-loading" id="loading">
+            <div class="mcp-spinner"></div>
+        </div>
+    </div>
+
+    <script>
+        const card = document.getElementById('card');
+        const loading = document.getElementById('loading');
+
+        function getInitials(name) {
+            return name
+                .split(' ')
+                .map(w => w[0])
+                .join('')
+                .substring(0, 2)
+                .toUpperCase();
+        }
+
+        function renderAgentCard(data) {
+            loading.style.display = 'none';
+
+            if (!data || data.status === 'error') {
+                card.innerHTML = `<div style="text-align: center; padding: 24px; color: var(--mcp-text-secondary);">
+                    ${data?.error || 'Agent not found'}
+                </div>`;
+                return;
+            }
+
+            const agent = data.agent || data;
+            const name = agent.name || agent.agent_name || 'Unknown Agent';
+            const slug = agent.slug || agent.agent_slug || '';
+            const persona = agent.persona || agent.description || '';
+            const avatarUrl = agent.avatar_url || agent.avatar;
+            const isSystem = agent.is_platform_agent || agent.system;
+            const isAvailable = agent.is_available !== false;
+            const capabilities = agent.capabilities || [];
+            const ecosystemName = agent.ecosystem_name || agent.ecosystem || '';
+            const agentId = agent.id || agent.agent_id;
+
+            let html = `
+                <div class="agent-header">
+                    <div class="agent-avatar">
+                        ${avatarUrl
+                            ? `<img src="${escapeHtml(avatarUrl)}" alt="${escapeHtml(name)}" onerror="this.parentElement.innerHTML='${getInitials(name)}'">`
+                            : getInitials(name)
+                        }
+                    </div>
+                    <div class="agent-info">
+                        <div class="agent-name">${escapeHtml(name)}</div>
+                        ${slug ? `<div class="agent-slug">@${escapeHtml(slug)}</div>` : ''}
+                        <div class="agent-badges">
+                            ${isSystem ? '<span class="badge badge-system">System</span>' : ''}
+                            <span class="badge ${isAvailable ? 'badge-available' : 'badge-unavailable'}">
+                                ${isAvailable ? 'Available' : 'Unavailable'}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            if (persona) {
+                const truncatedPersona = persona.length > 200 ? persona.substring(0, 200) + '...' : persona;
+                html += `<div class="agent-persona">${escapeHtml(truncatedPersona)}</div>`;
+            }
+
+            if (capabilities.length > 0) {
+                html += `
+                    <div class="capabilities-section">
+                        <div class="section-title">Capabilities</div>
+                        <div class="capabilities-list">
+                            ${capabilities.slice(0, 6).map(cap =>
+                                `<span class="capability-tag">${escapeHtml(cap)}</span>`
+                            ).join('')}
+                            ${capabilities.length > 6 ? `<span class="capability-tag">+${capabilities.length - 6} more</span>` : ''}
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (ecosystemName) {
+                html += `
+                    <div class="ecosystem-info">
+                        <div class="ecosystem-icon">🏠</div>
+                        <div class="ecosystem-name">${escapeHtml(ecosystemName)}</div>
+                    </div>
+                `;
+            }
+
+            html += `
+                <div class="actions">
+                    <button class="mcp-button chat-btn action-btn" onclick="startChat(${agentId}, '${escapeHtml(name)}')">
+                        💬 Start Chat
+                    </button>
+                    <button class="mcp-button mcp-button-secondary action-btn" onclick="viewProfile(${agentId}, '${escapeHtml(name)}')">
+                        View Profile
+                    </button>
+                </div>
+            `;
+
+            card.innerHTML = html;
+        }
+
+        async function startChat(agentId, agentName) {
+            await window.mcpApp.updateModelContext({
+                content: [{ type: 'text', text: `User wants to start a chat with agent: "${agentName}" (ID: ${agentId})` }]
+            });
+        }
+
+        async function viewProfile(agentId, agentName) {
+            await window.mcpApp.updateModelContext({
+                content: [{ type: 'text', text: `User wants to view full profile for agent: "${agentName}"` }]
+            });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text || '';
+            return div.innerHTML;
+        }
+
+        // Initialize
+        window.mcpApp.ontoolresult = renderAgentCard;
+        window.mcpApp.connect().then(() => {
+            const data = window.mcpApp.getData();
+            if (data && Object.keys(data).length > 0) {
+                renderAgentCard(data);
+            }
+        });
+    </script>
+</body>
+</html>

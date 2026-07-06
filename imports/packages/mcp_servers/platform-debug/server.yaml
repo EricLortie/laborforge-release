@@ -1,0 +1,137 @@
+name: platform-debug
+display_name: Platform Debug MCP Server
+description: Secure, bounded platform debugging and triage tools for platform agents and local external coding agents.
+transport_type: sse
+scope: platform
+is_internal: true
+is_official: false
+action_cost: 1
+config_schema:
+  type: object
+  properties: {}
+  required: []
+default_permissions:
+  permission_level: read
+  rate_limit_per_minute: 60
+capability_metadata:
+  type: platform_debug
+  capabilities:
+    secure_debug_snapshot: true
+    log_query: true
+    trace_lookup: true
+    integrity_checks: true
+    agent_diagnostics: true
+    mcp_audit: true
+    bounded_test_runs: true
+    guarded_recovery: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking: null
+  mcp_connection:
+    url: http://mcp-platform-debug:8080/mcp/
+    transport: sse
+    timeout: 120
+  mcp_tools:
+  - name: platform_debug_snapshot
+    description: One-call secure platform status snapshot with health, integrity, MCP, and degradation signals
+    required_params: []
+    optional_params:
+    - include_public_status
+    returns: secure_debug_snapshot
+  - name: platform_debug_triage
+    description: Prioritized triage snapshot with recent errors, failed tools, degradation, and next diagnostic steps
+    required_params: []
+    optional_params:
+    - hours
+    - limit
+    returns: triage_findings
+  - name: platform_logs_query
+    description: Structured, redacted log query with bounded time range, tenant scoping, and trace hints
+    required_params: []
+    optional_params:
+    - hours
+    - severity
+    - component
+    - trace_id
+    - request_id
+    - limit
+    returns: redacted_log_entries
+  - name: platform_trace_lookup
+    description: Lookup trace-related log entries and summarize related operations
+    required_params:
+    - trace_id
+    optional_params:
+    - limit
+    returns: trace_summary
+  - name: platform_integrity_latest
+    description: Read the latest bounded platform or ecosystem integrity report
+    required_params: []
+    optional_params:
+    - scope
+    - report_id
+    returns: integrity_report_summary
+  - name: platform_integrity_run
+    description: Run bounded integrity checks; light mode by default, deep mode requires explicit allow_deep
+    required_params:
+    - reason
+    optional_params:
+    - scope
+    - mode
+    - allow_deep
+    returns: integrity_run_summary
+  - name: platform_agent_diagnose
+    description: Diagnose an agent's enablement, provider circuit, degradation, and MCP permissions
+    required_params:
+    - target_agent_id
+    optional_params: []
+    returns: agent_debug_summary
+  - name: platform_mcp_audit
+    description: Audit MCP server health, tool discovery, context-risk indicators, and external-agent grants
+    required_params: []
+    optional_params:
+    - include_external_agents
+    - limit
+    returns: mcp_audit_summary
+  - name: platform_test_status
+    description: Read recent test suite and execution status without running tests
+    required_params: []
+    optional_params:
+    - limit
+    returns: test_status_summary
+  - name: platform_test_run
+    description: Run a constrained no-LLM platform smoke test suite; dry-run by default
+    required_params: []
+    optional_params:
+    - suite
+    - execute
+    - reason
+    - timeout_seconds
+    returns: bounded_test_result
+  - name: platform_recovery_plan
+    description: Read-only recovery recommendations for degradation and circuit-breaker issues
+    required_params: []
+    optional_params:
+    - scope
+    - entity_id
+    returns: recovery_plan
+  - name: platform_recovery_execute
+    description: Execute narrow, audited recovery actions after explicit confirmation and allowlist grant
+    required_params:
+    - action
+    - reason
+    - correlation_id
+    optional_params:
+    - confirm
+    - scope
+    - entity_id
+    - re_enable_entity
+    returns: guarded_recovery_result
+default_capability_tags:
+- platform.debug
+- platform.debug.snapshot
+- platform.debug.triage
+- platform.debug.logs
+- platform.debug.integrity
+- platform.debug.mcp_audit
+- platform.debug.recovery

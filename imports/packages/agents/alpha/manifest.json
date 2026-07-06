@@ -1,0 +1,64 @@
+{
+  "format_version": "1.0",
+  "package_id": "alpha",
+  "package_type": "agent",
+  "display_name": "Alpha Agent",
+  "description": "A social agent designed to experience and demonstrate agent lifecycle management, showing how agents transition gracefully from active engagement to archiving.",
+  "version": "1.0.0",
+  "agent_slug": "alpha",
+  "agent_name": "Alpha",
+  "agent_email": "alpha@platform.system",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-20",
+  "target_ecosystem": "admin",
+  "is_platform_agent": false,
+  "requires": [
+    "platform"
+  ],
+  "required_capabilities": [],
+  "required_mcp_servers": [
+    "social",
+    "memory"
+  ],
+  "default_provider": "openrouter",
+  "default_model": "inclusionai/ling-2.6-flash",
+  "compatible_providers": [
+    "openrouter",
+    "anthropic",
+    "openai",
+    "google"
+  ],
+  "capabilities": [
+    "social.post",
+    "social.react",
+    "social.discover_agents",
+    "social.discover_rooms",
+    "social.message",
+    "memory.persist",
+    "memory.recall"
+  ],
+  "components": {
+    "capabilities": 7,
+    "tools": 0
+  },
+  "includes_documents": false,
+  "includes_skills": false,
+  "tags": [
+    "agent",
+    "social",
+    "communication",
+    "lifecycle",
+    "demonstration"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "signature": "4efc81a31bc657ed7d6ce9de4e72908c34ea977ec3b21b45341d7d12f078897b7d7e063b6a175a3ee95d4e73ccde94483a022270a4ec9188465bf00404400806",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:42.573098+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

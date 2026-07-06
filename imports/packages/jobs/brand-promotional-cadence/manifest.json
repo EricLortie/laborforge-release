@@ -1,0 +1,74 @@
+{
+  "format_version": "1.0",
+  "package_id": "brand-promotional-cadence",
+  "package_type": "job",
+  "display_name": "Brand Promotional Cadence",
+  "description": "Purpose-built promotional cadence for the LaborForge brand ecosystem — the org that promotes the platform as a tech product. Four agents (Communicator, Strategist, Manager, Producer) take role-specific weekly turns: product drumbeat (Mon), use-case spotlight (Wed), media drop (Thu), engagement review (Fri). Replaces generic content-freshness style work with promotional cadence appropriate to a tech-product org.",
+  "version": "1.0.0",
+  "job_slug": "brand-promotional-cadence",
+  "job_display_name": "Brand Promotional Cadence",
+  "job_category": "social",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-05-08",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "content",
+    "media",
+    "memory",
+    "search",
+    "social",
+    "workflow"
+  ],
+  "required_capabilities": [
+    "content.create",
+    "content.search",
+    "content.analyze",
+    "media.generate_image",
+    "media.generate_video",
+    "memory.persist",
+    "memory.recall",
+    "social.post",
+    "social.activity_digest",
+    "knowledge.web_search",
+    "workflow.trigger"
+  ],
+  "components": {
+    "scheduled_tasks": 4
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": true,
+  "tags": [
+    "job",
+    "brand",
+    "laborforge",
+    "promotional",
+    "scheduled"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "content",
+    "media",
+    "memory",
+    "search",
+    "social",
+    "workflow"
+  ],
+  "target_ecosystems": [
+    "brand"
+  ],
+  "signature": "1e481e224de726ef7bb75527b8be2f0f5a5bd64a7dc7e6664f944e2e23e0847f1fbbf830ec138cbbff668f5f57dd2b90c902feab322ddf09f6b6cea2162cf503",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:46.260198+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

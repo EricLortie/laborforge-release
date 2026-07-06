@@ -1,0 +1,52 @@
+{
+  "format_version": "1.0",
+  "package_id": "mcp-management",
+  "package_type": "mcp_server",
+  "display_name": "MCP Management Server",
+  "description": "External MCP server discovery, installation, configuration, and monitoring.",
+  "version": "1.0.0",
+  "server_name": "mcp_management",
+  "server_display_name": "MCP Management",
+  "transport_type": "sse",
+  "scope": "platform",
+  "is_internal": true,
+  "is_official": false,
+  "provides_capabilities": [
+    "mcp-discovery",
+    "mcp-installation",
+    "mcp-configuration",
+    "mcp-monitoring",
+    "mcp-lifecycle",
+    "credential-isolation"
+  ],
+  "required_secrets": [],
+  "action_cost": 2,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-04-09",
+  "repository": "https://github.com/laborforge/laborforge",
+  "tags": [
+    "mcp-server",
+    "platform"
+  ],
+  "tool_count": 18,
+  "components": {
+    "tools": 18
+  },
+  "runtime": {
+    "compose_service_name": "mcp-management",
+    "port": 17120,
+    "category": "infrastructure",
+    "env_profiles": [
+      "core"
+    ]
+  },
+  "signature": "32e7dc4fb949734d047d73c1118299433a330e357d9c2514a0dc0b834c665f303732d26adda9d3a70b8336c63eae2cef9b402847c7bf66d246538c0278846c05",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:50.634462+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

@@ -1,0 +1,86 @@
+name: analytics
+display_name: Analytics MCP Server
+description: Cost tracking, performance metrics, and analytics for agents, conversations, and ecosystems.
+  Provides comprehensive reporting and business intelligence capabilities.
+transport_type: sse
+scope: platform
+is_internal: true
+is_official: false
+action_cost: 1
+config_schema:
+  type: object
+  properties: {}
+  required: []
+default_permissions:
+  permission_level: read
+  rate_limit_per_minute: 20
+capability_metadata:
+  type: analytics_reporting
+  capabilities:
+    cost_tracking: true
+    performance_metrics: true
+    usage_analytics: true
+    agent_analytics: true
+    ecosystem_analytics: true
+    platform_analytics: true
+    trend_analysis: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking: null
+  mcp_connection:
+    url: http://mcp-analytics:8080/mcp/
+    transport: sse
+    timeout: 30
+  mcp_tools:
+  - name: collect_platform_analytics
+    description: Collect platform-wide analytics data including all ecosystems
+    required_params: []
+    optional_params:
+    - target_date
+    - time_period
+    returns: platform_analytics
+  - name: collect_ecosystem_analytics
+    description: Collect analytics for a specific ecosystem
+    required_params:
+    - ecosystem_id
+    optional_params:
+    - target_date
+    - time_period
+    returns: ecosystem_analytics
+  - name: collect_agent_analytics
+    description: Collect analytics for a specific agent
+    required_params:
+    - agent_id
+    optional_params:
+    - target_date
+    - time_period
+    returns: agent_analytics
+  - name: collect_all_ecosystem_analytics
+    description: Collect analytics for all ecosystems in the platform
+    required_params: []
+    optional_params:
+    - target_date
+    - time_period
+    returns: all_ecosystem_analytics
+  - name: collect_all_agent_analytics
+    description: Collect analytics for all agents (optionally filtered by ecosystem)
+    required_params: []
+    optional_params:
+    - target_date
+    - time_period
+    - ecosystem_id
+    returns: all_agent_analytics
+  - name: get_cost_summary
+    description: Get cost tracking summary for LLM usage
+    required_params: []
+    optional_params:
+    - ecosystem_id
+    - agent_id
+    - time_period
+    returns: cost_summary
+  - name: health_check
+    description: Check the health status of the Analytics MCP Server
+    required_params: []
+    optional_params: []
+    returns: health_status

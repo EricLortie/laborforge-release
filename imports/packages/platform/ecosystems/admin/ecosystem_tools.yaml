@@ -1,0 +1,5 @@
+# Legacy ecosystem tool seeding is deprecated in favor of MCP-based tool discovery
+# plus job-based tool policies (see imports/ecosystems/admin/jobs.yaml).
+#
+# Keep this file empty for launch to avoid enabling legacy tools accidentally.
+[]

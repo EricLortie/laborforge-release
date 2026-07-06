@@ -1,0 +1,81 @@
+# Destructive fresh-install gate (Phase B). Not run on every PR — use
+# workflow_dispatch or nightly. Wipes docker dev volumes and re-installs.
+name: Fresh install gate
+
+on:
+  workflow_dispatch:
+    inputs:
+      path:
+        description: Install path (reset, bootstrap, or both)
+        required: true
+        default: reset
+        type: choice
+        options:
+          - reset
+          - bootstrap
+          - both
+      profile:
+        description: Reset profile when path includes reset
+        required: true
+        default: local_ollama
+        type: string
+  schedule:
+    # Weekly Sunday 06:00 UTC
+    - cron: "0 6 * * 0"
+
+concurrency:
+  group: fresh-install-gate
+  cancel-in-progress: false
+
+jobs:
+  fresh-install:
+    name: Fresh install (${{ github.event.inputs.path || 'reset' }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: cli/go.mod
+
+      - name: Build lf CLI
+        working-directory: cli
+        run: make local
+
+      - name: Ensure docker/.env dev secrets
+        run: |
+          python3 - <<'PY'
+          import os, secrets, pathlib
+          env_path = pathlib.Path("docker/.env")
+          lines = []
+          if env_path.exists():
+              lines = env_path.read_text().splitlines()
+          def ensure(key, gen):
+              for line in lines:
+                  if line.startswith(key + "=") and line.split("=", 1)[1].strip():
+                      return
+              lines.append(f"{key}={gen()}")
+          ensure("INTERNAL_SERVICE_JWT_SECRET", lambda: secrets.token_urlsafe(32))
+          ensure("APP_SECRET", lambda: secrets.token_urlsafe(32))
+          ensure("AUTH_SECRET", lambda: secrets.token_urlsafe(32))
+          env_path.write_text("\n".join(lines) + "\n")
+          PY
+
+      - name: Run fresh-install gate
+        env:
+          FRESH_INSTALL_PATH: ${{ github.event.inputs.path || 'reset' }}
+          FRESH_INSTALL_PROFILE: ${{ github.event.inputs.profile || 'minimal' }}
+        run: |
+          ./cli/laborforge tools run fresh-install --args "$(python3 - <<'PY'
+          import json, os
+          print(json.dumps({
+              "confirm": True,
+              "path": os.environ.get("FRESH_INSTALL_PATH", "reset"),
+              "profile": os.environ.get("FRESH_INSTALL_PROFILE", "minimal"),
+              "run_core_smoke": True,
+          }))
+          PY
+          )"

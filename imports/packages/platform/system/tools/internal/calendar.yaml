@@ -1,0 +1,125 @@
+display_name: Calendar MCP Server
+description: Calendar management tools for scheduling and event management. Integrates
+  with Google Calendar, Microsoft Outlook, and other calendar providers via OAuth.
+  Enables agents to view, create, and manage calendar events.
+transport_type: sse
+scope: ecosystem
+is_official: false
+is_internal: true
+action_cost: 4
+required_secrets: []
+config_schema:
+  type: object
+  properties:
+    default_provider:
+      type: string
+      description: Default calendar provider (google_calendar, microsoft_outlook)
+  required: []
+default_permissions:
+  permission_level: write
+  rate_limit_per_minute: 60
+capability_metadata:
+  type: calendar_management
+  capabilities:
+    list_calendars: true
+    list_events: true
+    create_events: true
+    update_events: true
+    delete_events: true
+    free_busy: true
+    find_available_slots: true
+    multi_provider: true
+    oauth_integration: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking: null
+  mcp_connection:
+    url: http://mcp-calendar:8080/mcp/
+    transport: sse
+    timeout: 30
+  mcp_tools:
+  - name: list_calendars
+    description: List all accessible calendars for the ecosystem
+    required_params: []
+    optional_params:
+    - provider_name
+    returns: calendar_list
+  - name: list_events
+    description: List events in a calendar within a date range
+    required_params:
+    - calendar_id
+    optional_params:
+    - start_date
+    - end_date
+    - query
+    - max_results
+    - provider_name
+    returns: events_list
+  - name: get_event
+    description: Get details of a specific calendar event
+    required_params:
+    - calendar_id
+    - event_id
+    optional_params:
+    - provider_name
+    returns: event_details
+  - name: create_event
+    description: Create a new calendar event with optional attendees and meeting link
+    required_params:
+    - calendar_id
+    - title
+    - start_time
+    - end_time
+    optional_params:
+    - description
+    - location
+    - attendees
+    - is_all_day
+    - create_meeting_link
+    - provider_name
+    returns: created_event
+  - name: update_event
+    description: Update an existing calendar event
+    required_params:
+    - calendar_id
+    - event_id
+    optional_params:
+    - title
+    - start_time
+    - end_time
+    - description
+    - location
+    - attendees
+    - provider_name
+    returns: updated_event
+  - name: delete_event
+    description: Delete a calendar event
+    required_params:
+    - calendar_id
+    - event_id
+    optional_params:
+    - provider_name
+    returns: success_status
+  - name: check_free_busy
+    description: Check free/busy times for calendars
+    required_params:
+    - calendar_ids
+    - start_time
+    - end_time
+    optional_params:
+    - provider_name
+    returns: free_busy_info
+  - name: find_available_slots
+    description: Find available time slots across calendars for scheduling
+    required_params:
+    - calendar_ids
+    - start_date
+    - end_date
+    optional_params:
+    - duration_minutes
+    - working_hours_start
+    - working_hours_end
+    - provider_name
+    returns: available_slots
+slug: calendar

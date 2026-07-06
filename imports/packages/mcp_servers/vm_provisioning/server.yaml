@@ -1,0 +1,149 @@
+name: vm_provisioning
+display_name: VM Provisioning MCP Server
+description: VM provisioning and management for agent compute tasks. Enables agents
+  to request, monitor, and control VMs using Docker (local/free) or cloud providers.
+  Supports 30 pre-configured templates across 8 categories with analytics tracking.
+transport_type: sse
+scope: platform
+is_internal: true
+is_official: false
+action_cost: 5
+config_schema:
+  type: object
+  properties: {}
+  required: []
+default_permissions:
+  permission_level: admin
+  rate_limit_per_minute: 30
+capability_metadata:
+  type: infrastructure_management
+  capabilities:
+    vm_provisioning: true
+    vm_management: true
+    template_library: true
+    quota_management: true
+    analytics_tracking: true
+    snapshot_creation: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking:
+    per_vm_action: 5
+    per_provision: 10
+  mcp_connection:
+    url: http://mcp-vm-provisioning:8080/mcp
+    transport: sse
+    timeout: 300
+  mcp_tools:
+  # Template Discovery
+  - name: list_vm_templates
+    description: List available VM templates with filtering by category and provider
+    required_params: []
+    optional_params:
+    - category
+    - provider
+    - include_specs
+    returns: template_list_with_specs
+
+  - name: list_vm_providers
+    description: List available VM providers (Docker, GCP, AWS) with status and costs
+    required_params: []
+    optional_params: []
+    returns: provider_list_with_costs
+
+  # Quota Management
+  - name: get_vm_quota_status
+    description: Check VM quota usage and remaining capacity for ecosystem/agent
+    required_params: []
+    optional_params: []
+    returns: quota_status
+
+  # VM Lifecycle
+  - name: request_vm
+    description: Request a new VM with specified template, provider, and configuration
+    required_params:
+    - name
+    - template_id
+    optional_params:
+    - provider
+    - cpus
+    - memory_gb
+    - max_lifetime_hours
+    - control_mode
+    - purpose
+    returns: vm_request_result
+
+  - name: list_vms
+    description: List VMs for the current agent/ecosystem with status and metrics
+    required_params: []
+    optional_params:
+    - status
+    - include_terminated
+    returns: vm_list_with_status
+
+  - name: get_vm
+    description: Get detailed information about a specific VM instance
+    required_params:
+    - instance_id
+    optional_params: []
+    returns: vm_details
+
+  - name: stop_vm
+    description: Stop a running VM (preserves state)
+    required_params:
+    - instance_id
+    optional_params: []
+    returns: operation_result
+
+  - name: start_vm
+    description: Start a stopped VM
+    required_params:
+    - instance_id
+    optional_params: []
+    returns: operation_result
+
+  - name: terminate_vm
+    description: Permanently terminate a VM and release resources
+    required_params:
+    - instance_id
+    optional_params: []
+    returns: operation_result
+
+  - name: create_vm_snapshot
+    description: Create a snapshot of a running VM for backup or cloning
+    required_params:
+    - instance_id
+    optional_params:
+    - name
+    - description
+    returns: snapshot_result
+
+  # Analytics Tools
+  - name: get_template_analytics
+    description: Get usage analytics, success rates, and recommendations for VM templates
+    required_params: []
+    optional_params:
+    - template_id
+    - category
+    - days
+    returns: template_analytics
+
+  - name: get_vm_failure_analysis
+    description: Analyze VM provisioning failures to identify patterns and issues
+    required_params: []
+    optional_params:
+    - days
+    - category
+    returns: failure_analysis
+
+  - name: get_agent_vm_usage
+    description: Get VM usage statistics per agent to understand template preferences
+    required_params: []
+    optional_params:
+    - days
+    returns: agent_usage_stats
+default_capability_tags:
+- vm.provision
+- vm.manage
+- vm.analytics
+- computer.control

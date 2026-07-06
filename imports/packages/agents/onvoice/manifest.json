@@ -1,0 +1,58 @@
+{
+  "format_version": "1.0",
+  "package_id": "onvoice",
+  "package_type": "agent",
+  "display_name": "OnVoice",
+  "description": "Persona-fidelity check — is a candidate text in the target agent's voice?",
+  "version": "1.0.0",
+  "agent_slug": "onvoice",
+  "agent_name": "OnVoice",
+  "agent_email": "onvoice@platform.system",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-06-28",
+  "target_ecosystem": "admin",
+  "is_platform_agent": true,
+  "requires": [
+    "platform"
+  ],
+  "required_capabilities": [],
+  "required_mcp_servers": [],
+  "default_provider": null,
+  "default_model": null,
+  "compatible_providers": [
+    "openrouter",
+    "anthropic",
+    "openai",
+    "google"
+  ],
+  "capabilities": [
+    "instinct",
+    "reflex",
+    "onvoice"
+  ],
+  "components": {
+    "capabilities": 1,
+    "tools": 0
+  },
+  "includes_documents": false,
+  "includes_skills": false,
+  "includes_files": false,
+  "tags": [
+    "agent",
+    "instinct",
+    "reflex",
+    "onvoice",
+    "onvoice",
+    "admin"
+  ],
+  "repository": "https://github.com/laborforge/laborforge",
+  "signature": "78721658c9b59431f97ff82c3647de2ad8adf954d0575ecc60aef81c1102747a3ff1e5f00e9a47d72652450157221fda4fabbaa1ae5a1add703d697ee7a7810e",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:43.838299+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

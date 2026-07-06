@@ -1,0 +1,56 @@
+# Job: Librarian
+# Package: librarian
+# Standalone job package - migrated from jobs.yaml
+# Source ecosystem: admin
+
+slug: librarian
+display_name: Librarian
+description: Organize, catalog, and maintain document collections. Handles ingestion, deletion, and curation of knowledge
+  assets.
+category: knowledge
+version: 2.0.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+# Required Capabilities (capability-based tool matching)
+# See: imports/packages/platform/system/capability_taxonomy.yaml
+required_capabilities:
+  - content.search
+  - content.read
+  - content.analyze
+  - vector.index
+  - vector.manage
+
+mcp_requirements:
+  requirements:
+  - selectorType: mcp_definition
+    definitionName: vector
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: memory
+    scope: platform
+    required: false
+    permissionLevel: write
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  - vector_upload_document
+  - vector_delete_document
+  - vector_list_collections
+  - vector_list_documents
+  - vector_get_collection_stats
+  - save_agent_memory
+  - recall_agent_memory
+  always_exclude: []
+seed_installs:
+- admin
+- brand
+seed_assignments:
+- ecosystem_slug: admin
+  agent_slug: curator
+- ecosystem_slug: brand
+  agent_slug: the-manager

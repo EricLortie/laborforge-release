@@ -1,0 +1,30 @@
+{
+  "format_version": "1.0",
+  "package_id": "operator-notifier",
+  "package_type": "job",
+  "job_slug": "operator-notifier",
+  "job_display_name": "Operator Notifier",
+  "job_category": "communication",
+  "display_name": "Operator Notifier Job",
+  "description": "Operator-facing notification preset for platform status, launch readiness updates, and watch/integration alerts. Bundles operator-alert-review-queue and incident-degradation-comms workflows for admin-style agents that need fast, low-noise delivery.",
+  "version": "1.0.0",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "is_published": true,
+  "required_mcp_definitions": [
+    "workflow"
+  ],
+  "required_capabilities": [
+    "communication.notify",
+    "workflow.trigger",
+    "diagnostics.observe"
+  ],
+  "signature": "6c041873935a8f1ba41fb34ff52d0296bf02a8b95741aaad963c2cf3e36df0eb1411535536bc30cbacf8643fe3bb73e6488237d1e065ebf00cc27075398cca0f",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:48.703678+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

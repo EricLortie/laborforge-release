@@ -1,0 +1,54 @@
+{
+  "format_version": "1.0",
+  "package_id": "org-structure",
+  "package_type": "mcp_server",
+  "display_name": "Organizational Structure MCP Server",
+  "description": "Organizational role discovery, intelligent routing, and Contract Net Protocol delegation. Enables agents to discover roles, route inquiries, delegate work, and manage their own role availability.",
+  "version": "1.0.0",
+  "server_name": "org-structure",
+  "server_display_name": "Organizational Structure",
+  "transport_type": "sse",
+  "scope": "platform",
+  "is_internal": true,
+  "is_official": false,
+  "provides_capabilities": [
+    "intelligent-routing",
+    "escalation",
+    "org.routing",
+    "coverage-reporting",
+    "org.self_service",
+    "role-discovery",
+    "org.delegation",
+    "org.role_discovery",
+    "self-service"
+  ],
+  "required_secrets": [],
+  "action_cost": 1,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "repository": "https://github.com/laborforge/laborforge",
+  "tags": [
+    "mcp-server",
+    "platform"
+  ],
+  "components": {
+    "tools": 12
+  },
+  "runtime": {
+    "compose_service_name": "mcp-org-structure",
+    "port": 17129,
+    "category": "infrastructure",
+    "env_profiles": [
+      "core"
+    ]
+  },
+  "signature": "abe51b1424ef48c56b35d49f8a5ee1e9a3401cb88266b7ff8df4eb25f26afe8d35c30dc03e24714d188638752794b83dcdb6724c880e609279a556f1f361b206",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:50.809070+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

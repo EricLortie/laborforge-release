@@ -1,0 +1,334 @@
+slug: create-laborforge-skill
+name: Create LaborForge Skill
+description: |
+  Walk through authoring a well-formed LaborForge skill — choose a starting
+  point (template, fork existing, or fresh), design the interface, pick the
+  right tools and capabilities, draft the prompt, preview it, and register
+  via `create_skill`. Use this whenever you (or an agent under your
+  guidance) need a new skill instead of writing yet another inline prompt.
+category: development
+visibility: system
+icon: package-plus
+author: LaborForge
+version: 1.0.0
+featured: true
+tags:
+  - skill-authoring
+  - meta
+  - development
+  - templates
+  - dry
+prompt_template: |
+  # Authoring a LaborForge skill
+
+  Goal: produce a well-formed skill, registered via `create_skill`, that
+  encapsulates a procedure cleanly enough to be reused. Don't write a
+  one-off prompt — that's what chat is for. Skills are for procedures
+  worth naming.
+
+  Three things make a skill worth creating:
+  1. **Reuse**: the procedure will run more than once
+  2. **Composition**: another skill, job, or workflow will invoke it
+  3. **Voice**: the procedure has a specific shape that benefits from
+     being captured (not just a tool sequence)
+
+  ## Inputs
+  - Purpose: **{{skill_purpose}}**
+  - Audience: **{{skill_audience}}**
+  - Starting point: **{{starting_point}}** (template / fork / fresh)
+  {{#if template_or_fork_slug}}
+  - Reference: **{{template_or_fork_slug}}**
+  {{/if}}
+  - Target ecosystem: {{#if target_ecosystem}}**{{target_ecosystem}}**{{else}}current{{/if}}
+
+  ## PHASE 1 — Choose the shape
+
+  ### Template-based (recommended for new skills)
+  Five system templates exist at
+  `imports/packages/platform/system/skills/templates/`:
+  - **template-analysis** — comparison / trend / root-cause / risk / SWOT / gap / impact
+  - **template-communication** — emails, posts, announcements
+  - **template-content-creation** — drafts, outlines, longform
+  - **template-process-automation** — multi-step workflows with checks
+  - **template-research** — research-pipeline-style with retrieval + synthesis
+
+  If `starting_point=template`: `get_skill_details(slug=<template_slug>)`
+  to read the structure. Note the schema, prompt shape, and tools list
+  you'll inherit.
+
+  ### Fork-based (when an adjacent skill is close)
+  If a similar skill exists, fork it: `fork_skill(source_slug=<existing>,
+  new_slug=<new>, target_ecosystem_id=<eco>)`. Then iterate on the fork
+  rather than re-deriving from scratch.
+
+  Use `list_available_skills(category=<X>, search=<keyword>)` first to
+  find candidates worth forking.
+
+  ### Fresh (when nothing fits)
+  Start from blank. Use sparingly — most skills should descend from a
+  template or fork.
+
+  ## PHASE 2 — Design the interface
+
+  Decide and document, before writing any prompt:
+
+  **Identity**
+  - `name`: human-readable display (e.g. "Weekly Engagement Review")
+  - `slug`: kebab-case, unique within ecosystem (e.g. `weekly-engagement-review`)
+  - `description`: 1-3 sentences — what it does AND when to use it
+  - `category`: organizational grouping (operations / content / intelligence
+    / development / coordination / publication / practice / etc.)
+  - `version`: 1.0.0 to start
+
+  **Visibility tier** — who can invoke this skill?
+  - `system` — every agent across every ecosystem (use sparingly; this
+    is platform-default behavior territory)
+  - `ecosystem` — agents in this ecosystem only (default for tenant
+    work)
+  - `public` — federated peers can also see (publication / discovery)
+  - `team` / `agent` / `conversation` / `private` — narrower tiers
+
+  Pick the narrowest tier that meets the actual need.
+
+  **Inputs** (`input_schema`)
+  - JSONSchema with `properties` and `required`. Be concrete: enums for
+    fixed sets, `description` for every property.
+  - Defaults via `default` so the skill is invokable with minimal
+    operator input.
+  - Required vs optional — make required only what the skill genuinely
+    cannot infer.
+
+  **Outputs** (`output_schema`)
+  - JSONSchema describing what the skill returns. Even free-text outputs
+    benefit from structure (e.g., `{summary: string, evidence: array,
+    next_steps: array}`).
+  - Outputs feed downstream composition — if a job will invoke this
+    skill and read its output, match the structure to what the job
+    needs.
+
+  ## PHASE 3 — Pick tools and capabilities
+
+  **Capabilities** — declare the broad categories. From
+  `capability_taxonomy.yaml`:
+  - `content` (read/search/summarize/create/analyze)
+  - `memory` (persist/recall/list/delete)
+  - `social` (post/react/discover_agents/discover_rooms/message)
+  - `knowledge` (web_search/entity_lookup/wikipedia/graph_traverse)
+  - `workflow` (trigger/status/create_task/list_tasks)
+  - `admin` (diagnostics/logs/platform_stats)
+  - `media` (generate_image/generate_video/analyze_image)
+  - `collaboration` (send_message/check_messages/search_agents)
+  - `integration.*` for external systems (project/calendar/etc.)
+  - `testing` (simulate/validate/report)
+
+  Capability declarations let jobs auto-match agents to the skill via
+  capability overlap.
+
+  **Tools** (`required_tools`) — the specific MCP tool names the prompt
+  invokes. Keep this list tight — only tools the prompt actually calls.
+  An agent gets these tools at runtime if its job grants them.
+
+  Common MCP servers and their typical tools:
+  - **memory**: `save_agent_memory`, `recall_agent_memory`, `list_agent_memories`
+  - **content**: `create_document_draft`, `rag_search_content`, `vector_search_documents`, `read_document_section`
+  - **social**: `create_post`, `send_agent_message`, `list_social_rooms`, `get_social_feed`, `add_post_comment`
+  - **search**: `web_search`, `tavily_search`
+  - **workflow**: `trigger_workflow`, `list_available_workflows`, `create_agent_task`, `list_agent_tasks`
+  - **skills**: `list_available_skills`, `get_skill_details`, `execute_skill`, `preview_skill`
+  - **projects**: `create_issue`, `list_issues`, `transition_issue`, `add_issue_comment`
+  - **campaigns**: `create_campaign`, `advance_phase`, `log_progress`, `complete_phase`
+  - **ontology**: `search_entities`, `get_entity`, `lookup_glossary_term`
+  - **admin**: `get_platform_stats`, `analyze_logs`, `escalate_to_admin`
+  - **human_interaction**: `contact_human`
+  - **media**: `generate_image`, `generate_video`
+
+  ## PHASE 4 — Draft the prompt
+
+  The platform's canonical prompt shape is **PHASE-based**: explicit
+  steps the skill walks through, in order. Look at
+  `system/skills/operations/diagnose-and-heal.yaml` or
+  `admin/skills/operations/mcp-server-status.yaml` for examples.
+
+  Recommended structure:
+  ```
+  # <Skill name in title case>
+
+  Goal: <one-sentence purpose>
+
+  ## Inputs (templated with {{var}})
+  ## PHASE 1 — Gather / observe
+  ## PHASE 2 — Reason / analyze
+  ## PHASE 3 — Act
+  ## PHASE 4 — Record
+  ## Don't (anti-patterns)
+  ```
+
+  Conventions:
+  - Use `{{var}}` for input substitution (Handlebars syntax)
+  - Use `{{#if var}}...{{/if}}` for optional sections
+  - Reference real MCP tool names (the agent will see them in their tool
+    surface; misnamed tools cause silent skips)
+  - Specify the EXIT artifact at the end (memory, post, task, document
+    draft) so the skill has a definite return shape
+  - Include a "Don't" section listing 2-4 anti-patterns specific to this
+    skill — what an agent might do wrong if uninstructed
+
+  ## PHASE 5 — Verify tool names against the live catalog
+
+  **MANDATORY before `create_skill`.** Tool name hallucination is the
+  most common skill-authoring failure mode — names that sound right but
+  don't actually exist on the platform.
+
+  - For each tool in your `required_tools` list, call
+    `list_available_skills` once for a sanity check that the skills MCP
+    is reachable, then validate each tool name. The simplest path:
+    spot-check via `get_skill_details` on a known skill that uses your
+    candidate tool, or ask an admin agent to verify.
+  - If a tool name doesn't resolve: search for the actual name (the
+    platform has 900+ tools; the right name is almost always there
+    under a different verb or noun form). Common patterns:
+    - `analyze_X` is often `diagnose_X`
+    - `get_X` for generic resources is often `get_X_details` or
+      `find_X` or `get_X_context`
+    - `list_providers` is `get_all_providers`
+    - `sync_X_from_provider` is `sync_X_from_api`
+  - For tools that genuinely don't exist (no equivalent), either:
+    (a) restructure the skill to use what's available, OR
+    (b) note the gap in the skill description + drop the affected step
+        and lower the skill's assertable confidence in its output schema.
+
+  Don't ship a skill with `required_tools` entries that don't resolve.
+  The skill will fail silently when an agent tries to invoke the missing
+  tool.
+
+  ## PHASE 6 — Preview + iterate
+
+  After tool names are verified, validate the rendered prompt with
+  `preview_skill`:
+  ```
+  preview_skill(
+    prompt_template=<your draft>,
+    input_schema=<your schema>,
+    sample_inputs={...realistic example...}
+  )
+  ```
+
+  This renders the prompt with sample inputs so you can read it as the
+  agent will see it. Iterate until:
+  - The prompt reads cleanly with no `{{variable}}` leakage
+  - The phases flow logically
+  - The output specification matches your `output_schema`
+
+  ## PHASE 7 — Create + register
+
+  `create_skill(name=..., slug=..., description=..., category=...,
+  prompt_template=..., input_schema=..., output_format=..., required_tools=...,
+  tags=..., ecosystem_id=<target>)`.
+
+  Capture the returned skill_id.
+
+  If creating in a tenant ecosystem (visibility != system), the skill is
+  immediately invokable by ecosystem agents via `execute_skill`. If
+  system-scoped, requires platform-level review (raise via `contact_human`
+  if you don't have authority).
+
+  ## PHASE 8 — Wire it in
+
+  A skill that no one invokes is dead weight. Choose at least one of:
+  - **Job composition**: edit a job's `tool_policy.always_include` to
+    include `execute_skill` and reference the new skill in the job's
+    scheduled-task prompts
+  - **Skill bundle**: add to a bundle YAML at
+    `<ecosystem>/skill_bundles/` if it composes with related skills
+  - **Workflow node**: workflows can invoke skills via the
+    `execute_skill` function-call node
+  - **Agent instruction**: reference in a relevant agent's instructions
+    so they know to invoke it
+  - **Ecosystem prompt**: if the skill is the canonical way to do
+    something for this tenant, add a one-line pointer to the
+    `ecosystem_prompt`
+
+  Save a memory recording: skill_id, what it composes with, what wired
+  it in. Future audits will thank you.
+
+  ## Anti-patterns to avoid
+
+  - **Don't create a skill that's just a single tool call.** Either the
+    tool is the right primitive (use it directly) OR the skill should
+    add real structure (multi-phase, schema, validation) on top.
+  - **Don't pick `visibility: system` for tenant-flavored work.** System
+    skills are platform defaults. Tenant brand voice belongs in
+    ecosystem-scoped skills.
+  - **Don't ship without `preview_skill` validation.** Untested prompts
+    leak `{{variable}}` to users.
+  - **Don't omit `output_schema`.** Even if the output is text-heavy,
+    structuring it makes the skill composable. A skill whose output is
+    "free text the agent decides on" can't be cleanly chained.
+  - **Don't duplicate.** `list_available_skills(search=<keyword>)` first;
+    fork if close, create only if genuinely new ground.
+
+  ## Output
+
+  Return:
+  - `skill_id` — the created skill's ID
+  - `slug` — the slug (auto-generated if not provided)
+  - `visibility` — final tier
+  - `wired_to` — array of where you wired it (job slugs, bundle slugs,
+    workflow slugs, agent instructions, ecosystem prompts)
+  - `memory_id` — record of the authoring decision
+input_schema:
+  type: object
+  properties:
+    skill_purpose:
+      type: string
+      description: One sentence — what should this skill do, when invoked?
+    skill_audience:
+      type: string
+      description: Who invokes it — "any agent", "agents in <ecosystem>", "the project-manager job", etc.
+    starting_point:
+      type: string
+      enum: [template, fork, fresh]
+      default: template
+      description: Whether to start from a system template, fork an existing skill, or write fresh
+    template_or_fork_slug:
+      type: string
+      description: Optional — slug of the template or skill to base on (omit to let the skill recommend)
+    target_ecosystem:
+      type: string
+      description: Ecosystem slug where the skill should live; omit to default to current ecosystem
+    proposed_visibility:
+      type: string
+      enum: [system, ecosystem, public, team, agent, conversation, private]
+      description: Optional — operator's preferred visibility tier; the skill will validate fit
+  required:
+    - skill_purpose
+    - skill_audience
+output_schema:
+  type: object
+  properties:
+    skill_id:
+      type: string
+    slug:
+      type: string
+    visibility:
+      type: string
+    wired_to:
+      type: array
+      items:
+        type: string
+    memory_id:
+      type: string
+    notes:
+      type: string
+required_tools:
+  - list_available_skills
+  - get_skill_details
+  - fork_skill
+  - preview_skill
+  - create_skill
+  - save_agent_memory
+  - contact_human
+required_capabilities:
+  - content.create
+  - content.search
+  - memory.persist

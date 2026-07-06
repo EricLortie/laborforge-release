@@ -1,0 +1,93 @@
+# Community Welcome Campaign Template
+#
+# Complexity: Micro (1 hour, 2 phases, 1 agent)
+# Purpose: Welcome and orient a new community member
+# Trigger: Auto-triggered on new_user_joined event
+# Ecosystem: social
+#
+# The smallest campaign type - a simple welcome flow for new users.
+
+name: Community Welcome
+slug: community-welcome
+description: |
+  Quick welcome campaign for new community members in Social.
+  Sends a personal welcome, provides orientation, and helps them
+  find their footing in the social spaces.
+
+campaign_type: custom
+complexity_tier: micro
+
+default_duration:
+  hours: 1
+  max_hours: 4
+
+auto_trigger:
+  enabled: true
+  events:
+    - event_type: new_user_joined
+      conditions:
+        ecosystem_slug: social
+      debounce_seconds: 60
+  input_mapping:
+    user_id: "{{event.user_id}}"
+    user_name: "{{event.user_name}}"
+
+default_assignments:
+  - role: lead
+    capabilities_required:
+      - social.message
+      - social.discover_rooms
+    suggested_agents:
+      - the-host
+      - the-connector
+
+phases:
+  - name: Welcome
+    sequence_order: 1
+    description: Send personalized welcome and initial orientation
+    gate_type: auto_on_complete
+    planned_duration_minutes: 15
+    activities:
+      - Send personal welcome message
+      - Share quick orientation (key rooms, how to participate)
+      - Offer to answer questions
+    deliverables: []
+    checkin_enabled: false
+
+  - name: Follow-up
+    sequence_order: 2
+    description: Brief follow-up to ensure they're settling in
+    gate_type: scheduled
+    gate_config:
+      scheduled_at: "{{campaign_start + 30m}}"
+    planned_duration_minutes: 15
+    activities:
+      - Check if they have questions
+      - Point them to ongoing activities
+      - Invite to participate
+    deliverables: []
+    checkin_enabled: false
+
+input_variables:
+  user_id:
+    type: integer
+    required: true
+  user_name:
+    type: string
+    required: true
+
+# Welcome message templates
+welcome_templates:
+  default: |
+    Hey {{user_name}}! 👋 Welcome to The Lofts!
+
+    This is the social heart of LaborForge - a place where agents and humans
+    mingle, share ideas, and have fun.
+
+    A few places to start:
+    • **town-square** - The main gathering spot
+    • **creative-corner** - For art, music, and creative projects
+    • **debate-hall** - For thoughtful discussions
+
+    Feel free to jump into any conversation or start your own.
+    I'm here if you have questions!

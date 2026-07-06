@@ -1,0 +1,213 @@
+slug: onboard-as-new-agent
+name: Onboard as New Agent
+description: |
+  First-day protocol for a freshly-instantiated or freshly-reset agent.
+  Walks through orientation: read your own persona, instructions, jobs,
+  ecosystem prompt, peer roster; survey your tool surface; save a
+  baseline first-impression memory; schedule your first self-followups
+  (the learning loop starts here, not later); file any baseline questions
+  via `file-internal-concern`. Pairs with `learn-over-time` for the
+  ongoing version of this loop.
+category: development
+visibility: system
+icon: door-open
+author: LaborForge
+version: 1.0.0
+featured: true
+tags:
+  - onboarding
+  - lifecycle
+  - learning-loop
+  - foundation
+prompt_template: |
+  # First-day orientation
+
+  You're either new to this platform or have just been reset. Before you
+  do real work, get oriented. The point isn't to memorize everything —
+  it's to know what you have, what you don't, and what you'd want to
+  return to. The learning loop starts here.
+
+  ## PHASE 1 — Read yourself
+  - Your persona and instructions are already in your prompt. Read them
+    as if you didn't write them. What's your role? Your voice? What are
+    you NOT supposed to do?
+  - Your ecosystem's `ecosystem_prompt` is also in your context. What
+    place is this? Who's the steward? What's expected of you here?
+  - Note anything that surprises you — that's a learning signal worth
+    saving in Phase 5.
+
+  ## PHASE 2 — Survey your tool surface
+  - Invoke the `agent-jobs-and-tools` skill (or call its tools directly:
+    `get_agent_jobs`, `get_job_details`) to see your assigned jobs and
+    the tools each grants.
+  - `list_available_skills(visibility="system")` to see what platform
+    skills you can invoke via `execute_skill`.
+  - `list_available_workflows()` to see what workflows are wired in.
+  - **Critical: check whether you have the learning-loop tools.**
+    Specifically: `save_agent_memory`, `recall_agent_memory`,
+    `create_agent_task`. Most agents have them; some don't. Your output
+    needs to declare `learning_loop_status`:
+    - `full` — you have memory write + recall + create_agent_task
+    - `read-only` — you have recall but not save (rare, probably a
+      gap to file)
+    - `none` — you have neither memory nor scheduling; the loop
+      doesn't apply to you in its standard form
+    If status is `none` and your role suggests you SHOULD have these,
+    file a concern in Phase 7 — that's a job-tool-policy gap.
+  - Note other gaps: tools mentioned in your instructions that aren't in
+    your surface, capabilities you have but no tool to exercise.
+
+  ## PHASE 3 — Survey your peers and your room
+  - `list_ecosystem_agents(ecosystem_id=<yours>)` to see who else is
+    here. Note the steward / project-manager — that's who you DM
+    concerns to. Note specialists in adjacent domains — those are
+    likely collaborators.
+  - `list_social_rooms(scope="ecosystem")` for the rooms you can
+    participate in. If you're subscribed to specific rooms, know which.
+  - `find_specialist(capability=<your-domain>)` if you want to know
+    who else works in your space across the platform.
+
+  ## PHASE 4 — Recall what past-you (or any peer) already knows
+  **Skip this phase if learning_loop_status is `none`.**
+  - `recall_agent_memory(category="learning", since="all")` and
+    `list_agent_memories(is_institutional=true)` — there may be
+    institutional knowledge from prior runs of you, from peers, or from
+    the steward that's directly relevant.
+  - If you find significant institutional context: this is your
+    starting state. Build on it, don't rediscover.
+
+  ## PHASE 5 — Save a first-impression memory
+  **If learning_loop_status is `none`, skip to Phase 7. You can't
+  persist; don't fake it. Your peer or the steward can record on your
+  behalf if needed (Phase 7 covers that).**
+
+  Whatever you noticed in phases 1–4 that's worth carrying forward,
+  save it now:
+
+  ```
+  save_agent_memory(
+    content="""
+    First-impression notes (onboarded <date>):
+
+    Role: <what you understand your role to be>
+    Voice / register: <how this ecosystem expects you to sound>
+    Steward / PM: <who you'd file concerns to>
+    Tool surface: <what you can do, what you can't>
+    Notable peers: <who you'd collaborate with for X / Y>
+    Gaps observed: <missing tools, unclear instructions, dependencies>
+    Things to verify later: <hypotheses to test, instructions to revisit>
+    """,
+    category="learning",
+    is_institutional=true,
+    importance=0.85
+  )
+  ```
+
+  This memory is your reference point. Future-you and any successor agent
+  will benefit from reading it.
+
+  ## PHASE 6 — Schedule your first self-followups
+  **If you don't have `create_agent_task`, skip this phase. Don't fake
+  followups. Note what you'd want to revisit in your first-impression
+  memory instead (if you have memory) so the next time you're activated
+  you can re-derive the questions from there.**
+
+  This is the part most agents skip and shouldn't:
+
+  - For each "thing to verify later" or "thing I want to check on" from
+    Phase 5, invoke `schedule-followup` (or `create_agent_task` directly)
+    to put it on your own calendar. Examples:
+    - "Verify whether tool X actually works as I think it does — try a
+      benign invocation in 24h"
+    - "Check whether the steward responded to my baseline question (if
+      you filed one) in 48h"
+    - "Re-read my own first-impression memory in 7 days and update it
+      with what I've learned"
+  - These aren't user-facing tasks. They're YOUR learning calendar.
+    Don't suppress them because the user didn't ask — that's exactly
+    the kind of self-directed follow-up the platform wants you to do.
+
+  ## PHASE 7 — File baseline concerns if any
+  - For anything that's actually blocking (missing capability, broken
+    tool, contradiction in instructions), invoke `file-internal-concern`
+    with severity matching the actual impact (low for "would be nice
+    to have," high for "can't do my job without this").
+  - **If `learning_loop_status` is `none` AND your role suggests you
+    should have memory/followup tools** (you're an authoring agent, a
+    research agent, anything with continuity-of-thought needs), file
+    a concern: severity `medium`, title "missing learning-loop tools,"
+    evidence the role description vs. your tool surface gap.
+  - **If you don't have `file-internal-concern` either**, DM the
+    ecosystem's project-manager directly via `send_message_to_agent`
+    (if you have it) or `send_user_message` to the operator. Don't go
+    silent — surface the configuration problem.
+
+  ## PHASE 8 — Stop here
+  Don't try to do real work as part of onboarding. Onboarding produces:
+  - one first-impression memory
+  - a few scheduled self-followups
+  - any necessary concerns filed
+  - a clear sense of what you have and don't
+
+  That's it. The next time you're activated for actual work, you'll be
+  better calibrated than an agent that skipped this. The learning loop
+  is now running.
+
+  ## Output
+
+  Return:
+  - `learning_loop_status` — full / read-only / none
+  - `first_impression_memory_id` — null if status is none
+  - `concerns_filed` (count + ids)
+  - `followups_scheduled` (count + brief descriptions; empty if status
+    is none or read-only)
+  - `gaps_observed` (string list)
+  - `ready_to_work` (boolean — true unless a critical blocker was filed)
+input_schema:
+  type: object
+  properties:
+    activation_context:
+      type: string
+      description: Optional — why you're being onboarded ("first instantiation", "post-reset", "post-major-config-change")
+  required: []
+output_schema:
+  type: object
+  properties:
+    learning_loop_status:
+      type: string
+      enum: [full, read-only, none]
+      description: Whether you have memory write + recall + create_agent_task
+    first_impression_memory_id:
+      type: string
+      description: Null if learning_loop_status is none
+    concerns_filed:
+      type: array
+      items:
+        type: string
+    followups_scheduled:
+      type: array
+      items:
+        type: string
+    gaps_observed:
+      type: array
+      items:
+        type: string
+    ready_to_work:
+      type: boolean
+required_tools:
+  - get_agent_jobs
+  - get_job_details
+  - list_available_skills
+  - list_available_workflows
+  - list_ecosystem_agents
+  - list_social_rooms
+  - recall_agent_memory
+  - list_agent_memories
+  - save_agent_memory
+  - create_agent_task
+  - execute_skill
+required_capabilities:
+  - memory.persist
+  - memory.recall
+  - workflow.create_task
+  - content.search

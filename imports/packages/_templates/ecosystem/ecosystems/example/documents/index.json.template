@@ -1,0 +1,14 @@
+{
+  "default_category": "documentation",
+  "default_rag_enabled": true,
+  "documents": [
+    {
+      "filename": "GETTING_STARTED.md",
+      "title": "Getting Started",
+      "subtitle": "Introduction to {{ECOSYSTEM_NAME}}",
+      "category": "documentation",
+      "tags": ["introduction", "getting-started"],
+      "featured": true
+    }
+  ]
+}

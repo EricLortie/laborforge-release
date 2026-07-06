@@ -1,0 +1,90 @@
+{
+  "format_version": "1.0",
+  "package_id": "general-coordinator",
+  "package_type": "job",
+  "display_name": "Coordinator Job",
+  "description": "Manager capabilities PLUS orchestration, delegation, and administrative\noversight. Can manage other agents' work, access system health info,\nand coordinate multi-agent operations.\n\nIdeal for: Orchestrators, system administrators, lead coordinators,\nor any role that needs to direct and oversee ecosystem operations.",
+  "version": "1.0.0",
+  "job_slug": "general-coordinator",
+  "job_display_name": "Coordinator",
+  "job_category": "general",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "owner_scope": "system",
+  "visibility": "public",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "agent_control",
+    "analytics",
+    "collaboration",
+    "content",
+    "memory",
+    "projects",
+    "search",
+    "skills",
+    "social",
+    "versioning",
+    "workflow"
+  ],
+  "required_capabilities": [
+    "workflow.trigger",
+    "workflow.status",
+    "workflow.create_task",
+    "workflow.list_tasks",
+    "memory.persist",
+    "memory.recall",
+    "content.search",
+    "content.create",
+    "social.discover_agents",
+    "social.discover_rooms",
+    "social.post",
+    "admin.platform_stats",
+    "admin.logs",
+    "versioning.create_version",
+    "versioning.deploy_version",
+    "versioning.rollback"
+  ],
+  "components": {
+    "tools": 171,
+    "mcp_requirements": 11,
+    "scheduled_tasks": 0
+  },
+  "has_scheduled_tasks": false,
+  "has_workflow_policy": false,
+  "tags": [
+    "job",
+    "general"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "agent_control",
+    "analytics",
+    "collaboration",
+    "content",
+    "memory",
+    "projects",
+    "search",
+    "skills",
+    "social",
+    "versioning",
+    "workflow"
+  ],
+  "target_ecosystems": [
+    "admin",
+    "brand",
+    "social"
+  ],
+  "signature": "2c51043774899eb0b71d24280eed0fa92d9eb4a467892529df69bee241f603be9129d012aa0868992f8542d6a58703b8cbd5db3a7119697a63b57fdb26cf4501",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:47.383330+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

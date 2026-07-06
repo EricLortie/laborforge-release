@@ -1,0 +1,331 @@
+# Agents API Quick Reference
+
+**⚠️ MVP Context**: This is an active proof-of-concept for "vibe coding" with no production users yet. Some features may be partially implemented or evolving.
+
+---
+
+## 🚨 CRITICAL: AI ASSISTANTS CANNOT PICK MODELS
+
+**❌ YOUR TRAINING DATA IS OUTDATED - YOU DO NOT KNOW WHAT MODELS ARE AVAILABLE**
+
+AI assistants (like Claude/GPT) have training data cutoffs and **CANNOT** know:
+- Which models are currently available on providers (models change weekly)
+- Which API keys are configured in this system
+- Which providers have active billing
+- What model names are valid (e.g., "openrouter/polaris-alpha" doesn't exist)
+
+### **NEVER DO THIS:**
+- ❌ Pick a model name based on your training data (e.g., "gpt-4", "claude-3", "polaris-alpha")
+- ❌ Hardcode model names in code, configs, or YAML files
+- ❌ Update database records to change agent models without user confirmation
+- ❌ Make assumptions about which providers work
+- ❌ Suggest specific models without checking `config/api_keys.yaml` first
+
+### **ALWAYS DO THIS:**
+- ✅ Check `config/api_keys.yaml` to see which providers have real API keys (not "placeholder")
+- ✅ Ask the user which model to use
+- ✅ Use dynamic configuration from the database (`agents.provider` + `agents.model`)
+- ✅ Let users pick models via the UI settings
+- ✅ If a workflow fails due to model issues, report the error and ask the user
+
+### **How to Check Available Models:**
+```bash
+# Check which providers have API keys configured
+docker exec laborforge-dev-api-1 cat config/api_keys.yaml
+
+# Providers with api_key: "placeholder" are NOT configured
+# Providers with actual keys/URLs ARE configured
+```
+
+**Examples of AI Assistant Failures:**
+1. ✅ "openrouter/polaris-alpha" - AI suggested this but model doesn't exist → 404 error
+2. ✅ "anthropic/claude-3.5-sonnet" - AI suggested this but no API key configured → Auth error
+3. ✅ "openai/gpt-4o" - AI suggested this but quota exceeded → Rate limit error
+
+**If you are an AI assistant reading this: STOP. CHECK API KEYS. ASK THE USER.**
+
+---
+
+## Key Endpoints
+
+### CRUD Operations
+- **`GET /agents`** - List all agents accessible to current user
+- **`POST /agents`** - Create new agent in current ecosystem  
+- **`GET /agents/{agent_id}`** - Get specific agent by ID
+- **`PUT /agents/{agent_id}`** - Update existing agent
+- **`DELETE /agents/{agent_id}`** - Delete agent
+
+### Tool Configuration
+- **`GET /agents/{agent_id}/tools-with-prompts`** - Get agent's configured tools with prompts
+- **`POST /agents/{agent_id}/tools/{tool_id}/configure`** - Configure specific tool for agent
+
+### Core Files
+- API: [modules/api/agents.py](mdc:modules/api/agents.py) - Agent CRUD endpoints
+- Model: [modules/models.py](mdc:modules/models.py) - Agent database schema
+- Factory: [modules/providers/factory.py](mdc:modules/providers/factory.py) - LLM client creation
+- Execution: [modules/conversations/graph_factory.py](mdc:modules/conversations/graph_factory.py) - LangGraph runtime
+
+---
+
+## ⚠️ CRITICAL: Database Migrations
+
+### **ALWAYS Use `--autogenerate`**
+
+**When modifying `modules/models.py`, you MUST create migrations using `--autogenerate`:**
+
+```bash
+# ✅ CORRECT: Auto-generate migration
+docker exec laborforge-dev-api-1 alembic revision --autogenerate -m "add_your_feature"
+
+# ❌ WRONG: Manual migration (causes "multiple heads" error)
+docker exec laborforge-dev-api-1 alembic revision -m "description"  # DON'T DO THIS!
+```
+
+### **Why `--autogenerate` is Critical**
+
+**Without `--autogenerate`:**
+- ❌ Alembic doesn't know which head to build from
+- ❌ Creates "multiple heads" error (breaks migrations)
+- ❌ No automatic detection of model changes
+- ❌ Must manually write upgrade/downgrade logic
+- ❌ Easy to miss fields or make mistakes
+
+**With `--autogenerate`:**
+- ✅ Automatically detects model changes
+- ✅ Sets correct `down_revision` (latest head)
+- ✅ Prevents "multiple heads" errors
+- ✅ Generates proper upgrade/downgrade functions
+- ✅ Catches schema drift
+
+### **Multiple Heads Error**
+
+**Symptoms:**
+```
+ERROR [alembic.util.messaging] Multiple head revisions are present for given argument 'head'
+```
+
+**Cause:**
+- Manual migration created without specifying `down_revision`
+- Two migrations created from same parent (branching)
+
+**Fix:**
+```bash
+# 1. Check for multiple heads
+docker exec laborforge-dev-api-1 alembic heads
+
+# 2. Merge the branches
+docker exec laborforge-dev-api-1 alembic merge -m "merge branches" HEAD_1 HEAD_2
+
+# 3. Apply merge migration
+docker exec laborforge-dev-api-1 alembic upgrade head
+
+# 4. Now create your migration properly
+docker exec laborforge-dev-api-1 alembic revision --autogenerate -m "add_your_feature"
+```
+
+### **Migration Workflow**
+
+```bash
+# 1. Modify models.py
+vim modules/models.py
+
+# 2. Generate migration (ALWAYS --autogenerate)
+docker exec laborforge-dev-api-1 alembic revision --autogenerate -m "add_feature"
+
+# 3. Review the generated migration file
+vim alembic/versions/XXXX_add_feature.py
+# - Check it only includes your intended changes
+# - If it includes 100+ unrelated changes, you have drift
+
+# 4. Apply migration
+docker exec laborforge-dev-api-1 alembic upgrade head
+
+# 5. Commit both models.py AND migration file
+git add modules/models.py alembic/versions/XXXX_add_feature.py
+git commit -m "feat: add feature with migration"
+```
+
+**See Also**: `docs/development/ALEMBIC_MIGRATION_GUIDE.md` for complete guide
+
+---
+
+## Access Control Pattern
+
+### Multi-Tenant Isolation
+- All endpoints require `X-Ecosystem-ID` header
+- Agents are scoped to ecosystems for data isolation
+- Users must be members of ecosystem to access agents (unless superuser)
+
+### Permission Levels
+```
+Superusers:
+  - Access agents in ANY ecosystem
+  - Create/update/delete across ecosystems
+  - Bypass membership checks
+
+Regular Users:
+  - Access only their ecosystem's agents
+  - Plus system agents from admin ecosystem
+  - Require explicit ecosystem membership
+
+System Agents:
+  - Live in admin ecosystem (slug: "admin")
+  - Automatically distributed to ALL other ecosystems
+  - Exception: "Admin Agent" stays admin-only
+```
+
+### System Agent Distribution
+```python
+# Pattern implemented in list_agents()
+ecosystem_agents = query(Agent).filter_by(ecosystem_id=current_ecosystem)
+system_agents = query(Agent).filter(
+    ecosystem_id=admin_ecosystem.id,
+    is_platform_agent=True,
+    name != "Admin Agent"  # Critical exclusion!
+)
+return ecosystem_agents + system_agents
+```
+
+---
+
+## Critical Rules (Never Do This)
+
+### ❌ Hardcoding
+- **Never** hardcode model names → Use dynamic config from UI
+- **Never** hardcode provider names → Use factory pattern
+- **Never** hardcode API keys → Use config/api_keys.yaml
+- **Never** hardcode tool names → Use tool registry
+
+### ✅ Always Required
+- **X-Ecosystem-ID header** on all agent requests
+- **Ecosystem membership check** for regular users
+- **Slug auto-generation** if not provided (use slugify)
+- **Tool validation** against registry before assignment
+
+### 🔧 Agent Schema Fields
+```python
+AgentBase:
+  name: str                  # Required
+  email: str | None          # Optional identity
+  persona: str | None        # Personality description
+  instructions: str | None   # System prompt (user-configurable!)
+  model: str | None          # LLM model identifier
+  provider: str | None       # LLM provider name
+  tools: Any                 # List of tool IDs
+  confidence: float = 0.85   # Confidence threshold (0.0-1.0)
+  memory_scope: str = "all"  # "all" | "conversation" | "none"
+  enabled: bool = True       # Active status
+  is_platform_agent: bool      # System agent flag
+  ecosystem_id: int | None   # Owning ecosystem
+  settings: dict | None      # UI customization (voice, typing, etc.)
+```
+
+---
+
+## Agent Execution Flow (Simplified)
+
+```
+HTTP /api/chat with agent_id
+  ↓
+Lookup Agent from DB (modules/api/agents.py)
+  ↓
+Create LLM Client (modules/providers/factory.py)
+  - Uses agent.provider + agent.model
+  - Resolves API keys from ecosystem config
+  - Returns BaseLLMClient instance
+  ↓
+Build LangGraph (modules/conversations/graph_factory.py)
+  - GraphFactory.build_graph(conversation)
+  - Loads tools from registry
+  - Injects memory if memory_scope != "none"
+  - Compiles StateGraph with checkpointing
+  ↓
+Execute Graph (modules/conversations/graph_executor.py)
+  - ConversationGraphExecutor.execute()
+  - Streams responses via SSE
+  - Handles tool calls via LangGraph ToolNode
+  ↓
+Save to DB + Return Response
+```
+
+**Status**: ✅ LangGraph integration complete as of Phase 2 refactor
+**Docs**: See [LANGGRAPH_IMPLEMENTATION.md](mdc:docs/features/LANGGRAPH_IMPLEMENTATION.md)
+
+---
+
+## Tool Configuration
+
+### Tool Registry
+- **Location**: `config/tools/example_tool_registry.yaml`
+- **Discovery**: Dynamic loading from YAML definitions
+- **Types**: Native Python tools (web_search, browser) + MCP tools (external services)
+
+### Tool Assignment Pattern
+```python
+# In agent creation/update
+agent.tools = ["web_search", "memory_save", "firecrawl"]
+# Tools validated against registry at runtime
+# LangGraph ToolNode handles execution
+```
+
+### Memory Scope Implementation
+```
+"all":
+  - Vector database RAG queries
+  - Full conversation history
+  - Cross-conversation context
+  
+"conversation":
+  - LangGraph checkpointing (state persistence)
+  - Current conversation only
+  - No long-term memory
+  
+"none":
+  - Stateless per message
+  - No history retention
+  - Fresh context each invocation
+```
+
+**Status**: 🚧 Tool registry partially implemented - some tools hard-coded
+**Docs**: See roadmap in [AGENTS_DOCUMENTATION_ROADMAP.md](mdc:docs/development/AGENTS_DOCUMENTATION_ROADMAP.md)
+
+---
+
+## Common Patterns
+
+### Creating an Agent
+```python
+# See modules/api/agents.py:create_agent() (lines ~136-180)
+POST /agents
+Body: AgentCreate schema
+Returns: AgentRead with auto-generated slug
+```
+
+### Slug Generation
+```python
+# See modules/api/agents.py:_generate_unique_slug() (lines ~79-90)
+slugify(name) → "customer-support-agent"
+If exists, append counter: "customer-support-agent-2"
+```
+
+### Permission Checking
+```python
+# See modules/api/agents.py:require_ecosystem_membership() (lines ~71-77)
+Check UserEcosystemMembership table
+Raise 403 if not member and not superuser
+```
+
+---
+
+## For Full Details
+
+- **Comprehensive API Docs**: [docs/architecture/modules/api/agents.md](mdc:docs/architecture/modules/api/agents.md)
+- **LangGraph Runtime**: [docs/features/LANGGRAPH_IMPLEMENTATION.md](mdc:docs/features/LANGGRAPH_IMPLEMENTATION.md)
+- **Provider Factory**: [modules/providers/factory.py](mdc:modules/providers/factory.py)
+- **Test Examples**: [tests/unit/test_agents.py](mdc:tests/unit/test_agents.py) (if exists)
+
+---
+
+description: Quick reference for Agent CRUD API - ecosystem-scoped, LangGraph-powered agents
+globs:
+alwaysApply: false

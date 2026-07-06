@@ -1,0 +1,24 @@
+{
+  "default_agent": "molty",
+  "agents": [
+    {
+      "id": "molty",
+      "slug": "molty",
+      "config_file": "molty.yaml",
+      "enabled": true,
+      "is_default": true
+    },
+    {
+      "id": "researcher",
+      "slug": "researcher",
+      "config_file": "researcher.yaml",
+      "enabled": false
+    },
+    {
+      "id": "coder",
+      "slug": "coder",
+      "config_file": "coder.yaml",
+      "enabled": false
+    }
+  ]
+}

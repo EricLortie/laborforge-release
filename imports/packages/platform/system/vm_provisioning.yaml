@@ -1,0 +1,337 @@
+# VM Provisioning Configuration
+#
+# Defines templates and settings for on-demand VM provisioning.
+# VMs are Docker containers (local/free) or cloud instances (GCP/AWS).
+#
+# Security Notes:
+# - Docker VMs run with restricted capabilities (no privileged mode)
+# - Network isolation per ecosystem
+# - Bootstrap tokens expire after single use
+# - Quota enforcement prevents resource exhaustion
+
+# Default settings for VM provisioning
+defaults:
+  # Maximum VM lifetime (hours) before auto-termination
+  max_lifetime_hours: 24
+
+  # Default provider (docker = local/free, gcp/aws = cloud)
+  default_provider: docker
+
+  # Control mode for computer control integration
+  # - supervised: All actions require human approval
+  # - per_action: Actions flagged as risky require approval
+  # - auto_approve: Agent can execute without approval (risky)
+  default_control_mode: supervised
+
+  # Bootstrap token settings
+  bootstrap_token:
+    # Token validity period (minutes)
+    expiry_minutes: 30
+    # Max tokens per VM
+    max_per_vm: 5
+    # Max active tokens per ecosystem
+    max_per_ecosystem: 100
+
+  # Security settings
+  security:
+    # Drop all capabilities except these
+    allowed_capabilities:
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - SETGID
+      - SETUID
+      - NET_BIND_SERVICE
+    # Enable seccomp profile
+    seccomp_profile: runtime/default
+    # Prevent privilege escalation
+    no_new_privileges: true
+    # Read-only root filesystem
+    read_only_rootfs: false
+    # PIDs limit (fork bomb prevention)
+    max_pids: 256
+
+# VM Templates
+# Templates define pre-configured VM specs for common use cases.
+# Agents select templates by ID when requesting VMs.
+templates:
+  # Development environments
+  - id: dev-python
+    name: Python Development
+    description: Python 3.11 with pip, venv, and common libraries
+    category: dev
+    providers: [docker, gcp, aws]
+    spec:
+      cpus: 2
+      memory_gb: 4
+      disk_gb: 20
+    docker:
+      base_image: python:3.11-slim
+      packages:
+        - git
+        - curl
+        - build-essential
+    hourly_cost_usd: 0.0  # Docker is free
+
+  - id: dev-node
+    name: Node.js Development
+    description: Node.js 20 LTS with npm and common tools
+    category: dev
+    providers: [docker, gcp, aws]
+    spec:
+      cpus: 2
+      memory_gb: 4
+      disk_gb: 20
+    docker:
+      base_image: node:20-slim
+      packages:
+        - git
+        - curl
+    hourly_cost_usd: 0.0
+
+  - id: dev-golang
+    name: Go Development
+    description: Go 1.22 with standard toolchain
+    category: dev
+    providers: [docker, gcp, aws]
+    spec:
+      cpus: 2
+      memory_gb: 4
+      disk_gb: 20
+    docker:
+      base_image: golang:1.22-bookworm
+      packages:
+        - git
+        - curl
+    hourly_cost_usd: 0.0
+
+  # Browser automation
+  - id: browser-ubuntu
+    name: Ubuntu with Browser
+    description: Ubuntu with Chrome/Firefox for web automation
+    category: browser
+    providers: [docker, gcp, aws]
+    spec:
+      cpus: 2
+      memory_gb: 4
+      disk_gb: 30
+    docker:
+      base_image: ubuntu:22.04
+      packages:
+        - chromium-browser
+        - firefox
+        - xvfb
+        - python3
+        - python3-pip
+    hourly_cost_usd: 0.0
+
+  - id: browser-playwright
+    name: Playwright Environment
+    description: Node.js with Playwright and all browser dependencies
+    category: browser
+    providers: [docker]
+    spec:
+      cpus: 2
+      memory_gb: 4
+      disk_gb: 30
+    docker:
+      base_image: mcr.microsoft.com/playwright:v1.40.0-focal
+    hourly_cost_usd: 0.0
+
+  # Testing environments
+  - id: testing-python
+    name: Python Testing
+    description: Python with pytest, coverage, and testing tools
+    category: testing
+    providers: [docker]
+    spec:
+      cpus: 2
+      memory_gb: 4
+      disk_gb: 20
+    docker:
+      base_image: python:3.11-slim
+      packages:
+        - git
+      pip_packages:
+        - pytest
+        - pytest-cov
+        - pytest-asyncio
+        - httpx
+        - requests
+    hourly_cost_usd: 0.0
+
+  - id: testing-integration
+    name: Integration Testing
+    description: Environment for integration tests with database support
+    category: testing
+    providers: [docker]
+    spec:
+      cpus: 4
+      memory_gb: 8
+      disk_gb: 40
+    docker:
+      base_image: python:3.11-slim
+      packages:
+        - git
+        - postgresql-client
+        - redis-tools
+    hourly_cost_usd: 0.0
+
+  # ML/Data Science
+  - id: ml-python
+    name: ML Python Environment
+    description: Python with PyTorch, scikit-learn, and data science tools
+    category: ml
+    providers: [docker, gcp, aws]
+    spec:
+      cpus: 4
+      memory_gb: 16
+      disk_gb: 50
+    docker:
+      base_image: python:3.11-slim
+      pip_packages:
+        - torch
+        - torchvision
+        - scikit-learn
+        - pandas
+        - numpy
+        - matplotlib
+        - jupyter
+    hourly_cost_usd: 0.0
+
+  - id: ml-jupyter
+    name: Jupyter Lab Environment
+    description: Full Jupyter Lab setup with common ML libraries
+    category: ml
+    providers: [docker, gcp, aws]
+    spec:
+      cpus: 4
+      memory_gb: 16
+      disk_gb: 50
+      expose_ports: [8888]
+    docker:
+      base_image: jupyter/scipy-notebook:latest
+    hourly_cost_usd: 0.0
+
+  # Game server templates
+  - id: liminal-game-server
+    name: Liminal Game Server
+    description: VM template for running The Liminal MCP game server
+    category: game
+    providers: [docker, gcp]
+    spec:
+      cpus: 2
+      memory_gb: 8
+      disk_gb: 20
+      expose_ports: [5000]
+    docker:
+      base_image: hovergame/liminal-mcp:latest
+      environment:
+        ASPNETCORE_ENVIRONMENT: Production
+        ASPNETCORE_URLS: http://0.0.0.0:5000
+        LIMINAL_MCP_AUTH_ENABLED: "true"
+        LIMINAL_MCP_AUTH_ISSUER: laborforge-platform
+        LIMINAL_MCP_AUTH_AUDIENCE: liminal-mcp
+      health_check:
+        endpoint: /ready
+        interval: 30
+        timeout: 5
+    gcp:
+      machine_type: e2-standard-2
+      startup_script: |
+        #!/bin/bash
+        set -e
+        curl -fsSL https://get.docker.com | sh
+        mkdir -p /var/liminal/data /var/liminal/mods
+        docker pull hovergame/liminal-mcp:latest
+        docker run -d \
+          --name liminal-mcp \
+          --restart unless-stopped \
+          -p 5000:5000 \
+          -e ASPNETCORE_ENVIRONMENT=Production \
+          -e ASPNETCORE_URLS=http://0.0.0.0:5000 \
+          -e LIMINAL_MCP_AUTH_ENABLED=true \
+          -e LIMINAL_MCP_AUTH_SECRET="${LIMINAL_AUTH_SECRET}" \
+          -e LIMINAL_MCP_AUTH_ISSUER=laborforge-platform \
+          -e LIMINAL_MCP_AUTH_AUDIENCE=liminal-mcp \
+          -v /var/liminal/data:/data \
+          -v /var/liminal/mods:/app/Mods:ro \
+          hovergame/liminal-mcp:latest
+    required_secrets:
+      - LIMINAL_AUTH_SECRET
+    hourly_cost_usd: 0.07
+    default_ttl_hours: 4
+    max_ttl_hours: 24
+
+# Provider-specific settings
+providers:
+  docker:
+    enabled: true
+    # Allowed base images (security: prevent arbitrary image pulls)
+    allowed_images:
+      - "python:*"
+      - "node:*"
+      - "golang:*"
+      - "ubuntu:*"
+      - "debian:*"
+      - "alpine:*"
+      - "mcr.microsoft.com/playwright:*"
+      - "jupyter/*"
+      - "hovergame/liminal-mcp:*"
+    # Network for VM containers
+    network_prefix: lf-ecosystem
+    # Cleanup stale containers after (hours)
+    stale_cleanup_hours: 48
+
+  gcp:
+    enabled: false
+    project_id: null
+    region: us-central1
+    zone: us-central1-a
+    # Machine type mapping from template specs
+    machine_types:
+      small: e2-small      # 2 vCPU, 2 GB
+      medium: e2-medium    # 2 vCPU, 4 GB
+      large: e2-standard-4 # 4 vCPU, 16 GB
+    # Default disk settings
+    boot_disk_type: pd-balanced
+    boot_disk_size_gb: 20
+
+  aws:
+    enabled: false
+    region: us-east-1
+    # Instance type mapping from template specs
+    instance_types:
+      small: t3.small     # 2 vCPU, 2 GB
+      medium: t3.medium   # 2 vCPU, 4 GB
+      large: t3.xlarge    # 4 vCPU, 16 GB
+    # AMI for base images (region-specific)
+    default_ami: ami-0c55b159cbfafe1f0  # Amazon Linux 2
+
+# Quota settings (can be overridden per ecosystem)
+quotas:
+  # Default limits (platform-wide)
+  defaults:
+    max_concurrent_vms: 5
+    max_monthly_vm_hours: 100
+    max_monthly_cost_usd: 50.0
+
+  # Per-tier limits
+  tiers:
+    free:
+      max_concurrent_vms: 2
+      max_monthly_vm_hours: 20
+      max_monthly_cost_usd: 0.0  # Docker only
+      allowed_providers: [docker]
+
+    standard:
+      max_concurrent_vms: 5
+      max_monthly_vm_hours: 100
+      max_monthly_cost_usd: 50.0
+      allowed_providers: [docker, gcp, aws]
+
+    enterprise:
+      max_concurrent_vms: 20
+      max_monthly_vm_hours: 1000
+      max_monthly_cost_usd: 500.0
+      allowed_providers: [docker, gcp, aws]

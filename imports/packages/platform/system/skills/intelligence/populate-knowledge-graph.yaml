@@ -1,0 +1,239 @@
+slug: populate-knowledge-graph
+name: Populate Knowledge Graph
+description: Extract entities and relationships from content to build the ecosystem's knowledge graph
+category: intelligence
+version: "1.0.1"
+visibility: system
+icon: git-branch
+author: LaborForge
+
+# Discovery - featured skill for ontology activation
+featured: true
+
+tags:
+  - ontology
+  - knowledge-graph
+  - entities
+  - relationships
+  - extraction
+
+prompt_template: |
+  Extract entities and relationships from content to populate the knowledge graph.
+
+  {{#if source_type}}
+  ## Source Type
+  {{source_type}}
+  {{/if}}
+
+  {{#if source_id}}
+  ## Source Reference
+  {{source_id}}
+  {{/if}}
+
+  {{#if content}}
+  ## Content to Process
+  {{content}}
+  {{/if}}
+
+  {{#if entity_types}}
+  ## Focus Entity Types
+  Prioritize extracting types in: {{entity_types}}
+  {{/if}}
+
+  ## Methodology
+
+  **Phase 1: Content Analysis**
+  - If source_id provided, retrieve content using appropriate tool
+  - Parse content structure (sections, paragraphs, lists)
+  - Identify information-dense segments
+  - Note any existing entity references
+
+  **Phase 2: Entity Extraction**
+  Use `resolve_term(term)` and ontology tools to:
+  - Identify named entities (people, organizations, products, concepts)
+  - Classify by entity type from the ontology schema
+  - Extract attributes for each entity
+  - Assign confidence scores
+
+  **Entity Type Guidelines:**
+  - **Person**: Name, role, organization, expertise
+  - **Organization**: Name, type, domain, relationships
+  - **Concept**: Name, definition, related concepts
+  - **Technology**: Name, category, use cases, alternatives
+  - **Process**: Name, steps, inputs, outputs
+  - **Document**: Title, author, summary, topics
+
+  **Phase 3: Relationship Discovery**
+  Identify connections between entities:
+  - **Hierarchical**: part_of, contains, parent_of
+  - **Associative**: related_to, similar_to, contrasts_with
+  - **Temporal**: preceded_by, follows, concurrent_with
+  - **Causal**: causes, enables, prevents
+  - **Authorship**: created_by, maintained_by, owned_by
+
+  **Phase 4: Validation**
+  For each extracted item:
+  - Check for duplicates in existing ontology
+  - Validate entity type matches schema
+  - Verify relationship types are defined
+  - Assess extraction confidence
+
+  **Phase 5: Persistence**
+  - Persist with `add_entity` and `add_relationship` (bound ontology MCP tools)
+  - Link back to source content
+  - Log extraction metadata
+
+  ## Quality Criteria
+
+  **Good Entity Extraction:**
+  - Specific and unambiguous
+  - Has supporting context
+  - Matches defined entity type
+  - Confidence > 0.7
+
+  **Good Relationship Extraction:**
+  - Both entities clearly identified
+  - Relationship type fits schema
+  - Direction is clear
+  - Evidence in source text
+
+  ## Output Requirements
+
+  Provide:
+  1. **Entities Extracted** - List with types and attributes
+  2. **Relationships Found** - Connections between entities
+  3. **Duplicates Detected** - Existing entities matched
+  4. **Validation Issues** - Problems encountered
+  5. **Graph Growth Summary** - New nodes and edges added
+
+input_schema:
+  type: object
+  properties:
+    source_type:
+      type: string
+      enum:
+        - document
+        - conversation
+        - memory
+        - url
+        - raw_text
+      description: Type of content source
+    source_id:
+      type: string
+      description: ID of source document, conversation, or memory
+    content:
+      type: string
+      description: Raw text content (for raw_text source_type)
+    entity_types:
+      type: array
+      items:
+        type: string
+      description: Specific entity types to focus on
+    min_confidence:
+      type: number
+      minimum: 0
+      maximum: 1
+      default: 0.7
+      description: Minimum confidence for extraction
+    extract_relationships:
+      type: boolean
+      default: true
+      description: Also extract relationships between entities
+  required: []
+
+output_schema:
+  type: object
+  properties:
+    source_info:
+      type: object
+      properties:
+        type:
+          type: string
+        id:
+          type: string
+        content_length:
+          type: integer
+        processing_segments:
+          type: integer
+    entities_extracted:
+      type: array
+      items:
+        type: object
+        properties:
+          entity_id:
+            type: string
+          name:
+            type: string
+          entity_type:
+            type: string
+          attributes:
+            type: object
+          confidence:
+            type: number
+          source_evidence:
+            type: string
+          is_new:
+            type: boolean
+    relationships_found:
+      type: array
+      items:
+        type: object
+        properties:
+          relationship_id:
+            type: string
+          source_entity:
+            type: string
+          target_entity:
+            type: string
+          relationship_type:
+            type: string
+          confidence:
+            type: number
+          evidence:
+            type: string
+    duplicates_detected:
+      type: array
+      items:
+        type: object
+        properties:
+          extracted_name:
+            type: string
+          matched_entity_id:
+            type: string
+          similarity_score:
+            type: number
+    validation_issues:
+      type: array
+      items:
+        type: object
+        properties:
+          item:
+            type: string
+          issue_type:
+            type: string
+          details:
+            type: string
+    graph_summary:
+      type: object
+      properties:
+        entities_added:
+          type: integer
+        entities_updated:
+          type: integer
+        relationships_added:
+          type: integer
+        total_graph_entities:
+          type: integer
+        total_graph_relationships:
+          type: integer
+
+required_tools:
+  - resolve_term
+  - get_ontology_schema
+  - add_entity
+  - add_relationship
+
+required_capabilities:
+  - ontology.create
+  - ontology.search
+  - content.analyze

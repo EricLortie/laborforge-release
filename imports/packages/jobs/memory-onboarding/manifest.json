@@ -1,0 +1,65 @@
+{
+  "format_version": "1.0",
+  "package_id": "memory-onboarding",
+  "package_type": "job",
+  "display_name": "Memory Onboarding",
+  "description": "Bounded, self-retiring institutional-memory build-out. The steward agent re-grounds an ecosystem's durable canon facts (thesis, tenets, refusals, stance, voice, toolkit, lineage) through the real memory tools (save_institutional_knowledge / save_agent_memory) so they are classifier-checked, embedded, recallable, and prompt-injected — fixing static seed_memories that are embedded but inert. Companion to ontology-onboarding.",
+  "version": "1.0.0",
+  "job_slug": "memory-onboarding",
+  "job_display_name": "Memory Onboarding",
+  "job_category": "knowledge",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-06-15",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "memory",
+    "content",
+    "ontology"
+  ],
+  "required_capabilities": [
+    "content.read",
+    "content.search",
+    "memory.persist",
+    "memory.recall",
+    "memory.list"
+  ],
+  "components": {
+    "tools": 9,
+    "mcp_requirements": 3,
+    "scheduled_tasks": 1
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": false,
+  "tags": [
+    "job",
+    "memory",
+    "onboarding",
+    "institutional-knowledge",
+    "canon",
+    "temporary"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "memory",
+    "content",
+    "ontology"
+  ],
+  "target_ecosystems": [
+    "hipster-energy"
+  ],
+  "signature": "e313f75b58ef212a85a4b19586c83dfc3f00dbebb829dae3a5a6b7d665acdb1ec61700d83faaaa785e3cb730b03bd0c8487a5b4a82f79faf699de6dc4912a907",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:48.248787+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

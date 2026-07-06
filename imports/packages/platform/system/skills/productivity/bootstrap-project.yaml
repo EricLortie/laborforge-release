@@ -1,0 +1,260 @@
+slug: bootstrap-project
+name: Bootstrap Project
+description: Create a new project from a description, conversation, or set of requirements
+category: productivity
+version: "1.0.2"
+visibility: system
+icon: rocket
+author: LaborForge
+
+# Discovery - featured skill for project system activation
+featured: true
+
+tags:
+  - projects
+  - initialization
+  - planning
+  - issues
+  - bootstrap
+
+prompt_template: |
+  Create a new project with initial structure, issues, and milestones.
+
+  ## Project Description
+  {{description}}
+
+  {{#if source_conversation_id}}
+  ## Source Conversation
+  Extract requirements from conversation: {{source_conversation_id}}
+  {{/if}}
+
+  {{#if project_type}}
+  ## Project Type
+  {{project_type}}
+  {{/if}}
+
+  {{#if visibility}}
+  ## Visibility
+  {{visibility}}
+  {{/if}}
+
+  ## Methodology
+
+  **Phase 1: Requirements Gathering**
+  {{#if source_conversation_id}}
+  - Retrieve conversation using `get_conversation_messages(target_conversation_id=...)` (and `get_conversation_summary` if you need the summary row)
+  - Extract action items, decisions, and requirements
+  - Identify stakeholders mentioned
+  {{/if}}
+  - Parse description for goals and deliverables
+  - Identify scope boundaries
+  - Note constraints and dependencies
+
+  **Phase 2: Project Structure Design**
+  Based on `project_type` (when provided), create appropriate structure. The template engine does not branch on string values; pick the block that matches the input.
+
+  **feature — Feature project structure:**
+  - Design phase issues
+  - Implementation tasks
+  - Testing requirements
+  - Documentation needs
+  - Deployment checklist
+
+  **research — Research project structure:**
+  - Research questions
+  - Data collection tasks
+  - Analysis phases
+  - Synthesis and reporting
+  - Review and iteration
+
+  **improvement — Improvement project structure:**
+  - Current state analysis
+  - Gap identification
+  - Solution design
+  - Implementation steps
+  - Validation and measurement
+
+  **content — Content project structure:**
+  - Outline and planning
+  - Draft creation
+  - Review cycles
+  - Final production
+  - Distribution
+
+  **Phase 3: Issue Breakdown**
+  Create initial issues:
+  - Break high-level goals into actionable issues
+  - Assign appropriate priorities (high/medium/low)
+  - Set realistic due dates if timeline provided
+  - Add labels for categorization
+  - Link related issues
+
+  **Issue Template:**
+  - Title: Clear, actionable description
+  - Description: Context and acceptance criteria
+  - Priority: Based on dependencies and value
+  - Labels: Category, type, effort estimate
+  - Assignee: Suggest based on capabilities
+
+  **Phase 4: Project Creation**
+  - Use `create_project(name, description, visibility)` to create project
+  - Use `create_issue(project_id, title, description, priority)` for each issue
+  - Set up initial milestone if timeline provided
+  - Configure project settings
+
+  **Phase 5: Kickoff Preparation**
+  - Generate project summary for stakeholders
+  - Identify immediate next actions
+  - Suggest team composition or assignments
+  - Create timeline visualization if appropriate
+
+  ## Output Requirements
+
+  Provide:
+  1. **Project Overview** - Name, description, scope
+  2. **Issue Breakdown** - All created issues
+  3. **Timeline** - Milestones and key dates
+  4. **Team Suggestions** - Who should be involved
+  5. **Next Actions** - Immediate steps to start
+
+input_schema:
+  type: object
+  properties:
+    description:
+      type: string
+      description: Project description and goals
+    source_conversation_id:
+      type: integer
+      description: Conversation to extract requirements from
+    project_type:
+      type: string
+      enum:
+        - feature
+        - research
+        - improvement
+        - content
+        - general
+      default: general
+      description: Type of project for structure template
+    visibility:
+      type: string
+      enum:
+        - public
+        - private
+      default: private
+      description: Project visibility
+    timeline:
+      type: string
+      description: Expected timeline or deadline
+    initial_labels:
+      type: array
+      items:
+        type: string
+      description: Labels to apply to the project
+  required:
+    - description
+
+output_schema:
+  type: object
+  properties:
+    project:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        visibility:
+          type: string
+        project_type:
+          type: string
+        created_at:
+          type: string
+    issues_created:
+      type: array
+      items:
+        type: object
+        properties:
+          id:
+            type: integer
+          title:
+            type: string
+          priority:
+            type: string
+          labels:
+            type: array
+            items:
+              type: string
+          estimated_effort:
+            type: string
+          dependencies:
+            type: array
+            items:
+              type: integer
+    milestones:
+      type: array
+      items:
+        type: object
+        properties:
+          name:
+            type: string
+          target_date:
+            type: string
+          issues_included:
+            type: array
+            items:
+              type: integer
+    timeline:
+      type: object
+      properties:
+        start_date:
+          type: string
+        end_date:
+          type: string
+        phases:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              start:
+                type: string
+              end:
+                type: string
+    team_suggestions:
+      type: array
+      items:
+        type: object
+        properties:
+          agent_slug:
+            type: string
+          role:
+            type: string
+          capabilities_matched:
+            type: array
+            items:
+              type: string
+    next_actions:
+      type: array
+      items:
+        type: object
+        properties:
+          action:
+            type: string
+          assignee_suggestion:
+            type: string
+          due:
+            type: string
+          priority:
+            type: string
+
+required_tools:
+  - create_project
+  - create_issue
+  - get_conversation_messages
+
+required_capabilities:
+  - integration.project

@@ -1,0 +1,319 @@
+# OAuth Security Defaults
+# Platform-wide security defaults for OAuth integrations
+#
+# These defaults are applied across all ecosystems unless overridden
+# by ecosystem-specific settings.
+#
+# Ecosystems can override these in their ecosystem.yaml:
+# settings:
+#   oauth_restrictions:
+#     enabled: true
+#     providers:
+#       github:
+#         allowed_scopes: [...]
+#         denied_scopes: [...]
+
+# =============================================================================
+# Global OAuth Security Settings
+# =============================================================================
+
+# Master enable/disable for OAuth scope enforcement
+enabled: true
+
+# Default policy type:
+# - restrictive: Deny known-dangerous scopes, allow others
+# - permissive: Allow all unless explicitly denied
+# - explicit: Only allow scopes in the allowed_scopes list
+default_policy: restrictive
+
+# Maximum scopes per authorization request (prevents scope creep)
+default_max_scopes: 10
+
+# =============================================================================
+# Provider-Specific Security Policies
+# =============================================================================
+
+providers:
+  # ---------------------------------------------------------------------------
+  # GitHub
+  # ---------------------------------------------------------------------------
+  github:
+    # Scopes that are ALWAYS allowed (safe, read-only)
+    safe_scopes:
+      - read:user
+      - user:email
+      - read:org
+      - repo:status
+      - read:repo_hook
+      - read:packages
+      - public_repo
+
+    # Scopes that require explicit ecosystem approval
+    # Will be denied unless ecosystem explicitly allows them
+    restricted_scopes:
+      - repo              # Full private repo access
+      - write:repo_hook   # Can modify webhooks
+      - workflow          # Can trigger GitHub Actions
+
+    # Scopes that are ALWAYS denied (dangerous)
+    denied_scopes:
+      - admin:org         # Full organization admin
+      - admin:repo_hook   # Admin on webhooks
+      - admin:org_hook    # Admin on org hooks
+      - admin:enterprise  # Enterprise admin
+      - admin:gpg_key     # GPG key management
+      - admin:public_key  # SSH key management
+      - admin:ssh_signing_key
+      - delete_repo       # Can delete repositories
+      - write:packages    # Supply chain risk
+      - delete:packages   # Supply chain risk
+
+    max_scopes: 8
+
+  # ---------------------------------------------------------------------------
+  # Google
+  # ---------------------------------------------------------------------------
+  google:
+    safe_scopes:
+      # Standard OpenID Connect
+      - openid
+      - profile
+      - email
+      # Read-only access
+      - https://www.googleapis.com/auth/calendar.readonly
+      - https://www.googleapis.com/auth/calendar.events.readonly
+      - https://www.googleapis.com/auth/drive.readonly
+      - https://www.googleapis.com/auth/drive.metadata.readonly
+      - https://www.googleapis.com/auth/gmail.readonly
+      - https://www.googleapis.com/auth/gmail.labels
+      - https://www.googleapis.com/auth/userinfo.email
+      - https://www.googleapis.com/auth/userinfo.profile
+      - https://www.googleapis.com/auth/contacts.readonly
+
+    restricted_scopes:
+      # Write access (requires ecosystem approval)
+      - https://www.googleapis.com/auth/calendar
+      - https://www.googleapis.com/auth/calendar.events
+      - https://www.googleapis.com/auth/drive.file
+      - https://www.googleapis.com/auth/spreadsheets
+
+    denied_scopes:
+      # Full write access
+      - https://www.googleapis.com/auth/drive
+      - https://www.googleapis.com/auth/gmail.send
+      - https://www.googleapis.com/auth/gmail.compose
+      - https://www.googleapis.com/auth/gmail.modify
+      - https://www.googleapis.com/auth/gmail.settings.basic
+      - https://www.googleapis.com/auth/gmail.settings.sharing
+      - https://www.googleapis.com/auth/contacts
+      # Cloud infrastructure (high privilege)
+      - https://www.googleapis.com/auth/cloud-platform
+      - https://www.googleapis.com/auth/compute
+      - https://www.googleapis.com/auth/devstorage.full_control
+      # Admin SDK (dangerous)
+      - https://www.googleapis.com/auth/admin.directory.user
+      - https://www.googleapis.com/auth/admin.directory.group
+
+    max_scopes: 10
+
+  # ---------------------------------------------------------------------------
+  # Slack
+  # ---------------------------------------------------------------------------
+  slack:
+    safe_scopes:
+      # Read-only access
+      - channels:read
+      - channels:history
+      - users:read
+      - users:read.email
+      - team:read
+      - files:read
+      - groups:read
+      - groups:history
+      - im:read
+      - im:history
+      - mpim:read
+      - mpim:history
+      - reactions:read
+      - pins:read
+      - emoji:read
+
+    restricted_scopes:
+      # Requires ecosystem approval
+      - channels:write
+      - files:write
+      - reactions:write
+      - pins:write
+
+    denied_scopes:
+      # Message posting (potential for abuse)
+      - chat:write
+      - chat:write.public
+      - chat:write.customize
+      # User modifications
+      - users:write
+      - users.profile:write
+      # Admin operations
+      - admin
+      - admin.conversations:read
+      - admin.conversations:write
+      - admin.users:read
+      - admin.users:write
+      - admin.teams:read
+      - admin.teams:write
+
+    max_scopes: 8
+
+  # ---------------------------------------------------------------------------
+  # Microsoft / Azure AD
+  # ---------------------------------------------------------------------------
+  microsoft:
+    safe_scopes:
+      # Standard OpenID Connect
+      - openid
+      - profile
+      - email
+      - offline_access
+      # Read-only access
+      - User.Read
+      - Mail.Read
+      - Calendars.Read
+      - Contacts.Read
+      - Files.Read
+      - Notes.Read
+      - Tasks.Read
+
+    restricted_scopes:
+      # Write access (requires ecosystem approval)
+      - Mail.ReadWrite
+      - Calendars.ReadWrite
+      - Files.ReadWrite
+      - Notes.ReadWrite
+      - Tasks.ReadWrite
+
+    denied_scopes:
+      # Mail sending
+      - Mail.Send
+      # Full access scopes
+      - Files.ReadWrite.All
+      - Calendars.ReadWrite.Shared
+      # Directory access
+      - Directory.Read.All
+      - Directory.ReadWrite.All
+      - User.Read.All
+      - User.ReadWrite.All
+      - Group.Read.All
+      - Group.ReadWrite.All
+      # Application permissions
+      - Application.Read.All
+      - Application.ReadWrite.All
+
+    max_scopes: 8
+
+  # ---------------------------------------------------------------------------
+  # LinkedIn
+  # ---------------------------------------------------------------------------
+  linkedin:
+    safe_scopes:
+      - r_liteprofile
+      - r_emailaddress
+      - r_basicprofile
+
+    restricted_scopes:
+      - r_organization_social
+      - r_organization_followers
+
+    denied_scopes:
+      - w_member_social
+      - w_organization_social
+      - rw_organization_admin
+
+    max_scopes: 5
+
+  # ---------------------------------------------------------------------------
+  # Twitter / X
+  # ---------------------------------------------------------------------------
+  twitter:
+    safe_scopes:
+      - tweet.read
+      - users.read
+      - follows.read
+      - list.read
+      - offline.access
+
+    restricted_scopes:
+      - follows.write
+      - list.write
+      - bookmark.read
+      - bookmark.write
+
+    denied_scopes:
+      - tweet.write
+      - tweet.moderate.write
+      - users.read.email
+      - dm.read
+      - dm.write
+      - block.read
+      - block.write
+      - mute.read
+      - mute.write
+
+    max_scopes: 5
+
+# =============================================================================
+# Token Security Settings
+# =============================================================================
+
+token_security:
+  # Force token rotation after this many days (0 = disabled)
+  # Note: Not all providers support this (e.g., GitHub PATs don't expire)
+  max_token_age_days: 90
+
+  # Warn when token is about to expire (days before expiration)
+  expiration_warning_days: 7
+
+  # Automatic refresh threshold (minutes before expiration)
+  auto_refresh_threshold_minutes: 15
+
+  # Maximum number of concurrent tokens per agent per provider
+  max_tokens_per_agent: 3
+
+# =============================================================================
+# Audit Settings
+# =============================================================================
+
+audit:
+  # Log all token access events
+  log_token_access: true
+
+  # Log scope restriction events
+  log_scope_restrictions: true
+
+  # Log token refresh events
+  log_token_refresh: true
+
+  # Log failed authorization attempts
+  log_auth_failures: true
+
+  # Anomaly detection threshold (standard deviations)
+  anomaly_threshold: 3.0
+
+  # Token usage pattern analysis window (hours)
+  pattern_analysis_window_hours: 24
+
+# =============================================================================
+# Agent-Specific Settings
+# =============================================================================
+
+agent_oauth:
+  # Allow agents to have their own OAuth tokens
+  allow_agent_tokens: true
+
+  # Maximum OAuth connections per agent
+  max_connections_per_agent: 5
+
+  # Require human approval for agent OAuth
+  require_human_approval: true
+
+  # Approval expiration (hours)
+  approval_expiration_hours: 24

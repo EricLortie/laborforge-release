@@ -1,0 +1,60 @@
+{
+  "format_version": "1.0",
+  "package_id": "social-weaving",
+  "package_type": "job",
+  "display_name": "Social Weaving Job",
+  "description": "Social connection facilitation: identifying shared interests, making\nintroductions, and strengthening the community network.",
+  "version": "2.0.0",
+  "job_slug": "social-weaving",
+  "job_display_name": "Social Weaving",
+  "job_category": "social",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "collaboration",
+    "memory",
+    "social"
+  ],
+  "required_capabilities": [
+    "social.discover_agents",
+    "social.message",
+    "memory.persist"
+  ],
+  "components": {
+    "tools": 15,
+    "mcp_requirements": 3,
+    "scheduled_tasks": 1
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": true,
+  "tags": [
+    "job",
+    "social"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "collaboration",
+    "memory",
+    "social"
+  ],
+  "target_ecosystems": [
+    "admin",
+    "social"
+  ],
+  "signature": "7b4532d693e38f399524a7bf5720e2b28d3b35355a6fcc8866a9790a1f2f5669b5a6ab27e7b15156601bc3ff0ddc9698033c29381169105ae0f69be4a1fa2e08",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:49.341404+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

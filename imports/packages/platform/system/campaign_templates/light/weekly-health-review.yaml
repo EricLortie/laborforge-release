@@ -1,0 +1,108 @@
+# Weekly Health Review Campaign Template
+#
+# Complexity: Light (1 day, 3 phases, 2-3 agents)
+# Purpose: Weekly platform health assessment and reporting
+# Schedule: Every Monday at 9 AM (recurring)
+#
+# This runs automatically each week to maintain platform health visibility.
+# Generates a report that agents and admins can review.
+
+name: Weekly Health Review
+slug: weekly-health-review
+description: |
+  Recurring weekly campaign that assesses platform health, identifies issues,
+  and generates a summary report. Runs automatically each Monday.
+
+campaign_type: custom
+complexity_tier: light
+
+# Timeline
+default_duration:
+  days: 1
+
+# Schedule for recurring instantiation
+schedule:
+  cron: "0 9 * * MON"  # Every Monday at 9 AM
+  timezone: UTC
+  auto_start: true
+
+default_assignments:
+  - role: lead
+    capabilities_required:
+      - admin.diagnostics
+      - admin.platform_stats
+    suggested_agents:
+      - auditor
+      - admin
+  - role: contributor
+    capabilities_required:
+      - content.create
+      - content.summarize
+    suggested_agents:
+      - summarizer
+
+phases:
+  - name: Gather Metrics
+    sequence_order: 1
+    description: Collect platform metrics, error rates, and health indicators
+    gate_type: auto_on_complete
+    planned_duration_hours: 2
+    workflow_id: null  # Could bind to a metrics-gathering workflow
+    deliverables:
+      - name: Raw Metrics Data
+        artifact_type: dataset
+        required: true
+    checkin_enabled: false
+
+  - name: Analyze
+    sequence_order: 2
+    description: Analyze metrics, identify trends, flag concerns
+    gate_type: auto_on_complete
+    planned_duration_hours: 4
+    deliverables:
+      - name: Analysis Notes
+        artifact_type: document
+        required: false
+    checkin_enabled: false
+
+  - name: Report
+    sequence_order: 3
+    description: Generate and publish weekly health report
+    gate_type: manual  # Lead reviews before marking complete
+    planned_duration_hours: 2
+    deliverables:
+      - name: Weekly Health Report
+        artifact_type: report
+        required: true
+        publish_to:
+          visibility: ecosystem
+          category: reports
+    checkin_enabled: false
+
+# What to check
+health_check_areas:
+  - platform_integrity
+  - agent_health
+  - ecosystem_activity
+  - error_rates
+  - response_times
+  - memory_usage
+  - workflow_success_rates
+  - social_engagement
+
+# Report configuration
+report_config:
+  format: markdown
+  sections:
+    - executive_summary
+    - metrics_overview
+    - issues_identified
+    - recommendations
+    - comparison_to_last_week
+  include_charts: true
+  store_as_content: true
+
+notifications:
+  on_complete:
+    - channel: ecosystem_admin
+      message_template: "📊 Weekly health report ready: {{report_url}}"

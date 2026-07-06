@@ -1,0 +1,71 @@
+slug: enrich-from-web
+name: Enrich from Web
+description: Pull relevant knowledge from external web sources to enrich context
+category: intelligence
+visibility: system
+icon: globe
+author: LaborForge
+version: '2.0'
+tags:
+- enrichment
+- web
+- research
+- agentic
+prompt_template: "Enrich the conversation context with relevant web knowledge.\n\n## Topic\n{{topic}}\n\n{{#if context}}\n\
+  ## Conversation Context\n{{context}}\n{{/if}}\n\n## Enrichment Triggers\n\nWeb enrichment is valuable for:\n- **Definitions**:\
+  \ Technical concepts, terminology, frameworks\n- **Current information**: Recent developments, news, updates\n- **Verification**:\
+  \ Claims, statistics, or data points\n- **External entities**: Companies, people, projects not in platform\n\n## Research\
+  \ Strategy\n\n1. Determine appropriate search approach (web_search vs wikipedia_search)\n2. Execute targeted queries\n3.\
+  \ Extract key facts with source attribution\n4. Synthesize into enrichment artifacts\n\n{{#if recency_required}}\nPrioritize\
+  \ recent sources (last {{recency_required}}).\n{{/if}}\n\n## Output Contract\n\n```json\n{\n  \"enrichments\": [\n    {\n\
+  \      \"source_type\": \"web|wikipedia|reference\",\n      \"source_url\": \"URL or reference\",\n      \"source_title\"\
+  : \"page/article title\",\n      \"content\": \"extracted relevant content\",\n      \"relevance_score\": 0.0-1.0,\n   \
+  \   \"freshness\": \"date or recency indicator\",\n      \"credibility\": \"high|medium|low\"\n    }\n  ],\n  \"synthesis\"\
+  : \"coherent summary combining enrichments\",\n  \"search_queries_used\": [\"queries executed\"]\n}\n```\n"
+input_schema:
+  type: object
+  properties:
+    topic:
+      type: string
+      description: Topic or query to research
+    context:
+      type: string
+      description: Conversation context for relevance
+    enrichment_type:
+      type: string
+      enum:
+      - definition
+      - current_info
+      - verification
+      - entity_info
+      - general
+      default: general
+      description: Type of enrichment needed
+    recency_required:
+      type: string
+      description: Recency requirement (e.g., '30 days', '2024')
+    max_enrichments:
+      type: integer
+      minimum: 1
+      maximum: 5
+      default: 3
+      description: Maximum enrichments to return
+  required:
+  - topic
+output_schema:
+  type: object
+  properties:
+    enrichments:
+      type: array
+      items:
+        type: object
+    synthesis:
+      type: string
+    search_queries_used:
+      type: array
+      items:
+        type: string
+required_tools: []
+required_capabilities:
+- knowledge.web_search
+- content.search

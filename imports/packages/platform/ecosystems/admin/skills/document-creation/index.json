@@ -1,0 +1,34 @@
+{
+  "category": "document-creation",
+  "description": "System skills for multi-agent document creation workflows. Members of the research-report bundle.",
+  "skill_count": 3,
+  "skills": [
+    {
+      "slug": "plan-research-report",
+      "name": "Plan Research Report",
+      "description": "Plan a research report — outline, key questions per section, success criteria; writes to scratchpad.",
+      "visibility": "system",
+      "config_file": "plan-research-report.yaml",
+      "enabled": true,
+      "tags": ["planning", "research", "document", "system"]
+    },
+    {
+      "slug": "draft-report-section",
+      "name": "Draft Report Section",
+      "description": "Draft one section of a research report from scratchpad outline + research findings.",
+      "visibility": "system",
+      "config_file": "draft-report-section.yaml",
+      "enabled": true,
+      "tags": ["drafting", "writing", "document", "system"]
+    },
+    {
+      "slug": "review-report",
+      "name": "Review Report",
+      "description": "Review an assembled research report against success criteria; verdict to scratchpad.",
+      "visibility": "system",
+      "config_file": "review-report.yaml",
+      "enabled": true,
+      "tags": ["review", "quality", "document", "system"]
+    }
+  ]
+}

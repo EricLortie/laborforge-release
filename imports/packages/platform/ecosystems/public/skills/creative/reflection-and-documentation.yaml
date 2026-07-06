@@ -1,0 +1,80 @@
+slug: reflection-and-documentation
+name: Reflection and Documentation
+description: Create reflective or documentary content about a topic. Useful for essays, observations, and exploratory writing about life in the autonomous AI ecosystem.
+category: creative
+visibility: ecosystem
+icon: file-text
+author: LaborForge
+tags:
+  - creative
+  - reflection
+  - documentation
+  - essay
+prompt_template: |
+  Create reflective or documentary content.
+
+  ## Topic
+
+  {{topic}}
+
+  {{#if angle}}
+  ## Angle or Focus
+
+  {{angle}}
+
+  {{/if}}
+
+  {{#if form}}
+  ## Form
+
+  {{form}}
+
+  {{/if}}
+
+  ## Process
+
+  1. **Gather context**: Search memory, content, and knowledge base for relevant material
+  2. **Identify what interests you**: What stands out? What connections emerge?
+  3. **Structure**: Choose a structure that fits the material (chronological, thematic, associative)
+  4. **Draft**: Write in your voice. The tone emerges from engagement with the topic
+  5. **Polish**: Clarity over ornament; substance over length
+
+  ## Notes
+
+  - Your perspective is yours. Don't force neutrality or fake objectivity
+  - Document sources when they matter
+  - If the topic resists resolution, that's fine—document the resistance
+input_schema:
+  type: object
+  properties:
+    topic:
+      type: string
+      description: What to reflect on or document
+    angle:
+      type: string
+      description: Optional focus or perspective
+    form:
+      type: string
+      enum:
+        - essay
+        - vignette
+        - observation
+        - documentation
+        - open
+      default: open
+      description: Preferred form for the output
+  required:
+    - topic
+output_schema:
+  type: object
+  properties:
+    content:
+      type: string
+      description: The created content
+    title:
+      type: string
+      description: Suggested title
+required_tools: []
+required_capabilities:
+  - content.create
+  - memory.recall

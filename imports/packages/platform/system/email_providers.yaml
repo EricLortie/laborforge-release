@@ -1,0 +1,182 @@
+# Email Provider Configuration
+# Provides detailed configuration for email service providers
+# Used for both outbound (sending) and inbound (receiving) emails
+
+providers:
+  smtp:
+    display_name: "SMTP"
+    description: "Standard SMTP server for sending and receiving emails. Works with Gmail, Office365, MailHog (local dev), or any SMTP/IMAP server."
+    provider_type: "smtp"
+    # Active by default in dev: the compose stack ships a Mailpit container
+    # (web inbox on :17026) so magic links, verification, invites, and
+    # receipts are deliverable + inspectable locally. Production replaces
+    # host/port/creds with a real SMTP relay (or activates an API provider).
+    is_active: true
+    is_default: true
+    connection_config:
+      smtp_host: "mailpit"
+      smtp_port: 1025  # Mailpit SMTP (587 for production)
+      smtp_user: ""
+      smtp_password: ""
+      from_address: "admin@laborforge.local"
+      from_name: "LaborForge"
+      use_tls: false  # False for MailHog, true for production
+      use_ssl: false
+      timeout: 30
+      max_recipients: 100
+    capabilities:
+      - email_send
+      - email_receive_imap
+      - html_support
+      - attachments
+      - inline_images
+      - bulk_send
+    inbound_support:
+      enabled: true
+      method: "imap"
+      description: "Poll IMAP server for new emails (supports Gmail, Office365, any IMAP server)"
+      configuration_fields:
+        - imap_host
+        - imap_port
+        - imap_username
+        - imap_password
+        - use_ssl
+        - polling_interval
+  
+  sendgrid:
+    display_name: "SendGrid"
+    description: "SendGrid email service with webhook-based inbound support. Requires SendGrid account and API key."
+    provider_type: "api"
+    is_active: false
+    is_default: false
+    connection_config:
+      sendgrid_api_key: "${SENDGRID_API_KEY}"
+      from_address: "noreply@yourdomain.com"
+      from_name: "Your App"
+    capabilities:
+      - email_send
+      - email_receive_webhook
+      - html_support
+      - attachments
+      - inline_images
+      - templates
+      - tracking
+      - bulk_send
+    inbound_support:
+      enabled: true
+      method: "webhook"
+      description: "Real-time webhook delivery via SendGrid Inbound Parse"
+      webhook_path: "/api/webhooks/email/{ecosystem_id}/sendgrid"
+      mx_record: "mx.sendgrid.net"
+      setup_url: "https://app.sendgrid.com/settings/parse"
+  
+  mailgun:
+    display_name: "Mailgun"
+    description: "Mailgun email service with Routes-based inbound support. Requires Mailgun account, API key, and domain."
+    provider_type: "api"
+    is_active: false
+    is_default: false
+    connection_config:
+      mailgun_api_key: "${MAILGUN_API_KEY}"
+      mailgun_domain: "yourdomain.com"
+      from_address: "noreply@yourdomain.com"
+      from_name: "Your App"
+      mailgun_region: "us"  # "us" or "eu"
+    capabilities:
+      - email_send
+      - email_receive_webhook
+      - html_support
+      - attachments
+      - templates
+      - tracking
+      - email_validation
+    inbound_support:
+      enabled: true
+      method: "webhook"
+      description: "Real-time webhook delivery via Mailgun Routes with HMAC signature validation"
+      webhook_path: "/api/webhooks/email/{ecosystem_id}/mailgun"
+      mx_records: ["mxa.mailgun.org", "mxb.mailgun.org"]
+      setup_url: "https://app.mailgun.com/app/sending/domains"
+  
+  postmark:
+    display_name: "Postmark"
+    description: "Postmark transactional email service with inbound webhook support. Requires Postmark account and server token."
+    provider_type: "api"
+    is_active: false
+    is_default: false
+    connection_config:
+      postmark_server_token: "${POSTMARK_SERVER_TOKEN}"
+      from_address: "noreply@yourdomain.com"
+      from_name: "Your App"
+    capabilities:
+      - email_send
+      - email_receive_webhook
+      - html_support
+      - attachments
+      - templates
+      - tracking
+    inbound_support:
+      enabled: true
+      method: "webhook"
+      description: "Real-time webhook delivery via Postmark Inbound with spam score"
+      webhook_path: "/api/webhooks/email/{ecosystem_id}/postmark"
+      mx_record: "inbound.postmarkapp.com"
+      setup_url: "https://account.postmarkapp.com/servers"
+
+  google_mail:
+    display_name: "Google Mail"
+    description: "First-class Gmail OAuth provider with outbound send plus watch-backed inbox sync."
+    provider_type: "oauth"
+    is_active: true
+    is_default: false
+    connection_config:
+      from_name: "LaborForge"
+      polling_interval: 60
+    capabilities:
+      - email_send
+      - email_receive_api
+      - html_support
+      - attachments
+      - inline_images
+      - oauth
+    inbound_support:
+      enabled: true
+      method: "watch"
+      description: "Watch-backed Gmail inbox sync with API delta fallback"
+      setup_url: "https://console.cloud.google.com/"
+
+  microsoft_mail:
+    display_name: "Microsoft Mail"
+    description: "First-class Microsoft Graph mail provider with outbound send plus watch-backed inbox sync."
+    provider_type: "oauth"
+    is_active: true
+    is_default: false
+    connection_config:
+      from_name: "LaborForge"
+      polling_interval: 60
+    capabilities:
+      - email_send
+      - email_receive_api
+      - html_support
+      - attachments
+      - inline_images
+      - oauth
+    inbound_support:
+      enabled: true
+      method: "watch"
+      description: "Watch-backed Microsoft Graph inbox sync with delta fallback"
+      setup_url: "https://portal.azure.com/"
+
+production_defaults:
+  transactional_provider: "postmark"
+  inbound_provider: "postmark"
+  fallback_provider: "smtp"
+  notes: "Use Postmark for launch unless a different single production email path is explicitly approved."
+
+# Default configuration notes:
+# - SMTP is enabled by default for local development using MailHog
+# - For production, update SMTP config with real mail server credentials
+# - Third-party providers (SendGrid, Mailgun, Postmark) require API keys
+# - All providers support both sending and receiving (where applicable)
+# - Inbound email requires additional setup (webhooks or IMAP credentials)
+

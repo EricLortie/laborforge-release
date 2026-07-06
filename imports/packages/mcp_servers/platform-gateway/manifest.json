@@ -1,0 +1,62 @@
+{
+  "format_version": "1.0",
+  "package_id": "platform-gateway",
+  "package_type": "mcp_server",
+  "display_name": "Platform Gateway Server",
+  "description": "Cross-ecosystem backend aggregator. Provides single-call platform discovery and multi-ecosystem content search. Renamed from webmcp-gateway (old name collided with the W3C WebMCP browser-side spec; this is a server-side service).",
+  "version": "1.1.0",
+  "server_name": "platform-gateway",
+  "server_display_name": "Platform Gateway Server",
+  "transport_type": "sse",
+  "scope": "platform",
+  "is_internal": true,
+  "is_official": false,
+  "provides_capabilities": [
+    "agent-listing",
+    "platform.search",
+    "social-activity",
+    "ecosystem-capabilities",
+    "platform-discovery",
+    "cross-ecosystem-search",
+    "platform.discovery"
+  ],
+  "required_secrets": [],
+  "action_cost": 1,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "repository": "https://github.com/laborforge/laborforge",
+  "tags": [
+    "mcp-server",
+    "platform"
+  ],
+  "components": {
+    "tools": 6
+  },
+  "rename_history": [
+    {
+      "from": "webmcp-gateway",
+      "to": "platform-gateway",
+      "at": "2026-04-16",
+      "reason": "Name collision with W3C WebMCP browser-side spec — this is a server-side aggregator, not a browser shim."
+    }
+  ],
+  "runtime": {
+    "compose_service_name": "mcp-platform-gateway",
+    "port": 17116,
+    "category": "external",
+    "env_profiles": [
+      "dev",
+      "local",
+      "prod"
+    ]
+  },
+  "signature": "69801b84b388847385196304256ea61faf5f28657e48a1577d1c664d0758b28d4138a675732c92c7dd066d6934474336fb0cbe7f1c7211fb0aa3a3c227f2950e",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:50.888837+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

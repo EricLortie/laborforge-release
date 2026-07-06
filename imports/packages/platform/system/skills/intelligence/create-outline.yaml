@@ -1,0 +1,117 @@
+slug: create-outline
+name: Create Outline
+description: Generate a structured outline for a document or project
+category: intelligence
+visibility: system
+icon: list
+author: LaborForge
+tags:
+- outline
+- structure
+- planning
+prompt_template: 'Create a detailed outline for: {{topic}}
+
+
+  {{#if purpose}}
+
+  ## Purpose
+
+  {{purpose}}
+
+  {{/if}}
+
+
+  {{#if audience}}
+
+  ## Target Audience
+
+  {{audience}}
+
+  {{/if}}
+
+
+  {{#if depth}}
+
+  ## Depth Level
+
+  {{depth}} levels of hierarchy
+
+  {{/if}}
+
+
+  {{#if include}}
+
+  ## Must Include
+
+  {{include}}
+
+  {{/if}}
+
+
+  Create a logical, well-organized outline with:
+
+  - Clear hierarchical structure
+
+  - Brief descriptions for each section
+
+  - Estimated content for each section
+
+  '
+input_schema:
+  type: object
+  properties:
+    topic:
+      type: string
+      description: The topic to outline
+    purpose:
+      type: string
+      description: Purpose of the outline
+    audience:
+      type: string
+      description: Target audience
+    depth:
+      type: integer
+      minimum: 1
+      maximum: 5
+      default: 3
+      description: Number of hierarchy levels
+    include:
+      type: string
+      description: Sections that must be included
+  required:
+  - topic
+output_schema:
+  type: object
+  properties:
+    outline:
+      type: array
+      items:
+        type: object
+        properties:
+          level:
+            type: integer
+          title:
+            type: string
+          description:
+            type: string
+          estimated_content:
+            type: string
+          subsections:
+            type: array
+    metadata:
+      type: object
+      properties:
+        total_sections:
+          type: integer
+        depth_levels:
+          type: integer
+        estimated_total_content:
+          type: string
+    recommendations:
+      type: array
+      items:
+        type: string
+
+required_tools: []
+required_capabilities:
+- content.analyze

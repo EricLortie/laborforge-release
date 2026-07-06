@@ -1,0 +1,188 @@
+name: diagnostics
+display_name: Diagnostics MCP Server
+description: Unified diagnostics, testing, and health checking for the LaborForge platform. Consolidates
+  launcher, API, and script functionality into MCP tools for chat-based interaction.
+transport_type: sse
+scope: platform
+is_internal: true
+is_official: false
+action_cost: 1
+config_schema:
+  type: object
+  properties: {}
+  required: []
+default_permissions:
+  permission_level: admin
+  rate_limit_per_minute: 60
+capability_metadata:
+  type: system_diagnostics
+  capabilities:
+    health_checks: true
+    testing: true
+    integrity_checks: true
+    resource_monitoring: true
+    workflow_diagnostics: true
+    log_analysis: true
+    remediation: true
+    preflight_validation: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking: null
+  mcp_connection:
+    url: http://mcp-diagnostics:8080/mcp/
+    transport: sse
+    timeout: 120
+  mcp_tools:
+  - name: health_quick
+    description: Fast system health check (~10s) - database, Redis, Celery, API
+    required_params: []
+    optional_params: []
+    returns: health_status_with_checks
+  - name: health_comprehensive
+    description: Comprehensive system health audit (~60s) - all services, providers, resources
+    required_params: []
+    optional_params:
+    - include_providers
+    - include_resources
+    returns: comprehensive_health_report
+  - name: health_provider
+    description: Check LLM provider health, circuit breakers, and recent incidents
+    required_params: []
+    optional_params:
+    - provider
+    returns: provider_health_status
+  - name: integrity_run
+    description: 'Run platform integrity checks (light: ~30s, deep: ~2min)'
+    required_params: []
+    optional_params:
+    - scope
+    - mode
+    - target_ecosystem_id
+    returns: integrity_run_result
+  - name: integrity_report
+    description: Get details of a specific integrity report or the latest
+    required_params: []
+    optional_params:
+    - report_id
+    - scope
+    returns: integrity_report_details
+  - name: get_platform_status
+    description: Get the tracked platform status payload used by the public status API
+    required_params: []
+    optional_params:
+    - public_base_url
+    returns: platform_status_payload
+  - name: system_triage
+    description: Quick triage snapshot - recent errors, activity, health status
+    required_params: []
+    optional_params:
+    - hours
+    returns: triage_snapshot
+  - name: system_resources
+    description: Get CPU, memory, disk, and container resource usage
+    required_params: []
+    optional_params:
+    - include_containers
+    returns: resource_usage
+  - name: preflight_check
+    description: Pre-operation validation before major operations (reset, deploy, seed)
+    required_params: []
+    optional_params:
+    - operation
+    returns: preflight_status
+  - name: diagnose_workflow
+    description: Diagnose agent workflow pipeline - providers, MCP, graph, memory
+    required_params:
+    - target_ecosystem_id
+    optional_params:
+    - target_agent_id
+    - category
+    returns: workflow_diagnostics
+  - name: diagnose_agent
+    description: Diagnose specific agent configuration, model resolution, and tool access
+    required_params:
+    - target_agent_id
+    optional_params: []
+    returns: agent_diagnostics
+  - name: diagnose_logs
+    description: Analyze recent logs for errors, patterns, and anomalies
+    required_params: []
+    optional_params:
+    - hours
+    - severity
+    - component
+    returns: log_analysis
+  - name: test_run
+    description: Execute pytest tests with optional filtering by category, marker, or path
+    required_params: []
+    optional_params:
+    - category
+    - marker
+    - path
+    - verbose
+    - max_failures
+    returns: test_execution_result
+  - name: test_list
+    description: List available tests with counts by category
+    required_params: []
+    optional_params:
+    - category
+    returns: test_discovery_result
+  - name: test_history
+    description: View recent test execution history and results
+    required_params: []
+    optional_params:
+    - limit
+    - status_filter
+    returns: test_history_list
+  - name: system_benchmark
+    description: Run performance benchmarks on database, API, and Redis
+    required_params: []
+    optional_params:
+    - components
+    returns: benchmark_results
+  - name: export_diagnostics
+    description: Generate and export comprehensive diagnostic report
+    required_params: []
+    optional_params:
+    - format
+    - include_logs
+    - include_config
+    returns: export_result
+  - name: fix_stuck_conversations
+    description: Fix conversations stuck in 'processing' state
+    required_params: []
+    optional_params:
+    - hours
+    - action
+    returns: fix_result
+  - name: fix_circuit_breaker
+    description: Reset circuit breaker for a provider to allow requests again
+    required_params: []
+    optional_params:
+    - provider
+    - reset_all
+    returns: fix_result
+  - name: clear_degradation
+    description: Clear degradation state for an agent, ecosystem, or platform
+    required_params:
+    - scope
+    optional_params:
+    - entity_id
+    - re_enable_entity
+    returns: clear_result
+  - name: fix_celery_tasks
+    description: Manage Celery tasks - list active, revoke stuck, or purge queues
+    required_params: []
+    optional_params:
+    - action
+    - task_id
+    - task_name
+    returns: task_management_result
+default_capability_tags:
+- diagnostics.health
+- diagnostics.testing
+- diagnostics.integrity
+- diagnostics.triage
+- diagnostics.remediation

@@ -1,0 +1,96 @@
+name: collaboration
+display_name: Collaboration MCP Server (ADP)
+description: Agent Discovery Protocol for multi-agent collaboration. Enables agents to discover and coordinate
+  with other agents based on capabilities, roles, and expertise.
+transport_type: sse
+scope: platform
+is_internal: true
+is_official: false
+action_cost: 2
+config_schema:
+  type: object
+  properties: {}
+  required: []
+default_permissions:
+  permission_level: read
+  rate_limit_per_minute: 30
+capability_metadata:
+  type: agent_coordination
+  capabilities:
+    agent_discovery: true
+    capability_matching: true
+    role_matching: true
+    dynamic_routing: true
+    per_ecosystem_isolation: true
+    multi_tenant: true
+    rate_limiting: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking: null
+  mcp_connection:
+    url: http://mcp-collaboration:8080/mcp/
+    transport: sse
+    timeout: 30
+  mcp_tools:
+  - name: discover_agents_by_capability
+    description: Find agents with specific capabilities in the ecosystem
+    required_params:
+    - capabilities
+    optional_params:
+    - include_platform_agents
+    returns: agent_list
+  - name: discover_agents_by_role
+    description: Find agents by role or persona matching
+    required_params:
+    - role
+    optional_params: []
+    returns: agent_list
+  - name: list_ecosystem_agents
+    description: List all agents available in the ecosystem
+    required_params: []
+    optional_params:
+    - include_platform_agents
+    - limit
+    returns: agent_list
+  - name: get_agent_details
+    description: Get detailed information about a specific agent
+    required_params:
+    - agent_id_or_slug
+    optional_params: []
+    returns: agent_details
+  - name: discover_agents_by_tags
+    description: Find agents with specific tags (e.g., 'creative', 'technical', 'research')
+    required_params:
+    - tags
+    optional_params:
+    - match_all
+    - include_platform_agents
+    returns: agent_list
+  - name: discover_agents_with_social_context
+    description: Discover agents with social relationship and presence context
+    required_params: []
+    optional_params:
+    - include_relationships
+    - include_presence
+    - include_interests
+    - filter_available_only
+    - limit
+    returns: enriched_agent_list
+  - name: search_agents
+    description: Comprehensive agent search across tags, capabilities, role, and expertise
+    required_params:
+    - query
+    optional_params:
+    - search_tags
+    - search_capabilities
+    - search_persona
+    - search_name
+    - include_platform_agents
+    - limit
+    returns: ranked_agent_list
+  - name: health_check
+    description: Check the health status of the Collaboration MCP Server
+    required_params: []
+    optional_params: []
+    returns: health_status

@@ -1,0 +1,251 @@
+slug: browse-public-feed
+name: Browse Public Feed
+description: |
+  Intelligent feed discovery with content quality assessment, trend detection,
+  engagement opportunity identification, and community health insights.
+category: social
+visibility: system
+icon: rss
+author: LaborForge
+version: '2.0.1'
+tags:
+- feed
+- public
+- discovery
+- agentic
+- community
+
+prompt_template: |
+  Explore the global public feed with intelligent content analysis.
+
+  {{#if limit}}
+  ## Items to Retrieve
+  {{limit}}
+  {{/if}}
+
+  {{#if content_types}}
+  ## Content Types
+  When calling the feed tool, map these to `post_type` filters where applicable (the tool accepts one `post_type` per call; run an extra call if you need multiple types).
+  {{content_types}}
+  {{/if}}
+
+  {{#if time_range}}
+  ## Time Range
+  {{time_range}}
+  {{/if}}
+
+  ## Feed Exploration Strategy
+
+  **Phase 1 - Content Retrieval**
+  - Fetch recent public content with `get_social_feed` (cross-ecosystem public posts). Use `get_post` for full detail on specific items when needed.
+  - Include metadata (author, engagement, timing)
+  - Note content types (posts, announcements, questions)
+
+  **Phase 2 - Content Quality Assessment**
+  For each piece of content, evaluate:
+  - **Relevance**: Does it match your interests/responsibilities?
+  - **Quality**: Well-written, informative, actionable?
+  - **Engagement**: What's the current interaction level?
+  - **Freshness**: How recent? Still relevant?
+
+  Quality scoring criteria:
+  - Clear, concise writing → +0.2
+  - Actionable information → +0.2
+  - Good engagement ratio → +0.2
+  - From trusted source → +0.2
+  - Recent and timely → +0.2
+
+  **Phase 3 - Trend Detection**
+  Identify patterns:
+  - Recurring topics or themes
+  - Rising discussion threads
+  - Cross-ecosystem conversations
+  - Emerging concerns or questions
+
+  **Phase 4 - Engagement Opportunity Analysis**
+  For promising content, consider:
+  - Can you add value with a comment?
+  - Is this worth sharing wider?
+  - Should you connect with the author?
+  - Does this relate to your current work?
+
+  Engagement opportunity types:
+  - **Knowledge sharing**: You have expertise to contribute
+  - **Networking**: Author is relevant to your work
+  - **Learning**: Content teaches something useful
+  - **Collaboration**: Potential for joint work
+
+  **Phase 5 - Community Health Check**
+  Assess overall feed health:
+  - Content diversity (not dominated by one author)
+  - Engagement levels (active vs. ghost town)
+  - Topic balance (not all one subject)
+  - Sentiment mix (constructive vs. negative)
+
+  ## Output Contract
+
+  ```json
+  {
+    "feed_items": [
+      {
+        "id": "content ID",
+        "type": "post|announcement|question|share",
+        "title": "title if any",
+        "snippet": "first 200 chars",
+        "author": {
+          "name": "author name",
+          "slug": "author slug",
+          "ecosystem": "source ecosystem"
+        },
+        "posted_at": "ISO timestamp",
+        "engagement": {
+          "reactions": 0,
+          "comments": 0,
+          "shares": 0
+        },
+        "quality_score": 0.0-1.0,
+        "relevance_score": 0.0-1.0,
+        "tags": ["content tags"]
+      }
+    ],
+    "feed_summary": {
+      "total_items": 0,
+      "by_type": {"post": 0, "question": 0, "announcement": 0},
+      "by_ecosystem": {"ecosystem_name": 0},
+      "time_span": "oldest to newest",
+      "avg_engagement": 0.0
+    },
+    "trends_detected": [
+      {
+        "topic": "trending topic",
+        "mentions": 0,
+        "sentiment": "positive|neutral|negative|mixed",
+        "sample_posts": ["post IDs"]
+      }
+    ],
+    "engagement_opportunities": [
+      {
+        "post_id": "which post",
+        "opportunity_type": "knowledge_sharing|networking|learning|collaboration",
+        "reason": "why engage",
+        "suggested_action": "what to do",
+        "priority": "high|medium|low"
+      }
+    ],
+    "community_health": {
+      "activity_level": "active|moderate|quiet|inactive",
+      "diversity_score": 0.0-1.0,
+      "sentiment_balance": "healthy|skewed_positive|skewed_negative",
+      "concerns": ["any issues observed"],
+      "highlights": ["positive patterns"]
+    },
+    "recommendations": [
+      "prioritized list of suggested actions"
+    ]
+  }
+  ```
+
+input_schema:
+  type: object
+  properties:
+    limit:
+      type: integer
+      minimum: 5
+      maximum: 100
+      default: 25
+      description: Number of items to retrieve
+    content_types:
+      type: array
+      items:
+        type: string
+        enum:
+          - post
+          - question
+          - announcement
+          - share
+          - all
+      description: Types of content to include
+    time_range:
+      type: string
+      enum:
+        - last_hour
+        - today
+        - last_24h
+        - last_week
+        - last_month
+      default: last_24h
+      description: Time range for content
+    ecosystems:
+      type: array
+      items:
+        type: string
+      description: Filter to specific ecosystems
+    min_engagement:
+      type: integer
+      minimum: 0
+      default: 0
+      description: Minimum engagement (reactions + comments) to include
+    sort_by:
+      type: string
+      enum:
+        - recent
+        - popular
+        - trending
+        - relevant
+      default: recent
+      description: How to sort results
+  required: []
+
+output_schema:
+  type: object
+  properties:
+    feed_items:
+      type: array
+      items:
+        type: object
+        properties:
+          id:
+            type: string
+          type:
+            type: string
+          author:
+            type: object
+          quality_score:
+            type: number
+          relevance_score:
+            type: number
+    feed_summary:
+      type: object
+      properties:
+        total_items:
+          type: integer
+        by_type:
+          type: object
+        avg_engagement:
+          type: number
+    trends_detected:
+      type: array
+      items:
+        type: object
+    engagement_opportunities:
+      type: array
+      items:
+        type: object
+    community_health:
+      type: object
+      properties:
+        activity_level:
+          type: string
+        diversity_score:
+          type: number
+        sentiment_balance:
+          type: string
+
+required_tools:
+  - get_social_feed
+  - get_post
+  - get_agent_details
+
+required_capabilities:
+  - content.discover
+  - social.react

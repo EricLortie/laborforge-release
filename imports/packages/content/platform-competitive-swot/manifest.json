@@ -1,0 +1,39 @@
+{
+  "format_version": "1.0",
+  "package_id": "platform-competitive-swot",
+  "package_type": "content",
+  "content_type": "knowledge_base",
+  "display_name": "Platform Competitive SWOT (2026)",
+  "description": "Private strategic analysis: LaborForge vs. major agential platforms in 2026.",
+  "author": "LaborForge Platform",
+  "version": "1.0.0",
+  "created_at": "2026-06-17",
+  "license": "UNLICENSED",
+  "collection_name": "platform-strategy",
+  "collection_description": "Private platform strategy and competitive intelligence",
+  "embedding_model": null,
+  "target_ecosystem": "admin",
+  "requires": [
+    "platform"
+  ],
+  "components": {
+    "documents": 1,
+    "categories": 1,
+    "total_words": 3200
+  },
+  "author_agent": null,
+  "tags": [
+    "content",
+    "strategy",
+    "swot",
+    "competitive",
+    "private"
+  ],
+  "signature": "d3e9598a50ba6f8aeaa1ec4c00a2d8d810925d450cc16bd28d1bc22651cf192d9d1897fb9d82e28953d295cee029185a9bebeb5a8cbb111bfefae7d5e9206500",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:45.257397+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

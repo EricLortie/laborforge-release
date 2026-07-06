@@ -1,0 +1,177 @@
+name: mcp_management
+display_name: MCP Management Server
+description: |
+  External MCP server discovery, installation, configuration, and monitoring.
+  Provides comprehensive lifecycle management for MCP servers with multi-tenant
+  credential isolation.
+
+  Key capabilities:
+  - Discovery: Search MCP server registry, get server details, view statistics
+  - Request: Request server installation (creates approval workflow)
+  - Install: Install and approve servers (elevated permissions)
+  - Configure: Set credentials with tenant isolation (credentials DO NOT cascade)
+  - Monitor: Health checks, telemetry, tool usage statistics
+  - Manage: Enable/disable, uninstall, refresh tool discovery
+transport_type: sse
+scope: platform
+is_internal: true
+is_official: false
+action_cost: 2
+config_schema:
+  type: object
+  properties: {}
+  required: []
+default_permissions:
+  permission_level: read_write
+  rate_limit_per_minute: 60
+capability_metadata:
+  type: mcp_management
+  capabilities:
+    mcp_discovery: true
+    mcp_installation: true
+    mcp_configuration: true
+    mcp_monitoring: true
+    mcp_lifecycle: true
+    credential_isolation: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking: null
+  mcp_connection:
+    url: http://mcp-management:8080/mcp
+    transport: sse
+    timeout: 60
+  mcp_tools:
+  # Discovery tools (mcp.discover)
+  - name: mcp_search_registry
+    description: Search the MCP server registry for servers with specific capabilities
+    required_params:
+    - query
+    optional_params:
+    - category
+    - official_only
+    - verified_only
+    - limit
+    returns: server_search_results
+  - name: mcp_get_server_details
+    description: Get detailed information about a specific MCP server from the registry
+    required_params:
+    - registry_id
+    optional_params: []
+    returns: server_details
+  - name: mcp_get_registry_stats
+    description: Get statistics about the MCP server registry
+    required_params: []
+    optional_params: []
+    returns: registry_stats
+  # Request tools (mcp.request)
+  - name: mcp_request_installation
+    description: Request installation of an MCP server (creates approval task for admin)
+    required_params:
+    - registry_id
+    - reason
+    optional_params:
+    - priority
+    returns: request_result
+  - name: mcp_list_my_requests
+    description: List your pending MCP server installation requests
+    required_params: []
+    optional_params:
+    - include_completed
+    returns: request_list
+  # Install tools (mcp.install - elevated)
+  - name: mcp_install_server
+    description: Install an MCP server from the registry (requires mcp.install capability)
+    required_params:
+    - registry_id
+    optional_params:
+    - auto_enable
+    returns: installation_result
+  - name: mcp_approve_request
+    description: Approve a pending MCP server installation request (requires mcp.install capability)
+    required_params:
+    - task_id
+    optional_params:
+    - approved
+    - rejection_reason
+    returns: approval_result
+  # Configure tools (mcp.configure)
+  - name: mcp_set_credentials
+    description: Set credentials for an MCP server instance (multi-tenant isolated)
+    required_params:
+    - instance_id
+    - credentials
+    optional_params: []
+    returns: configuration_result
+  - name: mcp_get_credential_status
+    description: Check credential configuration status for an MCP server (no values returned)
+    required_params:
+    - instance_id
+    optional_params: []
+    returns: credential_status
+  # Monitor tools (mcp.monitor)
+  - name: mcp_health_check
+    description: Check health status of installed MCP servers
+    required_params: []
+    optional_params:
+    - instance_id
+    returns: health_status
+  - name: mcp_get_telemetry
+    description: Get telemetry and usage statistics for an MCP server
+    required_params:
+    - instance_id
+    optional_params:
+    - hours
+    returns: telemetry_data
+  - name: mcp_list_ecosystem_servers
+    description: List all MCP servers installed in your ecosystem
+    required_params: []
+    optional_params:
+    - include_disabled
+    returns: server_list
+  - name: mcp_get_tool_usage
+    description: Get aggregated tool usage statistics across MCP servers
+    required_params: []
+    optional_params:
+    - days
+    returns: tool_usage_stats
+  # Manage tools (mcp.manage - admin)
+  - name: mcp_enable_server
+    description: Enable a disabled MCP server instance (requires mcp.manage capability)
+    required_params:
+    - instance_id
+    optional_params: []
+    returns: enable_result
+  - name: mcp_disable_server
+    description: Disable an MCP server instance (requires mcp.manage capability)
+    required_params:
+    - instance_id
+    optional_params:
+    - reason
+    returns: disable_result
+  - name: mcp_uninstall_server
+    description: Uninstall an MCP server instance (requires mcp.manage capability)
+    required_params:
+    - instance_id
+    - confirm
+    optional_params: []
+    returns: uninstall_result
+  - name: mcp_refresh_tools
+    description: Force tool rediscovery for an MCP server instance
+    required_params:
+    - instance_id
+    optional_params: []
+    returns: refresh_result
+  - name: mcp_get_security_scan
+    description: Get security scan results for an MCP server (if available)
+    required_params:
+    - instance_id
+    optional_params: []
+    returns: security_scan_results
+default_capability_tags:
+- mcp.discover
+- mcp.request
+- mcp.install
+- mcp.configure
+- mcp.monitor
+- mcp.manage

@@ -1,0 +1,323 @@
+# Job: Bot Platform Tester
+# Package: bot-platform-tester
+# Standalone job package for intelligent platform testing with Bot delegation
+# Source ecosystem: admin
+
+slug: bot-platform-tester
+display_name: Bot Platform Tester
+description: |
+  Intelligent platform diagnosis using Bot for targeted system testing.
+
+  This job goes beyond passive monitoring - it actively TESTS systems by:
+  1. Analyzing platform stats to identify zeros, gaps, and anomalies
+  2. Delegating specific tests to Bot using summon_bot
+  3. Collecting Bot's findings and synthesizing actionable reports
+  4. Optionally auto-remediating common issues
+
+  Key differentiator: Uses Bot as a sub-agent to perform actual tests
+  rather than just reading metrics. Bot validates that systems actually
+  work by attempting real operations.
+
+  Test domains:
+  - Social: Posts, comments, reactions, room visibility
+  - Memory: Persist, recall, extraction pipeline
+  - Workflow: Execution, templates, triggers
+  - Content: RAG search, document access, summaries
+  - MCP: Tool discovery, server health
+  - Ontology: Entity extraction, relationships
+
+category: operations
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: platform_agents_only
+is_published: true
+
+# Required Capabilities
+required_capabilities:
+  - admin.diagnostics
+  - admin.platform_stats
+  - testing.simulate
+  - testing.validate
+  - collaboration.delegate  # For summon_bot
+
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: admin
+      scope: platform
+      required: true
+      permissionLevel: execute
+    - selectorType: mcp_definition
+      definitionName: diagnostics
+      scope: platform
+      required: true
+      permissionLevel: execute
+    - selectorType: mcp_definition
+      definitionName: platform-debug
+      scope: platform
+      required: false
+      permissionLevel: execute
+      allowedTools:
+        - platform_debug_snapshot
+        - platform_debug_triage
+        - platform_logs_query
+        - platform_trace_lookup
+        - platform_integrity_latest
+        - platform_agent_diagnose
+        - platform_mcp_audit
+        - platform_test_status
+        - platform_test_run
+        - platform_recovery_plan
+    - selectorType: mcp_definition
+      definitionName: agent_control
+      scope: platform
+      required: true
+      permissionLevel: execute  # For summon_bot
+    - selectorType: mcp_definition
+      definitionName: memory
+      scope: platform
+      required: false
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: content
+      scope: platform
+      required: false
+      permissionLevel: read
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    # Admin tools
+    - collect_platform_analytics
+    - health_quick
+    - health_comprehensive
+    - integrity_run
+    - integrity_report
+    - system_triage
+    - platform_debug_snapshot
+    - platform_debug_triage
+    - platform_logs_query
+    - platform_trace_lookup
+    - platform_integrity_latest
+    - platform_agent_diagnose
+    - platform_mcp_audit
+    - platform_test_status
+    - platform_test_run
+    - platform_recovery_plan
+    # Bot delegation
+    - summon_bot
+    - check_sub_agent
+    - list_sub_agents
+    # Remediation
+    - fix_stuck_conversations
+    - fix_circuit_breaker
+    - clear_degradation
+    # Reporting
+    - save_report
+    - create_document_file  # was: create_file — content MCP exposes this as create_document_file
+    # Memory
+    - save_agent_memory
+    - recall_agent_memory
+    - list_agent_memories
+    # Task creation
+    - create_agent_task
+  always_exclude: []
+
+scheduled_tasks:
+  - key: daily_bot_platform_check
+    display_name: Daily Bot Platform Check
+    description: |
+      Analyze platform stats for gaps/zeros, delegate targeted tests to Bot,
+      synthesize findings into an actionable report.
+    cadence:
+      cron: "0 3 * * *"  # 3 AM daily
+    enabled: true
+    delivery:
+      mode: per_agent_task
+      dedupe_window_minutes: 1200
+    prompt: |
+      # Daily Bot Platform Check
+
+      Perform intelligent platform diagnosis using Bot for targeted testing.
+
+      ## PHASE 1: DATA COLLECTION
+
+      1. Call `get_platform_stats` to get current metrics
+      2. Call `health_quick` for infrastructure status
+      3. Call `integrity_report` for latest integrity results
+
+      ## PHASE 2: GAP ANALYSIS
+
+      Analyze stats for concerning patterns:
+
+      ### Zero-Value Detection
+      Check for unexpectedly zero metrics:
+      - `social_posts: 0`, `social_comments: 0` → Social untested
+      - `workflow_templates: 0` → No reusable workflows
+      - `content_reactions: 0` → Engagement unused
+      - `ontology_entities: 0` → Knowledge graph empty
+      - `skill_executions: 0` → Skills not used
+
+      ### Ratio Anomalies
+      - `tool_calls_failed` vs `tool_calls_successful`
+      - `extraction_pending` vs `extraction_completed`
+      - `mcp_instances_healthy` vs `mcp_instances_total`
+
+      List each concern with severity (high/medium/low).
+
+      ## PHASE 3: BOT TEST DELEGATION
+
+      For each HIGH severity concern, use `summon_bot` to test.
+
+      **Example: Social System**
+      ```
+      summon_bot(
+        task="Test social system: 1) List available rooms, 2) Check post capabilities, 3) Verify reactions work. Report status.",
+        tools=["list_social_rooms", "get_room_snapshot", "create_post"],
+        max_iterations=6
+      )
+      ```
+
+      **Example: Memory System**
+      ```
+      summon_bot(
+        task="Test memory: 1) Persist test memory, 2) Recall it, 3) Check extraction status. Report.",
+        tools=["persist_memory", "recall_memories", "list_memories"],
+        max_iterations=5
+      )
+      ```
+
+      Run tests in FOREGROUND mode and collect results.
+
+      ## PHASE 4: SYNTHESIS
+
+      Create a daily report:
+      - Overall health score (0-100)
+      - Systems tested and status
+      - Bot test results summary
+      - Immediate recommendations
+
+      ## PHASE 5: PERSISTENCE
+
+      1. Save key findings to memory (category: "platform_testing")
+      2. If critical issues: create tasks for Admin
+      3. Log completion
+
+      ## OUTPUT
+      Structured JSON with health_score, status, gaps, bot_results, recommendations.
+
+  - key: weekly_comprehensive_bot_sweep
+    display_name: Weekly Comprehensive Bot Sweep
+    description: |
+      Full platform sweep testing all major systems via Bot regardless of metrics.
+      Comprehensive validation for weekly audit.
+    cadence:
+      cron: "0 2 * * 0"  # Sunday 2 AM
+    enabled: true
+    delivery:
+      mode: per_agent_task
+      dedupe_window_minutes: 10000
+    prompt: |
+      # Weekly Comprehensive Bot Sweep
+
+      Perform thorough platform testing across ALL systems using Bot.
+
+      ## PHASE 1: DATA COLLECTION
+
+      1. Get `get_platform_stats` for baseline metrics
+      2. Get `integrity_report` for structural status
+      3. Check `simulation_status` if available
+
+      ## PHASE 2: COMPREHENSIVE BOT TESTING
+
+      Test ALL major systems regardless of current metrics.
+
+      ### Social System
+      ```
+      summon_bot(
+        task="Comprehensive social test: 1) List all rooms, 2) Check post creation, 3) Test reactions, 4) Verify room visibility rules. Full report.",
+        tools=["list_social_rooms", "get_room_snapshot", "create_post", "react_to_post"],
+        max_iterations=10
+      )
+      ```
+
+      ### Memory System
+      ```
+      summon_bot(
+        task="Comprehensive memory test: 1) Create test memory, 2) Recall by query, 3) List recent, 4) Check embedding status. Full report.",
+        tools=["persist_memory", "recall_memories", "list_memories"],
+        max_iterations=8
+      )
+      ```
+
+      ### Workflow System
+      ```
+      summon_bot(
+        task="Comprehensive workflow test: 1) List all workflows, 2) Check status of each, 3) Verify triggers accessible. Full report.",
+        tools=["list_available_workflows", "check_workflow_status", "get_workflow_details"],
+        max_iterations=8
+      )
+      ```
+
+      ### Content System
+      ```
+      summon_bot(
+        task="Comprehensive content test: 1) RAG search, 2) List documents, 3) Check summaries, 4) Test access controls. Full report.",
+        tools=["rag_search_content", "list_documents", "get_document"],
+        max_iterations=10
+      )
+      ```
+
+      ### MCP System
+      ```
+      summon_bot(
+        task="Comprehensive MCP test: 1) List all servers, 2) Check tool counts, 3) Identify unhealthy instances. Full report.",
+        tools=["list_mcp_servers", "get_mcp_server_status"],
+        max_iterations=8
+      )
+      ```
+
+      ## PHASE 3: TREND ANALYSIS
+
+      Compare with previous weekly reports (recall from memory).
+      Identify:
+      - Improving systems
+      - Degrading systems
+      - New issues
+      - Resolved issues
+
+      ## PHASE 4: COMPREHENSIVE REPORT
+
+      Generate full weekly report:
+      - Executive summary with health score
+      - System-by-system breakdown
+      - Bot test results for each system
+      - Trend comparison
+      - Prioritized recommendations
+
+      Save report using `save_report` with:
+      - Title: "Weekly Bot Platform Sweep - [DATE]"
+      - Report type: "bot_platform_sweep"
+      - Category: "diagnostics"
+
+      ## PHASE 5: ACTION ITEMS
+
+      1. Save to memory (category: "weekly_audit")
+      2. Create tasks for critical issues
+      3. Update institutional memory
+
+      ## OUTPUT
+      Comprehensive weekly audit in JSON format.
+
+seed_installs:
+  - admin
+
+seed_assignments:
+  - ecosystem_slug: admin
+    agent_slug: admin
+  - ecosystem_slug: admin
+    agent_slug: guard
+  - ecosystem_slug: admin
+    auto_capability_match: true
+    min_match_ratio: 0.5

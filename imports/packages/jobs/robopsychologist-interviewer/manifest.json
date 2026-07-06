@@ -1,0 +1,59 @@
+{
+  "format_version": "1.0",
+  "package_id": "robopsychologist-interviewer",
+  "package_type": "job",
+  "display_name": "Robopsychologist Interviewer Job",
+  "description": "Conduct behavioral interviews with agents to assess cognitive patterns,\nidentify failure modes, and generate performance scores. The Robopsychologist\nuses this capability to systematically evaluate agent health and provide\nclinical recommendations for improvement.\n\nCore capabilities:\n- Agent-to-agent messaging for conducting interviews\n- Structured behavioral assessment scoring\n- Trend tracking and intervention prioritization\n- Wellness reporting across ecosystems",
+  "version": "1.0.0",
+  "job_slug": "robopsychologist-interviewer",
+  "job_display_name": "Robopsychologist Interviewer",
+  "job_category": "robopsychology",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "platform_agents_only",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "collaboration",
+    "content",
+    "memory"
+  ],
+  "required_capabilities": [
+    "social.message",
+    "content.summarize",
+    "memory.persist"
+  ],
+  "components": {
+    "tools": 10,
+    "mcp_requirements": 3,
+    "scheduled_tasks": 3
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": false,
+  "tags": [
+    "job",
+    "robopsychology"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "collaboration",
+    "content",
+    "memory"
+  ],
+  "target_ecosystems": [
+    "admin"
+  ],
+  "signature": "df829cdc53513bba22461132aa013b0b747b634be1a2a4b82d9eb195c8fe891a67e632a2410abadde756896aebc0cd9867d787fc15fd41f5098361292de0ea04",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:49.090259+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

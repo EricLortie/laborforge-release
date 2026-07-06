@@ -1,0 +1,164 @@
+# Calendar integration kind.
+#
+# Loaded by modules/api/_provider_kinds/registry.py::load_kind("calendar")
+# and consumed by modules/api/calendar_providers.py to mint the FastAPI
+# router via make_provider_router(...).
+#
+# Field-level behaviours are byte-equal to the pre-PR-2 hand-rolled
+# router. The migration is structural only.
+
+kind: calendar
+display_name: Calendar
+description: >
+  External calendar systems (Google Calendar, Microsoft Outlook, CalDAV).
+  OAuth-based. Watch subscriptions are kept fresh on every list/create/
+  update via the on_* lifecycle hooks.
+route_prefix: /calendar-providers
+tag: calendar_providers
+
+# Persistence
+model_cls: modules.models.CalendarProvider
+binding_model_cls: modules.models.AgentCalendarBinding
+binding_provider_fk_attr: calendar_provider_id
+binding_override_fk_attr: provider_override_id
+
+# Schema
+read_schema_cls: modules.api.calendar_schemas.CalendarProviderRead
+create_schema_cls: modules.api.calendar_schemas.CalendarProviderCreate
+update_schema_cls: modules.api.calendar_schemas.CalendarProviderUpdate
+
+# Policy
+admin_policy: lax_membership
+
+sensitive_fields:
+  # Original 4-element calendar mask + ``caldav_password`` added in
+  # the Phase 1 manifest extension PR (#3 of the agent-self-integration
+  # plan) so the CalDAV install ceremony's password slot is masked
+  # alongside the existing OAuth tokens.
+  allowlist:
+    - client_secret
+    - api_key
+    - access_token
+    - refresh_token
+    - caldav_password
+
+# Business capabilities exposed to agents via the capability dispatch
+# service (modules/services/capability_dispatch_service.py). Agents
+# request these by name without needing to know which kind handles them.
+declared_capabilities:
+  - list_calendars
+  - list_events
+  - create_event
+  - delete_event
+  - free_busy_query
+
+# Capabilities
+supports_oauth: true
+supports_watch: false  # Watch is handled via the lifecycle hooks below,
+                       # not via the factory's watch endpoint group. The
+                       # factory's watch endpoints are for kinds that
+                       # mount a dedicated /watch/ensure surface; calendar
+                       # syncs the watch implicitly on every CRUD operation.
+supports_test_connection: false
+
+# Lifecycle hooks
+on_list: modules.api.calendar_extras.sync_provider_watch
+pre_create: modules.api.calendar_extras.pre_create_calendar_provider
+on_create: modules.api.calendar_extras.sync_provider_watch
+pre_update: modules.api.calendar_extras.pre_update_calendar_provider
+on_update: modules.api.calendar_extras.sync_provider_watch
+on_delete: modules.api.calendar_extras.on_delete_calendar_provider
+on_oauth_disconnect: modules.api.calendar_extras.on_oauth_disconnect_calendar_provider
+
+# Serializer extras
+extra_serializer: modules.api.calendar_extras.serialize_watch_rollup
+
+# Non-CRUD endpoints
+extra_endpoints:
+  - method: GET
+    path: /{provider_id}/calendars
+    handler: modules.api.calendar_extras.list_calendars
+    response_model: modules.api.calendar_schemas.CalendarRead
+    summary: List calendars from provider
+
+  - method: GET
+    path: /{provider_id}/calendars/{calendar_id}/events
+    handler: modules.api.calendar_extras.list_events
+    response_model: modules.api.calendar_schemas.EventRead
+    summary: List events from a calendar
+
+  - method: POST
+    path: /{provider_id}/calendars/{calendar_id}/events
+    handler: modules.api.calendar_extras.create_event
+    response_model: modules.api.calendar_schemas.EventRead
+    status_code: 201
+    summary: Create a calendar event
+
+  - method: DELETE
+    path: /{provider_id}/calendars/{calendar_id}/events/{event_id}
+    handler: modules.api.calendar_extras.delete_event
+    status_code: 204
+    summary: Delete a calendar event
+
+  - method: POST
+    path: /{provider_id}/free-busy
+    handler: modules.api.calendar_extras.get_free_busy
+    summary: Get free/busy information
+
+  - method: GET
+    path: /available/types
+    handler: modules.api.calendar_extras.get_available_provider_types
+    summary: Get available provider types
+
+# ──────────────────────────────────────────────────────────────────────
+# integration_self descriptor (Phase 1 — see
+# docs/plans/AGENT_SELF_INTEGRATION_PLAN.md)
+# ──────────────────────────────────────────────────────────────────────
+#
+# Calendar covers Google Calendar, Microsoft Outlook, and CalDAV.
+#   - Google + Microsoft: full OAuth; the install writes CalendarProvider
+#     + ConnectedAccount atomically so a parallel Gmail/Outlook install
+#     reuses the same ConnectedAccount.
+#   - CalDAV (NextCloud, EteSync, Radicale, etc.): basic-auth app
+#     password, no ConnectedAccount, no OAuth.
+integration_self:
+  agent_install_safe: false
+  credential_shapes:
+    - kind: oauth_token
+      slot: access_token
+      required: false
+      description: "OAuth access token (Google Calendar, Microsoft Outlook)"
+    - kind: oauth_refresh_token
+      slot: refresh_token
+      required: false
+      description: "OAuth refresh token paired with access_token"
+    - kind: basic_auth_password
+      slot: caldav_password
+      required: false
+      description: "CalDAV app password (NextCloud / EteSync / Radicale)"
+    - kind: client_secret
+      slot: client_secret
+      required: false
+      description: "Application client secret (set on the platform side; not per-install)"
+  # google_calendar / microsoft_outlook entries already exist in
+  # INTEGRATION_OAUTH_CONFIGS. Selection happens by provider_name on
+  # the install proposal.
+  oauth_config_key: null
+  co_writes:
+    # dedup_by mirrors the ConnectedAccount UniqueConstraint:
+    #   UniqueConstraint("ecosystem_id", "provider_type", "account_email")
+    # The runner auto-includes ecosystem_id when the column exists
+    # (modules/services/co_write_runner.py), so we only list the
+    # other two fields here.
+    - name: connected_account
+      model_cls_path: modules.models.ConnectedAccount
+      dedup_by: [provider_type, account_email]
+      link_field_on_primary: connected_account_id
+  install_ceremony:
+    - proposed
+    - awaiting_creds
+    - credentials_stored
+    - provider_created
+    - binding_created
+    - verified  # Watch subscriptions are kept fresh by the existing on_create / on_update hooks; no extra ceremony step needed.
+    - active

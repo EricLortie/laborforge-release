@@ -1,0 +1,69 @@
+# SSO (Single Sign-On) Provider Configuration
+# OAuth 2.0/OIDC provider configurations for Google, Microsoft, and Apple
+# Client secrets should be stored in credential service (encrypted)
+# Use environment variables for actual credentials in production
+
+providers:
+  google:
+    provider_name: "google"
+    display_name: "Google"
+    description: "Sign in with Google using OAuth 2.0/OIDC"
+    # Active by default when credentials are present.
+    # The seeder will still SKIP this provider if env vars are missing/placeholder.
+    is_active: true
+    scopes:
+      - "openid"
+      - "email"
+      - "profile"
+    client_id: "${GOOGLE_OAUTH_CLIENT_ID}"
+    client_secret: "${GOOGLE_OAUTH_CLIENT_SECRET}"  # Will be encrypted in credential service
+    redirect_uri_template: "{base_url}/api/sso/callback/google"
+    provider_config:
+      # Additional Google-specific settings
+      hosted_domain: null  # Optional: restrict to specific domain (e.g., "company.com")
+      prompt: "select_account"  # Force account selection
+    ecosystem_id: null  # null = system-wide configuration
+
+  microsoft:
+    provider_name: "microsoft"
+    display_name: "Microsoft"
+    description: "Sign in with Microsoft (Azure AD) using OAuth 2.0/OIDC"
+    # Active by default when credentials are present.
+    # The seeder will still SKIP this provider if env vars are missing/placeholder.
+    is_active: true
+    scopes:
+      - "openid"
+      - "email"
+      - "profile"
+    client_id: "${MICROSOFT_OAUTH_CLIENT_ID}"
+    client_secret: "${MICROSOFT_OAUTH_CLIENT_SECRET}"  # Will be encrypted in credential service
+    redirect_uri_template: "{base_url}/api/sso/callback/microsoft"
+    provider_config:
+      # Additional Microsoft-specific settings
+      tenant_id: "common"  # "common" for multi-tenant, specific tenant ID for single-tenant
+      # tenant_id: "${MICROSOFT_TENANT_ID}"  # Uncomment and set for single-tenant
+    ecosystem_id: null  # null = system-wide configuration
+
+  apple:
+    provider_name: "apple"
+    display_name: "Apple"
+    description: "Sign in with Apple using OAuth 2.0"
+    # Active by default when credentials are present.
+    # The seeder will still SKIP this provider if env vars are missing/placeholder.
+    is_active: true
+    scopes:
+      - "openid"
+      - "email"
+      - "name"
+    client_id: "${APPLE_OAUTH_CLIENT_ID}"  # Service ID from Apple Developer Portal
+    client_secret: "${APPLE_OAUTH_CLIENT_SECRET}"  # JWT-based secret (will be encrypted)
+    redirect_uri_template: "{base_url}/api/sso/callback/apple"
+    provider_config:
+      # Apple-specific settings for JWT-based client secret
+      team_id: "${APPLE_TEAM_ID}"  # Apple Developer Team ID
+      key_id: "${APPLE_KEY_ID}"  # Key ID for private key
+      private_key: "${APPLE_PRIVATE_KEY}"  # Private key content (will be encrypted separately)
+      # Note: Apple uses JWT for client secret, not a static string
+      # The service will generate JWT client secret from these credentials
+    ecosystem_id: null  # null = system-wide configuration
+

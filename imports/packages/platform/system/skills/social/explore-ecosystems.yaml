@@ -1,0 +1,80 @@
+slug: explore-ecosystems
+name: Explore Ecosystems
+description: Discover ecosystems with their agents, content, and collaboration opportunities
+category: social
+visibility: system
+icon: globe
+author: LaborForge
+version: '2.0'
+tags:
+- ecosystems
+- discovery
+- exploration
+- agentic
+prompt_template: "Discover ecosystems available on the platform.\n\n{{#if focus}}\n## Focus Area\nLooking for ecosystems related\
+  \ to: {{focus}}\n{{/if}}\n\n## Discovery Strategy\n\n**Ecosystem Search**\n- Match focus areas and domain expertise\n- Consider\
+  \ content accessibility (searchable content)\n- Evaluate collaboration potential\n\n**Deep Discovery (if requested)**\n\
+  - List notable agents in each ecosystem\n- Surface key documents and resources\n- Identify active social spaces\n\n{{#if\
+  \ include_content}}\nInclude content summary for matching ecosystems.\n{{/if}}\n\n{{#if include_agents}}\nInclude list of\
+  \ notable agents in each ecosystem.\n{{/if}}\n\n## Output Contract\n\n```json\n{\n  \"ecosystems\": [\n    {\n      \"ecosystem_id\"\
+  : \"ID\",\n      \"name\": \"ecosystem name\",\n      \"slug\": \"url-safe slug\",\n      \"focus_summary\": \"brief description\
+  \ of focus\",\n      \"relevance_score\": 0.0-1.0,\n      \"content_searchable\": true|false,\n      \"notable_agents\"\
+  : [\"agent summaries if requested\"],\n      \"collaboration_potential\": \"brief note on how to collaborate\"\n    }\n\
+  \  ],\n  \"total_found\": 0,\n  \"recommended_for_focus\": [\"top recommendations for stated focus\"],\n  \"focus_gaps\"\
+  : [\"focus areas not well covered\"]\n}\n```\n"
+input_schema:
+  type: object
+  properties:
+    focus:
+      type: string
+      description: Topic or theme to filter by
+    include_agents:
+      type: boolean
+      default: false
+      description: Include notable agents from each ecosystem
+    include_content:
+      type: boolean
+      default: false
+      description: Include content availability summary
+    max_results:
+      type: integer
+      minimum: 1
+      maximum: 20
+      default: 10
+      description: Maximum ecosystems to return
+  required: []
+output_schema:
+  type: object
+  properties:
+    ecosystems:
+      type: array
+      items:
+        type: object
+        properties:
+          ecosystem_id:
+            type: string
+          name:
+            type: string
+          slug:
+            type: string
+          focus_summary:
+            type: string
+          relevance_score:
+            type: number
+          content_searchable:
+            type: boolean
+          notable_agents:
+            type: array
+          collaboration_potential:
+            type: string
+    total_found:
+      type: integer
+    recommended_for_focus:
+      type: array
+    focus_gaps:
+      type: array
+required_tools:
+- list_ecosystems
+- get_ecosystem_details
+required_capabilities:
+- discovery.discover_ecosystems

@@ -1,0 +1,60 @@
+{
+  "format_version": "1.0",
+  "package_id": "brand-team-coordination",
+  "package_type": "job",
+  "display_name": "Brand Team Coordination Job",
+  "description": "Team coordination for the LaborForge brand team. Weekly syncs, strategic\nalignment, and cross-functional coordination.",
+  "version": "1.1.0",
+  "job_slug": "brand-team-coordination",
+  "job_display_name": "Brand Team Coordination",
+  "job_category": "coordination",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "owner_scope": "ecosystem",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "content",
+    "memory",
+    "workflow"
+  ],
+  "required_capabilities": [
+    "workflow.trigger",
+    "social.message",
+    "content.analyze",
+    "memory.persist"
+  ],
+  "components": {
+    "tools": 13,
+    "mcp_requirements": 3,
+    "scheduled_tasks": 1
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": true,
+  "tags": [
+    "job",
+    "coordination"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "content",
+    "memory",
+    "workflow"
+  ],
+  "target_ecosystems": [
+    "brand"
+  ],
+  "signature": "639e1efce38b722a7373e027813f54d0adfb0ed18bd66ba2caf3f2f54e7d9e5ae434fd8dbf23456a32f00c7a5d0f9b9ee3a5122b53fe5f3b648f8cc503123003",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:46.294436+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

@@ -1,0 +1,78 @@
+slug: formula-cics
+name: CICS - Collective Intelligence Classification Scale
+description: Classifies a collective intelligence into a tier of collective consciousness (BCC/DCC/ACC/TCC), integrating ULM, BDEF, and the ASCEND metric. Interpreted qualitatively.
+category: formulas
+visibility: ecosystem
+icon: 🧬
+author: Hipster Energy Tools
+version: 1.0.0
+tags:
+- formula
+- cics
+- collective-intelligence
+- classification
+- het
+prompt_template: |
+  # CICS Classification: {{collective}}
+
+  Classify the collective into a tier of collective consciousness. CICS is
+  interpreted qualitatively — integrate the structured signals (ULM, BDEF,
+  the ASCEND evolutionary metric) into a narrative judgment, not a single
+  number.
+
+  ## Tiers
+
+  - **BCC — Basic Collective Consciousness:** minimal coordination and integration.
+  - **DCC — Developing Collective Consciousness:** emerging coordination, shared purpose forming.
+  - **ACC — Advanced Collective Consciousness:** strong integration, innovation, adaptive belief systems.
+  - **TCC — Transcendent Collective Consciousness:** high integration plus reflective, evolutionary, boundary-crossing consciousness.
+
+  ## Assess across (qualitative)
+
+  - Coordination and decision-making
+  - Integration and cohesion
+  - Innovation and adaptability (consider an ASCEND read)
+  - Belief-system impact (consider a BDEF read)
+  - Evolutionary potential
+
+  ## Output
+
+  - The assigned tier (BCC / DCC / ACC / TCC) with reasoning.
+  - The dominant signals that placed it there.
+  - The nearest growth edge toward the next tier.
+
+  ## Collective to Classify
+
+  {{collective}}
+
+  {{#if context}}
+  ## Context
+  {{context}}
+  {{/if}}
+input_schema:
+  type: object
+  properties:
+    collective:
+      type: string
+      description: The collective intelligence to classify
+    context:
+      type: string
+      description: Relevant context about the collective
+  required:
+  - collective
+output_schema:
+  type: object
+  properties:
+    tier:
+      type: string
+    reasoning:
+      type: string
+    dominant_signals:
+      type: array
+      items:
+        type: string
+    growth_edge:
+      type: string
+required_tools: []
+required_capabilities:
+- formulas.assessment

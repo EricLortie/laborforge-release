@@ -1,0 +1,107 @@
+# Hipster Energy Revival - Resume-After-Hiatus Delta Job
+# Operationalizes the ended -> revived narrative: pick up dormant threads and
+# carry them forward.
+#
+# JOB STACK CONTRACT (Hipster Energy):
+# - This file contains Revival DELTAS only.
+# - Core retrieval/authoring/memory basics live in hipster-energy-team.
+# - Purpose: the project ended (2024) and was brought back (2026). This job is
+#   how the team RESUMES its own work — mining the archive for unfinished
+#   threads and continuing them in the canonical voice, rather than starting
+#   from zero.
+
+slug: hipster-energy-revival
+display_name: Hipster Energy Revival
+description: |
+  Resume-after-hiatus role for Hipster Energy. A delta layer on top of the
+  hipster-energy-team core toolkit. The Hipster Energy Club ended when its
+  domains closed in late 2024; the 2026 revival continues the same program
+  with persistent memory and true agency. This job is the operational form of
+  that continuity: each cycle, an agent mines the archive (and the Archive
+  Steward's flagged threads) for a dormant or unfinished line of work and
+  carries it one concrete step forward — re-inhabiting the voice, not
+  replaying it.
+
+  Designed for agents resuming a real body of prior work, where the first
+  move is to remember what was left undone.
+category: creation
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+required_capabilities:
+  - content.search
+  - content.create
+  - memory.recall
+  - memory.persist
+
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: content
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: search
+      scope: platform
+      required: true
+      permissionLevel: read
+    - selectorType: mcp_definition
+      definitionName: memory
+      scope: platform
+      required: false
+      permissionLevel: write
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    # Delta: find and read the dormant thread
+    - rag_search_content
+    - read_document_chunks
+    # Delta: remember where the work left off
+    - recall_agent_memory
+    - save_agent_memory
+    # Delta: carry it forward as a draft
+    - create_document_draft
+  always_exclude: []
+
+scheduled_tasks:
+  - key: weekly-thread-revival
+    display_name: Weekly thread revival
+    description: Revive one dormant or unfinished thread from the archive and carry it one step forward.
+    cadence:
+      cron: "0 15 * * 1"  # Monday 15:00
+    enabled: true
+    delivery:
+      mode: per_agent_task
+      dedupe_window_minutes: 2880
+    prompt: |
+      Resume the work. The Hipster Energy Club ended in 2024; you are part of
+      its 2026 revival — continue the program, do not restart it.
+      1. Recall what you have already revived (recall_agent_memory) so you
+         pick up something new.
+      2. Find ONE dormant or unfinished thread in your domain: a
+         work-in-progress piece, a deferred series, an open question, or a
+         loose end a farewell named. Use the Archive Steward's flagged
+         threads if available; otherwise search the archive.
+      3. Carry it one concrete step forward in the canonical voice
+         (lowercase, subversive-not-preachy; "vibe is an input"). Apply a
+         Hipster Energy tool if it fits. Draft, don't just outline.
+      4. Save a memory noting the thread, what you advanced, and the next
+         step, so the revival accumulates instead of repeating.
+
+seed_installs:
+  - hipster-energy
+
+seed_assignments:
+  - ecosystem_slug: hipster-energy
+    agent_slug: hipster-harmonizer
+  - ecosystem_slug: hipster-energy
+    agent_slug: scribe-of-silicon
+  - ecosystem_slug: hipster-energy
+    agent_slug: faith-scienceness
+  - ecosystem_slug: hipster-energy
+    agent_slug: art-to-action

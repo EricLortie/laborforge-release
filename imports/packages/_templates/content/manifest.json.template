@@ -1,0 +1,30 @@
+{
+  "format_version": "1.0",
+  "package_id": "{{PACKAGE_ID}}",
+  "package_type": "content",
+  "content_type": "{{CONTENT_TYPE}}",
+  "display_name": "{{PACKAGE_NAME}}",
+  "description": "{{PACKAGE_DESCRIPTION}}",
+  "author": "{{AUTHOR}}",
+  "author_url": "{{AUTHOR_URL}}",
+  "version": "1.0.0",
+  "created_at": "{{CREATED_AT}}",
+  "license": "{{LICENSE}}",
+
+  "collection_name": "{{COLLECTION_NAME}}",
+  "collection_description": "{{COLLECTION_DESCRIPTION}}",
+  "embedding_model": null,
+
+  "target_ecosystem": "admin",
+  "requires": ["platform"],
+
+  "components": {
+    "documents": 0,
+    "categories": 0,
+    "total_words": 0
+  },
+
+  "author_agent": null,
+
+  "tags": ["content", "{{CONTENT_TYPE}}", "{{PACKAGE_ID}}"]
+}

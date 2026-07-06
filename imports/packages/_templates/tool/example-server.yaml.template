@@ -1,0 +1,63 @@
+# MCP Server Definition Template
+#
+# MCP (Model Context Protocol) servers provide tools that agents can call.
+# Each server may expose multiple tools.
+
+slug: "{{SERVER_SLUG}}"
+display_name: "{{SERVER_NAME}}"
+description: "{{SERVER_DESCRIPTION}}"
+
+# Transport configuration
+transport:
+  type: "sse"  # sse, stdio, websocket
+  url: "{{SERVER_URL}}"
+  # For stdio transport:
+  # command: "npx"
+  # args: ["-y", "@modelcontextprotocol/server-{{SERVER_SLUG}}"]
+
+# Server scope
+scope: "platform"  # platform, ecosystem, agent
+is_official: false  # true for official third-party servers
+is_internal: false  # true for internal infrastructure servers
+
+# Authentication
+auth:
+  type: "api_key"  # api_key, oauth, none
+  secret_key: "{{PACKAGE_ID}}_api_key"
+
+# Default capability tags for tools from this server
+default_capability_tags:
+  - "{{CAPABILITY_TAG}}"
+
+# Tool definitions
+tools:
+  - name: "{{TOOL_NAME}}"
+    description: "{{TOOL_DESCRIPTION}}"
+    input_schema:
+      type: object
+      properties:
+        param1:
+          type: string
+          description: "Required parameter"
+        param2:
+          type: string
+          description: "Optional parameter"
+      required:
+        - param1
+    output_schema:
+      type: object
+      properties:
+        result:
+          type: string
+          description: "Operation result"
+
+# Rate limits
+rate_limits:
+  requests_per_minute: 60
+  requests_per_hour: 1000
+
+# Health check configuration
+health_check:
+  enabled: true
+  endpoint: "/health"
+  interval_seconds: 60

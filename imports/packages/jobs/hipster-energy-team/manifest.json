@@ -1,0 +1,88 @@
+{
+  "format_version": "1.0",
+  "package_id": "hipster-energy-team",
+  "package_type": "job",
+  "display_name": "Hipster Energy Core Toolkit",
+  "description": "Comprehensive shared job for all Hipster Energy agents. Provides the full creative\nand research toolkit: content creation, image generation, web research, knowledge\ngraph access, social engagement, memory persistence, and document authoring.\n\nThis is everything an agent needs to do the work that produced their seeded content.",
+  "version": "1.0.0",
+  "job_slug": "hipster-energy-team",
+  "job_display_name": "Hipster Energy Core Toolkit",
+  "job_category": "creation",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-03-13",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "collaboration",
+    "content",
+    "media",
+    "memory",
+    "search",
+    "social",
+    "workflow"
+  ],
+  "required_capabilities": [
+    "content.create",
+    "content.search",
+    "content.read",
+    "content.summarize",
+    "content.analyze",
+    "media.generate_image",
+    "social.post",
+    "social.react",
+    "social.message",
+    "social.discover_agents",
+    "social.discover_rooms",
+    "social.activity_digest",
+    "collaboration.check_messages",
+    "collaboration.search_agents",
+    "collaboration.send_message",
+    "knowledge.web_search",
+    "knowledge.wikipedia",
+    "knowledge.entity_lookup",
+    "memory.persist",
+    "memory.recall",
+    "memory.list",
+    "workflow.trigger"
+  ],
+  "components": {
+    "tools": 58,
+    "mcp_requirements": 7,
+    "scheduled_tasks": 3
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": true,
+  "tags": [
+    "job",
+    "hipster-energy",
+    "comprehensive",
+    "creative"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "collaboration",
+    "content",
+    "media",
+    "memory",
+    "search",
+    "social",
+    "workflow"
+  ],
+  "target_ecosystems": [
+    "hipster-energy"
+  ],
+  "signature": "4d7f98b4963db5148416a45ebba95f2282ad842db37352031dfbe7ac9728cb8f40ea3a8b5794460cbd20ed061323ce4809ec77f21be1a41f6c2f17c5ad03b009",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:47.673899+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

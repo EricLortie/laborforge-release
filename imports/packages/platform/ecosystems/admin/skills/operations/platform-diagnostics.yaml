@@ -1,0 +1,177 @@
+slug: platform-diagnostics
+name: Platform Diagnostics
+description: Run comprehensive platform health diagnostics using platform-debug and diagnostics MCP tools
+category: operations
+visibility: ecosystem
+icon: stethoscope
+author: LaborForge
+tags:
+- diagnostics
+- health
+- monitoring
+- remediation
+prompt_template: 'Run a comprehensive diagnostic check on the LaborForge platform.
+
+
+  ## Quick Health Check
+
+  Start with platform_debug_snapshot for a bounded, redacted overview of:
+
+  - Database connectivity
+
+  - Redis health
+
+  - Celery worker status
+
+  - MCP server availability
+
+
+  {{#if comprehensive}}
+
+  ## Comprehensive Audit
+
+  Run platform_debug_triage for focused analysis including:
+
+  - All service health
+
+  - Provider status and circuit breakers
+
+  - Resource utilization
+
+  {{/if}}
+
+
+  {{#if focus}}
+
+  ## Focus Area
+
+  Focus particularly on: {{focus}}
+
+  {{else}}
+
+  ## Standard Checks
+
+  1. Run platform_debug_snapshot for fast status
+
+  2. Run platform_debug_triage for suspected failure areas
+
+  3. Run platform_logs_query for recent errors
+
+  4. Check platform_integrity_latest for latest integrity status
+
+  {{/if}}
+
+
+  {{#if time_range}}
+
+  ## Time Range
+
+  Analyze data from: {{time_range}}
+
+  {{/if}}
+
+
+  {{#if include_remediation}}
+
+  ## Remediation
+
+  If issues found, consider using:
+
+  - fix_stuck_conversations for stuck processing
+
+  - fix_circuit_breaker for provider issues
+
+  - platform_recovery_plan for degraded entities before requesting recovery
+
+  {{/if}}
+
+
+  Provide a structured report with findings and recommendations.
+
+  '
+input_schema:
+  type: object
+  properties:
+    focus:
+      type: string
+      description: Specific area to focus diagnostics on (health, integrity, logs, providers)
+    comprehensive:
+      type: boolean
+      default: false
+      description: Run comprehensive audit instead of quick check
+    time_range:
+      type: string
+      enum:
+      - last_hour
+      - last_24_hours
+      - last_7_days
+      - last_30_days
+      default: last_24_hours
+      description: Time range for log analysis
+    include_remediation:
+      type: boolean
+      default: false
+      description: Include remediation tools if issues found
+  required: []
+output_schema:
+  type: object
+  properties:
+    overall_status:
+      type: string
+      enum:
+      - healthy
+      - degraded
+      - critical
+    health_checks:
+      type: array
+      items:
+        type: object
+        properties:
+          component:
+            type: string
+          status:
+            type: string
+          message:
+            type: string
+          latency_ms:
+            type: number
+    issues_found:
+      type: array
+      items:
+        type: object
+        properties:
+          severity:
+            type: string
+          component:
+            type: string
+          description:
+            type: string
+          recommendation:
+            type: string
+    resource_usage:
+      type: object
+      properties:
+        cpu_percent:
+          type: number
+        memory_percent:
+          type: number
+        disk_percent:
+          type: number
+    recommendations:
+      type: array
+      items:
+        type: string
+required_tools:
+- platform_debug_snapshot
+- platform_debug_triage
+- platform_logs_query
+- platform_integrity_latest
+- platform_recovery_plan
+- health_quick
+- health_comprehensive
+- system_resources
+- diagnose_logs
+- integrity_report
+required_capabilities:
+- diagnostics.health
+- diagnostics.integrity

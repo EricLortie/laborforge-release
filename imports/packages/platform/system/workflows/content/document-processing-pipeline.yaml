@@ -1,0 +1,58 @@
+name: Document Processing Pipeline
+slug: document-processing-pipeline
+description: 'Zero-config document processing with auto-generated collection: read
+  file, chunk, embed, and store in vector DB'
+is_active: true
+is_public: false
+schedule_cron: null
+timeout_seconds: 3600
+max_retries: 3
+version: 1
+reactflow_definition:
+  nodes:
+  - id: trigger_1
+    type: manual_trigger
+    position:
+      x: 100
+      y: 200
+    data:
+      label: Manual Trigger
+      config:
+        input_schema:
+          file_path: string
+          agent_id: integer
+  - id: process_1
+    type: document_process
+    position:
+      x: 400
+      y: 200
+    data:
+      label: Process Document
+      config:
+        file_path: '{{state.file_path}}'
+        auto_generate_collection: true
+        agent_id: '{{state.agent_id}}'
+        chunking_strategy: smart
+        chunk_size: 1000
+        chunk_overlap: 200
+        output_key: processing_result
+  - id: log_1
+    type: log
+    position:
+      x: 700
+      y: 200
+    data:
+      label: Log Result
+      config:
+        message_template: Document processed successfully
+        level: info
+  edges:
+  - id: e_start
+    source: start
+    target: trigger_1
+  - id: e1
+    source: trigger_1
+    target: process_1
+  - id: e2
+    source: process_1
+    target: log_1

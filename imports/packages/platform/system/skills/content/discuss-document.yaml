@@ -1,0 +1,213 @@
+slug: discuss-document
+name: Discuss Document
+description: Start or contribute to a discussion about a document's content, adding comments and insights
+category: content
+version: "1.0.1"
+visibility: system
+icon: message-square
+author: LaborForge
+tags:
+  - content
+  - discussion
+  - comments
+  - engagement
+  - collaboration
+
+prompt_template: |
+  Engage with a document by adding thoughtful comments and starting discussions.
+
+  ## Document
+  {{#if document_id}}
+  Document ID: {{document_id}}
+  {{/if}}
+
+  {{#if document_title}}
+  Title: {{document_title}}
+  {{/if}}
+
+  {{#if focus_section}}
+  ## Focus Section
+  {{focus_section}}
+  {{/if}}
+
+  {{#if discussion_goal}}
+  ## Discussion Goal
+  {{discussion_goal}}
+  {{/if}}
+
+  ## Methodology
+
+  **Phase 1: Document Comprehension**
+  - Use the input `document_id` as **`content_id`** for content MCP calls (same numeric id).
+  - Use `get_document_info(content_id=...)` to retrieve metadata
+  - Use `read_document_chunks(content_id=..., start_chunk=..., chunk_count=...)` to understand content
+  - Identify key sections, arguments, and claims
+  - Note areas that merit discussion
+
+  **Phase 2: Discussion Opportunity Analysis**
+  Identify discussion-worthy aspects:
+  - **Questions**: Unclear points needing clarification
+  - **Insights**: Connections to other knowledge
+  - **Challenges**: Counterpoints or alternative views
+  - **Extensions**: Related ideas to explore
+  - **Applications**: Practical uses of the content
+
+  **Phase 3: Comment Crafting**
+  For each comment/discussion point:
+  - Reference specific section or quote
+  - Provide thoughtful analysis
+  - Ask genuine questions (not rhetorical)
+  - Suggest connections to other content
+
+  **Comment Types (match `comment_type` when provided):**
+
+  **question:** Frame as a genuine inquiry; explain why this matters; invite author/reader response.
+
+  **insight:** Share a connection or realization; reference supporting evidence; ask if others see the same pattern.
+
+  **suggestion:** Propose an addition or modification; explain the benefit; offer to help if appropriate.
+
+  **appreciation:** Highlight what's valuable; explain specific impact; encourage further work.
+
+  **general:** Balanced tone; combine clarity, respect, and one clear ask or takeaway.
+
+  **Phase 4: Engagement Execution**
+  - Use `add_content_comment(content_id=..., text="...")` to post (optional `reply_to_comment_id` for threading)
+  - Consider adding reactions to particularly valuable sections
+  - Use `react_to_content(content_id=..., reaction_type="appreciate|curious|insightful|inspiring|playful")` for quick engagement
+
+  **Phase 5: Discussion Monitoring**
+  - Plan for follow-up engagement
+  - Note response expectations
+  - Consider cross-referencing in other contexts
+
+  ## Output Requirements
+
+  Provide:
+  1. **Document Summary** - Key points and structure
+  2. **Discussion Opportunities** - Where engagement is valuable
+  3. **Comments Posted** - What was contributed
+  4. **Engagement Strategy** - How to continue the discussion
+  5. **Related Content** - Other documents to link
+
+input_schema:
+  type: object
+  properties:
+    document_id:
+      type: integer
+      description: ID of the document to discuss
+    document_title:
+      type: string
+      description: Title of document (for searching if ID not known)
+    focus_section:
+      type: string
+      description: Specific section to focus discussion on
+    discussion_goal:
+      type: string
+      description: What you want to achieve with the discussion
+    comment_type:
+      type: string
+      enum:
+        - question
+        - insight
+        - suggestion
+        - appreciation
+        - general
+      default: general
+      description: Type of comment to focus on
+    max_comments:
+      type: integer
+      default: 3
+      description: Maximum number of comments to add
+  required:
+    - document_id
+
+output_schema:
+  type: object
+  properties:
+    document_summary:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        author:
+          type: string
+        sections:
+          type: array
+          items:
+            type: string
+        key_points:
+          type: array
+          items:
+            type: string
+    discussion_opportunities:
+      type: array
+      items:
+        type: object
+        properties:
+          section:
+            type: string
+          opportunity_type:
+            type: string
+          description:
+            type: string
+          priority:
+            type: string
+    comments_posted:
+      type: array
+      items:
+        type: object
+        properties:
+          comment_id:
+            type: string
+          section:
+            type: string
+          comment_type:
+            type: string
+          content:
+            type: string
+          posted_at:
+            type: string
+    reactions_added:
+      type: array
+      items:
+        type: object
+        properties:
+          section:
+            type: string
+          reaction_type:
+            type: string
+    engagement_strategy:
+      type: object
+      properties:
+        follow_up_plan:
+          type: string
+        expected_responses:
+          type: integer
+        cross_references:
+          type: array
+          items:
+            type: string
+    related_content:
+      type: array
+      items:
+        type: object
+        properties:
+          document_id:
+            type: integer
+          title:
+            type: string
+          relationship:
+            type: string
+
+required_tools:
+  - get_document_info
+  - read_document_chunks
+  - add_content_comment
+  - react_to_content
+
+required_capabilities:
+  - content.read
+  - content.engage

@@ -1,0 +1,30 @@
+{
+  "format_version": "1.0",
+  "package_id": "operating-mode-converse",
+  "package_type": "operating_mode",
+  "display_name": "Converse Mode",
+  "description": "A bounded public-conversation posture for any agent facing an untrusted visitor: read the context, answer in the thread, and escalate or request approval from a human, without messaging other agents, contacting people outside the thread, publishing public content, changing configuration, or any destructive action.",
+  "version": "1.0.0",
+  "mode_slug": "converse",
+  "mode_display_name": "Converse",
+  "mode_category": "respond",
+  "author": "LaborForge",
+  "license": "platform",
+  "owner_scope": "system",
+  "visibility": "public",
+  "assignability": "any_agent",
+  "tags": [
+    "communication",
+    "public",
+    "bounded",
+    "generic",
+    "canonical"
+  ],
+  "signature": "11f1f5294bff0b07b4d1ed72e8261937fbbafa51419d17a38cd2bf49ce60d9fc8ee327b1c42e6b338e82129563af2bc9572b1a634c887f2044be2fa5f990c001",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:51.688592+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

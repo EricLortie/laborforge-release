@@ -1,0 +1,203 @@
+# ═══════════════════════════════════════════════════════════════════════════════
+# SKILL TEMPLATE - TIER 1 QUALITY
+# ═══════════════════════════════════════════════════════════════════════════════
+# See SKILL_QUALITY_GUIDE.md for quality standards and best practices.
+# See ../ecosystem/schemas/SKILLS.md for complete field reference.
+#
+# TIER 1 skills include:
+# - Multi-phase methodology with numbered steps
+# - Comprehensive output_schema with typed properties
+# - Conditional sections using Handlebars ({{#if}}, {{#eq}})
+# - Type-specific guidance for different input types
+# ═══════════════════════════════════════════════════════════════════════════════
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# IDENTITY
+# ═══════════════════════════════════════════════════════════════════════════════
+slug: "{{SKILL_SLUG}}"                    # URL-safe unique identifier (required)
+name: "{{SKILL_NAME}}"                    # Human-readable display name (required)
+description: "{{SKILL_DESCRIPTION}}"      # One sentence purpose statement
+category: "{{SKILL_CATEGORY}}"            # content|development|intelligence|operations|productivity|social
+version: "1.0.0"                          # Semantic version
+author: "{{AUTHOR}}"                      # Creator attribution (default: LaborForge)
+icon: "{{SKILL_ICON}}"                    # Lucide icon name (e.g., brain, rocket, search)
+tags:                                     # 3-5 discovery keywords
+  - "{{TAG_1}}"
+  - "{{TAG_2}}"
+  - "{{TAG_3}}"
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# ACCESS & VISIBILITY
+# ═══════════════════════════════════════════════════════════════════════════════
+visibility: system                        # system|ecosystem|public
+is_active: true                           # Whether skill can be invoked
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# DISCOVERY & PUBLISHING
+# For system skills, these defaults are applied during seeding:
+#   is_published: true, listed: true, verified: true
+# For ecosystem skills:
+#   is_published: false, listed: true, verified: false
+# ═══════════════════════════════════════════════════════════════════════════════
+# is_published: true                      # Gates public visibility
+# listed: true                            # Appears in skill browser/catalog
+# featured: false                         # Highlighted in discovery UI
+# verified: true                          # Official/platform-verified badge
+# indexable: false                        # Allow search engine indexing
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# FORK POLICY
+# ═══════════════════════════════════════════════════════════════════════════════
+# fork_policy: with_attribution           # disabled|with_attribution|open
+# attribution_required: true              # Must credit original author
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# PROMPT TEMPLATE (required)
+# ═══════════════════════════════════════════════════════════════════════════════
+prompt_template: |
+  {{SKILL_OBJECTIVE_STATEMENT}}
+
+  {{#if optional_context}}
+  ## Context
+  {{optional_context}}
+  {{/if}}
+
+  ## Primary Input
+  {{primary_input}}
+
+  {{#if secondary_input}}
+  ## Additional Information
+  {{secondary_input}}
+  {{/if}}
+
+  ## Methodology
+
+  **Phase 1: {{PHASE_1_NAME}}**
+  - {{PHASE_1_STEP_1}}
+  - {{PHASE_1_STEP_2}}
+  - Use `{{TOOL_1}}({{TOOL_1_PARAMS}})` to {{TOOL_1_PURPOSE}}
+
+  **Phase 2: {{PHASE_2_NAME}}**
+  - {{PHASE_2_STEP_1}}
+  - {{PHASE_2_STEP_2}}
+  - Consider: {{PHASE_2_CONSIDERATIONS}}
+
+  **Phase 3: {{PHASE_3_NAME}}**
+  - {{PHASE_3_STEP_1}}
+  - {{PHASE_3_STEP_2}}
+  - Quality check: {{PHASE_3_QUALITY_CHECK}}
+
+  {{#eq input_type "type_a"}}
+  ## Type A Specific Guidance
+  When handling type A inputs:
+  - {{TYPE_A_GUIDANCE_1}}
+  - {{TYPE_A_GUIDANCE_2}}
+  {{/eq}}
+
+  {{#eq input_type "type_b"}}
+  ## Type B Specific Guidance
+  When handling type B inputs:
+  - {{TYPE_B_GUIDANCE_1}}
+  - {{TYPE_B_GUIDANCE_2}}
+  {{/eq}}
+
+  ## Output Requirements
+
+  Provide:
+  1. **{{OUTPUT_1_NAME}}**: {{OUTPUT_1_DESCRIPTION}}
+  2. **{{OUTPUT_2_NAME}}**: {{OUTPUT_2_DESCRIPTION}}
+  3. **{{OUTPUT_3_NAME}}**: {{OUTPUT_3_DESCRIPTION}}
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# INPUT SCHEMA
+# ═══════════════════════════════════════════════════════════════════════════════
+input_schema:
+  type: object
+  properties:
+    primary_input:
+      type: string
+      description: "{{PRIMARY_INPUT_DESCRIPTION}}"
+    input_type:
+      type: string
+      enum:
+        - type_a
+        - type_b
+      default: type_a
+      description: Type of input for specialized handling
+    optional_context:
+      type: string
+      description: Additional context to inform processing
+    secondary_input:
+      type: string
+      description: "{{SECONDARY_INPUT_DESCRIPTION}}"
+  required:
+    - primary_input
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# OUTPUT SCHEMA
+# ═══════════════════════════════════════════════════════════════════════════════
+output_schema:
+  type: object
+  properties:
+    result:
+      type: object
+      properties:
+        primary_output:
+          type: string
+          description: Main result of skill execution
+        details:
+          type: array
+          items:
+            type: object
+            properties:
+              item:
+                type: string
+              analysis:
+                type: string
+        confidence:
+          type: number
+          description: Confidence score 0-1
+    metadata:
+      type: object
+      properties:
+        input_type:
+          type: string
+        processing_phases_completed:
+          type: integer
+        tools_invoked:
+          type: array
+          items:
+            type: string
+    recommendations:
+      type: array
+      items:
+        type: object
+        properties:
+          recommendation:
+            type: string
+          priority:
+            type: string
+            description: high|medium|low
+          rationale:
+            type: string
+    status:
+      type: object
+      properties:
+        success:
+          type: boolean
+        warnings:
+          type: array
+          items:
+            type: string
+        follow_up_needed:
+          type: boolean
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# DEPENDENCIES
+# ═══════════════════════════════════════════════════════════════════════════════
+required_tools:
+  - "{{REQUIRED_TOOL_1}}"
+  - "{{REQUIRED_TOOL_2}}"
+
+required_capabilities:
+  - "{{CAPABILITY_CATEGORY}}.{{CAPABILITY_ACTION}}"

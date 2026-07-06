@@ -1,0 +1,195 @@
+slug: template-communication
+name: '[Template] Communication & Outreach'
+description: Starter template for communication skills. Fork this to create skills for crafting messages, managing correspondence,
+  or facilitating conversations.
+category: templates
+visibility: system
+icon: mail
+author: LaborForge
+version: 1.0.0
+tags:
+- template
+- communication
+- messaging
+- starter
+- forkable
+prompt_template: '# {{communication_type}}: {{purpose}}
+
+
+  ## Communication Context
+
+
+  **Type**: {{communication_type}}
+
+  **Purpose**: {{purpose}}
+
+  {{#if recipient}}
+
+  **Recipient**: {{recipient}}
+
+  {{/if}}
+
+  {{#if relationship}}
+
+  **Relationship Context**: {{relationship}}
+
+  {{/if}}
+
+
+  ## Communication Strategy
+
+
+  **1. Understand the Relationship**
+
+  - What''s the existing relationship?
+
+  - What''s the power dynamic?
+
+  - What history exists?
+
+
+  **2. Define the Outcome**
+
+  - What do you want them to DO?
+
+  - What do you want them to FEEL?
+
+  - What do you want them to KNOW?
+
+
+  **3. Choose the Right Channel**
+
+  - Email: Formal, documented, async
+
+  - Chat: Quick, informal, sync
+
+  - In-person/call: Sensitive, complex, relational
+
+
+  **4. Craft the Message**
+
+
+  **Opening**: {{#if opening_approach}}{{opening_approach}}{{else}}Start with connection or context{{/if}}
+
+
+  **Body Structure**:
+
+  - Lead with the main point (don''t bury)
+
+  - Support with 2-3 key details
+
+  - Anticipate questions/objections
+
+
+  **Closing**:
+
+  - Clear call-to-action
+
+  - Deadline if time-sensitive
+
+  - Next step made easy
+
+
+  ## Tone Calibration
+
+
+  {{#if tone}}
+
+  Target tone: **{{tone}}**
+
+  {{else}}
+
+  Match tone to:
+
+  - Relationship (formal ↔ casual)
+
+  - Topic (serious ↔ light)
+
+  - Urgency (pressing ↔ relaxed)
+
+  {{/if}}
+
+
+  {{#if key_points}}
+
+  ## Key Points to Include
+
+  {{key_points}}
+
+  {{/if}}
+
+
+  {{#if constraints}}
+
+  ## Constraints
+
+  {{constraints}}
+
+  {{/if}}
+
+  '
+input_schema:
+  type: object
+  properties:
+    communication_type:
+      type: string
+      enum:
+      - email
+      - message
+      - announcement
+      - feedback
+      - request
+      - follow_up
+      - introduction
+      - apology
+      - thank_you
+      default: email
+      description: Type of communication
+    purpose:
+      type: string
+      description: What you're trying to accomplish
+    recipient:
+      type: string
+      description: Who you're communicating with
+    relationship:
+      type: string
+      description: Your relationship with the recipient
+    tone:
+      type: string
+      enum:
+      - formal
+      - professional
+      - friendly
+      - casual
+      - empathetic
+      - direct
+      description: Desired tone
+    key_points:
+      type: string
+      description: Key points that must be included
+    constraints:
+      type: string
+      description: Any constraints (length, timing, topics to avoid)
+    opening_approach:
+      type: string
+      description: How to open the communication
+  required:
+  - purpose
+output_schema:
+  type: object
+  properties:
+    subject:
+      type: string
+      description: Subject line or headline
+    body:
+      type: string
+      description: Main message content
+    call_to_action:
+      type: string
+      description: What recipient should do next
+    tone_check:
+      type: string
+      description: Assessment of achieved tone
+required_tools: []
+required_capabilities:
+- communication.email

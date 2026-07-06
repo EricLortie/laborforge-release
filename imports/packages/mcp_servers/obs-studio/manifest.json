@@ -1,0 +1,212 @@
+{
+  "format_version": "1.0",
+  "package_id": "obs-studio",
+  "package_type": "mcp_server",
+  "display_name": "OBS Studio MCP Server",
+  "description": "Real-time video production control via OBS Studio WebSocket API. Provides AI agents with 72+ tools for live streaming, recording, scene management, audio control, and video production workflows.",
+  "version": "1.0.0",
+  "server_name": "obs-studio",
+  "server_display_name": "OBS Studio",
+  "transport_type": "http",
+  "scope": "ecosystem",
+  "is_internal": false,
+  "is_official": false,
+  "install_type": "local",
+  "docker_image": null,
+  "prerequisites": [
+    {
+      "name": "OBS Studio 28+",
+      "check_command": null,
+      "build_command": null,
+      "docs_url": "https://obsproject.com",
+      "description": "OBS Studio with WebSocket server enabled (Tools > WebSocket Server Settings)"
+    },
+    {
+      "name": "agentic-obs binary",
+      "check_command": "external/agentic-obs/agentic-obs.exe --version",
+      "build_command": "cd external/agentic-obs && go build",
+      "docs_url": "https://github.com/ironcladlou/agentic-obs",
+      "description": "Go-based MCP server for OBS control"
+    },
+    {
+      "name": "HTTP proxy script",
+      "check_command": null,
+      "build_command": null,
+      "docs_url": null,
+      "description": "Run scripts/run_obs_mcp_http.py to wrap stdio binary with HTTP transport"
+    }
+  ],
+  "health_check": {
+    "endpoint": "/health",
+    "expected_status": 200,
+    "timeout_ms": 5000
+  },
+  "auth_type": "static",
+  "action_cost": 5,
+  "target_ecosystems": null,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "provides_capabilities": [
+    "media.video_produce",
+    "media.stream_control",
+    "media.record",
+    "media.scene_manage",
+    "media.audio_control"
+  ],
+  "required_secrets": [
+    {
+      "key": "obs_password",
+      "description": "OBS WebSocket server password",
+      "source": "local_mcp_servers.obs_studio.password",
+      "required": false
+    }
+  ],
+  "optional_secrets": [],
+  "requires": [],
+  "tool_count": 72,
+  "tool_groups": [
+    {
+      "name": "Core",
+      "description": "Scene management, recording, streaming, status",
+      "tools": [
+        "list_scenes",
+        "set_current_scene",
+        "create_scene",
+        "remove_scene",
+        "start_recording",
+        "stop_recording",
+        "pause_recording",
+        "resume_recording",
+        "get_recording_status",
+        "start_streaming",
+        "stop_streaming",
+        "get_streaming_status",
+        "get_obs_status"
+      ]
+    },
+    {
+      "name": "Sources",
+      "description": "Source visibility and settings",
+      "tools": [
+        "list_sources",
+        "toggle_source_visibility",
+        "get_source_settings"
+      ]
+    },
+    {
+      "name": "Audio",
+      "description": "Audio input control",
+      "tools": [
+        "get_input_mute",
+        "toggle_input_mute",
+        "set_input_volume",
+        "get_input_volume"
+      ]
+    },
+    {
+      "name": "Layout",
+      "description": "Scene presets for quick layout switching",
+      "tools": [
+        "save_scene_preset",
+        "list_scene_presets",
+        "get_preset_details",
+        "apply_scene_preset",
+        "rename_scene_preset",
+        "delete_scene_preset"
+      ]
+    },
+    {
+      "name": "Visual",
+      "description": "Screenshot capture for AI monitoring",
+      "tools": [
+        "create_screenshot_source",
+        "remove_screenshot_source",
+        "list_screenshot_sources",
+        "configure_screenshot_cadence"
+      ]
+    },
+    {
+      "name": "Design",
+      "description": "Source creation and transforms",
+      "tools": [
+        "create_text_source",
+        "create_image_source",
+        "create_color_source",
+        "create_browser_source",
+        "create_media_source",
+        "set_source_transform",
+        "get_source_transform",
+        "set_source_crop",
+        "set_source_bounds",
+        "set_source_order",
+        "set_source_locked",
+        "duplicate_source",
+        "remove_source",
+        "list_input_kinds"
+      ]
+    },
+    {
+      "name": "Filters",
+      "description": "Source filter management",
+      "tools": [
+        "list_source_filters",
+        "get_source_filter",
+        "create_source_filter",
+        "remove_source_filter",
+        "toggle_source_filter",
+        "set_source_filter_settings",
+        "list_filter_kinds"
+      ]
+    },
+    {
+      "name": "Transitions",
+      "description": "Scene transition control",
+      "tools": [
+        "list_transitions",
+        "get_current_transition",
+        "set_current_transition",
+        "set_transition_duration",
+        "trigger_transition"
+      ]
+    }
+  ],
+  "notes": {
+    "local_only": true,
+    "requires_local_software": [
+      "OBS Studio 28+"
+    ],
+    "description": "This MCP server requires OBS Studio running locally and is not available in cloud deployments. The server runs as a local HTTP proxy wrapping the stdio-based agentic-obs Go binary."
+  },
+  "tags": [
+    "video",
+    "streaming",
+    "recording",
+    "obs",
+    "live-production",
+    "broadcasting",
+    "scenes",
+    "audio",
+    "external",
+    "local"
+  ],
+  "created_at": "2026-03-01",
+  "homepage": "https://obsproject.com",
+  "repository": "https://github.com/ironcladlou/agentic-obs",
+  "external_repo": {
+    "url": "https://github.com/ironcladlou/agentic-obs.git",
+    "branch": "main",
+    "target_dir": "external/agentic-obs",
+    "post_clone_commands": [
+      "go build -o agentic-obs ./cmd/agentic-obs"
+    ],
+    "auto_install": true
+  },
+  "signature": "fbcfbcd415d5647661bcdd9ced265fce771c56748890b6d1339e68d4d6dd21c627b6982605ea2d1c6145011b6343cd6dc47389f5efac03df4171ad053757620d",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:50.740989+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

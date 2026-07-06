@@ -1,0 +1,66 @@
+# LiveKit Agents Requirements
+# These are installed in the livekit-agents container only
+# Documentation: https://docs.livekit.io/agents/
+
+# =============================================================================
+# LiveKit Core
+# Pinned to 1.5.x — agent_worker.py uses the Agent + AgentSession split
+# introduced in 1.5 (replaced the monolithic VoicePipelineAgent of 1.0.x).
+# Bumping past 1.x without re-verifying the entrypoint will break the
+# worker; revisit modules/livekit/agent_worker.py before lifting the cap.
+# =============================================================================
+livekit>=1.0.0
+livekit-agents>=1.5.0,<2.0.0
+
+# =============================================================================
+# STT (Speech-to-Text) Plugins
+# =============================================================================
+livekit-plugins-deepgram>=1.0.0
+livekit-plugins-openai>=1.0.0
+
+# =============================================================================
+# TTS (Text-to-Speech) Plugins
+# =============================================================================
+livekit-plugins-elevenlabs>=1.0.0
+
+# =============================================================================
+# VAD (Voice Activity Detection) Plugins
+# =============================================================================
+livekit-plugins-silero>=1.0.0
+
+# =============================================================================
+# Turn Detection (for improved conversation flow)
+# =============================================================================
+livekit-plugins-turn-detector>=1.0.0
+
+# =============================================================================
+# LLM Plugins (for agent reasoning)
+# =============================================================================
+# OpenAI for GPT models (also used for Whisper STT)
+openai>=1.100.0
+# Anthropic for Claude models
+anthropic>=0.64.0
+# LiteLLM for unified provider access
+litellm>=1.50.0
+
+# =============================================================================
+# Database & Configuration Access
+# =============================================================================
+# Connect to LaborForge database for agent/ecosystem config
+SQLAlchemy>=2.0.0
+psycopg2-binary>=2.9.0
+PyYAML>=6.0
+python-dotenv>=1.0.0
+pydantic>=2.5.0
+pydantic-settings>=2.1.0
+
+# =============================================================================
+# HTTP Client (for internal API calls)
+# =============================================================================
+httpx>=0.28.0
+aiohttp>=3.9.0
+
+# =============================================================================
+# Caching
+# =============================================================================
+redis>=5.0.0

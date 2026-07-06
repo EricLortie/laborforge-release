@@ -1,0 +1,226 @@
+# Database Schema and Data Relationships
+
+## Core Database Tables
+
+### User Management
+- **users**: User accounts with authentication data
+- **ecosystems**: Multi-tenant ecosystem isolation
+- **user_ecosystem_memberships**: Many-to-many relationship between users and ecosystems
+
+### AI Agent System
+- **agents**: AI agent configurations and definitions
+- **conversations**: Chat conversation management
+- **messages**: Individual chat messages with metadata
+
+### Analytics System
+- **platform_analytics**: Platform-wide analytics data
+- **ecosystem_analytics**: Ecosystem-specific analytics
+- **conversation_analytics**: Conversation-specific analytics
+- **agent_analytics**: Agent performance analytics
+
+### Task Management
+- **tasks**: Scheduled and manual tasks
+- **memory**: Persistent memory entries for agents and users
+- **settings**: Application configuration settings
+- **ecosystem_api_keys**: Encrypted API keys for external services
+
+## Key Relationships
+
+### User-Ecosystem Relationship
+```sql
+-- Users can belong to multiple ecosystems
+users (1) -----> (N) user_ecosystem_memberships (N) <----- (1) ecosystems
+```
+
+### Agent-Conversation Relationship
+```sql
+-- Agents can have multiple conversations
+ecosystems (1) -----> (N) agents (N) <----- (1) conversations (N) <----- (1) messages
+```
+
+### Analytics Relationships
+```sql
+-- Analytics are tied to specific entities
+ecosystems (1) -----> (N) ecosystem_analytics
+conversations (1) -----> (N) conversation_analytics
+agents (1) -----> (N) agent_analytics
+```
+
+## Database Models
+
+### Core Models in [modules/models.py](mdc:modules/models.py)
+
+#### User Model
+```python
+class User(Base):
+    __tablename__ = "users"
+    id = Column(Integer, primary_key=True, index=True)
+    email = Column(String, unique=True, index=True)
+    username = Column(String, unique=True, index=True)
+    is_superuser = Column(Boolean, default=False)
+    # Relationships
+    ecosystem_memberships = relationship("UserEcosystemMembership", back_populates="user")
+```
+
+#### Ecosystem Model
+```python
+class Ecosystem(Base):
+    __tablename__ = "ecosystems"
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String, nullable=False)
+    slug = Column(String, unique=True, nullable=False)
+    is_active = Column(Boolean, default=True)
+    # Relationships
+    agents = relationship("Agent", back_populates="ecosystem")
+    conversations = relationship("Conversation", back_populates="ecosystem")
+```
+
+#### Agent Model
+```python
+class Agent(Base):
+    __tablename__ = "agents"
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String, nullable=False)
+    model = Column(String, nullable=False)
+    provider = Column(String, nullable=False)
+    ecosystem_id = Column(Integer, ForeignKey("ecosystems.id"))
+    # Relationships
+    ecosystem = relationship("Ecosystem", back_populates="agents")
+    conversations = relationship("Conversation", back_populates="agent")
+```
+
+#### Conversation Model
+```python
+class Conversation(Base):
+    __tablename__ = "conversations"
+    id = Column(Integer, primary_key=True, index=True)
+    title = Column(String)
+    agent_id = Column(Integer, ForeignKey("agents.id"))
+    ecosystem_id = Column(Integer, ForeignKey("ecosystems.id"))
+    status = Column(String, default="active")
+    # Relationships
+    agent = relationship("Agent", back_populates="conversations")
+    ecosystem = relationship("Ecosystem", back_populates="conversations")
+    messages = relationship("Message", back_populates="conversation")
+```
+
+## Database Operations
+
+### Common Queries
+
+#### Get User's Ecosystems
+```python
+def get_user_ecosystems(user_id: int, db: Session) -> List[Ecosystem]:
+    return db.query(Ecosystem).join(UserEcosystemMembership).filter(
+        UserEcosystemMembership.user_id == user_id
+    ).all()
+```
+
+#### Get Ecosystem Agents
+```python
+def get_ecosystem_agents(ecosystem_id: int, db: Session) -> List[Agent]:
+    return db.query(Agent).filter(
+        Agent.ecosystem_id == ecosystem_id,
+        Agent.is_active == True
+    ).all()
+```
+
+#### Get Conversation Messages
+```python
+def get_conversation_messages(conversation_id: int, db: Session) -> List[Message]:
+    return db.query(Message).filter(
+        Message.conversation_id == conversation_id
+    ).order_by(Message.created_at.asc()).all()
+```
+
+### Analytics Queries
+
+#### Platform Analytics
+```python
+def get_latest_platform_analytics(db: Session) -> Optional[PlatformAnalytics]:
+    return db.query(PlatformAnalytics).order_by(
+        PlatformAnalytics.calculated_at.desc()
+    ).first()
+```
+
+#### Ecosystem Analytics
+```python
+def get_ecosystem_analytics(ecosystem_id: int, db: Session) -> List[EcosystemAnalytics]:
+    return db.query(EcosystemAnalytics).filter(
+        EcosystemAnalytics.ecosystem_id == ecosystem_id
+    ).order_by(EcosystemAnalytics.calculated_at.desc()).all()
+```
+
+## Database Migrations
+
+### Migration Management
+- **Alembic**: Database migration tool
+- **Migration Files**: [alembic/versions/](mdc:alembic/versions/) - Migration history
+- **Migration Commands**:
+  ```bash
+  # Create new migration
+  alembic revision --autogenerate -m "Add new table"
+  
+  # Apply migrations
+  alembic upgrade head
+  
+  # Rollback migration
+  alembic downgrade -1
+  ```
+
+### Seeding Data
+- **Complete Setup**: [modules/seed_complete_database.py](mdc:modules/seed_complete_database.py)
+- **Test Data**: [modules/import_test_data.py](mdc:modules/import_test_data.py)
+- **Ecosystem Seeding**: [modules/seed_ecosystems.py](mdc:modules/seed_ecosystems.py)
+
+## Data Protection
+
+### Encryption
+- **API Keys**: Encrypted using Fernet
+- **Sensitive Data**: Encrypted at rest
+- **Password Hashing**: bcrypt for password storage
+
+### Access Control
+- **Row-Level Security**: Multi-tenant data isolation
+- **Column-Level Encryption**: For sensitive fields
+- **Audit Logging**: Track data access and changes
+
+## Performance Optimization
+
+### Indexes
+```sql
+-- User indexes
+CREATE INDEX idx_users_email ON users(email);
+CREATE INDEX idx_users_username ON users(username);
+
+-- Ecosystem indexes
+CREATE INDEX idx_ecosystems_slug ON ecosystems(slug);
+
+-- Agent indexes
+CREATE INDEX idx_agents_ecosystem_id ON agents(ecosystem_id);
+CREATE INDEX idx_agents_is_active ON agents(is_active);
+
+-- Conversation indexes
+CREATE INDEX idx_conversations_ecosystem_id ON conversations(ecosystem_id);
+CREATE INDEX idx_conversations_agent_id ON conversations(agent_id);
+
+-- Message indexes
+CREATE INDEX idx_messages_conversation_id ON messages(conversation_id);
+CREATE INDEX idx_messages_created_at ON messages(created_at);
+```
+
+### Connection Pooling
+```python
+# Database connection with pooling
+engine = create_engine(
+    DATABASE_URL,
+    pool_size=20,
+    max_overflow=30,
+    pool_pre_ping=True,
+    pool_recycle=3600
+)
+```
+description:
+globs:
+alwaysApply: false
+---

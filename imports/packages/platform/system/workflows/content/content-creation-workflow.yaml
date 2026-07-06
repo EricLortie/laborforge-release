@@ -1,0 +1,564 @@
+name: Generalized Content Creation
+slug: content-creation-workflow
+description: 'Generalized content creation workflow that intelligently routes between
+  simple (one-pass) and structured (outline → expand → assemble) approaches based
+  on content complexity. Domain-agnostic - works for any content type, industry, or
+  topic. Exposed via the author_document_workflow MCP tool.
+
+  '
+is_active: true
+is_public: false
+is_system: true
+can_be_called_as_subworkflow: true
+schedule_cron: null
+timeout_seconds: 1800
+max_retries: 2
+version: 1
+workflow_category: content_creation
+input_schema:
+  type: object
+  properties:
+    topic:
+      type: string
+      description: The topic or title of the content to create
+    context:
+      type: string
+      description: Additional context, requirements, or guidelines for the content
+    document_type:
+      type: string
+      description: Type of document (article, report, guide, email, etc.)
+    target_audience:
+      type: string
+      description: Intended audience for the content
+    length_target:
+      type: string
+      description: Target length (short, medium, long, or specific word count)
+    complexity_hint:
+      type: string
+      description: Override complexity assessment (simple, structured, or auto)
+      enum:
+      - simple
+      - structured
+      - auto
+      default: auto
+    agent_id:
+      type: integer
+      description: ID of the agent to use for content creation
+    agent_slug:
+      type: string
+      description: Slug of the agent to use (alternative to agent_id)
+    ecosystem_id:
+      type: integer
+      description: Ecosystem context for the content
+    save_document:
+      type: boolean
+      description: Whether to save the final document to storage
+      default: true
+  required:
+  - topic
+  - ecosystem_id
+output_schema:
+  type: object
+  properties:
+    success:
+      type: boolean
+    content:
+      type: string
+    title:
+      type: string
+    approach:
+      type: string
+      description: Which approach was used (simple or structured)
+    word_count:
+      type: integer
+    section_count:
+      type: integer
+    file_id:
+      type: integer
+      description: ID of saved file (if save_document=true)
+    error:
+      type: string
+reactflow_definition:
+  nodes:
+  - id: trigger_1
+    type: manual_trigger
+    position:
+      x: 100
+      y: 300
+    data:
+      label: Start Content Creation
+      config:
+        input_schema:
+          topic: string
+          context: string
+          document_type: string
+          target_audience: string
+          length_target: string
+          complexity_hint: string
+          agent_id: integer
+          agent_slug: string
+          ecosystem_id: integer
+          save_document: boolean
+  - id: assess_complexity
+    type: function_call
+    position:
+      x: 400
+      y: 300
+    data:
+      label: Assess Complexity
+      description: Determine if simple or structured approach is needed
+      config:
+        function: modules.workflows.helpers.content_creation.workflow_assess_complexity
+        arguments:
+          topic: '{{input.topic}}'
+          context: '{{input.context | default("", true)}}'
+          length_target: '{{input.length_target | default("", true)}}'
+          complexity_hint: '{{input.complexity_hint | default("auto", true)}}'
+        output_key: complexity_assessment
+  - id: route_complexity
+    type: conditional
+    position:
+      x: 700
+      y: 300
+    data:
+      label: Route by Approach
+      description: Branch to simple or structured path
+      config:
+        conditions:
+        - condition: complexity_assessment.approach == 'simple'
+          target: write_simple
+          label: Simple approach
+        - condition: 'true'
+          target: create_outline
+          label: Structured approach (default)
+  - id: write_simple
+    type: agent_call
+    position:
+      x: 500
+      y: 500
+    data:
+      label: Write Content (Simple)
+      description: Direct one-pass content creation
+      config:
+        agent_id: '{{input.agent_id | default(none)}}'
+        agent_slug: '{{input.agent_slug | default("admin")}}'
+        ecosystem_id: '{{input.ecosystem_id}}'
+        message: 'Write the following content in a single, coherent piece.
+
+
+          **Topic:** {{input.topic}}
+
+          {% if input.document_type %}**Document Type:** {{input.document_type}}{%
+          endif %}
+
+          {% if input.target_audience %}**Target Audience:** {{input.target_audience}}{%
+          endif %}
+
+          {% if input.length_target %}**Length Target:** {{input.length_target}}{%
+          endif %}
+
+          {% if input.context %}
+
+
+          **Additional Context:**
+
+          {{input.context}}
+
+          {% endif %}
+
+
+          Write the complete content now. Focus on clarity, coherence, and meeting
+          the specified requirements.
+
+          Do not include meta-commentary about what you''re doing - just write the
+          content itself.
+
+          '
+        temperature: 0.7
+        max_tokens: 4000
+        output_key: simple_content
+  - id: format_simple_result
+    type: function_call
+    position:
+      x: 800
+      y: 500
+    data:
+      label: Format Simple Result
+      config:
+        function: modules.workflows.helpers.content_creation.workflow_assemble_document
+        arguments:
+          title: '{{input.topic}}'
+          sections:
+          - index: 0
+            title: Main Content
+            content: '{{simple_content.response | default(simple_content, true)}}'
+            level: 1
+          document_type: '{{input.document_type | default("", true)}}'
+          target_audience: '{{input.target_audience | default("", true)}}'
+        output_key: simple_assembled
+  - id: save_simple
+    type: conditional
+    position:
+      x: 1100
+      y: 500
+    data:
+      label: Should Save?
+      config:
+        conditions:
+        - condition: input.save_document | default(true)
+          target: do_save_simple
+          label: Save enabled
+        - condition: 'true'
+          target: log_simple
+          label: Skip save
+  - id: do_save_simple
+    type: function_call
+    position:
+      x: 1400
+      y: 450
+    data:
+      label: Save Simple Document
+      config:
+        function: modules.workflows.helpers.content_creation.workflow_save_authored_document
+        arguments:
+          content: '{{simple_assembled.content}}'
+          title: '{{input.topic}}'
+          ecosystem_id: '{{input.ecosystem_id}}'
+          agent_id: '{{input.agent_id | default(1)}}'
+          document_type: '{{input.document_type | default("", true)}}'
+          metadata:
+            approach: simple
+            word_count: '{{simple_assembled.word_count}}'
+        output_key: simple_save_result
+  - id: log_simple
+    type: log
+    position:
+      x: 1700
+      y: 500
+    data:
+      label: Log Simple Completion
+      config:
+        message_template: 'Content created (simple approach): "{{input.topic}}" -
+          Word count: {{simple_assembled.word_count | default("unknown")}} - Saved:
+          {{ simple_save_result.status if simple_save_result is defined else "skipped" }}
+
+          '
+        log_level: info
+  - id: create_outline
+    type: agent_call
+    position:
+      x: 500
+      y: 100
+    data:
+      label: Create Outline
+      description: Generate structured outline for the content
+      config:
+        agent_id: '{{input.agent_id | default(none)}}'
+        agent_slug: '{{input.agent_slug | default("admin")}}'
+        ecosystem_id: '{{input.ecosystem_id}}'
+        message: 'Create a detailed outline for the following content. The outline
+          should have clear sections that can be expanded individually.
+
+
+          **Topic:** {{input.topic}}
+
+          {% if input.document_type %}**Document Type:** {{input.document_type}}{%
+          endif %}
+
+          {% if input.target_audience %}**Target Audience:** {{input.target_audience}}{%
+          endif %}
+
+          {% if input.length_target %}**Length Target:** {{input.length_target}}{%
+          endif %}
+
+          {% if input.context %}
+
+
+          **Additional Context:**
+
+          {{input.context}}
+
+          {% endif %}
+
+
+          Create an outline with {{complexity_assessment.estimated_sections | default(4)}}
+          main sections.
+
+          Format each section as a numbered item (1. Section Title) with a brief description
+          of what that section will cover.
+
+
+          Do not write the full content yet - just the outline with section descriptions.
+
+          '
+        temperature: 0.5
+        max_tokens: 2000
+        output_key: outline_result
+  - id: parse_outline
+    type: function_call
+    position:
+      x: 800
+      y: 100
+    data:
+      label: Parse Outline
+      description: Extract sections from the outline
+      config:
+        function: modules.workflows.helpers.content_creation.workflow_parse_outline
+        arguments:
+          outline_text: '{{outline_result.response | default(outline_result, true)}}'
+        output_key: parsed_outline
+  - id: init_expansion
+    type: function_call
+    position:
+      x: 1100
+      y: 100
+    data:
+      label: Initialize Expansion
+      description: Prepare for section expansion loop
+      config:
+        function: modules.workflows.helpers.content_creation.workflow_assess_complexity
+        arguments:
+          topic: init
+          complexity_hint: simple
+        output_key: _init_placeholder
+  - id: loop_sections
+    type: loop
+    position:
+      x: 1100
+      y: 200
+    data:
+      label: Loop Sections
+      config:
+        items_key: parsed_outline.sections
+        max_iterations: 10
+        current_item_key: current_section
+        current_index_key: section_index
+  - id: expand_section
+    type: agent_call
+    position:
+      x: 1400
+      y: 200
+    data:
+      label: Expand Section
+      description: Write full content for current section
+      config:
+        agent_id: '{{input.agent_id | default(none)}}'
+        agent_slug: '{{input.agent_slug | default("admin")}}'
+        ecosystem_id: '{{input.ecosystem_id}}'
+        message: 'You are writing section {{section_index}} of {{parsed_outline.section_count}}
+          for a document about: {{input.topic}}
+
+
+          **Section to write:** {{current_section.title}}
+
+          {% if current_section.description %}**Section brief:** {{current_section.description}}{%
+          endif %}
+
+
+          {% if input.target_audience %}**Target Audience:** {{input.target_audience}}{%
+          endif %}
+
+
+          Write the complete content for this section only. Be thorough but focused.
+
+          Do not include the section header - just write the section content.
+
+          Do not reference other sections or say "in this section" - just write naturally.
+
+          '
+        temperature: 0.7
+        max_tokens: 2000
+        output_key: expanded_section
+  - id: store_expansion
+    type: json_transform
+    position:
+      x: 1700
+      y: 200
+    data:
+      label: Store Expanded Content
+      config:
+        transform: "{\n  \"index\": {{ current_section.index }},\n  \"title\": \"\
+          {{ current_section.title }}\",\n  \"content\": {{ expanded_section.response\
+          \ | default(expanded_section) | tojson }},\n  \"level\": {{ current_section.level\
+          \ | default(1) }}\n}\n"
+        output_key: updated_section
+  - id: accumulate_sections
+    type: function_call
+    position:
+      x: 2000
+      y: 200
+    data:
+      label: Accumulate Section
+      config:
+        function: modules.workflows.helpers.content_creation.workflow_assess_complexity
+        arguments:
+          topic: accumulate
+          complexity_hint: simple
+        output_key: _accumulate_placeholder
+  - id: check_loop_complete
+    type: conditional
+    position:
+      x: 2000
+      y: 300
+    data:
+      label: More Sections?
+      config:
+        conditions:
+        - condition: loop_complete
+          target: assemble_document
+          label: All sections done
+        - condition: 'true'
+          target: loop_sections
+          label: Continue loop
+  - id: assemble_document
+    type: function_call
+    position:
+      x: 2300
+      y: 100
+    data:
+      label: Assemble Document
+      description: Combine all sections into final document
+      config:
+        function: modules.workflows.helpers.content_creation.workflow_assemble_document
+        arguments:
+          title: '{{input.topic}}'
+          sections: '{{expanded_sections | default(parsed_outline.sections)}}'
+          document_type: '{{input.document_type | default("", true)}}'
+          target_audience: '{{input.target_audience | default("", true)}}'
+        output_key: structured_assembled
+  - id: save_structured
+    type: conditional
+    position:
+      x: 2600
+      y: 100
+    data:
+      label: Should Save?
+      config:
+        conditions:
+        - condition: input.save_document | default(true)
+          target: do_save_structured
+          label: Save enabled
+        - condition: 'true'
+          target: log_structured
+          label: Skip save
+  - id: do_save_structured
+    type: function_call
+    position:
+      x: 2900
+      y: 50
+    data:
+      label: Save Structured Document
+      config:
+        function: modules.workflows.helpers.content_creation.workflow_save_authored_document
+        arguments:
+          content: '{{structured_assembled.content}}'
+          title: '{{input.topic}}'
+          ecosystem_id: '{{input.ecosystem_id}}'
+          agent_id: '{{input.agent_id | default(1)}}'
+          document_type: '{{input.document_type | default("", true)}}'
+          metadata:
+            approach: structured
+            word_count: '{{structured_assembled.word_count}}'
+            section_count: '{{structured_assembled.section_count}}'
+        output_key: structured_save_result
+  - id: log_structured
+    type: log
+    position:
+      x: 3200
+      y: 100
+    data:
+      label: Log Structured Completion
+      config:
+        message_template: 'Content created (structured approach): "{{input.topic}}"
+          - Sections: {{structured_assembled.section_count | default("unknown")}}
+          - Word count: {{structured_assembled.word_count | default("unknown")}} -
+          Saved: {{ structured_save_result.status if structured_save_result is defined else "skipped" }}
+
+          '
+        log_level: info
+  edges:
+  - id: e_start
+    source: start
+    target: trigger_1
+  - id: e1
+    source: trigger_1
+    target: assess_complexity
+  - id: e2
+    source: assess_complexity
+    target: route_complexity
+  - id: e_simple_1
+    source: route_complexity
+    target: write_simple
+    condition:
+      next_route: write_simple
+  - id: e_simple_2
+    source: write_simple
+    target: format_simple_result
+  - id: e_simple_3
+    source: format_simple_result
+    target: save_simple
+  - id: e_simple_4a
+    source: save_simple
+    target: do_save_simple
+    condition:
+      next_route: do_save_simple
+  - id: e_simple_4b
+    source: save_simple
+    target: log_simple
+    condition:
+      next_route: log_simple
+  - id: e_simple_5
+    source: do_save_simple
+    target: log_simple
+  - id: e_struct_1
+    source: route_complexity
+    target: create_outline
+    condition:
+      next_route: create_outline
+  - id: e_struct_2
+    source: create_outline
+    target: parse_outline
+  - id: e_struct_3
+    source: parse_outline
+    target: init_expansion
+  - id: e_struct_4
+    source: init_expansion
+    target: loop_sections
+  - id: e_struct_5
+    source: loop_sections
+    target: expand_section
+  - id: e_struct_6
+    source: expand_section
+    target: store_expansion
+  - id: e_struct_7
+    source: store_expansion
+    target: accumulate_sections
+  - id: e_struct_8
+    source: accumulate_sections
+    target: check_loop_complete
+  - id: e_struct_9a
+    source: check_loop_complete
+    target: loop_sections
+    condition:
+      next_route: loop_sections
+  - id: e_struct_9b
+    source: check_loop_complete
+    target: assemble_document
+    condition:
+      next_route: assemble_document
+  - id: e_struct_10
+    source: assemble_document
+    target: save_structured
+  - id: e_struct_11a
+    source: save_structured
+    target: do_save_structured
+    condition:
+      next_route: do_save_structured
+  - id: e_struct_11b
+    source: save_structured
+    target: log_structured
+    condition:
+      next_route: log_structured
+  - id: e_struct_12
+    source: do_save_structured
+    target: log_structured

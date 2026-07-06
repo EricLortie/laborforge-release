@@ -1,0 +1,73 @@
+{
+  "format_version": "1.0",
+  "package_id": "social-signals",
+  "display_name": "Social Signals",
+  "description": "Deterministic engagement-potential formula (hook/timeliness/CTA) as a computed plugin function for the social ecosystem (The Lofts).",
+  "version": "1.0.0",
+  "package_type": "plugin",
+  "plugin_slug": "social-signals",
+  "runtime": "python3.11",
+  "target_ecosystem": "social",
+  "is_platform_agent": false,
+  "entry_points": [
+    {
+      "name": "engagement_potential",
+      "hook": "computed_field",
+      "deterministic": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "components": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "components"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "engagement_potential_score": {
+            "type": "number"
+          },
+          "components": {
+            "type": "object"
+          },
+          "interpretation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "engagement_potential_score"
+        ]
+      }
+    }
+  ],
+  "requested_capabilities": [],
+  "egress_allowlist": [],
+  "limits": {
+    "timeout_seconds": 10,
+    "memory_mb": 256,
+    "cpu": 1
+  },
+  "source_files": [
+    "plugin.py"
+  ],
+  "author": "LaborForge Platform",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "tags": [
+    "plugin",
+    "social",
+    "engagement",
+    "computed-field"
+  ],
+  "signature": "24cf472c3e748250a9f4bc5a1e3fe74e1af0d4d3586ce9fd7ca1f28b577b45c11bb9dbd4beb9173b74b9baff84af04fdbdf1ff19d3682c6799a4bfdb9e8bb80e",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-07-05T13:38:04.616826+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

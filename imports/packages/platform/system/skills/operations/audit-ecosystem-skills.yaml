@@ -1,0 +1,249 @@
+slug: audit-ecosystem-skills
+name: Audit Ecosystem Skills
+description: |
+  Survey the skills seeded into a target ecosystem (or admin's
+  platform-wide catalog), classify each as bespoke / generic-port /
+  thin-wrapper / unused, identify dependencies (what jobs/skills/
+  workflows reference each), and recommend keep / refactor / consolidate /
+  remove. Pairs with `create-laborforge-skill` for the authoring side and
+  is intended to be run quarterly or after a large-merge to keep the
+  surface tight.
+category: operations
+visibility: system
+icon: list-checks
+author: LaborForge
+version: 1.0.0
+featured: true
+tags:
+  - audit
+  - skills
+  - inventory
+  - curation
+  - operations
+prompt_template: |
+  # Skill audit for ecosystem: {{ecosystem_slug}}
+
+  Goal: produce an actionable per-skill verdict for the named ecosystem
+  (or admin's platform-wide catalog). The output should be tight enough
+  that an operator can decide keep / refactor / consolidate / remove on
+  each skill in one pass.
+
+  ## Inputs
+  - Target: **{{ecosystem_slug}}**
+  - Scope: **{{scope}}** (all / single-category / single-skill)
+  {{#if category}}
+  - Category filter: **{{category}}**
+  {{/if}}
+  {{#if depth}}
+  - Depth: **{{depth}}** (quick / standard / deep)
+  {{/if}}
+
+  ## PHASE 1 — Inventory
+
+  - `list_available_skills(ecosystem_id=<resolved>, category="{{category}}")`
+    if a category was specified, otherwise full catalog.
+  - For each skill, capture: slug, name, category, visibility, version,
+    declared `required_tools` count, declared `required_capabilities`
+    count, declared `tags`.
+  - Cross-reference with the ecosystem's `index.json` — flag any
+    discrepancy (skill on disk not in index, or index entry without a
+    file). Stale indexes are a real signal.
+
+  ## PHASE 2 — Classify each skill
+
+  For each skill, assign one of these labels (use deeper inspection per
+  `depth`):
+
+  **bespoke** — invokes platform-specific MCP tools (admin-debug,
+  diagnostics, skills, campaigns, projects, ontology, federation, etc.),
+  references platform concepts (DegradationState, Task table,
+  ecosystem_id, JobInstall, scratchpad), or maps to a tenant's brand
+  vocabulary. Keep.
+
+  **generic-port** — prompt is a parameterized template with no
+  platform-specific tool calls; could run on any agent platform. Often
+  has minimal required_tools and reads like a community library entry.
+  Candidate for removal unless it's actively useful as a generic
+  starting point.
+
+  **thin-wrapper** — wraps a single MCP tool call with a prompt template
+  that adds little structure. Either the MCP tool would suffice (remove)
+  OR the skill should be beefed up with multi-phase logic, schemas, and
+  recovery paths.
+
+  **unused** — no job, workflow, skill bundle, agent instruction, or
+  ecosystem prompt references this skill's slug. Either dead weight
+  (remove) or genuinely on-demand (keep but flag for usage tracking).
+
+  **redundant** — overlaps substantially with another skill in the
+  ecosystem. Identify the canonical version and propose merging the
+  others into it (or removing if they add nothing).
+
+  **bespoke-but-aging** — was bespoke, but the platform has moved on
+  (e.g. references a deprecated MCP tool, an old slug that's been
+  renamed). Refactor or remove.
+
+  ## PHASE 3 — Dependency check (per skill)
+
+  For each skill, search for references:
+  - In jobs: `rag_search_content(query="<skill_slug>", scope="job_yaml")`
+    or grep the jobs/ directory.
+  - In workflows: `list_available_workflows()` then check each for
+    `execute_skill(slug=<x>)` or `<x>` in `workflow_policy.always_include`.
+  - In other skills: grep skills/ directory for the slug.
+  - In agent instructions: scan referenced agents for the slug.
+  - In ecosystem prompts: scan ecosystem.yaml files.
+
+  Capture the references. Removal is dangerous if dependencies exist;
+  refactor instead.
+
+  ## PHASE 4 — Cross-skill consolidation
+
+  Look for clusters of skills doing similar work:
+  - Skills with overlapping name semantics (e.g., platform-overview +
+    platform-diagnostics + comprehensive-platform-audit)
+  - Skills with substantially overlapping `required_tools`
+  - Skills with the same `category` tackling the same input shape
+
+  For each cluster, propose: keep canonical version X, merge / remove Y
+  and Z. Cite the rationale (which one is more bespoke / better-wired /
+  more recently updated).
+
+  ## PHASE 5 — Gap detection (optional, depth=deep)
+
+  Survey what tools, MCP servers, workflows, and jobs exist in the
+  target ecosystem — do any of them lack skill wrappers that would add
+  value?
+
+  - For each MCP server the ecosystem can invoke: are there obvious
+    multi-step workflows on top that no skill captures?
+  - For each workflow declared in `workflows.yaml` for this ecosystem:
+    does a skill wrap it (or invoke it via `trigger_workflow`)?
+  - For each scheduled job: does the job's prompt invoke skills, or is
+    it inline-prose?
+
+  Recommend new skills sparingly — a skill should pass the "reuse,
+  composition, voice" test from `create-laborforge-skill`. Don't pad the
+  catalog.
+
+  ## PHASE 6 — Report
+
+  Produce:
+  - **Per-skill table**: slug | classification | dependencies | verdict
+  - **Cross-skill clusters**: groups + consolidation recommendations
+  - **Gap recommendations** (if depth=deep): proposed new skills with
+    rationale and target category
+  - **Index reconciliation issues**: stale entries, missing files, count
+    mismatches
+
+  Save the audit as a memory (category `skill_audit_log`,
+  is_institutional=true, importance=0.7) so the next quarterly audit can
+  diff against it. Optionally `create_post` to the admin ecosystem feed
+  if the audit surfaces operator-actionable items.
+
+  ## Output
+
+  Return:
+  - `audit_at` — ISO timestamp
+  - `target` — ecosystem_slug + scope summary
+  - `skills_audited` — count
+  - `verdicts` — array of per-skill verdicts
+  - `consolidation_recommendations` — array of cluster recommendations
+  - `gap_recommendations` — array of new-skill proposals (if depth=deep)
+  - `index_issues` — array of index.json reconciliation notes
+  - `memory_id` — recorded audit log
+input_schema:
+  type: object
+  properties:
+    ecosystem_slug:
+      type: string
+      description: Ecosystem to audit (e.g., "admin", "hipster-energy", "brand"). Use "platform" for the system/skills catalog.
+    scope:
+      type: string
+      enum: [all, single-category, single-skill]
+      default: all
+      description: Audit scope
+    category:
+      type: string
+      description: Category filter when scope=single-category (e.g., "operations", "intelligence")
+    skill_slug:
+      type: string
+      description: Specific skill to audit when scope=single-skill
+    depth:
+      type: string
+      enum: [quick, standard, deep]
+      default: standard
+      description: quick = inventory + index reconciliation; standard = + classification + dependencies; deep = + gap detection
+  required:
+    - ecosystem_slug
+output_schema:
+  type: object
+  properties:
+    audit_at:
+      type: string
+    target:
+      type: string
+    skills_audited:
+      type: integer
+    verdicts:
+      type: array
+      items:
+        type: object
+        properties:
+          slug:
+            type: string
+          classification:
+            type: string
+            enum: [bespoke, generic-port, thin-wrapper, unused, redundant, bespoke-but-aging]
+          dependencies:
+            type: array
+            items:
+              type: string
+          verdict:
+            type: string
+            enum: [keep, refactor, consolidate, remove, defer]
+          rationale:
+            type: string
+    consolidation_recommendations:
+      type: array
+      items:
+        type: object
+        properties:
+          cluster:
+            type: array
+            items:
+              type: string
+          canonical:
+            type: string
+          action:
+            type: string
+    gap_recommendations:
+      type: array
+      items:
+        type: object
+        properties:
+          proposed_slug:
+            type: string
+          purpose:
+            type: string
+          target_category:
+            type: string
+          rationale:
+            type: string
+    index_issues:
+      type: array
+      items:
+        type: string
+    memory_id:
+      type: string
+required_tools:
+  - list_available_skills
+  - get_skill_details
+  - rag_search_content
+  - list_available_workflows
+  - save_agent_memory
+  - create_post
+required_capabilities:
+  - admin.diagnostics
+  - content.search
+  - memory.persist

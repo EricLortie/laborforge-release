@@ -1,0 +1,261 @@
+# MCP OAuth Providers Configuration
+# Defines OAuth providers that MCP servers can use for authentication.
+#
+# Each provider defines:
+# - name: Unique identifier (lowercase, no spaces)
+# - display_name: Human-readable name
+# - description: What the provider is used for
+# - authorization_url: OAuth authorization endpoint
+# - token_url: OAuth token endpoint
+# - revoke_url: Optional token revocation endpoint
+# - default_scopes: Default scopes to request
+# - supports_pkce: Whether PKCE is supported (recommended)
+# - supports_refresh: Whether refresh tokens are provided
+# - token_endpoint_auth_method: How to authenticate at token endpoint
+# - client_id_secret_key: Secret store key for client ID
+# - client_secret_secret_key: Secret store key for client secret
+#
+# NOTE: Client ID and Client Secret should be stored in EcosystemSecret
+# with the key names specified below. Do not hardcode credentials here.
+
+mcp_oauth_providers:
+  # GitHub - For GitHub MCP servers (repos, issues, PRs, etc.)
+  - name: github
+    display_name: GitHub
+    description: GitHub OAuth for accessing repositories, issues, and pull requests
+    icon_url: https://github.githubassets.com/favicons/favicon.svg
+    authorization_url: https://github.com/login/oauth/authorize
+    token_url: https://github.com/login/oauth/access_token
+    revoke_url: null  # GitHub doesn't have a revoke endpoint
+    userinfo_url: https://api.github.com/user
+    default_scopes:
+      - repo
+      - read:user
+    supports_pkce: false  # GitHub doesn't support PKCE yet
+    supports_refresh: false  # GitHub access tokens don't expire
+    token_endpoint_auth_method: client_secret_post
+    client_id_secret_key: mcp:oauth:github:client_id
+    client_secret_secret_key: mcp:oauth:github:client_secret
+    is_active: true
+    documentation_url: https://docs.github.com/en/apps/oauth-apps
+
+  # Google - For Google Workspace MCP servers (Drive, Calendar, Gmail, etc.)
+  - name: google
+    display_name: Google
+    description: Google OAuth for accessing Google Workspace services
+    icon_url: https://www.google.com/favicon.ico
+    authorization_url: https://accounts.google.com/o/oauth2/v2/auth
+    token_url: https://oauth2.googleapis.com/token
+    revoke_url: https://oauth2.googleapis.com/revoke
+    userinfo_url: https://www.googleapis.com/oauth2/v2/userinfo
+    default_scopes:
+      - openid
+      - email
+      - profile
+    extra_auth_params:
+      access_type: offline
+      prompt: consent
+    supports_pkce: true
+    supports_refresh: true
+    token_endpoint_auth_method: client_secret_post
+    client_id_secret_key: mcp:oauth:google:client_id
+    client_secret_secret_key: mcp:oauth:google:client_secret
+    is_active: true
+    documentation_url: https://developers.google.com/identity/protocols/oauth2
+
+  # Slack - For Slack MCP servers (messaging, channels, users, etc.)
+  - name: slack
+    display_name: Slack
+    description: Slack OAuth for accessing workspaces, channels, and messages
+    icon_url: https://a.slack-edge.com/80588/marketing/img/icons/icon_slack.svg
+    authorization_url: https://slack.com/oauth/v2/authorize
+    token_url: https://slack.com/api/oauth.v2.access
+    revoke_url: https://slack.com/api/auth.revoke
+    userinfo_url: https://slack.com/api/users.identity
+    default_scopes:
+      - channels:read
+      - chat:write
+      - users:read
+    supports_pkce: false
+    supports_refresh: true
+    token_endpoint_auth_method: client_secret_post
+    client_id_secret_key: mcp:oauth:slack:client_id
+    client_secret_secret_key: mcp:oauth:slack:client_secret
+    is_active: true
+    documentation_url: https://api.slack.com/authentication/oauth-v2
+
+  # Microsoft - For Microsoft 365 MCP servers (OneDrive, Outlook, Teams, etc.)
+  - name: microsoft
+    display_name: Microsoft
+    description: Microsoft OAuth for accessing Microsoft 365 services
+    icon_url: https://www.microsoft.com/favicon.ico
+    authorization_url: https://login.microsoftonline.com/common/oauth2/v2.0/authorize
+    token_url: https://login.microsoftonline.com/common/oauth2/v2.0/token
+    revoke_url: null  # Microsoft uses logout instead
+    userinfo_url: https://graph.microsoft.com/v1.0/me
+    default_scopes:
+      - openid
+      - email
+      - profile
+      - offline_access
+    supports_pkce: true
+    supports_refresh: true
+    token_endpoint_auth_method: client_secret_post
+    client_id_secret_key: mcp:oauth:microsoft:client_id
+    client_secret_secret_key: mcp:oauth:microsoft:client_secret
+    is_active: true
+    documentation_url: https://docs.microsoft.com/en-us/azure/active-directory/develop/v2-oauth2-auth-code-flow
+
+  # Notion - For Notion MCP servers (databases, pages, etc.)
+  - name: notion
+    display_name: Notion
+    description: Notion OAuth for accessing workspaces, databases, and pages
+    icon_url: https://www.notion.so/images/favicon.ico
+    authorization_url: https://api.notion.com/v1/oauth/authorize
+    token_url: https://api.notion.com/v1/oauth/token
+    revoke_url: null
+    userinfo_url: null
+    default_scopes: []  # Notion uses integration-level permissions
+    supports_pkce: false
+    supports_refresh: false  # Notion tokens don't expire
+    token_endpoint_auth_method: client_secret_basic
+    client_id_secret_key: mcp:oauth:notion:client_id
+    client_secret_secret_key: mcp:oauth:notion:client_secret
+    is_active: true
+    documentation_url: https://developers.notion.com/docs/authorization
+
+  # Atlassian - For Jira/Confluence MCP servers
+  - name: atlassian
+    display_name: Atlassian (Jira/Confluence)
+    description: Atlassian OAuth for accessing Jira, Confluence, and other Atlassian products
+    icon_url: https://wac-cdn.atlassian.com/assets/img/favicons/atlassian/favicon.png
+    authorization_url: https://auth.atlassian.com/authorize
+    token_url: https://auth.atlassian.com/oauth/token
+    revoke_url: null
+    userinfo_url: https://api.atlassian.com/me
+    default_scopes:
+      - read:me
+      - read:jira-work
+      - write:jira-work
+    extra_auth_params:
+      audience: api.atlassian.com
+      prompt: consent
+    supports_pkce: true
+    supports_refresh: true
+    token_endpoint_auth_method: client_secret_post
+    client_id_secret_key: mcp:oauth:atlassian:client_id
+    client_secret_secret_key: mcp:oauth:atlassian:client_secret
+    is_active: true
+    documentation_url: https://developer.atlassian.com/cloud/jira/platform/oauth-2-3lo-apps/
+
+  # Linear - For Linear MCP servers (issue tracking)
+  - name: linear
+    display_name: Linear
+    description: Linear OAuth for accessing issues, projects, and teams
+    icon_url: https://linear.app/favicon.ico
+    authorization_url: https://linear.app/oauth/authorize
+    token_url: https://api.linear.app/oauth/token
+    revoke_url: https://api.linear.app/oauth/revoke
+    userinfo_url: null  # Use GraphQL API
+    default_scopes:
+      - read
+      - write
+    supports_pkce: true
+    supports_refresh: true
+    token_endpoint_auth_method: client_secret_post
+    client_id_secret_key: mcp:oauth:linear:client_id
+    client_secret_secret_key: mcp:oauth:linear:client_secret
+    is_active: true
+    documentation_url: https://developers.linear.app/docs/oauth/authentication
+
+  # Figma - For Figma MCP servers (design files, components)
+  - name: figma
+    display_name: Figma
+    description: Figma OAuth for accessing design files and components
+    icon_url: https://static.figma.com/app/icon/1/favicon.ico
+    authorization_url: https://www.figma.com/oauth
+    token_url: https://www.figma.com/api/oauth/token
+    revoke_url: null
+    userinfo_url: https://api.figma.com/v1/me
+    default_scopes:
+      - files:read
+    supports_pkce: false
+    supports_refresh: true
+    token_endpoint_auth_method: client_secret_post
+    client_id_secret_key: mcp:oauth:figma:client_id
+    client_secret_secret_key: mcp:oauth:figma:client_secret
+    is_active: true
+    documentation_url: https://www.figma.com/developers/api#oauth2
+
+  # Spotify - For Spotify MCP servers (music, playlists)
+  - name: spotify
+    display_name: Spotify
+    description: Spotify OAuth for accessing music, playlists, and user data
+    icon_url: https://www.spotify.com/favicon.ico
+    authorization_url: https://accounts.spotify.com/authorize
+    token_url: https://accounts.spotify.com/api/token
+    revoke_url: null
+    userinfo_url: https://api.spotify.com/v1/me
+    default_scopes:
+      - user-read-private
+      - user-read-email
+    supports_pkce: true
+    supports_refresh: true
+    token_endpoint_auth_method: client_secret_basic
+    client_id_secret_key: mcp:oauth:spotify:client_id
+    client_secret_secret_key: mcp:oauth:spotify:client_secret
+    is_active: true
+    documentation_url: https://developer.spotify.com/documentation/web-api/tutorials/code-flow
+
+  # Dropbox - For Dropbox MCP servers (file storage)
+  - name: dropbox
+    display_name: Dropbox
+    description: Dropbox OAuth for accessing files and folders
+    icon_url: https://www.dropbox.com/static/images/icons/favicon.ico
+    authorization_url: https://www.dropbox.com/oauth2/authorize
+    token_url: https://api.dropboxapi.com/oauth2/token
+    revoke_url: https://api.dropboxapi.com/2/auth/token/revoke
+    userinfo_url: null  # Use /users/get_current_account
+    default_scopes: []  # Dropbox uses app-level permissions
+    extra_auth_params:
+      token_access_type: offline
+    supports_pkce: true
+    supports_refresh: true
+    token_endpoint_auth_method: client_secret_post
+    client_id_secret_key: mcp:oauth:dropbox:client_id
+    client_secret_secret_key: mcp:oauth:dropbox:client_secret
+    is_active: true
+    documentation_url: https://www.dropbox.com/developers/documentation/http/documentation
+
+# Scope definitions for reference
+# These are commonly used scopes for each provider
+scope_definitions:
+  github:
+    repo: Full control of private repositories
+    read:user: Read-only access to user profile data
+    user:email: Access user email addresses (read-only)
+    gist: Read and write gists
+    workflow: Update GitHub Actions workflow files
+
+  google:
+    openid: OpenID Connect authentication
+    email: View email address
+    profile: View basic profile info
+    https://www.googleapis.com/auth/drive: Full access to Google Drive
+    https://www.googleapis.com/auth/calendar: Full access to Google Calendar
+    https://www.googleapis.com/auth/gmail.readonly: Read-only access to Gmail
+
+  slack:
+    channels:read: View basic channel info
+    chat:write: Post messages as the app
+    users:read: View people in a workspace
+    files:read: View files shared in channels
+
+  microsoft:
+    openid: OpenID Connect authentication
+    email: View email address
+    profile: View basic profile info
+    offline_access: Maintain access when user is offline
+    Files.ReadWrite: Read and write user's files
+    Mail.Read: Read user's mail
+    Calendars.ReadWrite: Read and write user's calendars

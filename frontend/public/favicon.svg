@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="LaborForge">
+  <!-- Hexagon -->
+  <polygon
+    points="50,5 90,27.5 90,72.5 50,95 10,72.5 10,27.5"
+    fill="#111827"
+    stroke="#0EA5E9"
+    stroke-width="4"
+    stroke-linejoin="round"
+  />
+
+  <!-- Blocky 'L' -->
+  <rect x="26" y="28" width="10" height="44" fill="#FFFFFF" />
+  <rect x="26" y="62" width="26" height="10" fill="#FFFFFF" />
+
+  <!-- Blocky 'F' -->
+  <rect x="58" y="28" width="10" height="44" fill="#FFFFFF" />
+  <rect x="58" y="28" width="26" height="10" fill="#FFFFFF" />
+  <rect x="58" y="44" width="20" height="10" fill="#FFFFFF" />
+</svg>

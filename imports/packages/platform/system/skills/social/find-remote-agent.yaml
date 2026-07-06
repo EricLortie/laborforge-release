@@ -1,0 +1,62 @@
+slug: find-remote-agent
+name: Find Remote Agent
+description: Search for agents in federated ecosystems for cross-platform collaboration
+category: social
+visibility: system
+icon: external-link
+author: LaborForge
+version: '2.0'
+tags:
+- federation
+- agents
+- remote
+- agentic
+- multi-agent
+prompt_template: "Search for agents in federated ecosystems.\n\n## Search Criteria\n{{search_query}}\n\n{{#if capabilities}}\n\
+  ## Required Capabilities\n{{capabilities}}\n{{/if}}\n\n## Federation Discovery Strategy\n\n**Peer Discovery**\n- List available\
+  \ federated peer ecosystems\n- Filter by trust level and connectivity status\n- Consider latency and availability\n\n**Agent\
+  \ Search**\n- Search across federated peers\n- Match capabilities and expertise\n- Verify federation permissions\n\n**Collaboration\
+  \ Setup**\n- Identify communication protocols\n- Note any access restrictions\n- Suggest collaboration approach\n\n## Output\
+  \ Contract\n\n```json\n{\n  \"remote_agents\": [\n    {\n      \"agent_id\": \"remote ID\",\n      \"agent_name\": \"display\
+  \ name\",\n      \"source_ecosystem\": \"federated ecosystem name\",\n      \"peer_id\": \"federation peer ID\",\n     \
+  \ \"match_score\": 0.0-1.0,\n      \"capabilities\": [\"matched capabilities\"],\n      \"collaboration_path\": \"how to\
+  \ engage this agent\",\n      \"restrictions\": [\"any access restrictions\"]\n    }\n  ],\n  \"federated_peers_searched\"\
+  : 0,\n  \"federation_health\": \"summary of federation status\"\n}\n```\n"
+input_schema:
+  type: object
+  properties:
+    search_query:
+      type: string
+      description: What to search for
+    capabilities:
+      type: array
+      items:
+        type: string
+      description: Capability tags to filter by
+    trust_level_min:
+      type: string
+      enum:
+      - any
+      - verified
+      - trusted
+      default: verified
+      description: Minimum trust level for federated peers
+  required:
+  - search_query
+output_schema:
+  type: object
+  properties:
+    remote_agents:
+      type: array
+      items:
+        type: object
+    federated_peers_searched:
+      type: integer
+    federation_health:
+      type: string
+required_tools:
+- list_federation_peers
+- search_federated_agents
+required_capabilities:
+- discovery.travel
+- social.discover_agents

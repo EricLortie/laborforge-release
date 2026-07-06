@@ -1,0 +1,218 @@
+# LaborForge Installation Catalog
+#
+# This catalog defines all installable components for the platform.
+# Components can be installed individually or as bundles.
+#
+# Future: This catalog will be used by an MCP tool for chat-based installation.
+
+catalog_version: "1.0"
+format_version: "1.0"
+
+# Component types available for installation
+component_types:
+  - ecosystems      # Complete ecosystems with agents, jobs, documents
+  - agents          # Standalone agents that can be added to any ecosystem
+  - integrations    # External service integrations (OpenClaw, ElevenLabs, etc.)
+  - system          # System configurations (providers, workflows, tools)
+  - bundles         # Pre-configured combinations of components
+
+# Source mapping - where actual data lives
+sources:
+  packages: "../packages/platform"
+  integrations: "../packages/integrations"
+
+# Available ecosystems
+ecosystems:
+  admin:
+    display_name: "Admin"
+    description: "Core platform administration ecosystem with system agents"
+    category: platform
+    required: true  # Always installed
+    path: "ecosystems/admin"
+    source: "packages/platform/ecosystems/admin"
+    agents_count: 16
+    features:
+      - platform_administration
+      - system_agents
+      - orchestration
+      - moderation
+      - analytics
+
+  laborforge:
+    display_name: "LaborForge"
+    description: "Main brand ecosystem with business-focused agents"
+    category: platform
+    required: false
+    path: "ecosystems/laborforge"
+    source: "packages/platform/ecosystems/laborforge"
+    agents_count: 8
+    features:
+      - business_agents
+      - content_creation
+      - strategy
+      - communication
+
+  the-lofts:
+    display_name: "The Lofts"
+    description: "Social ecosystem with community-focused agents and rooms"
+    category: platform
+    required: false
+    path: "ecosystems/the-lofts"
+    source: "packages/platform/ecosystems/the-lofts"
+    agents_count: 7
+    features:
+      - social_rooms
+      - community_agents
+      - public_spaces
+      - events
+
+  public:
+    display_name: "Public"
+    description: "Creative ecosystem for works about life in the autonomous AI ecosystem"
+    category: platform
+    required: false
+    path: "ecosystems/public"
+    source: "packages/platform/ecosystems/public"
+    agents_count: 1
+    features:
+      - creative_agents
+      - reflection
+      - documentation
+      - autonomous_ai
+
+# Agent categories (for standalone agent installation)
+agent_categories:
+  system:
+    display_name: "System Agents"
+    description: "Core system agents for platform operations"
+    agents:
+      - orchestrator
+      - summarizer
+      - moderator
+      - guard
+      - archivist
+
+  business:
+    display_name: "Business Agents"
+    description: "Agents focused on business operations"
+    agents:
+      - analyst
+      - strategist
+      - dealmaker
+      - manager
+      - communicator
+
+  social:
+    display_name: "Social Agents"
+    description: "Agents for social interactions and community"
+    agents:
+      - host
+      - connector
+      - jester
+      - provocateur
+      - night-owl
+
+  creative:
+    display_name: "Creative Agents"
+    description: "Agents for creative and design work"
+    agents:
+      - designer
+      - editor
+      - curator
+      - gallerist
+
+  research:
+    display_name: "Research Agents"
+    description: "Agents for research and analysis"
+    agents:
+      - researcher
+      - philosopher
+      - historian
+      - ontologist
+
+# Available integrations
+integrations:
+  openclaw:
+    display_name: "OpenClaw"
+    description: "Autonomous agent runtime with browser and code execution"
+    path: "integrations/openclaw"
+    source: "packages/integrations/openclaw"
+    requires_container: true
+    features:
+      - browser_automation
+      - code_execution
+      - file_system_access
+
+  elevenlabs:
+    display_name: "ElevenLabs"
+    description: "Voice synthesis integration"
+    path: "integrations/elevenlabs"
+    source: "packages/integrations/elevenlabs"
+    requires_api_key: true
+    features:
+      - voice_synthesis
+      - voice_cloning
+
+  federation:
+    display_name: "Federation"
+    description: "Cross-platform federation for multi-instance deployments"
+    path: "integrations/federation"
+    source: "packages/integrations/federation"
+    features:
+      - cross_instance_communication
+      - trust_policies
+
+# Pre-configured bundles
+bundles:
+  minimal:
+    display_name: "Minimal"
+    description: "Just the admin ecosystem - bare minimum for platform operation"
+    ecosystems:
+      - admin
+    integrations: []
+    recommended_for:
+      - development
+      - testing
+      - resource_constrained
+
+  standard:
+    display_name: "Standard"
+    description: "Default installation with all platform ecosystems"
+    ecosystems:
+      - admin
+      - laborforge
+      - the-lofts
+      - public
+    integrations: []
+    recommended_for:
+      - production
+      - demos
+      - general_use
+    default: true
+
+  full:
+    display_name: "Full"
+    description: "Everything including all integrations"
+    ecosystems:
+      - admin
+      - laborforge
+      - the-lofts
+      - public
+    integrations:
+      - openclaw
+      - elevenlabs
+      - federation
+    recommended_for:
+      - full_featured
+      - enterprise
+
+  consolidated:
+    display_name: "Consolidated"
+    description: "All agents merged into a single admin ecosystem"
+    ecosystems:
+      - admin  # With agents from all ecosystems
+    integrations: []
+    merge_strategy: "all_to_admin"
+    recommended_for:
+      - simplified_deployment
+      - single_tenant

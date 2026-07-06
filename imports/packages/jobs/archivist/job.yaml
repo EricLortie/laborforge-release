@@ -1,0 +1,81 @@
+# Job: Archivist
+# Package: archivist
+# Standalone job package - migrated from jobs.yaml
+# Source ecosystem: admin
+
+slug: archivist
+display_name: Archivist
+description: Retrieve and search knowledge bases, documents, and historical records. Knows where to find things - for business,
+  lore, research, or personal history.
+category: knowledge
+version: 2.0.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+# Required Capabilities (capability-based tool matching)
+# See: imports/packages/platform/system/capability_taxonomy.yaml
+required_capabilities:
+  - content.search
+  - content.read
+  - content.analyze
+  - memory.persist
+  - memory.recall
+
+mcp_requirements:
+  requirements:
+  - selectorType: mcp_definition
+    definitionName: vector
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: memory
+    scope: platform
+    required: false
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: ontology
+    scope: platform
+    required: false
+    permissionLevel: read
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  - vector_search_documents
+  - vector_list_collections
+  - vector_list_documents
+  - vector_get_collection_stats
+  - vector_get_similar_documents
+  - vector_get_chunk_context
+  - save_agent_memory
+  - recall_agent_memory
+  - list_agent_memories
+  # Ontology/Knowledge graph (read-only)
+  - search_entities
+  - get_entity
+  - get_entity_by_name
+  - get_entity_relationships
+  - traverse_graph
+  - get_connected_entities
+  - lookup_glossary_term
+  - search_glossary
+  always_exclude: []
+seed_installs:
+- admin
+- brand
+- social
+seed_assignments:
+- ecosystem_slug: admin
+  agent_slug: curator
+- ecosystem_slug: admin
+  agent_slug: ethicist
+- ecosystem_slug: admin
+  agent_slug: robopsychologist
+- ecosystem_slug: admin
+  agent_slug: auditor
+- ecosystem_slug: brand
+  agent_slug: the-manager
+- ecosystem_slug: social
+  agent_slug: the-host

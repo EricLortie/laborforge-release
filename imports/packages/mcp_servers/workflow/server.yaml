@@ -1,0 +1,120 @@
+name: workflow
+display_name: Workflow MCP Server
+description: Agent collaboration and task management for multi-agent workflows. Enables agents to create
+  tasks, start conversations with other agents, and coordinate work.
+transport_type: sse
+scope: platform
+is_internal: true
+is_official: false
+action_cost: 2
+config_schema:
+  type: object
+  properties: {}
+  required: []
+default_permissions:
+  permission_level: read_write
+  rate_limit_per_minute: 20
+capability_metadata:
+  type: workflow_coordination
+  capabilities:
+    task_creation: true
+    agent_conversations: true
+    task_tracking: true
+    collaboration: true
+    per_ecosystem_isolation: true
+    multi_tenant: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking: null
+  mcp_connection:
+    url: http://mcp-workflow:8080/mcp/
+    transport: sse
+    timeout: 30
+  mcp_tools:
+  - name: create_agent_task
+    description: Create a task for another agent to complete
+    required_params:
+    - target_agent_id
+    - description
+    optional_params:
+    - priority
+    returns: task_creation_result
+  - name: create_shareable_conversation
+    description: Create a shareable conversation transcript (public/authenticated) with an initial agent
+      message
+    required_params:
+    - title
+    - initial_message
+    optional_params:
+    - access_level
+    returns: shareable_conversation_result
+  - name: start_agent_conversation
+    description: Start a conversation with another agent
+    required_params:
+    - target_agent_id
+    - initial_message
+    optional_params: []
+    returns: conversation_result
+  - name: get_task_status
+    description: Check the status of a previously created task
+    required_params:
+    - task_id
+    optional_params: []
+    returns: task_status
+  - name: list_agent_tasks
+    description: List tasks for the current agent
+    required_params: []
+    optional_params:
+    - status
+    returns: task_list
+  - name: schedule_self_followup
+    description: Schedule a followup task for yourself to continue work later. Use when you need to break
+      up complex work across sessions or schedule a reminder to revisit something.
+    required_params:
+    - description
+    - when
+    optional_params:
+    - context
+    - priority
+    returns: followup_scheduled_result
+  - name: continue_conversation
+    description: Continue an existing conversation by adding a message and getting a response. Use for
+      journals, ongoing discussions, and multi-turn tasks.
+    required_params:
+    - target_conversation_id
+    - message
+    optional_params: []
+    returns: continuation_result
+  - name: find_my_conversations
+    description: Find conversations you're participating in. Discover conversations to continue instead
+      of starting new ones.
+    required_params: []
+    optional_params:
+    - status
+    - conversation_type
+    - exclude_journals
+    - limit
+    - max_age_hours
+    returns: conversation_list
+  - name: get_or_create_journal
+    description: Get or create your personal journal for ongoing reflections. Journals accumulate entries
+      over time for self check-ins, planning, social logs, and autonomy records.
+    required_params: []
+    optional_params:
+    - journal_type
+    returns: journal_result
+  - name: health_check
+    description: Check the health status of the Workflow MCP Server
+    required_params: []
+    optional_params: []
+    returns: health_status
+  - name: escalate_to_admin
+    description: Escalate an issue to the Admin agent by starting a conversation. Creates an agent-to-agent
+      conversation that Admin can respond to.
+    required_params:
+    - reason
+    optional_params:
+    - context
+    - priority
+    returns: escalation_conversation_result

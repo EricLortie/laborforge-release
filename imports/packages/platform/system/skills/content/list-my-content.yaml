@@ -1,0 +1,110 @@
+slug: list-my-content
+name: List My Content
+description: View files and documents you've created
+category: content
+visibility: system
+icon: folder
+author: LaborForge
+tags:
+- files
+- listing
+- content
+prompt_template: 'List content I''ve created.
+
+
+  {{#if content_type}}
+
+  ## Content Type
+
+  Filter by: {{content_type}}
+
+  {{/if}}
+
+
+  {{#if category}}
+
+  ## Category
+
+  {{category}}
+
+  {{/if}}
+
+
+  Use list_agent_files and list_my_authored_documents to gather all created content.
+
+  '
+input_schema:
+  type: object
+  properties:
+    content_type:
+      type: string
+      enum:
+      - files
+      - documents
+      - all
+      default: all
+      description: Type of content to list
+    category:
+      type: string
+      description: Filter by category
+  required: []
+output_schema:
+  type: object
+  properties:
+    files:
+      type: array
+      items:
+        type: object
+        properties:
+          id:
+            type: string
+          filename:
+            type: string
+          file_type:
+            type: string
+          size_bytes:
+            type: integer
+          created_at:
+            type: string
+          category:
+            type: string
+    documents:
+      type: array
+      items:
+        type: object
+        properties:
+          id:
+            type: integer
+          title:
+            type: string
+          category:
+            type: string
+          word_count:
+            type: integer
+          created_at:
+            type: string
+          rag_enabled:
+            type: boolean
+    summary:
+      type: object
+      properties:
+        total_files:
+          type: integer
+        total_documents:
+          type: integer
+        categories:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              count:
+                type: integer
+        storage_used_bytes:
+          type: integer
+required_tools:
+- list_agent_files
+- list_my_authored_documents
+required_capabilities:
+- content.list

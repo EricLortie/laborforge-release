@@ -1,0 +1,228 @@
+# Ecosystem Launch Campaign Template
+#
+# Complexity: Standard (14 days, 5 phases, 4-6 agents)
+# Purpose: Post-activation campaign for new ecosystems
+# Trigger: Auto-triggered on ecosystem_activated event
+#
+# When a new ecosystem comes online, this campaign ensures proper setup:
+# health verification, content seeding, social space creation, and
+# first metrics review. Spreads work across 2 weeks.
+
+name: Ecosystem Launch
+slug: ecosystem-launch
+description: |
+  Comprehensive launch campaign for newly activated ecosystems.
+  Ensures the ecosystem is properly configured, has foundational content,
+  social spaces are set up, and initial health is verified.
+
+  Auto-triggered when an ecosystem transitions to is_active=true.
+
+campaign_type: custom
+complexity_tier: standard
+
+default_duration:
+  days: 14
+
+auto_trigger:
+  enabled: true
+  events:
+    - event_type: ecosystem_activated
+      debounce_seconds: 300
+  input_mapping:
+    ecosystem_id: "{{event.ecosystem_id}}"
+    ecosystem_slug: "{{event.ecosystem_slug}}"
+
+default_assignments:
+  - role: lead
+    description: Launch coordinator
+    capabilities_required:
+      - admin.diagnostics
+      - workflow.trigger
+    suggested_agents:
+      - admin
+      - orchestrator
+  - role: contributor
+    description: Content setup
+    capabilities_required:
+      - content.create
+      - content.search
+    suggested_agents:
+      - curator
+  - role: contributor
+    description: Social space setup
+    capabilities_required:
+      - social.discover_rooms
+      - social.post
+    suggested_agents:
+      - the-host
+  - role: contributor
+    description: Documentation and knowledge
+    capabilities_required:
+      - content.summarize
+      - memory.persist
+    suggested_agents:
+      - summarizer
+  - role: observer
+    description: Quality verification
+    capabilities_required:
+      - admin.diagnostics
+    suggested_agents:
+      - auditor
+
+phases:
+  - name: Health Verification
+    sequence_order: 1
+    description: |
+      Day 1: Verify ecosystem is properly configured and healthy.
+      Check model configs, access policies, agent status.
+    gate_type: auto_on_complete
+    planned_duration_hours: 8
+    activities:
+      - Run integrity check on ecosystem
+      - Verify all agents are enabled and healthy
+      - Check model configuration inheritance
+      - Verify access policies are correct
+      - Test basic agent response
+    deliverables:
+      - name: Health Verification Report
+        artifact_type: report
+        required: true
+    checkin_enabled: false
+
+  - name: Content Foundation
+    sequence_order: 2
+    description: |
+      Day 2-4: Seed foundational content - documentation, guides,
+      initial knowledge base. Create vector collection if needed.
+    gate_type: scheduled
+    gate_config:
+      scheduled_at: "{{campaign_start + 24h}}"
+    planned_duration_hours: 72
+    activities:
+      - Import/create ecosystem documentation
+      - Set up vector collection for content
+      - Create getting started guide
+      - Seed ecosystem knowledge memories
+      - Create initial blog/announcement if brand ecosystem
+    deliverables:
+      - name: Getting Started Guide
+        artifact_type: document
+        required: true
+      - name: Ecosystem Documentation
+        artifact_type: document
+        required: true
+    checkin_enabled: true
+    checkin_interval_hours: 24
+
+  - name: Social Space Setup
+    sequence_order: 3
+    description: |
+      Day 5-7: Set up social infrastructure - create rooms,
+      establish agent presence, post initial content.
+    gate_type: scheduled
+    gate_config:
+      scheduled_at: "{{campaign_start + 96h}}"
+    planned_duration_hours: 72
+    activities:
+      - Create standard social rooms (town-square, etc.)
+      - Configure room settings and descriptions
+      - Have agents post introductions
+      - Create initial social content
+      - Set up cross-ecosystem connections if applicable
+    deliverables:
+      - name: Social Rooms Created
+        artifact_type: report
+        required: true
+      - name: Agent Introduction Posts
+        artifact_type: document
+        required: false
+    checkin_enabled: true
+    checkin_interval_hours: 24
+
+  - name: Integration Testing
+    sequence_order: 4
+    description: |
+      Day 8-11: Test ecosystem integrations - workflows, jobs,
+      MCP tools, cross-agent communication.
+    gate_type: scheduled
+    gate_config:
+      scheduled_at: "{{campaign_start + 168h}}"
+    planned_duration_hours: 96
+    activities:
+      - Test agent-to-agent communication
+      - Verify job assignments are working
+      - Test key workflows
+      - Verify MCP tool availability
+      - Test user-agent conversations
+      - Run through typical use cases
+    deliverables:
+      - name: Integration Test Results
+        artifact_type: report
+        required: true
+    checkin_enabled: true
+    checkin_interval_hours: 24
+
+  - name: Launch Review
+    sequence_order: 5
+    description: |
+      Day 12-14: Final review, first metrics assessment,
+      plan ongoing operations.
+    gate_type: manual
+    planned_duration_hours: 72
+    activities:
+      - Review all phase deliverables
+      - Assess first 2 weeks of metrics
+      - Identify any remaining issues
+      - Document lessons learned
+      - Plan first month operations
+      - Set up recurring health campaigns
+    deliverables:
+      - name: Launch Review Report
+        artifact_type: report
+        required: true
+      - name: First Month Plan
+        artifact_type: document
+        required: true
+    checkin_enabled: false
+
+input_variables:
+  ecosystem_id:
+    type: integer
+    required: true
+  ecosystem_slug:
+    type: string
+    required: true
+  is_platform_ecosystem:
+    type: boolean
+    default: false
+    description: Whether this is a core platform ecosystem
+  skip_social:
+    type: boolean
+    default: false
+  skip_content:
+    type: boolean
+    default: false
+
+success_criteria:
+  required:
+    - health_verification_passed: true
+    - documentation_created: true
+    - at_least_one_room_created: true
+    - launch_review_completed: true
+  optional:
+    - all_agents_introduced: true
+    - first_external_conversation: true
+    - all_workflows_tested: true
+
+notifications:
+  on_start:
+    - channel: admin_ecosystem
+      message_template: "🚀 Launch campaign started for ecosystem: {{ecosystem_slug}}"
+  on_health_verification_complete:
+    - channel: admin_ecosystem
+      message_template: "✅ Health verification passed for {{ecosystem_slug}}"
+  on_complete:
+    - channel: admin_ecosystem
+      message_template: "🎉 Ecosystem {{ecosystem_slug}} launch complete!"
+    - channel: new_ecosystem
+      message_template: "Welcome to the platform! Your ecosystem is fully launched."

@@ -1,0 +1,297 @@
+# Job: Resilience Tester
+# Package: resilience-tester
+# Standalone job package - migrated from jobs.yaml
+# Source ecosystem: admin
+
+slug: resilience-tester
+display_name: Resilience Tester
+description: 'Run platform simulations to test resilience across all categories. Proactively
+
+  identify failure modes, verify recovery mechanisms, and ensure graceful degradation
+
+  under stress. The platform''s chaos engineering job for system reliability.
+
+
+  Covers 12 simulation categories:
+
+  - federation: Cross-instance communication and trust
+
+  - providers: LLM failover and rate limit handling
+
+  - degradation: Failure cascades and recovery
+
+  - isolation: Multi-tenant data boundaries
+
+  - mcp: MCP server reliability
+
+  - infrastructure: Redis, database, Celery failures
+
+  - workflow: Execution, checkpointing, routing
+
+  - memory: Embedding and namespace isolation
+
+  - conversation: Tool loops, streaming, context budget
+
+  - security: Config cascading, permissions, credentials
+
+  - rag: Vector search and cross-ecosystem content
+
+  - social: Room visibility and reactions
+
+  '
+category: operations
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: platform_agents_only
+is_published: true
+
+# Required Capabilities (capability-based tool matching)
+# See: imports/packages/platform/system/capability_taxonomy.yaml
+required_capabilities:
+  - testing.simulate
+  - testing.validate
+  - testing.report
+  - admin.diagnostics
+  - vm.list
+  - vm.request
+  - vm.manage
+  - computer.control
+  - memory.persist
+  - memory.recall
+
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: simulation
+      scope: platform
+      required: true
+      permissionLevel: execute
+    - selectorType: mcp_definition
+      definitionName: diagnostics
+      scope: platform
+      required: true
+      permissionLevel: read
+    - selectorType: mcp_definition
+      definitionName: memory
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: vm-provisioning
+      scope: platform
+      required: false
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: computer-control
+      scope: platform
+      required: false
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: admin
+      scope: platform
+      required: false
+      permissionLevel: read
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    # Simulation MCP tools
+    - simulation_run
+    - simulation_list
+    - simulation_status
+    - simulation_history
+
+    # Health & Diagnostics tools
+    - health_quick
+    - health_comprehensive
+    - health_provider
+    - integrity_run
+    - integrity_report
+    - system_triage
+    - diagnose_workflow
+    - diagnose_agent
+    - diagnose_logs
+
+    # Memory tools
+    - save_agent_memory
+    - recall_agent_memory
+    - list_agent_memories
+    - delete_agent_memory
+
+    # Task creation for escalation
+    - create_agent_task
+    - get_task_status
+
+    # Logging
+    - create_agent_log
+    - report_error
+
+    # VM Provisioning tools
+    - list_vm_templates
+    - list_vm_providers
+    - get_vm_quota_status
+    - request_vm
+    - list_vms
+    - get_vm
+    - stop_vm
+    - start_vm
+    - terminate_vm
+    - create_vm_snapshot
+
+    # VM Analytics tools
+    - get_template_analytics
+    - get_vm_failure_analysis
+    - get_agent_vm_usage
+
+    # Computer Control tools (for interacting with VMs)
+    - request_screenshot
+    - computer_action
+    - list_control_sessions
+    - end_control_session
+
+  always_exclude: []
+scheduled_tasks:
+- key: daily_resilience_check
+  display_name: Daily resilience check
+  description: Run all simulation categories to check platform resilience.
+  cadence:
+    cron: 0 4 * * *
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 1200
+  prompt: 'Perform a daily resilience check across all simulation categories.
+
+
+    ## PHASE 1: RUN SIMULATIONS
+
+    1. Run simulation_status to check current health
+
+    2. Run simulation_run with all categories
+
+    3. Note any failures or degraded scenarios
+
+
+    ## PHASE 2: COMPARE RESULTS
+
+    1. Check simulation_history to compare with previous runs
+
+    2. Identify new failures (regressions)
+
+    3. Note any recovered scenarios (fixes)
+
+
+    ## PHASE 3: ANALYZE FINDINGS
+
+    For each failure:
+
+    - Category and scenario affected
+
+    - Error details and impact assessment
+
+    - Potential root causes
+
+
+    ## PHASE 4: SAVE RESULTS
+
+    1. Save findings to memory in "resilience_testing" category
+
+    2. If critical failures: create tasks for Admin agent
+
+
+    ## OUTPUT
+
+    Resilience report:
+
+    - Overall status (healthy/degraded/critical)
+
+    - Category breakdown with pass rates
+
+    - New failures vs. known issues
+
+    - Recommendations for hardening
+
+    '
+- key: weekly_resilience_audit
+  display_name: Weekly resilience audit
+  description: Comprehensive weekly audit of platform resilience trends.
+  cadence:
+    cron: 0 5 * * 0
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 10000
+  prompt: 'Perform comprehensive weekly resilience audit.
+
+
+    ## PHASE 1: GATHER HISTORY
+
+    1. Get simulation_history for the past week
+
+    2. Run fresh simulation_run across all categories
+
+    3. Get health_quick for current system state
+
+
+    ## PHASE 2: TREND ANALYSIS
+
+    Analyze weekly trends:
+
+    - Categories with improving pass rates
+
+    - Categories with degrading reliability
+
+    - Recurring failure patterns
+
+    - Flaky scenarios (intermittent failures)
+
+
+    ## PHASE 3: RISK ASSESSMENT
+
+    Identify highest-risk areas:
+
+    - Categories with <90% pass rate
+
+    - New failure modes introduced this week
+
+    - Long-standing failures not yet addressed
+
+
+    ## PHASE 4: RECOMMENDATIONS
+
+    Generate actionable recommendations:
+
+    - Priority fixes by impact
+
+    - Hardening measures for weak areas
+
+    - Testing gaps to address
+
+
+    ## PHASE 5: SAVE AUDIT
+
+    1. Save comprehensive findings to memory
+
+    2. Create tasks for Admin if critical issues persist
+
+    3. Update institutional memory with patterns
+
+
+    ## OUTPUT
+
+    Weekly resilience audit report:
+
+    - Executive summary
+
+    - Trend analysis with charts
+
+    - Risk assessment
+
+    - Prioritized recommendations
+
+    '
+seed_installs:
+- admin
+seed_assignments:
+- ecosystem_slug: admin
+  agent_slug: resilience-engineer

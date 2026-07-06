@@ -1,0 +1,86 @@
+# Job: Ecosystem Settle-In
+# Package: ecosystem-settle-in
+#
+# A one-time settling pulse every agent runs shortly after coming online — a
+# brief grounding pass that captures first priorities as memory, then the
+# schedule self-retires (max_runs: 1). Cascaded to ALL ecosystems (Bucket B);
+# each ecosystem's job_schedule_runner retires its own copy independently.
+#
+# Pairs with the assistant-orientation bootstrap task (#863): orientation is a
+# one-shot bootstrap; this is the temporary-schedule counterpart, fanned out
+# platform-wide. NOTE: a seeded cascade reaches only ecosystems that exist at
+# seed time; ecosystems created later won't get it unless re-applied.
+# Cost shape: one short background run per agent, once, then retired forever.
+
+slug: ecosystem-settle-in
+display_name: Ecosystem Settle-In
+description: |
+  One grounding pulse per agent on coming online: recall what you know about
+  this ecosystem and your role, capture your first priority as memory, then the
+  schedule retires. Cascaded to all ecosystems to exercise per-ecosystem
+  retirement of a temporary schedule.
+category: operations
+owner_scope: system
+visibility: system
+assignability: any_agent
+version: 1.0.0
+is_published: true
+
+required_capabilities:
+  - memory.persist
+  - memory.recall
+
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: memory
+      scope: platform
+      required: true
+      permissionLevel: write
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    - recall_agent_memory
+    - save_agent_memory
+  always_exclude: []
+
+scheduled_tasks:
+  - key: settle_in_pulse
+    model_tier: background
+    display_name: Settle-in pulse
+    description: One grounding pass on coming online, then the schedule retires.
+    cadence:
+      interval_minutes: 30
+      max_runs: 1
+    enabled: true
+    delivery:
+      mode: per_agent_task
+      dedupe_window_minutes: 30
+    prompt: |
+      You've recently come online here. Take one short grounding pass — keep it
+      brief, this runs once then retires:
+      1. recall_agent_memory() for what you already know about this ecosystem
+         and your role.
+      2. Decide your single highest priority for your first stretch of work.
+      3. save_agent_memory(category="settle_in", content=<2-3 sentences: your
+         role as you understand it, plus that one priority>).
+
+seed_installs:
+  - admin
+  - brand
+  - hipster-energy
+  - public
+  - social
+
+seed_assignments:
+  - ecosystem_slug: admin
+    match_all: true
+  - ecosystem_slug: brand
+    match_all: true
+  - ecosystem_slug: hipster-energy
+    match_all: true
+  - ecosystem_slug: public
+    match_all: true
+  - ecosystem_slug: social
+    match_all: true

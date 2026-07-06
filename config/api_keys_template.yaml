@@ -1,0 +1,449 @@
+# API Keys Template for LaborForge
+#
+# ARCHITECTURE:
+# This file defines PLATFORM-LEVEL API keys that apply to the admin ecosystem
+# and cascade to all other system ecosystems via UnifiedCredentialService.
+#
+# Per-ecosystem overrides (optional):
+# - Place in: imports/packages/platform/ecosystems/{slug}/api_keys.yaml
+# - Only needed when an ecosystem needs DIFFERENT keys than the platform
+# - Format: openai_api_key: "sk-...", anthropic_api_key: "...", etc.
+#
+# SECURITY:
+# - This template MUST NOT contain real secrets.
+# - Put real secrets only in `config/api_keys.yaml` (gitignored).
+#
+# Seeding behavior:
+# - The seeding system reads `config/api_keys.yaml`.
+# - Values set to "placeholder" are treated as not configured.
+#
+# Copy workflow:
+# 1) Copy this file to `config/api_keys.yaml`
+# 2) Replace ONLY the keys you actually have
+# 3) Run the optimized reset / seed
+#
+
+# Seed policy controls.
+seed_policy:
+  # If true, copy admin's global provider creds (openrouter, openai, etc.) into
+  # every other ecosystem that has no creds set for that provider.
+  #
+  # Defaults:
+  #   - dev / local environments: implicitly TRUE (solo-operator convenience)
+  #   - prod: implicitly FALSE (tenant isolation)
+  # Set this key explicitly to override the env-aware default in either direction.
+  #
+  # Existing per-ecosystem credentials (in `ecosystems:` below or in
+  # `imports/packages/platform/ecosystems/<slug>/api_keys.yaml`) are never
+  # overwritten — they always take precedence.
+  # replicate_admin_keys_to_all_ecosystems: true
+
+# Global keys (admin ecosystem default)
+openai:
+  api_key: "placeholder"
+  organization: "placeholder"  # optional
+
+anthropic:
+  api_key: "placeholder"
+
+google:
+  api_key: "placeholder"  # mapped to gemini provider in importer
+
+# Google Analytics 4 — browser tracking (public measurement ID, not a secret).
+# Seeded onto the admin ecosystem during reset. Create a Web data stream in GA4
+# for your production host and paste the G-XXXXXXXXXX ID here.
+google_analytics:
+  measurement_id: "placeholder"
+  # Optional: Measurement Protocol secret for server-side events
+  api_secret: "placeholder"
+  # Numeric GA4 property ID (GA Admin -> Property Settings) for the Data API read
+  # path that powers the /stats Audience panel. Distinct from the G- measurement
+  # ID above. Leave as placeholder to disable the read path. Also settable via
+  # `lf prod-secret --key GA_PROPERTY_ID`.
+  property_id: "placeholder"
+
+gemini:
+  api_key: "placeholder"
+
+huggingface:
+  api_key: "placeholder"
+
+openrouter:
+  api_key: "placeholder"
+  # Bearer token for OpenRouter broadcast webhook authentication
+  # Generate with: openssl rand -hex 32
+  # Configure in OpenRouter dashboard Headers field as: {"Authorization": "Bearer <this-token>"}
+  webhook_token: "placeholder"
+
+elevenlabs:
+  api_key: "placeholder"
+
+deepgram:
+  api_key: "placeholder"
+  project_id: "placeholder"
+  base_url: "https://api.deepgram.com/v1"
+  defaults:
+    model: "placeholder"
+    language: "placeholder"
+    smart_format: true
+    punctuate: true
+
+heygen:
+  api_key: "placeholder"
+
+# Brave is the platform's single default search provider — agents' web_search
+# rides this. Free tier + key at https://brave.com/search/api/. Leave as
+# placeholder to run with no web search.
+brave:
+  api_key: "placeholder"
+
+# Tavily is OPTIONAL (tenant BYOK only): Brave (above) is the single platform
+# search provider. Leave this as placeholder unless a tenant ecosystem
+# explicitly selects Tavily and brings its own key.
+tavily:
+  api_key: "placeholder"
+
+# Local LLM endpoint (optional)
+ollama:
+  base_url: "http://host.docker.internal:11434"
+  development:
+    base_url: "http://host.docker.internal:11434"
+  production:
+    base_url: "http://host.docker.internal:11434"
+
+# SSO OAuth provider credentials (optional)
+google_oauth:
+  client_id: "placeholder"
+  client_secret: "placeholder"
+
+microsoft_oauth:
+  client_id: "placeholder"
+  client_secret: "placeholder"
+  tenant_id: "common"
+
+apple_oauth:
+  client_id: "placeholder"
+  team_id: "placeholder"
+  key_id: "placeholder"
+  private_key: "placeholder"
+
+# =============================================================================
+# ECOSYSTEM-SPECIFIC KEYS (LEGACY - DEPRECATED)
+# =============================================================================
+# NEW ARCHITECTURE: Per-ecosystem keys should be placed in separate files:
+#   imports/packages/platform/ecosystems/{slug}/api_keys.yaml
+#
+# The section below is kept for backwards compatibility but is DEPRECATED.
+# New deployments should use per-ecosystem files instead.
+#
+# Why the change:
+# - Cleaner separation of platform vs ecosystem configuration
+# - Ecosystems inherit platform keys by default (no duplication needed)
+# - Per-ecosystem files only needed when keys DIFFER from platform
+# - Better gitignore handling for ecosystem-specific secrets
+#
+# To migrate:
+# 1. Remove this ecosystems: section (or leave it empty)
+# 2. Platform keys above will automatically cascade to all system ecosystems
+# 3. Only create per-ecosystem files if an ecosystem needs different keys
+#
+# ecosystems:
+#   # Deprecated - use per-ecosystem files instead
+#   # admin:
+#   #   openai_api_key: "placeholder"
+#   # laborforge:
+#   #   openai_api_key: "placeholder"
+#   # the-lofts:
+#   #   openai_api_key: "placeholder"
+
+# =============================================================================
+# Calendar & Project Management Integrations (OAuth)
+# =============================================================================
+# These integrations require OAuth authorization. You can either:
+#   A) Just provide client_id/client_secret, then complete OAuth flow in the UI
+#   B) Pre-authorize and provide tokens for "works from seed" functionality
+#
+# To get tokens manually:
+#   - Google: Use OAuth Playground (https://developers.google.com/oauthplayground/)
+#   - Linear: Use their OAuth flow or personal API key
+
+# Google Calendar Integration
+google_calendar:
+  # OAuth App credentials (from Google Cloud Console)
+  client_id: "placeholder"
+  client_secret: "placeholder"
+  # Pre-authorized tokens (optional - for "works from seed")
+  # Get these by completing OAuth flow once, then copy here
+  access_token: "placeholder"
+  refresh_token: "placeholder"
+  # Scopes granted (used during seeding to record capabilities)
+  scopes:
+    - "https://www.googleapis.com/auth/calendar"
+    - "https://www.googleapis.com/auth/calendar.events"
+
+# Google Mail Integration
+# You can reuse the same OAuth app as Google Calendar if the redirect URIs match.
+google_mail:
+  client_id: "placeholder"
+  client_secret: "placeholder"
+  access_token: "placeholder"
+  refresh_token: "placeholder"
+  scopes:
+    - "https://www.googleapis.com/auth/gmail.send"
+    - "https://www.googleapis.com/auth/gmail.modify"
+    - "openid"
+    - "email"
+    - "profile"
+
+# Microsoft Outlook Calendar Integration
+outlook_calendar:
+  client_id: "placeholder"
+  client_secret: "placeholder"
+  tenant_id: "common"  # "common" for multi-tenant, or specific tenant ID
+  access_token: "placeholder"
+  refresh_token: "placeholder"
+  scopes:
+    - "Calendars.ReadWrite"
+    - "User.Read"
+
+# Microsoft Mail Integration
+# You can reuse the same OAuth app as Outlook Calendar if desired.
+microsoft_mail:
+  client_id: "placeholder"
+  client_secret: "placeholder"
+  tenant_id: "common"
+  access_token: "placeholder"
+  refresh_token: "placeholder"
+  scopes:
+    - "Mail.ReadWrite"
+    - "Mail.Send"
+    - "User.Read"
+    - "offline_access"
+
+# Linear Integration (Project Management)
+linear:
+  # OAuth App credentials (from Linear Settings > API > OAuth Applications)
+  client_id: "placeholder"
+  client_secret: "placeholder"
+  # Pre-authorized tokens (or use Personal API Key as access_token)
+  # For personal use, just put your API key in access_token
+  access_token: "placeholder"
+  refresh_token: "placeholder"
+
+# Jira Integration (Project Management)
+jira:
+  # OAuth 2.0 (3LO) credentials from Atlassian Developer Console
+  client_id: "placeholder"
+  client_secret: "placeholder"
+  # Your Jira cloud instance URL
+  cloud_id: "placeholder"  # Found in your Jira URL or via API
+  site_url: "placeholder"  # e.g., "https://yourcompany.atlassian.net"
+  access_token: "placeholder"
+  refresh_token: "placeholder"
+
+# GitHub Issues Integration
+github_issues:
+  # OAuth App or Personal Access Token
+  client_id: "placeholder"
+  client_secret: "placeholder"
+  # For personal use, just use a Personal Access Token here
+  access_token: "placeholder"
+  # Optional: specific org/repo defaults
+  default_owner: "placeholder"
+  default_repo: "placeholder"
+
+# Slack Communication Integration
+slack:
+  # Slack app OAuth credentials
+  client_id: "placeholder"
+  client_secret: "placeholder"
+  # Optional pre-authorized bot token for seeded environments
+  access_token: "placeholder"
+  refresh_token: "placeholder"
+  # Optional for inbound webhook verification
+  signing_secret: "placeholder"
+  bot_user_id: "placeholder"
+
+# Outbound social publishing (syndication) — post public content to external
+# networks (Mastodon/X/LinkedIn/...). Each account seeds a SocialPublishingAccount
+# row + stores its access token ENCRYPTED (never in the row/config). Accounts with
+# a "placeholder" access_token are skipped. See docs/features/SOCIAL_PUBLISHING.md.
+social_publishing:
+  accounts:
+    # Mastodon: create a token at Preferences -> Development -> New application
+    # with scopes read:accounts + write:statuses; paste the "Your access token".
+    - ecosystem: admin                       # ecosystem slug that owns the account
+      provider: mastodon
+      instance_url: "https://mastodon.social" # your Mastodon server base URL
+      handle: "@youraccount"                  # display handle (cosmetic)
+      access_token: "placeholder"             # the Mastodon access token
+      scopes: "read:accounts write:statuses"
+      is_default: true
+      # agent_id: 5                           # optional: agent-scoped account (omit = ecosystem-level)
+
+# Messaging-provider bot instances (Telegram / Twilio WhatsApp / RCS). Seeds a
+# CommsProviderInstance + its responder AgentMessagingBinding and stores the bot
+# token ENCRYPTED (never in the row config). Without this a bound bot is
+# runtime-only and goes dark on every reset. Instances with a placeholder token
+# are skipped. See docs/operations/RESET_AND_DATA_PRESERVATION.md (caveat 4).
+messaging:
+  instances:
+    # Telegram: create a bot with @BotFather and paste its token.
+    - ecosystem: admin                       # ecosystem slug that owns the bot
+      channel: telegram                       # telegram | whatsapp | rcs
+      provider: telegram                      # optional; defaults from channel
+      enabled: true
+      # responder_agent_id: 1                 # optional; defaults to the ecosystem's first agent
+      config:
+        telegram_bot_token: "placeholder"     # from @BotFather (123456789:ABC...)
+    # WhatsApp (Twilio) example — non-secret fields stay in config, token is encrypted:
+    # - ecosystem: admin
+    #   channel: whatsapp
+    #   provider: twilio_whatsapp
+    #   config:
+    #     twilio_account_sid: "placeholder"
+    #     twilio_auth_token: "placeholder"
+    #     twilio_whatsapp_number: "whatsapp:+1..."
+
+# Obsidian Knowledge Vault Bridge
+obsidian:
+  # Optional API token for plugin/API bridge mode
+  api_key: "placeholder"
+  # Optional bridge endpoint for plugin/API mode
+  endpoint: "placeholder"
+  # Optional provider-specific config persisted via secrets service
+  config:
+    workspace: "placeholder"
+
+# =============================================================================
+
+# =============================================================================
+# PAYMENT PROVIDERS
+# =============================================================================
+
+# Stripe Payment Integration
+# Used for the donation system (/insert-tokens-to-continue page)
+# Get keys from: https://dashboard.stripe.com/apikeys
+#
+# For Payment Links (simplest approach - no API keys needed in LaborForge):
+#   1. Create Products in Stripe Dashboard > Products
+#   2. Create Payment Links in Stripe Dashboard > Payment Links
+#   3. Add the payment link URLs to imports/packages/platform/system/donations.yaml
+#
+# For full Stripe Checkout API integration (future feature):
+#   - Requires secret_key and webhook_secret
+#   - Enables dynamic checkout sessions, subscription management, etc.
+stripe:
+  # Test mode keys start with "sk_test_" / "pk_test_"
+  # Live mode keys start with "sk_live_" / "pk_live_"
+  secret_key: "placeholder"        # sk_test_... or sk_live_...
+  publishable_key: "placeholder"   # pk_test_... or pk_live_...
+  # Webhook secret for verifying webhook signatures (optional but recommended)
+  # Get from Stripe Dashboard > Developers > Webhooks > Add endpoint
+  webhook_secret: "placeholder"    # whsec_...
+
+# =============================================================================
+# DONATIONS — nothing to configure here (informational).
+# =============================================================================
+# A fresh clone already ships donation channels that point to LaborForge — a
+# hosted Stripe Payment Link, Ko-fi, GitHub Sponsors, Buy Me a Coffee, and
+# BTC/ETH/SOL receive addresses. They seed on every reset from
+#   imports/packages/platform/system/donations.yaml
+# and support the project unless a tenant overrides them. Card + crypto + the
+# support links work with NO API key of your own — the `stripe:` block above is
+# only needed if you want dynamic Checkout / subscriptions under YOUR Stripe
+# account. To point donations at your own handles, add a `donations:` block to
+# your ecosystem package (per-ecosystem override). Full model + examples:
+#   docs/configuration/DONATION_CHANNELS.md
+
+# File storage providers (optional)
+file_storage:
+  local:
+    enabled: true
+    base_path: "/app/data/uploads"
+  minio:
+    enabled: true
+    endpoint: "http://minio:9000"
+    access_key: "minioadmin"
+    secret_key: "minioadmin"
+    bucket: "laborforge"
+    region: "us-east-1"
+    secure: false
+
+# =============================================================================
+# LOCAL SOFTWARE INTEGRATIONS (Video Production)
+# =============================================================================
+# These integrate with software running on your local machine.
+# The platform connects via Docker network to proxies that bridge to local apps.
+#
+# To enable video production:
+#   1. Configure ecosystems that should have access below
+#   2. Start with the video-production profile:
+#      docker compose -f docker/docker-compose.dev.yml --profile video-production up -d
+#   3. Ensure OBS Studio is running with WebSocket server enabled (port 4455)
+#
+# The obs-proxy container automatically connects to OBS on the host machine.
+
+ecosystems:
+  # Video production access for laborforge ecosystem
+  laborforge:
+    local_mcp_servers:
+      obs_studio:
+        # OBS WebSocket settings (configured in OBS: Tools > WebSocket Server Settings)
+        host: "host.docker.internal"  # Access host machine from Docker
+        port: "4455"                   # Default OBS WebSocket port
+        password: ""                   # Set if you enabled authentication in OBS
+      # DaVinci Resolve (optional - requires separate proxy)
+      # davinci_resolve:
+      #   port: "8888"
+
+  # POLYGONE ecosystem - game engine integration
+  polygone:
+    local_mcp_servers:
+      # The Liminal game engine MCP server
+      # See: https://github.com/polygone-studio/the-liminal
+      # Build: cd hovergame && dotnet build src/Liminal.MCP
+      # Run: cd hovergame && dotnet run --project src/Liminal.MCP
+      liminal_game:
+        host: "host.docker.internal"  # Access host machine from Docker
+        port: "5000"                   # Default Liminal MCP port
+        # JWT authentication — must match the upstream Liminal MCP
+        # service's expected value (e.g. hovergame/src/Liminal.MCP/.env).
+        # Generate a fresh 64-char hex value before deployment:
+        #   python -c "import secrets; print(secrets.token_hex(32))"
+        # Distribute the same value to both sides via your secret
+        # manager. Do NOT check the real value into version control.
+        auth_secret: "REPLACE_WITH_PYTHON_SECRETS_TOKEN_HEX_32"
+        auth_issuer: "laborforge-platform"
+        auth_audience: "liminal-mcp"
+
+  # Add other ecosystems that need video production access:
+  # eric:
+  #   local_mcp_servers:
+  #     obs_studio:
+  #       host: "host.docker.internal"
+  #       port: "4455"
+  #       password: ""
+
+  # --- Per-ecosystem PROVIDER KEYS (different keys per tenant) ---
+  # Any ecosystem may bring its OWN provider keys here; they override the
+  # global sections above for that ecosystem only. Example — a tenant running
+  # on its own OpenAI + Brave keys and MinIO storage:
+  # acme-corp:
+  #   openai:
+  #     api_key: "sk-acme-..."
+  #   brave:
+  #     api_key: "BSA-acme-..."
+  #   file_storage:
+  #     default_provider: "minio"
+  #
+  # Fuller per-ecosystem key docs (inheritance, flat vs block formats, the
+  # supported-provider table):
+  #   imports/packages/platform/ecosystems/admin/api_keys.yaml
+  #   imports/packages/_templates/ecosystem/ecosystems/example/api_keys.yaml.template
+  #
+  # Per-AGENT config (models, tools, persona) is NOT set here — it lives in each
+  # ecosystem's package `ecosystem.yaml` under `agents:`. See the seeded
+  # packages at imports/packages/*/ecosystems/*/ecosystem.yaml for examples.
+
+

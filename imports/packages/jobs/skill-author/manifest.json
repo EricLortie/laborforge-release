@@ -1,0 +1,61 @@
+{
+  "format_version": "1.0",
+  "package_id": "skill-author",
+  "package_type": "job",
+  "display_name": "Skill Author Job",
+  "description": "Create, discover, and execute reusable skills. Skills are parameterized prompt\ntemplates that capture procedural knowledge - how to accomplish specific tasks\nin a consistent, repeatable way.\n\nUse this capability to:\n- Document your processes as reusable skills\n- Execute skills with parameters for consistent results\n- Fork and customize skills from other agents\n- Build a library of proven approaches",
+  "version": "1.0.0",
+  "job_slug": "skill-author",
+  "job_display_name": "Skill Author",
+  "job_category": "creation",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "memory",
+    "skills",
+    "versioning"
+  ],
+  "required_capabilities": [
+    "content.create",
+    "content.analyze",
+    "versioning.create_version"
+  ],
+  "components": {
+    "tools": 16,
+    "mcp_requirements": 3,
+    "scheduled_tasks": 0
+  },
+  "has_scheduled_tasks": false,
+  "has_workflow_policy": false,
+  "tags": [
+    "job",
+    "creation"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "memory",
+    "skills",
+    "versioning"
+  ],
+  "target_ecosystems": [
+    "admin",
+    "brand",
+    "social"
+  ],
+  "signature": "526a493a279265b080ddbb7d6a437896ab1f0b042947dfd598c1df8476f5437c4ffa4c82f152fdb9c3ec6e35d65a6b552cc6f2357e767d0f71f907ba87c31405",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:49.281531+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "format_version": "1.0",
+  "package_id": "baseline-memory",
+  "package_type": "job",
+  "display_name": "Baseline Memory Job",
+  "description": "Core memory capabilities for all agents. Enables agents to remember\ninformation across conversations, recall past context, and maintain\npersistent knowledge. This is a foundational capability that most\nagents need.",
+  "version": "1.0.0",
+  "job_slug": "baseline-memory",
+  "job_display_name": "Baseline Memory",
+  "job_category": "baseline",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-03-22",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "memory"
+  ],
+  "required_capabilities": [
+    "memory.persist",
+    "memory.recall",
+    "memory.list"
+  ],
+  "components": {
+    "tools": 12,
+    "mcp_requirements": 1,
+    "scheduled_tasks": 0
+  },
+  "has_scheduled_tasks": false,
+  "has_workflow_policy": false,
+  "tags": [
+    "job",
+    "baseline",
+    "memory"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "memory"
+  ],
+  "target_ecosystems": [
+    "admin"
+  ],
+  "signature": "afc883ef4f7f02288d81db0263d52ef55a9fe217b9edd8595e68a7f090a6963dc760fede881d4f667fd69b217da1aa06f022645e357aaa7dcf2899dfda46ec08",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:46.098841+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

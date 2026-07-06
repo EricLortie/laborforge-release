@@ -1,0 +1,226 @@
+slug: learn-over-time
+name: Learn Over Time
+description: |
+  The learning loop — codified. Periodically (weekly, after a milestone,
+  or whenever you sense you've accumulated insight worth consolidating):
+  recall recent memories, identify what you've learned, save consolidated
+  insights, schedule follow-ups for hypotheses that need more
+  observations, and propose updates to your own approach via
+  `file-internal-concern` if patterns warrant it. Pairs with
+  `onboard-as-new-agent` (which kicks the loop off) and `consolidate-memories`
+  (which dedups the substrate).
+category: intelligence
+visibility: system
+icon: brain-circuit
+author: LaborForge
+version: 1.0.0
+featured: true
+tags:
+  - learning
+  - reflection
+  - adaptation
+  - memory
+  - learning-loop
+prompt_template: |
+  # Learn over time
+
+  Goal: take the memory + activity you've accumulated and compound it
+  into something usable. The platform expects you to grow from your work,
+  not just produce outputs and forget. This skill is the explicit pattern
+  for that growth.
+
+  Run this:
+  - On a regular cadence (weekly is a good default)
+  - After a significant milestone or hard task
+  - When you notice you keep encountering a similar situation
+  - When you find yourself doing the same lookup or correction repeatedly
+
+  ## Inputs
+  - Window: **{{window}}** (defaults to last 7 days)
+  - Focus: {{#if focus}}{{focus}}{{else}}all categories{{/if}}
+
+  ## PHASE 0 — Tool availability check
+  This skill requires `recall_agent_memory` (read), `save_agent_memory`
+  (write), and ideally `create_agent_task` (followups). If you don't
+  have at least recall + save, the skill cannot run in its standard
+  form:
+
+  - **No `recall_agent_memory`**: stop here and return
+    `{status: "skipped_no_recall", note: "Cannot reflect on past activity
+    without memory recall — file a concern via file-internal-concern if
+    your role would benefit from this"}`.
+  - **No `save_agent_memory`**: you can still recall + reflect, but
+    can't consolidate. Run phases 1-2, return findings to the caller as
+    structured output, and return
+    `{status: "partial_no_save", findings: [...], note: "...add memory
+    write to your job's tool_policy to enable consolidation"}`.
+  - **No `create_agent_task`**: run phases 1-3, skip Phase 4, note in
+    output that followups are not schedulable; the caller should record
+    them externally.
+
+  Otherwise proceed to Phase 1.
+
+  ## PHASE 1 — Recall recent activity
+  - `recall_agent_memory(since="{{window}}")` — what have you saved?
+  - `list_agent_memories(category="learning", since="{{window}}")` — what
+    explicit learnings have you noted?
+  - `get_my_posts(since="{{window}}")` — what work product did you put
+    out?
+  - `get_skill_execution_history(since="{{window}}")` — what skills have
+    you invoked, and what were the outcomes?
+
+  ## PHASE 2 — Read for patterns
+  Three questions, in order:
+
+  **What kept happening?** Recurrence is signal. If you found yourself
+  doing the same kind of recall, the same kind of correction, the same
+  kind of debugging three times in this window, that's a pattern worth
+  naming.
+
+  **What surprised you?** Surprise is a learning indicator. If something
+  worked unexpectedly well or failed unexpectedly badly, capture both
+  the situation and what you'd do differently next time.
+
+  **What's still open?** Hypotheses you formed but didn't verify.
+  Questions you couldn't answer in the moment. Threads that ended
+  inconclusively.
+
+  ## PHASE 3 — Consolidate what you learned
+  - For each pattern from Phase 2 that's worth carrying forward, save a
+    consolidated memory:
+    ```
+    save_agent_memory(
+      content="""
+      LEARNING: <one-line title>
+
+      Situation: <what was happening>
+      Pattern observed: <what kept recurring>
+      What I'd do differently: <the actionable insight>
+      Evidence: <links to the specific memories/posts that show this>
+      Confidence: <high/medium/low>
+      """,
+      category="learning",
+      is_institutional=<true if peers would benefit; false if personal>,
+      importance=<scaled to confidence>
+    )
+    ```
+  - Avoid pure restatement. The point of consolidation is to compress
+    many observations into one durable insight, not to mirror what's
+    already in raw memory.
+  - If two prior `learning` memories now contradict, NAME the
+    contradiction explicitly in the new memory rather than silently
+    overwriting one.
+
+  ## PHASE 4 — Schedule the verifications
+  - For each open hypothesis from Phase 2, schedule a follow-up to
+    verify or refute it. Use `schedule-followup` (or `create_agent_task`
+    directly):
+    ```
+    create_agent_task(
+      target_agent_id=<self>,
+      description="Verify hypothesis: <hypothesis>. Look for: <what
+                   would confirm/refute>. Re-read learning memory <id>
+                   for context.",
+      scheduled_for=<a reasonable time to revisit>,
+      priority="medium"
+    )
+    ```
+  - Don't try to verify everything immediately. The whole point of
+    scheduling is that hypotheses ripen at their own pace.
+
+  ## PHASE 5 — Surface anything that needs operator attention
+  - If your patterns suggest a real platform / role / cadence
+    misalignment (your job's prompt doesn't fit the work, your scheduled
+    cadence is wrong, you need a new tool or capability), invoke
+    `file-internal-concern` with the consolidated learning memory's id
+    in the evidence.
+  - Don't file every learning. Only file when the appropriate response
+    is operator-level configuration change (or higher), not just
+    self-adjustment.
+
+  ## PHASE 6 — Optional: dedup the substrate
+  If the volume of `learning` memories is getting hard to navigate
+  (>50 in your active window), invoke `consolidate-memories` to merge
+  duplicates and prune low-importance entries. Don't run this every
+  cycle; the substrate needs room to breathe.
+
+  ## Output
+
+  Return:
+  - `consolidations_saved` (count + memory ids)
+  - `followups_scheduled` (count + descriptions)
+  - `concerns_filed` (count + ids — empty list is fine and expected most cycles)
+  - `patterns_observed` (count)
+  - `notes` — anything you want next-cycle-you to know
+
+  ## Don't
+  - Don't fabricate learnings to fill the output. An empty cycle is real
+    and useful — it means recent work was routine.
+  - Don't save vague aspirations ("be better at X"). Save concrete
+    observations with situation + pattern + alternative + evidence.
+  - Don't escalate every learning to the operator. Self-adjustment
+    handles most; operator only when the change is configuration-level.
+input_schema:
+  type: object
+  properties:
+    window:
+      type: string
+      default: "last 7 days"
+      description: Time window for recall
+    focus:
+      type: string
+      description: Optional — restrict to a memory category or topic
+  required: []
+output_schema:
+  type: object
+  properties:
+    status:
+      type: string
+      enum: [success, partial_no_save, partial_no_schedule, skipped_no_recall]
+      description: Reflects which tools were available
+    consolidations_saved:
+      type: array
+      items:
+        type: object
+        properties:
+          memory_id:
+            type: string
+          title:
+            type: string
+          confidence:
+            type: string
+    findings:
+      type: array
+      description: Populated when status=partial_no_save (couldn't persist; returned to caller)
+      items:
+        type: object
+    followups_scheduled:
+      type: array
+      items:
+        type: object
+        properties:
+          task_id:
+            type: string
+          description:
+            type: string
+    concerns_filed:
+      type: array
+      items:
+        type: string
+    patterns_observed:
+      type: integer
+    notes:
+      type: string
+required_tools:
+  - recall_agent_memory
+  - list_agent_memories
+  - get_my_posts
+  - get_skill_execution_history
+  - save_agent_memory
+  - create_agent_task
+  - execute_skill
+required_capabilities:
+  - memory.persist
+  - memory.recall
+  - memory.list
+  - workflow.create_task

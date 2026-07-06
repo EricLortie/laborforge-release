@@ -1,0 +1,82 @@
+slug: formula-bdef-biif
+name: BIIF - Belief Impact & Influence Formula
+description: Computes the Belief Impact & Influence measure (averaged form, BIIF = Σ(Aᵢ×Iᵢ)/N) from supplied component scores. Deterministically COMPUTED by the hipster-tools plugin — the subjective 0–10 component scoring is the caller's job (an agent or an upstream scoring step). Part of the Belief Dynamics Evaluation Formulas (BDEF) system.
+category: formulas
+visibility: ecosystem
+icon: 📡
+author: Hipster Energy Tools
+version: 1.2.0
+tags:
+- formula
+- bdef
+- belief
+- influence
+- action
+- het
+# Plugin backend: using this skill runs the hipster-tools `biif` plugin (real
+# computed math in a sandbox), not an LLM. The prompt_template below is only a
+# degraded fallback if the plugin is unavailable.
+backend: plugin:hipster-tools.biif
+prompt_template: |
+  # BIIF Computation
+
+  Compute BIIF = Σ(Aᵢ × Ii) / N from the supplied component scores. For a single
+  belief, N = 1, so BIIF = alignment_of_actions × influence.
+
+  ## Components
+  {{components}}
+
+  Return JSON: {"biif_score": <number>, "components": {"n": <count>},
+  "interpretation": "<one line>"}. (This prose path is a fallback — the skill
+  normally computes via the hipster-tools plugin.)
+input_schema:
+  type: object
+  properties:
+    components:
+      description: A single belief's 0–10 component scores, or a list of them to average (BIIF = Σ(Aᵢ×Iᵢ)/N). The hipster-tools plugin accepts either shape.
+      oneOf:
+      - type: object
+        properties:
+          alignment_of_actions:
+            type: number
+            minimum: 0
+            maximum: 10
+          influence:
+            type: number
+            minimum: 0
+            maximum: 10
+        required:
+        - alignment_of_actions
+        - influence
+      - type: array
+        items:
+          type: object
+          properties:
+            alignment_of_actions:
+              type: number
+              minimum: 0
+              maximum: 10
+            influence:
+              type: number
+              minimum: 0
+              maximum: 10
+          required:
+          - alignment_of_actions
+          - influence
+  required:
+  - components
+output_schema:
+  type: object
+  properties:
+    biif_score:
+      type: number
+    components:
+      type: object
+    interpretation:
+      type: string
+  required:
+  - biif_score
+  - interpretation
+required_tools: []
+required_capabilities:
+- formulas.bdef

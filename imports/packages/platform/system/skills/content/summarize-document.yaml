@@ -1,0 +1,77 @@
+slug: summarize-document
+name: Summarize Document
+description: Create a concise summary of a document or conversation
+category: content
+visibility: system
+icon: compress
+author: LaborForge
+tags:
+- summary
+- content
+- extraction
+prompt_template: "Summarize the following {{content_type}} in {{format}} format.\n\n{{#if focus}}\nFocus particularly on:\
+  \ {{focus}}\n{{/if}}\n\n{{#if max_length}}\nTarget length: {{max_length}}\n{{/if}}\n\n## Summarization Strategy\n\n**For\
+  \ Bullet Points Format:**\n- Extract 3-7 key points\n- Order by importance, not sequence\n- Each point should stand alone\n\
+  - Use action-oriented language\n\n**For Paragraph Format:**\n- Lead with the main conclusion\n- Support with 2-3 key details\n\
+  - End with implications or next steps\n\n**For Structured Format:**\n- Overview (1-2 sentences)\n- Key Points (bulleted)\n\
+  - Details (by section)\n- Conclusions\n\n**For Executive Format:**\n- Bottom Line Up Front (BLUF)\n- Supporting evidence\n\
+  - Recommendations\n- Risk factors\n\n## Content\n{{content}}\n\n## Output Contract\n\n```json\n{\n  \"summary\": \"the summary\
+  \ text in requested format\",\n  \"key_points\": [\"main takeaways\"],\n  \"word_count\": 0,\n  \"compression_ratio\": \"\
+  original/summary length ratio\",\n  \"topics_covered\": [\"main topics\"],\n  \"omitted_details\": [\"what was left out\
+  \ and why\"]\n}\n```\n"
+input_schema:
+  type: object
+  properties:
+    content:
+      type: string
+      description: The content to summarize
+    content_type:
+      type: string
+      enum:
+      - document
+      - conversation
+      - article
+      - report
+      default: document
+      description: Type of content being summarized
+    format:
+      type: string
+      enum:
+      - bullet_points
+      - paragraph
+      - structured
+      - executive
+      default: bullet_points
+      description: Output format for the summary
+    focus:
+      type: string
+      description: Specific aspects to emphasize
+    max_length:
+      type: string
+      description: Target summary length (e.g., '200 words', '3 paragraphs')
+  required:
+  - content
+output_schema:
+  type: object
+  properties:
+    summary:
+      type: string
+    key_points:
+      type: array
+      items:
+        type: string
+    word_count:
+      type: integer
+    compression_ratio:
+      type: string
+    topics_covered:
+      type: array
+      items:
+        type: string
+    omitted_details:
+      type: array
+      items:
+        type: string
+required_tools: []
+required_capabilities:
+- content.summarize

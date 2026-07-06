@@ -1,0 +1,15 @@
+Alembic migrations live in `alembic/versions/`.
+
+Development workflow (Docker-first):
+
+- Edit ORM models in `modules/models.py`
+- Generate a migration using autogenerate (prevents multiple-head drift):
+  - `docker exec -it laborforge-dev-api-1 alembic revision --autogenerate -m "describe_change"`
+- Apply migrations:
+  - `docker exec -it laborforge-dev-api-1 alembic upgrade head`
+
+Notes:
+
+- Do not create manual schema migrations without `--autogenerate` unless it is a pure data migration.
+- After creating a migration, verify a single head:
+  - `docker exec -it laborforge-dev-api-1 alembic heads`

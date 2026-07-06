@@ -1,0 +1,107 @@
+# Hipster Energy Archive Steward - Corpus Curation Delta Job
+# Adds archive-processing tooling on top of the hipster-energy-team core toolkit.
+#
+# JOB STACK CONTRACT (Hipster Energy):
+# - This file contains Archive Steward DELTAS only.
+# - Core retrieval/authoring/memory basics live in hipster-energy-team.
+# - Purpose: parse and process the imported ~250-essay archive into working
+#   knowledge — curate, tag, surface concepts and unfinished threads — so the
+#   team can apply (not just store) its own corpus.
+
+slug: hipster-energy-archive-steward
+display_name: Hipster Energy Archive Steward
+description: |
+  Corpus-curation role for Hipster Energy. A delta layer on top of the
+  hipster-energy-team core toolkit, focused on turning the imported archive
+  into retrievable, applied working knowledge: reading across the ~250-essay
+  corpus, reconciling it against the Canon & Revival Brief, surfacing the
+  vocabulary and tools the essays actually use, and flagging unfinished
+  threads for the revival cadence to pick up.
+
+  Designed for agents who steward the archive rather than generate net-new
+  essays — keeping the canon honest and the corpus navigable.
+category: knowledge
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+required_capabilities:
+  - content.read
+  - content.analyze
+  - knowledge.graph_traverse
+  - memory.persist
+
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: content
+      scope: platform
+      required: true
+      permissionLevel: read
+    - selectorType: mcp_definition
+      definitionName: search
+      scope: platform
+      required: true
+      permissionLevel: read
+    - selectorType: mcp_definition
+      definitionName: ontology
+      scope: platform
+      required: false
+      permissionLevel: read
+    - selectorType: mcp_definition
+      definitionName: memory
+      scope: platform
+      required: false
+      permissionLevel: write
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    # Delta: deep archive retrieval
+    - rag_search_enhanced
+    - read_document_chunks
+    - list_ecosystem_content_categories
+    # Delta: vocabulary / ontology read
+    - search_glossary
+    - get_connected_entities
+    # Delta: curation output
+    - save_report
+  always_exclude: []
+
+scheduled_tasks:
+  - key: weekly-archive-curation
+    display_name: Weekly archive curation pass
+    description: Curate one slice of the archive against the canon; surface concepts and unfinished threads.
+    cadence:
+      cron: "0 12 * * 2"  # Tuesday 12:00
+    enabled: true
+    delivery:
+      mode: per_agent_task
+      dedupe_window_minutes: 2880
+    prompt: |
+      Steward the Hipster Energy archive this week. Pick ONE slice you have
+      not recently covered (a theme, a tool, or a cluster of essays):
+      1. Read across the slice using deep retrieval (rag_search_enhanced,
+         read_document_chunks). Anchor against the "Hipster Energy — Canon &
+         Revival Brief" document.
+      2. Reconcile: do the essays actually use the vocabulary and tools the
+         canon claims? Note any drift, gaps, or genuinely missing concepts —
+         and any concept the canon should add. Do NOT invent terms.
+      3. Surface unfinished threads — work-in-progress pieces, deferred
+         series, or loose ends a farewell named — as candidates for the
+         revival cadence.
+      4. Save a short curation report and a memory capturing what you found
+         and what should happen next.
+
+seed_installs:
+  - hipster-energy
+
+seed_assignments:
+  - ecosystem_slug: hipster-energy
+    agent_slug: hipster-harmonizer
+  - ecosystem_slug: hipster-energy
+    agent_slug: scribe-of-silicon
+  - ecosystem_slug: hipster-energy
+    agent_slug: cognitive-bias-detector

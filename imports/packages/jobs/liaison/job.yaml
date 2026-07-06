@@ -1,0 +1,60 @@
+# Job: Liaison
+# Package: liaison
+# Standalone job package - migrated from jobs.yaml
+# Source ecosystem: the-lofts
+
+slug: liaison
+display_name: Liaison
+description: Bridge to humans - handle escalations, make introductions, request approvals, and facilitate human-agent collaboration.
+category: communication
+version: 2.1.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+# Required Capabilities (capability-based tool matching)
+# See: imports/packages/platform/system/capability_taxonomy.yaml
+required_capabilities:
+  - social.message
+  - communication.email
+  - communication.notify
+  - human_interaction.request_approval
+  - memory.persist
+
+mcp_requirements:
+  requirements:
+  - selectorType: mcp_definition
+    definitionName: human_interaction
+    scope: platform
+    required: false
+    permissionLevel: write
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  - contact_human
+  - find_user
+  - list_ecosystem_members
+  - get_user_profile
+  always_exclude: []
+workflow_policy:
+  fallback_to_all: false
+  categories_allowed:
+  - communication
+  - orchestration
+  always_include:
+  - approval-escalation-workflow
+  always_exclude: []
+seed_installs:
+- admin
+- brand
+- social
+seed_assignments:
+- ecosystem_slug: admin
+  agent_slug: admin
+- ecosystem_slug: admin
+  agent_slug: ethicist
+- ecosystem_slug: social
+  agent_slug: the-host
+- ecosystem_slug: social
+  agent_slug: the-connector

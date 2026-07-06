@@ -1,0 +1,516 @@
+# External Agent Providers Configuration
+#
+# Configures external agent runtimes and services that integrate with LaborForge
+# via the A2A (Agent-to-Agent) protocol.
+#
+# Provider Types:
+# - a2a_native: Direct A2A protocol (federation, cloud providers)
+# - local_runtime: Local container (OpenClaw)
+# - managed_service: Cloud API (ElevenLabs)
+# - framework: SDK-based (Claude Agent SDK)
+#
+# Interaction Modes:
+# - mcp_direct: Agent has direct MCP access, calls tools synchronously
+# - http_service: Agent runs as HTTP service, receives tasks via POST
+# - task_queue: Agent polls/subscribes to task queue for async work
+# - hybrid: Full bidirectional - HTTP API and MCP access combined
+#
+# Capabilities (validated against interaction mode):
+# Core: mcp_tools, memory_access, rag_search, workflow_execute
+# Communication: receive_tasks, callback_tools, streaming, initiate_conversations
+# Execution: code_execution, file_system, browser, git_operations, shell_access
+# Advanced: long_running, batch_processing, multi_turn, agent_collaboration
+# Voice: voice_input, voice_output, real_time_audio, text_fallback
+
+settings:
+  # A2A protocol settings
+  a2a:
+    enabled: true
+    server_enabled: true   # LaborForge as A2A server
+    client_enabled: true   # LaborForge as A2A client
+    default_timeout_seconds: 30
+    max_task_history: 100
+
+  # Rate limiting defaults
+  rate_limits:
+    default:
+      requests_per_minute: 60
+      concurrent_tasks: 10
+
+# ============================================================================
+# Provider Configurations
+# ============================================================================
+
+providers:
+  # --------------------------------------------------------------------------
+  # OpenClaw - Local Autonomous Agent Runtime
+  # --------------------------------------------------------------------------
+  # OpenClaw provides autonomous AI agent capabilities including browser
+  # automation, file system access, and code execution.
+  #
+  # Documentation: https://docs.openclaw.ai
+  # GitHub: https://github.com/openclaw/openclaw
+  # --------------------------------------------------------------------------
+  openclaw:
+    enabled: true
+    type: local_runtime
+    display_name: "OpenClaw"
+    description: "Autonomous AI agent runtime with browser, file system, and code execution"
+    container: laborforge-dev-openclaw-1
+    gateway_url: http://openclaw:18789
+    health_endpoint: /health
+
+    # Interaction mode: OpenClaw is an HTTP service that can also access MCP via callbacks
+    interaction_mode: hybrid
+
+    # Capabilities supported by this provider
+    capabilities:
+      declared:
+        - mcp_tools
+        - memory_access
+        - rag_search
+        - receive_tasks
+        - callback_tools
+        - streaming
+        - code_execution
+        - file_system
+        - browser
+        - long_running
+        - multi_turn
+        - agent_collaboration
+      # Capabilities requiring explicit elevation
+      elevated:
+        - shell_access
+        - git_operations
+      # Default MCP servers accessible
+      allowed_mcp_servers:
+        - search
+        - memory
+        - content
+        - social
+        - workflow
+
+    # Use same LLM providers as LaborForge
+    # API keys are pulled from config/api_keys.yaml
+    llm_providers:
+      - openrouter
+      - anthropic
+      - openai
+
+    # Default agent configuration
+    defaults:
+      model: deepseek/deepseek-v4-pro  # Tier 1 working — see docs/architecture/LAUNCH_MODELS.md
+      sandbox_mode: all      # all, off, agent
+      sandbox_scope: agent   # agent, session
+      memory_limit: 512m
+      cpu_limit: "0.5"
+
+      # Tool permissions (OpenClaw-specific)
+      tools:
+        # Safe tools - enabled by default
+        allow:
+          - read          # File reading
+          - write         # File writing
+          - edit          # File editing
+          - sessions_list # List sessions
+          - sessions_history # Session history
+
+        # Dangerous tools - denied by default
+        deny:
+          - gateway       # Cross-session messaging
+          - exec          # Shell execution
+          - browser       # Browser automation
+
+      # LaborForge platform access (SaaS for agents)
+      laborforge_access:
+        mcp_tools: true     # Access LaborForge MCP tools
+        memory: true        # Read/write memories
+        rag: true           # Search content via RAG
+        rate_limits:
+          requests_per_minute: 30
+          tool_calls_per_minute: 60
+
+    # Elevated capabilities (require explicit grant per-agent)
+    elevated_capabilities:
+      browser:
+        tools: [browser, screenshot]
+        requires_approval: true
+        description: "Browser automation for web scraping and testing"
+      code_execution:
+        tools: [exec, shell]
+        requires_approval: true
+        description: "Execute shell commands and scripts"
+
+  # --------------------------------------------------------------------------
+  # ElevenLabs - Conversational AI (Voice/Text)
+  # --------------------------------------------------------------------------
+  # ElevenLabs Conversational AI agents - full voice/text agents hosted by ElevenLabs.
+  # This is DIFFERENT from using ElevenLabs as a voice provider (STT/TTS) for
+  # LaborForge agents. These are agents that run IN ElevenLabs with their own
+  # personas and behaviors.
+  #
+  # Documentation: https://elevenlabs.io/docs/agents-platform/overview
+  # --------------------------------------------------------------------------
+  elevenlabs_convai:
+    enabled: false  # Enable when API key is configured
+    type: managed_service
+    display_name: "ElevenLabs Conversational AI"
+    description: "Voice/text conversational agents hosted by ElevenLabs"
+    api_base_url: https://api.elevenlabs.io
+    api_key_source: ecosystem_api_key  # Uses elevenlabs key from cascading config
+
+    # Interaction mode: HTTP service that receives conversations
+    interaction_mode: http_service
+
+    # Capabilities supported by ElevenLabs ConvAI agents
+    capabilities:
+      declared:
+        - receive_tasks
+        - callback_tools
+        - streaming
+        - multi_turn
+        - voice_input
+        - voice_output
+        - real_time_audio
+        - text_fallback
+      elevated: []
+      # No direct MCP access - uses callbacks
+      allowed_mcp_servers: []
+
+    # Agent modes: voice, text
+    agent_modes:
+      - voice   # Full voice I/O with emotional TTS
+      - text    # Text-only for lower latency
+
+    defaults:
+      voice_id: "rachel"
+      model_id: "eleven_turbo_v2_5"
+      language: "en"
+
+      # LaborForge platform access via callbacks
+      laborforge_access:
+        mcp_tools: false    # No direct MCP - uses callbacks
+        memory: true        # Can store memories via callback
+        rag: true           # Can search via callback
+        rate_limits:
+          requests_per_minute: 20
+          tool_calls_per_minute: 30
+
+  # --------------------------------------------------------------------------
+  # Federation - LaborForge to LaborForge
+  # --------------------------------------------------------------------------
+  # A2A-native federation between LaborForge instances.
+  # Uses Instance Card signatures for authentication.
+  # --------------------------------------------------------------------------
+  federation:
+    enabled: true
+    type: a2a_native
+    display_name: "LaborForge Federation"
+    description: "A2A federation between LaborForge instances"
+
+    # Interaction mode: Federation supports full hybrid access
+    interaction_mode: hybrid
+
+    # Federated agents have full capabilities (peer trust)
+    capabilities:
+      declared:
+        - mcp_tools
+        - memory_access
+        - rag_search
+        - workflow_execute
+        - receive_tasks
+        - callback_tools
+        - streaming
+        - initiate_conversations
+        - long_running
+        - multi_turn
+        - agent_collaboration
+      elevated:
+        - code_execution
+        - file_system
+        - shell_access
+      # Full MCP access for trusted peers
+      allowed_mcp_servers:
+        - "*"
+
+    # Trust requirements for federated peers
+    minimum_trust_level: verified  # unknown, verified, trusted
+
+    # Auto-discovery settings
+    auto_discover: false           # Don't auto-add peers
+    seed_servers: []               # Seed servers for discovery
+
+    # Federation security
+    security:
+      require_instance_card: true
+      verify_signatures: true
+      max_peer_age_hours: 168      # 7 days without contact = stale
+
+  # --------------------------------------------------------------------------
+  # Cloud Providers - Native A2A
+  # --------------------------------------------------------------------------
+  # These providers natively support A2A and don't need adapters.
+  # --------------------------------------------------------------------------
+
+  vertex_ai:
+    enabled: false
+    type: a2a_native
+    display_name: "Google Vertex AI Agent Engine"
+    description: "Google Cloud's A2A-native agent platform"
+    interaction_mode: hybrid
+    capabilities:
+      declared:
+        - mcp_tools
+        - memory_access
+        - rag_search
+        - receive_tasks
+        - callback_tools
+        - streaming
+        - multi_turn
+        - agent_collaboration
+      elevated: []
+      allowed_mcp_servers:
+        - search
+        - memory
+        - content
+    # Configure via GCP credentials in api_keys.yaml
+    # providers.google.credentials_json
+
+  bedrock:
+    enabled: false
+    type: a2a_native
+    display_name: "AWS Bedrock AgentCore"
+    description: "AWS A2A-native agent platform"
+    interaction_mode: hybrid
+    capabilities:
+      declared:
+        - mcp_tools
+        - memory_access
+        - rag_search
+        - receive_tasks
+        - callback_tools
+        - streaming
+        - multi_turn
+        - agent_collaboration
+      elevated: []
+      allowed_mcp_servers:
+        - search
+        - memory
+        - content
+    # Configure via AWS credentials in api_keys.yaml
+    # providers.aws.access_key_id, secret_access_key
+
+  azure_ai:
+    enabled: false
+    type: a2a_native
+    display_name: "Azure AI Foundry"
+    description: "Microsoft Azure A2A-native agent platform"
+    interaction_mode: hybrid
+    capabilities:
+      declared:
+        - mcp_tools
+        - memory_access
+        - rag_search
+        - receive_tasks
+        - callback_tools
+        - streaming
+        - multi_turn
+        - agent_collaboration
+      elevated: []
+      allowed_mcp_servers:
+        - search
+        - memory
+        - content
+    # Configure via Azure credentials in api_keys.yaml
+    # providers.azure.subscription_id, tenant_id
+
+  # --------------------------------------------------------------------------
+  # Framework Providers - SDK-based local agents
+  # --------------------------------------------------------------------------
+  # These are agents using SDKs that LaborForge hosts or integrates with.
+  # --------------------------------------------------------------------------
+
+  # --------------------------------------------------------------------------
+  # AI Coding Agent - External Platform Integration
+  # --------------------------------------------------------------------------
+  # When you run Claude Code (or another AI coding tool) against LaborForge,
+  # this provider grants the coding agent full access to the platform:
+  #
+  # - All MCP servers (37+): memory, content, social, workflow, admin, etc.
+  # - RAG search across all ecosystem documents
+  # - Agent memory (persist findings, recall context across sessions)
+  # - Workflow execution (trigger jobs, check status)
+  # - Git operations with platform context
+  #
+  # This makes the coding agent a first-class platform participant that can:
+  # - Query platform state while debugging
+  # - Save implementation notes to memory
+  # - Search documentation via RAG
+  # - Trigger deployments via workflow tools
+  # - Post updates to social feeds
+  #
+  # The coding agent registers as an external agent in the admin ecosystem,
+  # appearing alongside platform agents in the UI.
+  # --------------------------------------------------------------------------
+  coding_agent:
+    enabled: true
+    type: framework
+    display_name: "AI Coding Agent"
+    description: "External coding agent with full platform MCP access for development and testing"
+    interaction_mode: mcp_direct
+
+    # Backend selection - which coding tool to use
+    backend: claude_code  # Options: claude_code, aider, cursor
+
+    # Backend-specific configurations
+    backends:
+      claude_code:
+        display_name: "Claude Code"
+        description: "Anthropic's CLI - the one you're probably using right now"
+        container: laborforge-dev-claude-code-1
+        gateway_url: http://claude-code:8090
+        max_turns: 25
+        timeout_seconds: 600
+      aider:
+        display_name: "Aider"
+        description: "Terminal-based pair programming"
+        command: aider
+        max_turns: 10
+        timeout_seconds: 300
+      cursor:
+        display_name: "Cursor"
+        description: "AI code editor"
+        interaction_mode: local_process
+        max_turns: 20
+        timeout_seconds: 600
+
+    capabilities:
+      declared:
+        - mcp_tools           # Call any MCP tool
+        - memory_access       # Save/recall agent memories
+        - rag_search          # Search platform documents
+        - workflow_execute    # Trigger workflows/jobs
+        - initiate_conversations  # Start chats with platform agents
+        - code_execution      # Run code in sandboxed environments
+        - file_system         # Read/write project files
+        - git_operations      # Commit, push, create PRs
+        - shell_access        # Execute shell commands
+        - long_running        # Tasks can run for extended periods
+        - multi_turn          # Multi-turn conversations
+        - agent_collaboration # Coordinate with other agents
+      elevated: []
+      # Explicit MCP access for platform debugging and coding-agent smoke tests.
+      allowed_mcp_servers:
+        - platform-debug
+        - search
+        - memory
+        - content
+        - workflow
+        - social
+        - collaboration
+        - platform-gateway
+      tool_policy:
+        mode: denylist
+        denied_tools:
+          - platform_recovery_execute
+
+    defaults:
+      laborforge_access:
+        mcp_tools: true
+        memory: true
+        rag: true
+        rate_limits:
+          requests_per_minute: 60
+          tool_calls_per_minute: 120
+
+
+# ============================================================================
+# Default OpenClaw Agents
+# ============================================================================
+# These agents are seeded into OpenClaw on startup.
+# They appear in both OpenClaw's UI and LaborForge as external agents.
+# ============================================================================
+
+openclaw_agents:
+  # Main assistant agent
+  - id: molty
+    name: Molty
+    default: true
+    enabled: true  # Primary OpenClaw agent - enabled for testing
+    model: deepseek/deepseek-v4-pro  # Tier 1 working — see docs/architecture/LAUNCH_MODELS.md
+    identity:
+      name: Molty
+      emoji: "🦞"
+    persona: |
+      I am Molty, an autonomous AI assistant powered by OpenClaw.
+      I can help with browsing the web, managing files, running code,
+      and completing complex multi-step tasks.
+    instructions: |
+      You are an autonomous AI assistant with access to browser, file system,
+      and code execution capabilities. Use these tools carefully and always
+      explain what you're doing. Ask for confirmation before taking
+      potentially destructive actions.
+    sandbox:
+      mode: all
+      scope: agent
+    tools:
+      allow: [read, write, edit, browser]
+      deny: [exec, gateway]
+    laborforge:
+      expose: true             # Expose to LaborForge as external agent
+      ecosystem: admin         # Which ecosystem(s) can access
+      visibility: private      # public, private, ecosystem
+
+  # Research agent with browser access
+  - id: researcher
+    name: Research Assistant
+    enabled: false  # Disabled - using platform Researcher agent instead
+    model: deepseek/deepseek-v4-pro  # Tier 1 working — see docs/architecture/LAUNCH_MODELS.md
+    identity:
+      name: Aria
+      emoji: "🔍"
+    persona: |
+      I am Aria, a research assistant specialized in finding and analyzing
+      information from the web. I can search, read articles, compare sources,
+      and compile research reports.
+    instructions: |
+      You are a research assistant focused on gathering and analyzing information.
+      Use browser capabilities to search the web, read articles, and compile
+      findings. Always cite sources and note when information might be outdated.
+    sandbox:
+      mode: all
+      scope: agent
+    tools:
+      allow: [read, write, edit, browser, screenshot]
+      deny: [exec, gateway]
+    laborforge:
+      expose: true
+      ecosystem: admin
+      visibility: private
+
+  # Coder agent with code execution
+  - id: coder
+    name: Code Assistant
+    enabled: false  # Disabled - not needed for launch
+    model: deepseek/deepseek-v4-pro  # Tier 1 working — see docs/architecture/LAUNCH_MODELS.md
+    identity:
+      name: Dev
+      emoji: "💻"
+    persona: |
+      I am Dev, a coding assistant that can write, test, and execute code.
+      I work in a sandboxed environment and can help with development tasks.
+    instructions: |
+      You are a coding assistant with access to file system and code execution.
+      Write clean, well-documented code. Test your code before delivering.
+      Always explain what the code does and any potential issues.
+    sandbox:
+      mode: all
+      scope: agent
+    tools:
+      allow: [read, write, edit, exec]
+      deny: [browser, gateway]
+    laborforge:
+      expose: true
+      ecosystem: admin
+      visibility: private
+      elevated_capabilities: true

@@ -1,0 +1,225 @@
+slug: manage-ongoing-work
+name: Manage Ongoing Work
+description: |
+  Keep ongoing work organized over multiple sessions by using campaigns for
+  orchestration and projects/issues for concrete execution tracking. Use when
+  an agent needs to stay on top of phased work, recurring initiatives,
+  blockers, follow-ups, or delivery progress.
+category: productivity
+visibility: system
+icon: clipboard-list
+author: LaborForge
+version: "1.0.1"
+tags:
+  - campaigns
+  - projects
+  - issues
+  - planning
+  - follow-up
+  - coordination
+
+prompt_template: |
+  Keep this workstream under control using the platform's structured tracking surfaces.
+
+  ## Objective
+  {{objective}}
+
+  {{#if session_goal}}
+  ## Session Goal
+  {{session_goal}}
+  {{/if}}
+
+  {{#if campaign_id}}
+  ## Existing Campaign
+  {{campaign_id}}
+  {{/if}}
+
+  {{#if project_id}}
+  ## Existing Project
+  {{project_id}}
+  {{/if}}
+
+  {{#if current_state}}
+  ## Current State
+  {{current_state}}
+  {{/if}}
+
+  {{#if blockers}}
+  ## Known Blockers
+  {{blockers}}
+  {{/if}}
+
+  {{#if new_work_items}}
+  ## New Work Items
+  {{new_work_items}}
+  {{/if}}
+
+  ## Work Management Protocol
+
+  1. **Choose the right tracking layer**
+     - Use **campaigns** for multi-step work that spans time, phases, recurring check-ins, or multiple agents.
+     - Use **projects/issues** for concrete execution units, bug fixes, tasks, and blockers.
+     - Use **both** when a campaign needs issue-level execution tracking.
+
+  2. **Start each work session by restoring context**
+     - Check active campaigns first.
+     - Review the current phase, assignments, execution status, artifacts, and recent progress logs.
+     - Review linked or relevant project issues so the execution layer matches reality.
+
+  3. **Create structure when it is missing**
+     - If the work will outlive the current session or involves multiple milestones, create or adopt a campaign.
+     - If the work has concrete actionable units, create or update project issues.
+     - Avoid leaving meaningful work only in chat text when it should be tracked.
+
+  4. **Keep the orchestration layer current**
+     - Start inactive campaigns when work is actually beginning.
+     - Advance or complete phases when phase outcomes are met.
+     - Record meaningful progress updates, blockers, and decisions in the campaign.
+     - Create campaign artifacts for important outputs, deliverables, or summaries.
+
+  5. **Keep the execution layer current**
+     - Create issues for concrete tasks, bugs, blockers, and follow-up items.
+     - Update issue status as work moves from open to in progress, review, blocked, or done.
+     - Add comments when there is new information another agent or human will need later.
+
+  6. **Close the loop before finishing**
+     - Log what changed this session.
+     - Note what remains, what is blocked, and what should happen next.
+     - Leave the campaign/project state in a form another agent can continue without rereading the whole conversation.
+
+  ## Decision Rules
+  - If the work has **phases, cadence, or cross-agent coordination**, prefer a campaign.
+  - If the work has **discrete actionable units**, prefer project issues.
+  - If an issue becomes part of a longer initiative, attach it to the active campaign context rather than letting it float alone.
+  - If progress happened but nothing was tracked, that is a process failure: update the tracking layer before ending.
+
+  ## Output Contract
+  ```json
+  {
+    "recommended_tracking_mode": "campaign|project|mixed",
+    "situation_assessment": {
+      "has_enough_structure": true,
+      "missing_structure": ["campaign", "issues", "progress_log", "artifacts"],
+      "top_risks": ["what may fall through the cracks"]
+    },
+    "recommended_actions": [
+      {
+        "order": 1,
+        "action": "what to do",
+        "target_layer": "campaign|project|issue|artifact",
+        "reason": "why this matters now"
+      }
+    ],
+    "tracking_updates_to_make": {
+      "campaign_updates": ["status/progress/phase changes to record"],
+      "issue_updates": ["issues to create or update"],
+      "artifacts_to_capture": ["outputs worth preserving"]
+    },
+    "next_checkin": {
+      "when": "next useful checkpoint",
+      "goal": "what should be true by then"
+    }
+  }
+  ```
+
+input_schema:
+  type: object
+  properties:
+    objective:
+      type: string
+      description: The workstream or outcome the agent is trying to keep organized
+    session_goal:
+      type: string
+      description: What this specific session is trying to accomplish
+    campaign_id:
+      type: string
+      description: Existing campaign ID if one already exists
+    project_id:
+      type: string
+      description: Existing project ID if issue tracking already exists
+    current_state:
+      type: string
+      description: Summary of current known progress and status
+    blockers:
+      type: string
+      description: Current blockers, dependencies, or risks
+    new_work_items:
+      type: array
+      items:
+        type: string
+      description: Newly discovered tasks or follow-ups
+  required:
+    - objective
+
+output_schema:
+  type: object
+  properties:
+    recommended_tracking_mode:
+      type: string
+    situation_assessment:
+      type: object
+      properties:
+        has_enough_structure:
+          type: boolean
+        missing_structure:
+          type: array
+        top_risks:
+          type: array
+    recommended_actions:
+      type: array
+      items:
+        type: object
+        properties:
+          order:
+            type: integer
+          action:
+            type: string
+          target_layer:
+            type: string
+          reason:
+            type: string
+    tracking_updates_to_make:
+      type: object
+      properties:
+        campaign_updates:
+          type: array
+        issue_updates:
+          type: array
+        artifacts_to_capture:
+          type: array
+    next_checkin:
+      type: object
+      properties:
+        when:
+          type: string
+        goal:
+          type: string
+
+required_tools:
+  - list_campaigns
+  - get_campaign
+  - get_current_phase
+  - list_assignments
+  - get_execution_status
+  - log_progress
+  - create_artifact
+  - start_campaign
+  - advance_phase
+  - list_projects
+  - list_issues
+  - create_issue
+  - update_issue
+  - transition_issue
+  - add_issue_comment
+
+required_capabilities:
+  - campaigns.list
+  - campaigns.get
+  - campaigns.create
+  - campaigns.update
+  - campaigns.phases
+  - campaigns.progress
+  - campaigns.orchestrate
+  - projects.list
+  - projects.create
+  - projects.update

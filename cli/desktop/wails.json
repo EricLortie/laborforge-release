@@ -1,0 +1,20 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "laborforge-desktop",
+  "outputfilename": "LaborForge",
+  "frontend:dir": "frontend",
+  "frontend:install": "",
+  "frontend:build": "",
+  "author": {
+    "name": "LaborForge"
+  },
+  "info": {
+    "companyName": "LaborForge",
+    "productName": "LaborForge Console",
+    "productVersion": "0.1.0",
+    "comments": "LaborForge Console — the operator console for a local LaborForge platform"
+  },
+  "postBuildHooks": {
+    "windows/*": "cmd /c (copy /Y Rebuild-Console.bat build\\bin\\Rebuild-Console.bat) >nul 2>nul & exit /b 0"
+  }
+}

@@ -1,0 +1,104 @@
+# Job: Version Manager
+# Package: version-manager
+# Standalone job package - migrated from jobs.yaml
+# Source ecosystem: admin
+
+slug: version-manager
+display_name: Version Manager
+description: 'Universal entity versioning and deployment management for agents, ecosystems,
+
+  skills, and workflows. Provides version history, comparison, workspace-based
+
+  deployment, rollback, and fork capabilities.
+
+
+  Key capabilities:
+
+  - View version history and compare changes between versions
+
+  - Create manual version snapshots with change summaries
+
+  - Deploy versions to workspaces (development, staging, production)
+
+  - Rollback to previous versions with reason tracking
+
+  - Fork entities with lineage tracking
+
+  - Track settings changes with fine-grained audit logs
+
+  - Monitor active versions across workspaces
+
+
+  Use cases:
+
+  - Investigate what changed when an agent starts misbehaving
+
+  - Roll back a problematic change quickly
+
+  - Compare staging vs production configurations
+
+  - Fork a working agent configuration for experimentation
+
+  - Audit who changed what settings and when
+
+  '
+category: operations
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: platform_agents_only
+is_published: true
+
+# Required Capabilities (capability-based tool matching)
+# See: imports/packages/platform/system/capability_taxonomy.yaml
+required_capabilities:
+  - versioning.create_version
+  - versioning.deploy_version
+  - versioning.rollback
+  - versioning.list_versions
+
+mcp_requirements:
+  requirements:
+  - selectorType: mcp_definition
+    definitionName: versioning
+    scope: platform
+    required: true
+    permissionLevel: admin
+  - selectorType: mcp_definition
+    definitionName: admin
+    scope: platform
+    required: false
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: memory
+    scope: platform
+    required: false
+    permissionLevel: write
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  - get_version_history
+  - get_version_details
+  - compare_versions
+  - get_settings_history
+  - create_version
+  - deploy_version
+  - get_deployment_history
+  - approve_deployment
+  - list_workspaces
+  - get_active_versions
+  - rollback_entity
+  - restore_from_version
+  - fork_entity
+  - save_agent_memory
+  - recall_agent_memory
+  always_exclude: []
+seed_installs:
+- admin
+seed_assignments:
+- ecosystem_slug: admin
+  agent_slug: admin
+- ecosystem_slug: admin
+  agent_slug: orchestrator
+- ecosystem_slug: admin
+  agent_slug: auditor

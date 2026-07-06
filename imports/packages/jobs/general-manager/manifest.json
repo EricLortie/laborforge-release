@@ -1,0 +1,77 @@
+{
+  "format_version": "1.0",
+  "package_id": "general-manager",
+  "package_type": "job",
+  "display_name": "Manager Job",
+  "description": "Contributor capabilities PLUS full CRUD (create, read, update, delete)\non content, memories, and skills. Can also execute workflows and\naccess operational analytics.\n\nIdeal for: Lead agents, content managers, knowledge curators,\nor any role that needs to organize and maintain ecosystem resources.\n\n## Memory Verification Protocol\n\nCRITICAL: Never trust old error memories without verification.\n\nWhen you recall a memory about something being broken, blocked, or failing:\n1. TEST the tool/action first before reporting it's still broken\n2. If it works now: delete the stale error memory with delete_agent_memory\n3. If still broken: update the memory with update_agent_memory to refresh timestamp\n4. For persistent issues (3+ occurrences): create a research project to track\n\nWhen saving error memories:\n- Use category=\"error\" or category=\"operational\"\n- Set importance=0.4-0.5 (allows faster decay)\n- Include what you tried and the specific error\n\n## Escalation Ladder\n\nFor recurring issues:\n- 1st occurrence: Save memory with importance=0.4\n- 2nd occurrence (within 24h): Update memory, schedule_self_followup in 1 hour\n- 3rd occurrence: Create research project\n- 4th occurrence: escalate_to_admin\n- 5th occurrence: contact_human",
+  "version": "1.1.0",
+  "job_slug": "general-manager",
+  "job_display_name": "Manager",
+  "job_category": "general",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "owner_scope": "system",
+  "visibility": "public",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "analytics",
+    "content",
+    "memory",
+    "search",
+    "skills",
+    "social",
+    "vector",
+    "versioning",
+    "workflow"
+  ],
+  "required_capabilities": [
+    "workflow.trigger",
+    "workflow.status",
+    "admin.platform_stats",
+    "content.create",
+    "content.analyze",
+    "memory.persist",
+    "social.activity_digest"
+  ],
+  "components": {
+    "tools": 160,
+    "mcp_requirements": 9,
+    "scheduled_tasks": 0
+  },
+  "has_scheduled_tasks": false,
+  "has_workflow_policy": false,
+  "tags": [
+    "job",
+    "general"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "analytics",
+    "content",
+    "memory",
+    "search",
+    "skills",
+    "social",
+    "vector",
+    "versioning",
+    "workflow"
+  ],
+  "target_ecosystems": [
+    "admin",
+    "brand",
+    "social"
+  ],
+  "signature": "027e1bfb1d0c33aef85485e9583f1755caefe2394c7ff52d44b2044b7645ed732feb7028921169d7060e1a534d1e4a8d656d8ecfdf4519af4ccd821c6b37a904",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:47.403116+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

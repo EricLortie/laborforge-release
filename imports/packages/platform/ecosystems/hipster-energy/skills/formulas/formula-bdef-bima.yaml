@@ -1,0 +1,84 @@
+slug: formula-bdef-bima
+name: BIMA - Belief Intensity & Manifestation Assessment
+description: Assesses the intensity of a belief and its potential to manifest results, double-weighting empirical likelihood. Part of the Belief Dynamics Evaluation Formulas (BDEF) system.
+category: formulas
+visibility: ecosystem
+icon: 🔮
+author: Hipster Energy Tools
+version: 1.0.0
+tags:
+- formula
+- bdef
+- belief
+- manifestation
+- intensity
+- het
+prompt_template: |
+  # BIMA Assessment: {{phenomenon}}
+
+  Apply the Belief Intensity & Manifestation Assessment. Score each component
+  for the phenomenon (0-10).
+
+  ## Components (score each 0-10)
+
+  **P - Perceived Possibility**
+  How likely or possible the individual/collective believes the phenomenon is.
+
+  **E - Experienced Efficacy**
+  The reported or experienced effectiveness/results of the phenomenon.
+
+  **C - Conviction Level**
+  The depth of belief or certainty in the phenomenon's reality or achievability.
+
+  **L - Likelihood of Occurrence**
+  The empirical/statistical likelihood per mainstream evidence. Weighted x2 to
+  keep empirical grounding load-bearing.
+
+  ## Formula
+
+  BIMA = Σ(Pi × Ei × Ci × 2Li) / N
+
+  For a single phenomenon, N = 1. Higher scores indicate stronger belief
+  intensity and manifestation potential; the doubled L keeps empirical
+  likelihood decisive.
+
+  ## Phenomenon to Assess
+
+  {{phenomenon}}
+
+  {{#if context}}
+  ## Context
+  {{context}}
+  {{/if}}
+input_schema:
+  type: object
+  properties:
+    phenomenon:
+      type: string
+      description: The belief or phenomenon to assess
+    context:
+      type: string
+      description: Relevant context for the belief holder(s)
+  required:
+  - phenomenon
+output_schema:
+  type: object
+  properties:
+    components:
+      type: object
+      properties:
+        perceived_possibility:
+          type: number
+        experienced_efficacy:
+          type: number
+        conviction_level:
+          type: number
+        likelihood_of_occurrence:
+          type: number
+    bima_score:
+      type: number
+    interpretation:
+      type: string
+required_tools: []
+required_capabilities:
+- formulas.bdef

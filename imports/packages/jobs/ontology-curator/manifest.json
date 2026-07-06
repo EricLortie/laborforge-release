@@ -1,0 +1,63 @@
+{
+  "format_version": "1.0",
+  "package_id": "ontology-curator",
+  "package_type": "job",
+  "job_slug": "ontology-curator",
+  "job_name": "Ontology Curator",
+  "display_name": "Ontology Curator",
+  "job_display_name": "Ontology Curator",
+  "description": "Core curation work for the knowledge graph system. Extracts entities from\nhigh-value content, maintains glossary definitions, verifies entity quality,\nand ensures knowledge graph health across all ecosystems.",
+  "version": "1.0.0",
+  "author": "LaborForge",
+  "category": "knowledge",
+  "visibility": "system",
+  "required_mcp_servers": [
+    "content",
+    "memory",
+    "ontology"
+  ],
+  "tags": [
+    "ontology",
+    "knowledge-graph",
+    "curation",
+    "glossary",
+    "extraction"
+  ],
+  "job_category": "knowledge",
+  "owner_scope": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_definitions": [
+    "content",
+    "memory",
+    "ontology"
+  ],
+  "required_capabilities": [
+    "knowledge.entity_lookup",
+    "content.analyze",
+    "content.search",
+    "memory.persist",
+    "memory.recall",
+    "ontology.propose_schema",
+    "ontology.manage_proposals"
+  ],
+  "components": {
+    "tools": 32,
+    "mcp_requirements": 3,
+    "scheduled_tasks": 6
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": false,
+  "target_ecosystems": [
+    "admin"
+  ],
+  "signature": "b612e6621a96fbd666dbd5f0d7065bab0081fde3696cd6cd6195fa8918397c67238e0b0e55fdeb673a47f2e10e19e68e669917db6224b4a8222897675585b307",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:48.576128+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

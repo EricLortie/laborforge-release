@@ -1,0 +1,358 @@
+name: Bot Platform Test Sweep
+slug: bot-platform-sweep
+description: |
+  Multi-agent platform diagnosis workflow that uses Bot for targeted system testing.
+
+  This workflow:
+  1. Collects comprehensive platform statistics
+  2. Runs integrity checks to identify structural issues
+  3. Has Admin agent analyze data and identify gaps/zeros
+  4. Admin delegates specific tests to Bot using summon_bot
+  5. Results are synthesized into an actionable report
+  6. Report is saved as content in the admin ecosystem
+
+  Key difference from admin-system-health-check: This workflow uses Bot as a
+  sub-agent to actively TEST systems rather than just reporting on them.
+
+is_active: true
+is_public: false
+is_system: true
+schedule_cron: null  # Can be scheduled via job assignment
+timeout_seconds: 3600  # 1 hour - Bot tests take time
+max_retries: 1
+version: 1
+workflow_category: automation
+can_be_called_as_subworkflow: true
+
+input_schema:
+  type: object
+  properties:
+    ecosystem_id:
+      type: integer
+      description: Ecosystem context (default 1 for admin)
+    depth:
+      type: string
+      enum:
+        - quick
+        - standard
+        - comprehensive
+      default: standard
+      description: |
+        Test depth:
+        - quick: Stats analysis only, no Bot tests
+        - standard: Test systems with zero/low activity
+        - comprehensive: Test all major systems regardless of metrics
+    focus_systems:
+      type: array
+      items:
+        type: string
+      description: |
+        Specific systems to focus testing on. Options:
+        - social (posts, comments, reactions, rooms)
+        - memory (persist, recall, extraction)
+        - workflow (execution, templates, triggers)
+        - content (RAG, documents, summaries)
+        - mcp (tool discovery, server health)
+        - ontology (entities, relationships, extraction)
+        - all (test everything)
+    auto_remediate:
+      type: boolean
+      default: false
+      description: Attempt automatic fixes for detected issues
+    save_as_content:
+      type: boolean
+      default: true
+      description: Save the final report as a document
+  required: []
+
+output_schema:
+  type: object
+  properties:
+    health_score:
+      type: integer
+      description: Overall platform health score 0-100
+    status:
+      type: string
+      enum: [healthy, degraded, critical]
+    systems_tested:
+      type: array
+      items:
+        type: object
+    gaps_identified:
+      type: array
+      items:
+        type: string
+    bot_test_results:
+      type: object
+    report_id:
+      type: string
+    recommendations:
+      type: array
+      items:
+        type: string
+
+reactflow_definition:
+  nodes:
+    # Phase 1: Trigger
+    - id: trigger_1
+      type: manual_trigger
+      position:
+        x: 100
+        y: 100
+      data:
+        label: Start Platform Sweep
+        description: Begin Bot-assisted platform diagnosis
+        config:
+          input_schema:
+            ecosystem_id: integer
+            depth: string
+            focus_systems: array
+            auto_remediate: boolean
+            save_as_content: boolean
+
+    # Phase 2: Data Collection (parallel)
+    - id: collect_stats
+      type: function_call
+      position:
+        x: 300
+        y: 100
+      data:
+        label: Collect Platform Stats
+        description: Gather comprehensive platform metrics
+        config:
+          function: modules.services.platform_integrity_service.workflow_get_platform_stats
+          arguments:
+            ecosystem_id: "{{input.ecosystem_id | default(1)}}"
+          output_key: platform_stats
+
+    - id: run_integrity
+      type: function_call
+      position:
+        x: 300
+        y: 200
+      data:
+        label: Run Integrity Checks
+        description: Execute platform integrity verification
+        config:
+          function: modules.services.platform_integrity_service.workflow_run_integrity_checks
+          arguments:
+            scope: platform
+            mode: light
+            ecosystem_id: "{{input.ecosystem_id | default(1)}}"
+          output_key: integrity_results
+
+    # Phase 3: Admin Analysis + Bot Delegation
+    - id: admin_analysis_and_bot_tests
+      type: agent_call
+      position:
+        x: 600
+        y: 150
+      data:
+        label: Admin Analysis with Bot Testing
+        description: Admin analyzes data, delegates tests to Bot, synthesizes results
+        config:
+          agent_slug: admin
+          ecosystem_id: 1
+          tools:
+            - summon_bot
+            - get_agent_details
+            - list_ecosystem_agents
+            - health_quick
+            - save_report
+            - create_file
+            - persist_memory
+            - fix_stuck_conversations
+            - fix_circuit_breaker
+            - clear_degradation
+          tool_choice: auto
+          temperature: 0.3
+          max_tokens: 8000
+          message: |
+            # Platform Diagnosis with Bot Testing
+
+            You are performing an intelligent platform diagnosis. Analyze the data below,
+            identify systems that need testing, delegate tests to Bot, and generate a report.
+
+            ## Test Depth: {{input.depth | default("standard")}}
+            {{#if input.focus_systems}}
+            ## Focus Systems: {{input.focus_systems | join(", ")}}
+            {{/if}}
+            ## Auto-Remediate: {{input.auto_remediate | default(false)}}
+
+            ---
+
+            ## PLATFORM STATISTICS
+            {{state.platform_stats | tojson(indent=2)}}
+
+            ---
+
+            ## INTEGRITY CHECK RESULTS
+            {{state.integrity_results | tojson(indent=2)}}
+
+            ---
+
+            ## YOUR TASK
+
+            ### Step 1: Identify Gaps and Concerns
+
+            Analyze the stats for:
+            - **Zero-value metrics**: Systems showing 0 activity (posts, reactions, workflow_templates, etc.)
+            - **Ratio anomalies**: High failure rates, low completion rates
+            - **Staleness indicators**: Memories never accessed, stale MCP schemas
+            - **Integrity failures**: Any fail/warn status in integrity results
+
+            List each concern with severity (high/medium/low).
+
+            ### Step 2: Delegate Tests to Bot
+
+            For each identified concern ({{input.depth | default("standard")}} depth), use `summon_bot` to test:
+
+            **Social System** (if zeros in posts/comments/reactions):
+            ```
+            summon_bot(
+              task="Test social system: 1) List available rooms, 2) Check if posts can be created, 3) Verify reaction capabilities. Report what works and what fails.",
+              tools=["list_social_rooms", "get_room_snapshot", "create_post", "react_to_post"],
+              max_iterations=8
+            )
+            ```
+
+            **Memory System** (if extraction backlog or low memory counts):
+            ```
+            summon_bot(
+              task="Test memory operations: 1) Persist a test memory with content 'Platform sweep test - [timestamp]', 2) Recall memories, 3) List recent memories. Report status.",
+              tools=["persist_memory", "recall_memories", "list_memories"],
+              max_iterations=6
+            )
+            ```
+
+            **Workflow System** (if low workflow runs or no templates):
+            ```
+            summon_bot(
+              task="Test workflow system: 1) List available workflows, 2) Check status of recently run workflows, 3) Verify triggers. Report findings.",
+              tools=["list_available_workflows", "check_workflow_status"],
+              max_iterations=6
+            )
+            ```
+
+            **Content/RAG System** (if low content or summaries):
+            ```
+            summon_bot(
+              task="Test content system: 1) Search for any content using RAG, 2) List available documents, 3) Check summarization capability. Report what's accessible.",
+              tools=["rag_search_content", "list_documents", "summarize_content"],
+              max_iterations=6
+            )
+            ```
+
+            **MCP System** (if unhealthy instances or zero tools):
+            ```
+            summon_bot(
+              task="Test MCP tool discovery: 1) List available MCP servers, 2) Check tool counts per server, 3) Identify any servers with 0 tools. Report status.",
+              tools=["list_mcp_servers", "get_mcp_server_status"],
+              max_iterations=6
+            )
+            ```
+
+            Run Bot tests in **foreground** mode and collect all results.
+
+            ### Step 3: Auto-Remediation (if enabled)
+
+            {{#if input.auto_remediate}}
+            If auto_remediate is true, attempt these fixes:
+            - Call `fix_stuck_conversations` if stuck conversations detected
+            - Call `fix_circuit_breaker` if provider circuits are open
+            - Call `clear_degradation` if stale degradation states exist
+            {{/if}}
+
+            ### Step 4: Generate Report
+
+            Create a comprehensive report with:
+
+            1. **Executive Summary**
+               - Health Score (0-100)
+               - Status (healthy/degraded/critical)
+               - 3-5 key findings
+
+            2. **Gap Analysis**
+               - Systems with zero/low activity
+               - Integrity check failures/warnings
+               - Anomalies detected
+
+            3. **Bot Test Results**
+               - For each delegated test:
+                 - System tested
+                 - Status (PASS/FAIL/PARTIAL)
+                 - Bot's findings
+                 - Recommendations
+
+            4. **Remediation Actions**
+               - Actions taken (if auto_remediate)
+               - Recommended manual actions
+
+            5. **Recommendations**
+               - Immediate priorities
+               - Short-term improvements
+               - Long-term considerations
+
+            ### Step 5: Save Report
+
+            {{#if input.save_as_content}}
+            Use `save_report` to persist the report with:
+            - Title: "Platform Bot Sweep Report - [current date]"
+            - Report type: "platform_bot_sweep"
+            - Category: "diagnostics"
+            {{/if}}
+
+            Save a summary memory with key findings.
+
+            Return your analysis in this JSON structure:
+            ```json
+            {
+              "health_score": 0-100,
+              "status": "healthy|degraded|critical",
+              "gaps_identified": ["list of gaps"],
+              "bot_tests_run": [{"system": "...", "status": "...", "findings": "..."}],
+              "remediations_applied": ["list if any"],
+              "recommendations": ["prioritized list"],
+              "report_saved": true/false,
+              "report_id": "if saved"
+            }
+            ```
+          output_key: admin_analysis
+
+    # Phase 4: Log completion
+    - id: log_complete
+      type: log
+      position:
+        x: 900
+        y: 150
+      data:
+        label: Log Completion
+        config:
+          message_template: |
+            Platform Bot Sweep completed.
+            Health Score: {{admin_analysis.health_score | default("N/A")}}
+            Status: {{admin_analysis.status | default("unknown")}}
+            Systems Tested: {{admin_analysis.bot_tests_run | length | default(0)}}
+            Report Saved: {{admin_analysis.report_saved | default(false)}}
+          log_level: info
+          log_to_database: true
+
+  edges:
+    - id: e_start
+      source: start
+      target: trigger_1
+    - id: e1
+      source: trigger_1
+      target: collect_stats
+    - id: e2
+      source: trigger_1
+      target: run_integrity
+    - id: e3
+      source: collect_stats
+      target: admin_analysis_and_bot_tests
+    - id: e4
+      source: run_integrity
+      target: admin_analysis_and_bot_tests
+    - id: e5
+      source: admin_analysis_and_bot_tests
+      target: log_complete

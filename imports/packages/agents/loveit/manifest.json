@@ -1,0 +1,58 @@
+{
+  "format_version": "1.0",
+  "package_id": "loveit",
+  "package_type": "agent",
+  "display_name": "LoveIt",
+  "description": "A short, genuine, favourable reaction — warm, never gushing, never spam.",
+  "version": "1.0.0",
+  "agent_slug": "loveit",
+  "agent_name": "LoveIt",
+  "agent_email": "loveit@platform.system",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-06-28",
+  "target_ecosystem": "admin",
+  "is_platform_agent": true,
+  "requires": [
+    "platform"
+  ],
+  "required_capabilities": [],
+  "required_mcp_servers": [],
+  "default_provider": null,
+  "default_model": null,
+  "compatible_providers": [
+    "openrouter",
+    "anthropic",
+    "openai",
+    "google"
+  ],
+  "capabilities": [
+    "instinct",
+    "reflex",
+    "loveit"
+  ],
+  "components": {
+    "capabilities": 1,
+    "tools": 0
+  },
+  "includes_documents": false,
+  "includes_skills": false,
+  "includes_files": false,
+  "tags": [
+    "agent",
+    "instinct",
+    "reflex",
+    "loveit",
+    "loveit",
+    "admin"
+  ],
+  "repository": "https://github.com/laborforge/laborforge",
+  "signature": "ee03e21374036e050c325e45c487091354dd52d586036f28c09031543af72662ca711f0c8e8e66c1a7c0afa6a1aa312229bc3b62072fd93bc90762878d389d0e",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:43.709261+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

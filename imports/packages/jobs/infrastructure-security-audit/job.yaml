@@ -1,0 +1,270 @@
+# Infrastructure Security Audit Job
+# Automated infrastructure security checks for hardening verification
+#
+# This job runs periodic security audits to ensure:
+# - Docker containers don't have unsafe configurations (socket exposure, privileged mode)
+# - Nginx has proper security headers and rate limiting
+# - Required secrets are configured (not empty or using weak defaults)
+# - Auth bypass files don't exist in production
+# - GCP firewall rules aren't overly permissive
+#
+# Assigned to: Guard agent (admin ecosystem)
+# Tools used: audit_infrastructure_security, check_docker_security, check_nginx_security,
+#             check_secrets_configuration, check_gcp_firewall_rules, remediate_gcp_firewall
+
+slug: infrastructure-security-audit
+display_name: Infrastructure Security Audit
+description: |
+  Automated infrastructure security hardening verification.
+  Checks Docker security, nginx configuration, secrets management,
+  and cloud firewall rules to ensure the platform meets security baselines.
+category: security
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+# Capabilities required to run this job
+required_capabilities:
+  - admin.diagnostics
+  - security.audit
+  - admin.degradation
+  - memory.persist
+  - memory.recall
+
+# MCP server requirements
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: admin
+      scope: platform
+      required: true
+      permissionLevel: admin
+    - selectorType: mcp_definition
+      definitionName: memory
+      scope: platform
+      required: false
+      permissionLevel: write
+
+# Tool policy - explicitly include infrastructure security tools
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    # Infrastructure security audit tools (new)
+    - audit_infrastructure_security
+    - check_docker_security
+    - check_nginx_security
+    - check_secrets_configuration
+    - check_gcp_firewall_rules
+    - remediate_gcp_firewall
+    # Memory tools for trend tracking
+    - save_agent_memory
+    - recall_agent_memory
+    - list_agent_memories
+    # Degradation tools for alerting
+    - get_degradation_status
+    - list_degraded_entities
+    - manual_disable_entity
+    # Diagnostics for context
+    - health_quick
+    - get_platform_stats
+  always_exclude:
+    - trigger_job
+    - switch_agent_provider
+
+# Agent assignments - Guard is the security-focused agent
+seed_assignments:
+  - ecosystem_slug: admin
+    agent_slug: guard
+
+# Install in admin ecosystem by default
+seed_installs:
+  - admin
+
+# Scheduled tasks
+scheduled_tasks:
+  # Daily quick audit - runs every day at 6 AM UTC
+  # Checks the most critical items: secrets, nginx headers, auth bypass
+  - key: daily_security_audit
+    display_name: Daily Security Audit
+    description: Quick daily check of critical security configurations
+    cadence:
+      cron: "0 6 * * *"  # 6 AM UTC daily
+    enabled: true
+    delivery:
+      mode: per_agent_task
+      dedupe_window_minutes: 1380  # ~23 hours
+    prompt: |
+      ## Daily Infrastructure Security Audit
+
+      Run a quick infrastructure security audit focusing on the most critical checks.
+
+      ### Instructions
+
+      1. **Run the security audit** using `audit_infrastructure_security` with these settings:
+         - `include_docker`: false (save Docker checks for weekly)
+         - `include_nginx`: true
+         - `include_secrets`: true
+         - `include_gcp_firewall`: false (save for weekly)
+         - `include_auth_bypass`: true
+
+      2. **Analyze the results**:
+         - Check the `overall_status` field
+         - Review any findings with `status: "fail"`
+         - Pay special attention to `severity: "critical"` or `severity: "high"` items
+
+      3. **Take action based on findings**:
+         - If `overall_status` is "pass": Log a brief success note
+         - If `overall_status` is "warning": Document the warnings and assess if they need attention
+         - If `overall_status` is "fail" or "critical":
+           a. Create a detailed report of the failures
+           b. For each critical/high finding, check if it's `auto_remediable`
+           c. If in production and issues are severe, consider alerting via the degradation system
+           d. Document remediation steps needed
+
+      4. **Save findings to memory** for trend analysis:
+         - Use `save_agent_memory` to persist the audit summary
+         - Include: timestamp, overall_status, counts by severity, key findings
+
+      ### Expected Outcome
+
+      A security audit that identifies any configuration drift from our security baseline,
+      with appropriate escalation for critical issues.
+
+  # Weekly comprehensive audit - runs Sunday at 3 AM UTC
+  # Full audit including Docker containers and GCP firewall rules
+  - key: weekly_comprehensive_audit
+    display_name: Weekly Comprehensive Security Audit
+    description: Full infrastructure security audit including Docker and cloud resources
+    cadence:
+      cron: "0 3 * * 0"  # 3 AM UTC every Sunday
+    enabled: true
+    delivery:
+      mode: per_agent_task
+      dedupe_window_minutes: 10000  # ~1 week
+    prompt: |
+      ## Weekly Comprehensive Infrastructure Security Audit
+
+      Run a full infrastructure security audit including all checks.
+
+      ### Instructions
+
+      1. **Run the comprehensive security audit** using `audit_infrastructure_security` with ALL checks enabled:
+         - `include_docker`: true
+         - `include_nginx`: true
+         - `include_secrets`: true
+         - `include_gcp_firewall`: true
+         - `include_auth_bypass`: true
+
+      2. **Analyze Docker security findings**:
+         - Check for any containers with Docker socket mounted (CRITICAL)
+         - Check for privileged containers (HIGH)
+         - Check for sensitive host path mounts (HIGH)
+         - Document any containers that legitimately need elevated access
+
+      3. **Analyze GCP firewall findings**:
+         - Check for rules allowing 0.0.0.0/0 access to sensitive ports (SSH, RDP, databases)
+         - If dangerous rules are found and `auto_remediable: true`:
+           a. First, verify the rules aren't legitimately needed
+           b. If safe to remove, use `remediate_gcp_firewall` with `dry_run: true` first
+           c. Review the dry run output
+           d. If confirmed safe, run with `dry_run: false` to delete the rules
+
+      4. **Compare with previous week**:
+         - Use `recall_agent_memory` to get last week's audit summary
+         - Note any new issues that appeared
+         - Note any issues that were resolved
+         - Track trends (is security posture improving or degrading?)
+
+      5. **Generate weekly security report**:
+         - Summary: overall_status, total findings by severity
+         - New issues since last week
+         - Resolved issues since last week
+         - Trend analysis
+         - Recommended actions for the coming week
+
+      6. **Escalation**:
+         - If any CRITICAL findings: Consider creating a degradation event for visibility
+         - If repeated HIGH findings across multiple weeks: Flag for human review
+         - Document any remediation actions taken
+
+      7. **Save comprehensive results to memory**:
+         - Full audit results for historical tracking
+         - Actions taken and their outcomes
+
+      ### Expected Outcome
+
+      A thorough security posture assessment with trend analysis, automatic remediation
+      of safe-to-fix issues, and clear escalation of items needing human attention.
+
+  # On-demand audit trigger - can be invoked via workflow API
+  - key: on_demand_audit
+    display_name: On-Demand Security Audit
+    description: Trigger a security audit outside the normal schedule
+    cadence:
+      cron: null  # No automatic schedule - triggered manually
+    enabled: true
+    delivery:
+      mode: per_agent_task
+      dedupe_window_minutes: 30
+    prompt: |
+      ## On-Demand Infrastructure Security Audit
+
+      An immediate security audit has been requested. Run a full audit and report findings.
+
+      ### Instructions
+
+      1. Run `audit_infrastructure_security` with all checks enabled
+      2. Immediately report any CRITICAL or HIGH findings
+      3. For auto-remediable issues, present options but wait for confirmation before acting
+      4. Save results to memory with "on_demand" tag for tracking
+
+# Metadata for job catalog
+tags:
+  - security
+  - infrastructure
+  - audit
+  - compliance
+  - hardening
+
+# Job icon and theming
+icon: shield-check
+color: "#dc2626"  # Red for security
+
+# Documentation
+documentation: |
+  ## Infrastructure Security Audit Job
+
+  This job performs automated security audits of the LaborForge infrastructure,
+  checking for common misconfigurations that could lead to security vulnerabilities.
+
+  ### Checks Performed
+
+  | Check | Frequency | Severity Range |
+  |-------|-----------|----------------|
+  | Nginx security headers | Daily | CRITICAL - LOW |
+  | Required secrets | Daily | CRITICAL - HIGH |
+  | Auth bypass file | Daily | CRITICAL |
+  | Docker socket exposure | Weekly | CRITICAL |
+  | Privileged containers | Weekly | HIGH |
+  | GCP firewall rules | Weekly | HIGH |
+
+  ### Self-Healing Capabilities
+
+  The job can automatically remediate certain issues:
+  - **GCP Firewall Rules**: Overly permissive rules (0.0.0.0/0 on SSH/RDP) can be auto-deleted
+
+  Other issues require manual intervention but are clearly documented with remediation steps.
+
+  ### Integration with Degradation System
+
+  Critical findings can trigger degradation events for platform-wide visibility,
+  ensuring security issues are tracked in the same system as operational issues.
+
+  ### Memory and Trending
+
+  Audit results are persisted to agent memory, enabling:
+  - Week-over-week trend analysis
+  - Detection of recurring issues
+  - Compliance reporting over time

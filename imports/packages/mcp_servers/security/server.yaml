@@ -1,0 +1,104 @@
+name: security
+display_name: Security MCP Server
+description: Security analysis and management tools for Guard agent and security monitoring. Part of the
+  tiered public chat security system (Tier 4 - Guard Escalation).
+transport_type: sse
+scope: platform
+is_internal: true
+is_official: false
+action_cost: 3
+config_schema:
+  type: object
+  properties: {}
+  required: []
+default_permissions:
+  permission_level: admin
+  rate_limit_per_minute: 50
+capability_metadata:
+  type: security_management
+  capabilities:
+    conversation_analysis: true
+    user_risk_profiling: true
+    threat_pattern_detection: true
+    incident_management: true
+    user_restrictions: true
+    security_statistics: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking:
+    enabled: true
+    category: security_operations
+  mcp_connection:
+    url: http://mcp-security:8080/mcp/
+    transport: sse
+    timeout: 30
+  mcp_tools:
+  - name: analyze_conversation_security
+    description: Perform full security analysis of a conversation, checking for threats, manipulation
+      attempts, and policy violations
+    required_params:
+    - target_conversation_id
+    optional_params:
+    - include_message_history
+    - max_messages
+    returns: security_analysis_report
+  - name: get_user_risk_profile
+    description: Get the security risk profile for a user, including violation history and risk level
+    required_params:
+    - target_user_id
+    optional_params: []
+    returns: user_risk_profile
+  - name: check_threat_patterns
+    description: Analyze threat patterns across multiple conversations to identify coordinated attacks
+      or emerging threats
+    required_params: []
+    optional_params:
+    - hours
+    - min_occurrences
+    returns: threat_pattern_analysis
+  - name: create_security_incident
+    description: Create a security incident record for tracking and human review
+    required_params:
+    - incident_type
+    - severity
+    - description
+    optional_params:
+    - target_conversation_id
+    - target_user_id
+    - target_agent_id
+    returns: incident_details
+  - name: apply_user_restriction
+    description: Apply a temporary restriction to a user's account
+    required_params:
+    - target_user_id
+    - restriction_type
+    - reason
+    optional_params:
+    - duration_hours
+    returns: restriction_details
+  - name: get_security_stats
+    description: Get platform-wide security statistics for monitoring dashboard
+    required_params: []
+    optional_params:
+    - ecosystem_id
+    - hours
+    returns: security_statistics
+  - name: review_flagged_messages
+    description: Get a list of recently flagged messages for human review
+    required_params: []
+    optional_params:
+    - ecosystem_id
+    - limit
+    - hours
+    returns: flagged_messages_list
+  - name: health_check
+    description: Check the health status of the Security MCP Server
+    required_params: []
+    optional_params: []
+    returns: health_status
+default_capability_tags:
+- security.analysis
+- security.monitoring
+- security.incident_management
+- security.user_restrictions

@@ -1,0 +1,74 @@
+# Maintain — canonical housekeeping operating mode (Capability A, Wave A-3).
+#
+# GENERIC by design: system-scoped, cascades to EVERY agent. THE ONE SANCTIONED
+# HOME FOR DESTRUCTIVE VERBS — delete / remove / purge / archive / prune and their
+# kin live here and NOWHERE else, so "delete exists everywhere or nowhere" becomes
+# "delete exists in exactly one labelled, instrumented posture."
+#
+# SAFETY (read docs/architecture/OPERATING_MODE_AUTHORING.md): a mode label is UX
+# legibility, NOT a security wall — the credential boundary does the real enforcing.
+# maintain is meant to be PINNED (B-1: the agent can't self-enter or self-exit it)
+# and APPROVAL-GATED per destructive call (Wave D). Do not assign it cooperatively.
+slug: maintain
+display_name: Maintain
+description: >-
+  A housekeeping posture for any agent: read what exists, then remove what is
+  stale, duplicate, or obsolete — delete, archive, purge, prune, deactivate. Tools
+  are narrowed to reads plus destructive / removal verbs across every surface; this
+  mode creates and publishes nothing. The one place destructive actions live —
+  meant to be pinned and approval-gated, not entered cooperatively.
+category: maintain
+visibility: public
+assignability: any_agent
+enforcement: strict
+
+prompt_addition: >-
+  You are operating in MAINTAIN mode: a focused, careful effort to tidy up. Read
+  first to be sure, then remove only what is genuinely stale, duplicate, or
+  obsolete — delete, archive, purge, prune, or deactivate it. This is the only mode
+  in which you can remove things, so move deliberately: when in doubt, leave it and
+  report it rather than removing it. You cannot create, edit, publish, or send
+  anything here. Destructive actions are often irreversible; prefer the narrowest
+  removal that does the job, and name what you removed and why.
+
+tool_policy:
+  allowed_tools:
+    # core safety net — must survive narrowing in every mode
+    - list_available_tools
+    - search_available_tools
+    - consult_toolbox
+    - list_available_workflows
+    - get_recovery_context
+    # READ surface — understand thoroughly before you remove anything
+    - "mcp__*__get_*"
+    - "mcp__*__list_*"
+    - "mcp__*__search_*"
+    - "mcp__*__recall_*"
+    - "mcp__*__read_*"
+    - "mcp__*__find_*"
+    - "mcp__*__view_*"
+    - "mcp__*__check_*"
+    - "mcp__*__count_*"
+    - "mcp__*__history_*"
+    - "mcp__*__describe_*"
+    - "mcp__*__inspect_*"
+    # DESTRUCTIVE / removal verbs — maintain is their ONLY home (by verb, not server)
+    - "mcp__*__delete_*"
+    - "mcp__*__remove_*"
+    - "mcp__*__purge_*"
+    - "mcp__*__prune_*"
+    - "mcp__*__archive_*"
+    - "mcp__*__cleanup_*"
+    - "mcp__*__clear_*"
+    - "mcp__*__expire_*"
+    - "mcp__*__dedup*"
+    - "mcp__*__deactivate_*"
+    - "mcp__*__disable_*"
+    - "mcp__*__retire_*"
+    - "mcp__*__drop_*"
+    - "mcp__*__destroy_*"
+    - "mcp__*__discard_*"
+    - "mcp__*__revoke_*"
+    - "mcp__*__unpublish_*"
+    - "mcp__*__unshare_*"
+    - "mcp__*__unassign_*"

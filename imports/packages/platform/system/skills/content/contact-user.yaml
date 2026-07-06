@@ -1,0 +1,108 @@
+slug: contact-user
+name: Contact User
+description: Reach out to a human user for input or approval
+category: content
+visibility: system
+icon: user
+author: LaborForge
+tags:
+- users
+- human-interaction
+- contact
+prompt_template: 'Contact a human user.
+
+
+  ## User
+
+  {{user_identifier}}
+
+
+  ## Purpose
+
+  {{purpose}}
+
+
+  ## Message
+
+  {{message}}
+
+
+  {{#if requires_response}}
+
+  ## Response Required
+
+  This message requires a response.
+
+  {{/if}}
+
+
+  Use contact_human or find_user first if needed.
+
+  '
+input_schema:
+  type: object
+  properties:
+    user_identifier:
+      type: string
+      description: User ID, email, or name
+    purpose:
+      type: string
+      description: Why you're contacting them
+    message:
+      type: string
+      description: Message to send
+    requires_response:
+      type: boolean
+      default: false
+      description: Whether a response is needed
+  required:
+  - user_identifier
+  - purpose
+  - message
+output_schema:
+  type: object
+  properties:
+    contact_result:
+      type: object
+      properties:
+        success:
+          type: boolean
+        user_found:
+          type: boolean
+        message_delivered:
+          type: boolean
+        delivery_method:
+          type: string
+          description: in_app|email|sms
+    user_info:
+      type: object
+      properties:
+        user_id:
+          type: string
+        display_name:
+          type: string
+        contact_method:
+          type: string
+    response:
+      type: object
+      properties:
+        response_required:
+          type: boolean
+        response_received:
+          type: boolean
+        response_content:
+          type: string
+        response_timestamp:
+          type: string
+    follow_up:
+      type: object
+      properties:
+        reminder_set:
+          type: boolean
+        follow_up_date:
+          type: string
+required_tools:
+- contact_human
+- find_user
+required_capabilities:
+- human_interaction.notify

@@ -1,0 +1,90 @@
+# docker/Dockerfile.mcp
+#
+# Optimized Dockerfile for MCP (Model Context Protocol) servers.
+# Uses multi-stage build for faster rebuilds and smaller image.
+#
+# Build: docker build -f docker/Dockerfile.mcp -t laborforge-mcp .
+# Run:   docker run -e MCP_SERVER=workflow laborforge-mcp
+
+################################################################################
+# 1) Dependencies stage - cached unless requirements change
+################################################################################
+FROM python:3.11-slim AS deps
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+WORKDIR /app
+
+# System deps for pip builds
+# Note: graphviz/libgraphviz-dev needed by eralchemy2->pygraphviz (transitive dep in requirements.txt)
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      build-essential \
+      curl \
+      graphviz \
+      libgraphviz-dev \
+      pkg-config \
+ && rm -rf /var/lib/apt/lists/*
+
+# Install Python dependencies (this layer is cached).
+# --no-cache-dir matches docker/Dockerfile and keeps the deps stage from
+# baking ~2 GB of pip wheel cache into the filesystem layer. Without it,
+# the `pip install` layer ballooned every time requirements.txt changed,
+# and the old layers stuck around in Docker's build cache until pruned.
+COPY docker/requirements.txt /app/requirements.txt
+RUN pip install --upgrade pip \
+ && pip install --no-cache-dir --prefer-binary -r /app/requirements.txt
+
+################################################################################
+# 2) Runtime stage - minimal image
+################################################################################
+FROM python:3.11-slim AS runtime
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    LC_ALL=C.UTF-8 \
+    LANG=C.UTF-8 \
+    PYTHONPATH=/app \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+WORKDIR /app
+
+# Only runtime system deps (no build tools).
+# tesseract-ocr is needed at runtime by mcp-content (and any other MCP that
+# imports modules.services.content_extraction_service.ImageExtractor) —
+# pytesseract is just a Python wrapper over the system binary, installed
+# in the deps stage above via the shared docker/requirements.txt.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      curl \
+      tzdata \
+      tesseract-ocr \
+      tesseract-ocr-eng \
+ && rm -rf /var/lib/apt/lists/*
+
+# Copy installed packages from deps stage
+COPY --from=deps /usr/local/lib/python3.11/site-packages /usr/local/lib/python3.11/site-packages
+COPY --from=deps /usr/local/bin /usr/local/bin
+
+# Copy only what MCP servers need
+COPY modules/ /app/modules/
+COPY runtime/ /app/runtime/
+COPY config/ /app/config/
+COPY imports/ /app/imports/
+COPY alembic/ /app/alembic/
+COPY alembic.ini /app/
+
+################################################################################
+# 3) MCP Server configuration
+################################################################################
+ENV MCP_SERVER=workflow \
+    MCP_PORT=8080 \
+    # Optimize Python startup
+    PYTHONOPTIMIZE=1
+
+# Entrypoint runs the framework's mcp_entrypoint
+CMD ["python", "-m", "modules.mcp_servers._framework.mcp_entrypoint"]
+
+EXPOSE 8080

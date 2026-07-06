@@ -1,0 +1,62 @@
+# CPU LocalAI dedicated to local voice (Piper TTS + Whisper STT).
+#
+# Companion to docker-compose.localai.yml (+ -gpu). Division of labor:
+#   - image generation runs on the GPU LocalAI (`localai`, CUDA image) — fast.
+#   - voice (Piper/Whisper) runs HERE on a CPU LocalAI — these are CPU-class
+#     workloads, and the CUDA voice backends (cuda12-sherpa-onnx) are unstable
+#     (the TTS backend process crashes on load on the GPU image). Running voice
+#     on the CPU image is the proven, documented path
+#     (docs/architecture/LOCAL_VOICE_PROVIDER.md).
+#
+# Dev-only, opt-in — NEVER part of the prod compose.
+#
+# Bring up alongside the GPU image engine:
+#   docker compose -f docker/docker-compose.dev.yml \
+#     -f docker/docker-compose.localai.yml \
+#     -f docker/docker-compose.localai-gpu.yml \
+#     -f docker/docker-compose.voice-localai.yml up -d localai voice-localai
+#
+# Install + smoke-test the voice models (Whisper STT + Piper TTS) into THIS
+# container — note the --container / --endpoint flags target the voice engine,
+# not the GPU image engine:
+#   python scripts/setup_local_voice.py --smoke \
+#     --container laborforge-dev-voice-localai-1 \
+#     --endpoint http://127.0.0.1:18082
+#
+# Served at /v1/audio/speech (Piper) + /v1/audio/transcriptions (Whisper).
+# The API / livekit-agents / voice-sidecar reach it in-network at
+# http://voice-localai:8080. Dedicated /models + /backends volumes keep it fully
+# isolated from the GPU engine (separate CPU backend binaries + clean configs).
+
+services:
+  voice-localai:
+    image: localai/localai:latest
+    container_name: laborforge-dev-voice-localai-1
+    environment:
+      MODELS_PATH: /models
+      DEBUG: "false"
+      THREADS: "4"
+    ports:
+      - "127.0.0.1:${LF_PORT_18082:-18082}:8080"
+    volumes:
+      # Bind-mount a host directory for the model store (not a named volume):
+      # setup_local_voice.py extracts the Piper .tar.bz2 on the HOST (the image
+      # has no bzip2), so the path must be reachable from the host. A named
+      # volume lives inside the Docker VM and breaks host-side extraction on
+      # Windows/macOS. Absolute path => bind mount; bare name => named volume.
+      - ${LF_VOICE_MODELS_DIR:-voice_localai_models}:/models
+      - voice_localai_backends:/backends
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 4g
+    cpus: "4.0"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/readyz || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 20
+      start_period: 120s
+
+volumes:
+  voice_localai_models:
+  voice_localai_backends:

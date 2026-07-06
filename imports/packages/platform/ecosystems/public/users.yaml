@@ -1,0 +1,14 @@
+- email: "somegingerhipster@gmail.com"
+  username: "somegingerhipster"
+  hashed_password: ""  # Intentionally blank
+  is_active: true
+  is_superuser: false
+  role: "member"
+  membership_role_slug: "intern"
+  org_role_assignments:
+    - role_slug: participant
+      assignment_type: trainee
+      priority: 20
+  team_memberships:
+    - team_slug: editorial-circle
+      role: member

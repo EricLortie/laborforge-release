@@ -1,0 +1,94 @@
+name: external-skills
+display_name: External Skills MCP Server
+description: Search and import skills from external registries like ClawHub/OpenClaw and MCP Registry.
+  Provides skill discovery, preview, import, and sync capabilities.
+transport_type: sse
+scope: platform
+is_internal: true
+is_official: false
+action_cost: 2
+config_schema:
+  type: object
+  properties: {}
+  required: []
+default_permissions:
+  permission_level: read_write
+  rate_limit_per_minute: 60
+capability_metadata:
+  type: skill_management
+  capabilities:
+    registry_list: true
+    skill_search: true
+    skill_preview: true
+    skill_import: true
+    skill_sync: true
+    skill_diff: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking: null
+  mcp_connection:
+    url: http://mcp-external-skills:8080/mcp/
+    transport: sse
+    timeout: 60
+  mcp_tools:
+  - name: list_skill_registries
+    description: List available skill registries for the ecosystem
+    required_params: []
+    optional_params:
+    - ecosystem_id
+    returns: registry_list
+  - name: search_external_skills
+    description: Search for skills in an external registry
+    required_params:
+    - registry
+    - query
+    optional_params:
+    - category
+    - limit
+    - ecosystem_id
+    returns: skill_search_results
+  - name: preview_external_skill
+    description: Preview a skill from an external registry without importing
+    required_params:
+    - registry
+    - skill_slug
+    optional_params:
+    - ecosystem_id
+    returns: skill_preview
+  - name: import_external_skill
+    description: Import a skill from an external registry to the ecosystem
+    required_params:
+    - registry
+    - skill_slug
+    optional_params:
+    - visibility
+    - sync_policy
+    - ecosystem_id
+    returns: import_result
+  - name: sync_imported_skill
+    description: Sync an imported skill with its external source
+    required_params:
+    - skill_id
+    optional_params:
+    - ecosystem_id
+    returns: sync_result
+  - name: list_imported_skills
+    description: List skills imported from external registries
+    required_params: []
+    optional_params:
+    - registry
+    - sync_policy
+    - ecosystem_id
+    returns: imported_skill_list
+  - name: check_skill_diff
+    description: Compare an imported skill with its external source
+    required_params:
+    - skill_id
+    optional_params:
+    - ecosystem_id
+    returns: skill_diff
+default_capability_tags:
+- skills.search
+- skills.import
+- skills.manage

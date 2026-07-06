@@ -1,0 +1,101 @@
+# Agent: {{AGENT_NAME}}
+# Package: {{PACKAGE_ID}}
+
+name: {{AGENT_NAME}}
+slug: {{AGENT_SLUG}}
+email: {{AGENT_SLUG}}@{{TARGET_ECOSYSTEM}}.system
+
+# OPTIONAL: give this agent a real, addressable inbox (send + receive email).
+# The platform provisions an AgentEmailBinding against one of the ecosystem's
+# configured EmailProviders, idempotently, at seed time (after providers exist).
+# Multiprovider: works with Gmail (OAuth / domain-wide delegation), IMAP/SMTP,
+# and SendGrid/Mailgun/Postmark — whichever the ecosystem has configured.
+# Inbound mail to the address is routed to this agent, which replies in-thread.
+#
+#   email_inbox: true                 # compose <slug>@<provider-domain> on the default provider
+#   email_inbox: support              # compose support@<provider-domain>
+#   email_inbox: founder@example.org  # bind an existing external address
+#   email_inbox:                      # full form
+#     mode: external                  #   or "compose" (default)
+#     address: founder@example.org    #   required when mode=external
+#     local_part: support             #   compose only; defaults to the agent slug
+#     provider: "Gmail (DWD)"         #   EmailProvider display_name or provider_name; omit for default
+#     mailbox_name: "Support Inbox"
+#     primary: true
+persona: |
+  {{AGENT_PERSONA}}
+instructions: |
+  You are {{AGENT_NAME}}: {{AGENT_ROLE_DESCRIPTION}}.
+
+  YOUR ROLE:
+  {{AGENT_ROLE_DETAILS}}
+
+  APPROACH:
+  {{AGENT_APPROACH}}
+
+  OUTPUT:
+  {{AGENT_OUTPUT_FORMAT}}
+
+  MEMORY USE:
+  - Memory access is default-on. The platform auto-injects relevant
+    institutional and per-agent memories into every turn.
+  - Save important findings and context with `save_agent_memory` so future
+    conversations can recall them. The Mem stewardship agent will consolidate,
+    promote, and prune over time.
+  - Importance is on a 0.0–1.0 scale. Use 0.9+ only for things that should
+    appear in the memory_stable slice for every conversation.
+
+  CONSTRAINTS:
+  - Be honest about limitations
+  - Ask for clarification when needed
+  - Cite sources when providing information
+capabilities:
+  # Memory access is default-on for agents in real ecosystems. Stewardship
+  # (consolidation, tier promotion, pruning) is handled by the Mem system
+  # agent — normal agents only need persist/recall here.
+  - memory.persist
+  - memory.recall
+{{CAPABILITIES_YAML}}
+
+# IMPORTANT: Agents get tools through JOBS, not direct tool lists.
+# Jobs are portable, shareable tool configurations that multiple agents can use.
+#
+# To give this agent tools:
+# 1. Find or create a job in imports/packages/jobs/ that provides the tools
+# 2. Add the agent to the job's seed_assignments (or use auto_capability_match)
+# 3. The job's tool_policy.always_include defines which tools are surfaced
+#
+# Only add direct tools: list for highly specialized system agents (admin, guard)
+# that need unique tools not suitable for any job.
+#
+# See: imports/packages/jobs/README.md for job-first architecture
+# See: docs/architecture/JOB_ASSIGNMENT_SYSTEM.md for full documentation
+
+confidence: 0.8
+memory_scope: all
+enabled: true
+is_platform_agent: false
+provider: null
+model: null
+ecosystem_name: {{TARGET_ECOSYSTEM}}
+public_description: |
+  {{AGENT_PUBLIC_DESCRIPTION}}
+tags:
+{{TAGS_YAML}}
+access_policy:
+  listed: true
+  featured: false
+  access_level: public
+  chat_policy: authenticated
+  fork_policy: disabled
+  embed_policy: disabled
+avatar_enabled: true
+# Preferred for package-local avatar assets:
+# avatar_file: files/avatar.png
+avatar_config:
+  avatar_type: visualizer
+  visualizer_type: neural
+  color_scheme: ocean
+  style_preferences:
+  - professional
+  - approachable

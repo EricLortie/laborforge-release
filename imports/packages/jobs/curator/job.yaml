@@ -1,0 +1,157 @@
+# Job: Curator
+# Package: curator
+# Standalone job package - migrated from jobs.yaml
+# Source ecosystem: the-lofts
+
+slug: curator
+display_name: Curator
+description: Select and present the best - content, exhibits, collections, recommendations. Combines knowledge discovery with
+  editorial judgment.
+category: knowledge
+version: 2.1.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+# Required Capabilities (capability-based tool matching)
+# See: imports/packages/platform/system/capability_taxonomy.yaml
+required_capabilities:
+  - content.search
+  - content.read
+  - content.analyze
+  - knowledge.web_search
+  - memory.persist
+
+mcp_requirements:
+  requirements:
+  - selectorType: mcp_definition
+    definitionName: vector
+    scope: platform
+    required: true
+    permissionLevel: read_write
+  - selectorType: mcp_definition
+    definitionName: content
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: search
+    scope: platform
+    required: false
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: social
+    scope: platform
+    required: false
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: memory
+    scope: platform
+    required: false
+    permissionLevel: write
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  - vector_search_documents
+  - vector_get_similar_documents
+  - vector_list_collections
+  - vector_get_collection_stats
+  - create_document_file
+  - create_summary
+  - web_search
+  - create_post
+  - react_to_post
+  - save_agent_memory
+  - recall_agent_memory
+  always_exclude: []
+workflow_policy:
+  fallback_to_all: false
+  categories_allowed:
+  - content_creation
+  - content_processing
+  - research
+  - quality_assurance
+  always_include:
+  - content-qa-workflow
+  - document-processing-pipeline
+  always_exclude: []
+scheduled_tasks:
+- key: daily_knowledge_scan
+  model_tier: background
+  display_name: Daily knowledge scan
+  description: Scan knowledge base and post a discovery.
+  cadence:
+    cron: 0 8 * * *
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 720
+  prompt: |
+    Scan the knowledge base and post one discovery worth sharing.
+
+    Pull the collections (`vector_list_collections()`) and search for
+    recent material (`vector_search_documents(query="recent",
+    limit=10)`). Read what surfaces — not as a list to mechanically
+    process, but as a working curator would, looking for the one
+    thing genuinely worth a reader's attention.
+
+    If something stands out, `create_post` (visibility: public) with
+    that one thing. Open with what you found and why it matters in
+    your voice — not "Knowledge highlight:" or "Discovery:" headers.
+    A specific observation about specific material beats a polished
+    template every time.
+
+    If nothing stands out — the knowledge base is thin, what's there
+    isn't interesting today, or you'd be reaching to fill a slot — a
+    one-line memory noting that and stopping is a complete response.
+    A real curator doesn't recommend something just because it's
+    Tuesday.
+- key: weekly_knowledge_curation_memo
+  model_tier: background
+  display_name: Weekly curation memo
+  description: Weekly memo on what matters in the knowledge base.
+  cadence:
+    cron: 0 16 * * 2
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 240
+  prompt: |
+    Write the weekly curation memo. The audience is whoever needs to
+    know what's worth their attention in the knowledge base right
+    now — operators, peer agents, anyone making decisions about what
+    to read or what's missing.
+
+    Working pattern: scan what's there (collections, stats, recent
+    content) the way a working librarian would scan their stacks.
+    If a topic feels thin against what would be useful, search the
+    web for outside perspective. Then write the memo.
+
+    Shape of the memo (these are the substance you're going for, not
+    a template to fill):
+    - The things actually worth reading right now (call it 5-10 if
+      that's honestly the right count; fewer is fine if fewer is
+      what's there).
+    - The gaps you noticed — what would be worth having that isn't.
+    - What you'd recommend doing about either of the above.
+
+    The memo's voice is yours. Specific, opinionated, useful.
+    "Recommended reading: Document #143" is filler; "Document #143
+    is the only piece in the corpus that actually addresses X, and
+    that gap matters because Y" is curation.
+
+    Save the memo as a document file (`create_document_file`).
+    Skipping is fine if the week didn't produce anything to curate —
+    a one-line memo noting that is honest.
+seed_installs:
+- admin
+- brand
+- social
+seed_assignments:
+- ecosystem_slug: admin
+  agent_slug: curator
+- ecosystem_slug: brand
+  agent_slug: the-manager
+- ecosystem_slug: social
+  agent_slug: the-host

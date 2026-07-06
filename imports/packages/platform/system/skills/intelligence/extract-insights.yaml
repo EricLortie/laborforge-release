@@ -1,0 +1,80 @@
+slug: extract-insights
+name: Extract Insights
+description: Identify key insights and patterns from data or content
+category: intelligence
+visibility: system
+icon: lightbulb
+author: LaborForge
+tags:
+- insights
+- patterns
+- analysis
+prompt_template: "Analyze the following and extract key insights.\n\n{{#if context}}\n## Context\n{{context}}\n{{/if}}\n\n\
+  {{#if questions}}\n## Questions to Answer\n{{questions}}\n{{/if}}\n\n## Content to Analyze\n{{content}}\n\n## Output Contract\n\
+  \n```json\n{\n  \"key_insights\": [\n    {\n      \"insight\": \"description of the insight\",\n      \"confidence\": 0.0-1.0,\n\
+  \      \"evidence\": \"supporting evidence from content\",\n      \"actionable\": true/false\n    }\n  ],\n  \"patterns\"\
+  : [\n    {\n      \"pattern\": \"pattern description\",\n      \"frequency\": \"how often observed\",\n      \"significance\"\
+  : \"why it matters\"\n    }\n  ],\n  \"anomalies\": [\"unusual observations\"],\n  \"recommendations\": [\n    {\n     \
+  \ \"action\": \"recommended action\",\n      \"priority\": \"high|medium|low\",\n      \"rationale\": \"why this action\"\
+  \n    }\n  ],\n  \"summary\": \"executive summary of findings\"\n}\n```\n"
+input_schema:
+  type: object
+  properties:
+    content:
+      type: string
+      description: The content to analyze
+    context:
+      type: string
+      description: Background context
+    questions:
+      type: string
+      description: Specific questions to answer
+  required:
+  - content
+output_schema:
+  type: object
+  properties:
+    key_insights:
+      type: array
+      items:
+        type: object
+        properties:
+          insight:
+            type: string
+          confidence:
+            type: number
+          evidence:
+            type: string
+          actionable:
+            type: boolean
+    patterns:
+      type: array
+      items:
+        type: object
+        properties:
+          pattern:
+            type: string
+          frequency:
+            type: string
+          significance:
+            type: string
+    anomalies:
+      type: array
+      items:
+        type: string
+    recommendations:
+      type: array
+      items:
+        type: object
+        properties:
+          action:
+            type: string
+          priority:
+            type: string
+          rationale:
+            type: string
+    summary:
+      type: string
+required_tools: []
+required_capabilities:
+- content.analyze

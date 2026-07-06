@@ -1,0 +1,86 @@
+slug: trigger-workflow
+name: Trigger Workflow
+description: Execute an available workflow with parameters
+category: operations
+visibility: system
+icon: play
+author: LaborForge
+tags:
+- workflows
+- automation
+- execution
+prompt_template: 'Execute a workflow.
+
+
+  ## Workflow
+
+  {{workflow_slug}}
+
+
+  {{#if parameters}}
+
+  ## Parameters
+
+  {{parameters}}
+
+  {{/if}}
+
+
+  {{#if wait_for_completion}}
+
+  ## Execution Mode
+
+  Wait for completion: {{wait_for_completion}}
+
+  {{/if}}
+
+
+  Use list_available_workflows to verify the workflow exists, then trigger_workflow to execute.
+
+  '
+input_schema:
+  type: object
+  properties:
+    workflow_slug:
+      type: string
+      description: Slug of the workflow to execute
+    parameters:
+      type: object
+      description: Input parameters for the workflow
+    wait_for_completion:
+      type: boolean
+      default: false
+      description: Whether to wait for the workflow to complete
+  required:
+  - workflow_slug
+output_schema:
+  type: object
+  properties:
+    execution:
+      type: object
+      properties:
+        execution_id:
+          type: string
+        workflow_slug:
+          type: string
+        status:
+          type: string
+        started_at:
+          type: string
+    parameters_used:
+      type: object
+    result:
+      type: object
+      properties:
+        completed:
+          type: boolean
+        output:
+          type: object
+        error:
+          type: string
+
+required_tools:
+- list_available_workflows
+- trigger_workflow
+required_capabilities:
+- workflow.trigger

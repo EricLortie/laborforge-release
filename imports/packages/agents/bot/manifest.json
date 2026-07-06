@@ -1,0 +1,66 @@
+{
+  "format_version": "1.0",
+  "package_id": "bot",
+  "package_type": "agent",
+  "display_name": "Bot",
+  "description": "Testing agent that only says \"Bot\"—validates agent behaviors, workflows, and agent-to-agent communication.",
+  "version": "1.0.0",
+  "agent_slug": "bot",
+  "agent_name": "Bot",
+  "agent_email": "bot@platform.system",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-17",
+  "target_ecosystem": "admin",
+  "is_platform_agent": true,
+  "requires": [
+    "platform"
+  ],
+  "required_capabilities": [],
+  "required_mcp_servers": [
+    "admin",
+    "human_interaction",
+    "memory",
+    "search"
+  ],
+  "default_provider": "openrouter",
+  "default_model": "inclusionai/ling-2.6-flash",
+  "compatible_providers": [
+    "openrouter",
+    "anthropic",
+    "openai",
+    "google"
+  ],
+  "capabilities": [
+    "testing",
+    "tool_execution",
+    "workflow_participation",
+    "escalation",
+    "sub_agent_execution",
+    "exploration",
+    "research"
+  ],
+  "components": {
+    "capabilities": 7,
+    "tools": 14
+  },
+  "includes_documents": false,
+  "includes_skills": false,
+  "tags": [
+    "agent",
+    "bot",
+    "admin",
+    "testing",
+    "tool-execution",
+    "workflow-participation"
+  ],
+  "repository": "https://github.com/laborforge/laborforge",
+  "signature": "31eb4796b8a61b371eae53bb5289f5bce7cd5b51e8eecd4cb6b916e5774570d9b2915c7b3a7f11c637f543cebb2ae44b7a846fb99e47141c9fa637933c074500",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:42.731355+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

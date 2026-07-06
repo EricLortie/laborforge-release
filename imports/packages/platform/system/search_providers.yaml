@@ -1,0 +1,281 @@
+# Search Provider Configuration
+# Unified search and web extraction provider system
+
+providers:
+  # ============================================================================
+  # Web Search Providers
+  # ============================================================================
+
+  brave:
+    display_name: "Brave Search"
+    description: "Independent 35B+ page web index with AI grounding. Only independent Western search index available via API."
+    provider_type: "cloud"
+    client_class: "modules.providers.search.brave:BraveSearchProvider"
+    is_active: true
+    is_default: true
+    priority: 1
+    api_key_env: "BRAVE_API_KEY"
+
+    connection_config:
+      api_url: "https://api.search.brave.com/res/v1/web/search"
+      count: 10  # Results per request (max 20)
+      timeout: 30
+
+    capabilities:
+      - web_search
+      - instant_answers
+      - news_search
+      - independent_index
+      - real_time_data
+
+    # Pricing: $5 per 1k requests, $5 free credit monthly
+    cost_config:
+      cost_per_search: 0.005  # $5/1000
+
+    rate_limits:
+      requests_per_minute: 60
+      requests_per_hour: 1000
+      requests_per_day: 10000
+
+  # Tavily is no longer a platform-funded provider: Brave is the single
+  # platform search provider (independent index, one key to manage). The
+  # provider definition stays registered so tenants that bring their own
+  # TAVILY_API_KEY (per-ecosystem api_keys / ecosystem_secrets) can still
+  # select it explicitly — is_active: false only removes it from platform
+  # defaults and selector surfaces.
+  tavily:
+    display_name: "Tavily Search"
+    description: "AI-optimized search with instant answers and citations (tenant BYOK only)"
+    provider_type: "cloud"
+    client_class: "modules.providers.search.tavily:TavilySearchProvider"
+    is_active: false
+    is_default: false
+    priority: 2
+    api_key_env: "TAVILY_API_KEY"
+    
+    connection_config:
+      api_url: "https://api.tavily.com/search"
+      search_depth: "basic"  # "basic" or "advanced"
+      include_answer: true
+      include_raw_content: false
+      max_results: 5
+      timeout: 30
+    
+    capabilities:
+      - web_search
+      - instant_answers
+      - source_citations
+      - real_time_data
+    
+    # Pricing is intentionally not seeded with numeric defaults.
+    # Configure cost in the UI/settings for the active provider, or treat it as unknown.
+    cost_config: null
+    
+    rate_limits:
+      requests_per_minute: 10
+      requests_per_hour: 100
+      requests_per_day: 1000
+  
+  jina_search:
+    display_name: "Jina Search"
+    description: "AI-native search with grounded responses"
+    provider_type: "cloud"
+    client_class: "modules.providers.search.jina:JinaSearchProvider"
+    is_active: true
+    is_default: false
+    priority: 2
+    api_key_env: "JINA_API_KEY"
+    
+    connection_config:
+      api_url: "https://s.jina.ai"
+      timeout: 30
+    
+    capabilities:
+      - web_search
+      - grounded_responses
+      - citation_quality
+      - real_time_data
+    
+    # Pricing is intentionally not seeded with numeric defaults.
+    # Configure cost in the UI/settings for the active provider, or treat it as unknown.
+    cost_config: null
+    
+    rate_limits:
+      requests_per_minute: 60
+      requests_per_hour: 1000
+      requests_per_day: 20000
+  
+  searxng:
+    display_name: "SearXNG (Self-Hosted)"
+    description: "Open-source metasearch engine"
+    provider_type: "local"
+    client_class: "modules.providers.search.searxng:SearXNGProvider"
+    is_active: false  # Must be enabled manually
+    is_default: false
+    priority: 3
+    api_key_env: null  # No API key needed
+    
+    connection_config:
+      api_url: "${SEARXNG_URL}"  # e.g., http://localhost:8080
+      categories: ["general", "news", "science"]
+      timeout: 30
+      format: "json"
+    
+    capabilities:
+      - web_search
+      - multi_engine_aggregation
+      - privacy_focused
+    
+    cost_config: null
+    
+    rate_limits:
+      requests_per_minute: 60  # Local rate limits
+      requests_per_hour: -1  # Unlimited
+      requests_per_day: -1
+  
+  # ============================================================================
+  # Web Content Extraction Providers
+  # ============================================================================
+  
+  jina_reader:
+    display_name: "Jina Reader"
+    description: "Web content extraction to LLM-friendly markdown"
+    provider_type: "cloud"
+    client_class: "modules.providers.search.jina:JinaReaderProvider"
+    is_active: true
+    is_default: true  # Default for content extraction
+    priority: 1
+    api_key_env: null  # Free tier doesn't need key
+    
+    connection_config:
+      api_url: "https://r.jina.ai"
+      timeout: 30
+      max_content_length: 1000000  # 1MB
+    
+    capabilities:
+      - content_extraction
+      - markdown_output
+      - javascript_support
+      - llm_friendly
+    
+    # Pricing is intentionally not seeded with numeric defaults.
+    # Configure cost in the UI/settings for the active provider, or treat it as unknown.
+    cost_config: null
+    
+    rate_limits:
+      requests_per_minute: 60
+      requests_per_hour: 1000
+      requests_per_day: 20000
+  
+  firecrawl_mcp:
+    display_name: "Firecrawl (MCP Server)"
+    description: "Advanced web scraping via MCP protocol with JavaScript support. Converts pages to clean markdown, handles dynamic content, extracts structured data. Requires tenant Firecrawl API key."
+    provider_type: "mcp"  # MCP-based provider
+    mcp_server_definition: "firecrawl"  # References MCP server definition
+    is_active: true  # Active when tenant provides API key
+    is_default: false
+    priority: 2  # Fallback for complex pages
+    api_key_env: "FIRECRAWL_API_KEY"
+
+    capabilities:
+      - content_extraction
+      - markdown_output
+      - javascript_support
+      - multi_page_crawl
+      - sitemap_parsing
+      - structured_extraction
+      - ai_agent_research
+
+    # Pricing is intentionally not seeded with numeric defaults.
+    # Configure cost in the UI/settings for the active provider, or treat it as unknown.
+    cost_config: null
+
+    rate_limits:
+      requests_per_minute: 20
+      requests_per_hour: 200
+      requests_per_day: 2000
+
+  # ============================================================================
+  # Browser Automation Providers (MCP-based)
+  # These are interactive browser automation, not just extraction
+  # ============================================================================
+
+  playwright_mcp:
+    display_name: "Playwright Browser (MCP Server)"
+    description: "Microsoft's Playwright browser automation via MCP. Uses accessibility tree for fast, LLM-friendly interaction. No API key needed - runs locally."
+    provider_type: "mcp"
+    mcp_server_definition: "playwright"
+    is_active: true  # Always active - no API key required
+    is_default: true  # Default for browser automation
+    priority: 1
+    api_key_env: null  # No API key needed
+
+    capabilities:
+      - browser_automation
+      - dom_interaction
+      - form_filling
+      - screenshot_capture
+      - accessibility_tree
+      - multi_browser
+
+    cost_config: null  # Free - runs locally
+
+    rate_limits:
+      requests_per_minute: 30
+      requests_per_hour: 500
+      requests_per_day: 5000
+
+  browserbase_mcp:
+    display_name: "Browserbase Cloud (MCP Server)"
+    description: "Cloud browser automation with Stagehand for natural language control. Anti-detect, CAPTCHA solving, 195+ country proxies. Requires tenant Browserbase API key."
+    provider_type: "mcp"
+    mcp_server_definition: "browserbase"
+    is_active: true  # Active when tenant provides API key
+    is_default: false
+    priority: 2  # Fallback for blocked/complex sites
+    api_key_env: "BROWSERBASE_API_KEY"
+
+    capabilities:
+      - browser_automation
+      - cloud_browser
+      - anti_detect
+      - captcha_solving
+      - proxy_rotation
+      - natural_language_control
+      - session_persistence
+
+    cost_config: null  # Per-session pricing via Browserbase
+
+    rate_limits:
+      requests_per_minute: 10  # Cloud sessions are expensive
+      requests_per_hour: 100
+      requests_per_day: 500
+
+# Default configurations per ecosystem (can be overridden)
+defaults:
+  search_provider: "brave"
+  content_extraction_provider: "jina_reader"
+  # Tavily removed from the platform chain (BYOK-only, is_active: false
+  # above); tenants with their own key can still put it back in their
+  # ecosystem override.
+  fallback_chain:
+    - "brave"
+    - "jina_search"
+    - "searxng"
+
+plane_policies:
+  platform:
+    search_provider: "brave"
+    content_extraction_provider: "jina_reader"
+    fallback_chain: ["brave", "jina_search"]
+    monthly_budget_usd: 100
+    per_request_cost_cap_usd: 0.05
+  public:
+    search_provider: "brave"
+    content_extraction_provider: "jina_reader"
+    fallback_chain: ["brave", "jina_search"]
+    monthly_budget_usd: 25
+    per_request_cost_cap_usd: 0.01
+
+
+

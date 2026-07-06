@@ -1,0 +1,88 @@
+slug: detect-context-signals
+name: Detect Context Signals
+description: Identify meaningful references, concepts, and entities in conversation that warrant resolution or enrichment
+category: social
+visibility: system
+icon: radar
+author: LaborForge
+version: '2.0'
+tags:
+- context
+- signals
+- detection
+- agentic
+prompt_template: "Analyze the conversation for signals that could benefit from resolution or enrichment.\n\n## Conversation\
+  \ Context\n{{context}}\n\n## Signal Detection\n\nIdentify signals across these categories:\n\n### Platform References\n\
+  - Agent names, slugs, or described capabilities\n- Ecosystem names or domain focus areas\n- Document titles, content references,\
+  \ or knowledge domains\n- Job templates, tasks, or workflow mentions\n- Social rooms, posts, or community references\n\n\
+  ### External References\n- Technical concepts, frameworks, or libraries\n- People, organizations, or companies\n- Current\
+  \ events or time-sensitive topics\n- Statistics, data points, or claims to verify\n\n### Implicit Needs\n- Questions that\
+  \ imply missing context\n- Comparisons that need grounding\n- Decisions that would benefit from additional information\n\
+  \n## Output Contract\n\nReturn a structured signal map:\n```json\n{\n  \"signals\": [\n    {\n      \"text\": \"exact text\
+  \ triggering detection\",\n      \"category\": \"platform|external|implicit\",\n      \"signal_type\": \"agent|ecosystem|document|concept|entity|claim|question\"\
+  ,\n      \"confidence\": 0.0-1.0,\n      \"enrichment_priority\": \"high|medium|low\",\n      \"suggested_resolution\":\
+  \ \"brief description of how to resolve\"\n    }\n  ],\n  \"context_quality\": \"rich|adequate|sparse\",\n  \"recommended_next\"\
+  : [\"resolve-references\", \"enrich-from-knowledge\", ...]\n}\n```\n\nOnly include signals with confidence >= 0.6.\nPrioritize\
+  \ signals that would meaningfully improve the conversation.\n"
+input_schema:
+  type: object
+  properties:
+    context:
+      type: string
+      description: Conversation context to analyze (messages, user query, etc.)
+    focus_categories:
+      type: array
+      items:
+        type: string
+        enum:
+        - platform
+        - external
+        - implicit
+      description: Limit detection to specific categories
+    min_confidence:
+      type: number
+      minimum: 0
+      maximum: 1
+      default: 0.6
+      description: Minimum confidence threshold for signal detection
+    max_signals:
+      type: integer
+      minimum: 1
+      maximum: 20
+      default: 10
+      description: Maximum signals to return
+  required:
+  - context
+output_schema:
+  type: object
+  properties:
+    signals:
+      type: array
+      items:
+        type: object
+        properties:
+          text:
+            type: string
+          category:
+            type: string
+          signal_type:
+            type: string
+          confidence:
+            type: number
+          enrichment_priority:
+            type: string
+          suggested_resolution:
+            type: string
+    context_quality:
+      type: string
+      enum:
+      - rich
+      - adequate
+      - sparse
+    recommended_next:
+      type: array
+      items:
+        type: string
+required_tools: []
+required_capabilities:
+- content.analyze

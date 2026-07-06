@@ -1,0 +1,155 @@
+# Job: Event Auditor
+# Package: event-auditor
+# Standalone job package for unified event backbone analysis
+# Source ecosystem: admin
+
+slug: event-auditor
+display_name: Event Auditor
+description: |
+  Analyzes platform event streams for patterns, anomalies, and incidents.
+  Provides timeline analysis, causal chain tracing, and incident detection.
+
+  Key capabilities:
+  - Query and filter timeline events across ecosystems
+  - Trace causal chains using parent/root event relationships
+  - Detect recurring error patterns and degradation cascades
+  - Generate timeline summaries and incident reports
+  - Correlate events using trace_id
+
+category: operations
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: platform_agents_only
+is_published: true
+
+# Required Capabilities (capability-based tool matching)
+# See: imports/packages/platform/system/capability_taxonomy.yaml
+required_capabilities:
+  - timeline.query
+  - timeline.analyze
+  - timeline.correlate
+  - timeline.summarize
+  - admin.diagnostics
+  - admin.logs
+  - memory.persist
+  - memory.recall
+
+mcp_requirements:
+  requirements:
+  - selectorType: mcp_definition
+    definitionName: admin
+    scope: platform
+    required: true
+    permissionLevel: admin
+  - selectorType: mcp_definition
+    definitionName: diagnostics
+    scope: platform
+    required: true
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: platform-debug
+    scope: platform
+    required: false
+    permissionLevel: read
+    allowedTools:
+    - platform_debug_snapshot
+    - platform_debug_triage
+    - platform_logs_query
+    - platform_trace_lookup
+    - platform_integrity_latest
+    - platform_agent_diagnose
+    - platform_recovery_plan
+  - selectorType: mcp_definition
+    definitionName: memory
+    scope: platform
+    required: false
+    permissionLevel: write
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  # Timeline analysis tools (to be implemented)
+  - get_event_chain
+  - search_events
+  - analyze_event_patterns
+  - get_timeline_summary
+  # Existing admin/diagnostic tools
+  - get_recent_logs
+  - get_degradation_events
+  - integrity_report
+  - diagnose_logs
+  - platform_debug_snapshot
+  - platform_debug_triage
+  - platform_logs_query
+  - platform_trace_lookup
+  - platform_integrity_latest
+  - platform_agent_diagnose
+  - platform_recovery_plan
+  # Memory for tracking findings
+  - save_agent_memory
+  - recall_agent_memory
+  always_exclude: []
+
+scheduled_tasks:
+- key: event_pattern_analysis
+  display_name: Event pattern analysis
+  description: Analyze recent events for patterns and anomalies
+  cadence:
+    cron: '0 */4 * * *'  # Every 4 hours
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 200
+  prompt: |
+    Analyze recent platform events for:
+    1. Error chains - use get_event_chain to trace root causes of failures
+    2. Degradation patterns - look for recurring entity disablement
+    3. Recovery success rates - compare recovery_attempted vs entity_recovered
+    4. Anomalous sequences - unexpected event combinations
+
+    Use search_events to query the last 4 hours of events.
+    Use analyze_event_patterns to detect recurring issues.
+
+    Generate a summary of findings. Flag any critical patterns that
+    require human attention. Save important findings to memory for
+    trend analysis.
+
+- key: daily_incident_report
+  display_name: Daily incident report
+  description: Generate comprehensive daily incident summary
+  cadence:
+    cron: '0 7 * * *'  # 7 AM daily
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 1200
+  prompt: |
+    Generate a daily incident report covering the last 24 hours:
+
+    1. Query all error and critical severity events
+    2. Identify the top 5 root causes using get_event_chain
+    3. Calculate recovery rates for degraded entities
+    4. List any unresolved degradation states
+    5. Summarize affected ecosystems and agents
+
+    Create a structured report with:
+    - Executive summary
+    - Root cause breakdown
+    - Recovery metrics
+    - Recommendations
+
+    Save the report to memory for historical comparison.
+
+# Seed to admin ecosystem
+seed_installs:
+- admin
+
+# Auto-assign via capability matching - Auditor should match
+seed_assignments:
+- ecosystem_slug: admin
+  auto_capability_match: true
+  min_match_ratio: 0.5
+# Explicit fallback assignment to Auditor
+- ecosystem_slug: admin
+  agent_slug: auditor

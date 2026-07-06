@@ -1,0 +1,149 @@
+# Default Federation Policy
+#
+# This policy defines the default behavior for federation.
+# Policies can be overridden per-peer or per-ecosystem.
+
+name: default
+description: Default federation policy for all peers
+priority: 0  # Lower priority = applied last (base policy)
+
+# Global federation master switch
+master:
+  enabled: true
+  kill_switch_reason: null  # Set when manually disabled
+  kill_switch_at: null      # Timestamp when activated
+  kill_switch_by: null      # User ID or "system"
+
+# Inbound settings (external agents/instances calling us)
+inbound:
+  enabled: true
+
+  # A2A Protocol (external agents)
+  a2a:
+    enabled: true
+    require_authentication: true  # Require X-Federation-Instance-ID header
+    allow_anonymous_discovery: true  # Allow /.well-known/agent.json without auth
+    rate_limit_per_minute: 60
+    rate_limit_per_hour: 500
+    max_concurrent_tasks: 100
+    task_timeout_seconds: 300
+
+  # Content access for external agents
+  content_access:
+    enabled: true
+    require_trusted_peer: true  # Only trusted/verified peers can access content
+    default_access_level: none  # Default for content without explicit federated_access
+    rate_limit_per_day: 1000
+    max_rag_queries_per_hour: 100
+
+  # Conversation participation for external agents
+  conversations:
+    enabled: true
+    require_trusted_peer: true
+    max_remote_participants_per_conversation: 5
+    max_messages_per_hour: 100
+
+# Outbound settings (us calling external agents/instances)
+outbound:
+  enabled: true
+
+  # Remote agent invocation
+  invocation:
+    enabled: true
+    require_trusted_peer: true
+    timeout_seconds: 60
+    max_hop_count: 5  # Prevent infinite loops
+    retry_count: 2
+    retry_delay_seconds: 5
+
+  # Federated search
+  search:
+    enabled: true
+    cache_ttl_hours: 6
+    live_search_timeout_seconds: 10
+    max_parallel_searches: 10
+
+  # Gossip protocol (peer discovery)
+  gossip:
+    enabled: true
+    interval_hours: 6
+    max_peers_per_exchange: 50
+
+# Trust and reputation settings
+trust:
+  # Default trust level for new peers
+  default_trust_level: unknown  # unknown, verified, trusted, blocked
+
+  # Auto-verification settings
+  auto_verify:
+    enabled: true  # Automatically verify peers that pass Instance Card check
+    promote_to_trusted: false  # Never auto-promote to trusted
+
+  # Trust demotion thresholds
+  demotion:
+    enabled: true
+    consecutive_failures_threshold: 5
+    failure_rate_threshold: 0.3  # >30% failure rate triggers demotion
+    failure_window_hours: 24
+    demote_to: unknown
+
+  # Automatic blocking
+  auto_block:
+    enabled: true
+    abuse_reports_threshold: 3
+    signature_failure_threshold: 3
+    rate_limit_violations_threshold: 10
+
+  # Reputation score settings
+  reputation:
+    enabled: true
+    initial_score: 0.5
+    decay_rate_per_day: 0.01
+    success_weight: 0.1
+    failure_weight: 0.2
+    min_score: 0.0
+    max_score: 1.0
+
+# Circuit breaker (automatic protection)
+circuit_breaker:
+  enabled: true
+  error_rate_threshold: 0.5  # 50% error rate trips circuit
+  error_window_seconds: 60
+  min_requests_for_trip: 10
+  recovery_timeout_seconds: 30
+  half_open_requests: 3
+
+# Abuse reporting
+abuse:
+  enabled: true
+  categories:
+    - spam
+    - harassment
+    - malicious_content
+    - unauthorized_access
+    - rate_limit_abuse
+    - signature_forgery
+    - other
+  escalation:
+    enabled: true
+    notify_admins: true
+    auto_block_threshold: 3
+    cooldown_hours: 24
+
+# Monitoring settings
+monitoring:
+  log_all_requests: false
+  log_failures: true
+  metrics_enabled: true
+  metrics_retention_days: 30
+  alerts:
+    error_rate_threshold: 0.1
+    latency_p95_threshold_ms: 5000
+    task_queue_threshold: 50
+
+# Maintenance mode
+maintenance:
+  enabled: false
+  message: "Federation is temporarily unavailable for maintenance"
+  allow_health_checks: true
+  expected_end_time: null

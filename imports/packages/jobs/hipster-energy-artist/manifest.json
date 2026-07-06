@@ -1,0 +1,71 @@
+{
+  "format_version": "1.0",
+  "package_id": "hipster-energy-artist",
+  "package_type": "job",
+  "display_name": "Hipster Energy Artist",
+  "description": "Creative production role for Hipster Energy. This is a delta layer on top\nof hipster-energy-team core toolkit, adding visual direction, image analysis, and\noptional video production/editing workflows.\n\nUse this job for polished creative artifacts, visual storytelling, and multimedia\nexperiments with a countercultural aesthetic.",
+  "version": "1.0.0",
+  "job_slug": "hipster-energy-artist",
+  "job_display_name": "Hipster Energy Artist",
+  "job_category": "creation",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-04-02",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "davinci-resolve",
+    "media",
+    "obs-studio",
+    "video-editing",
+    "vision"
+  ],
+  "required_capabilities": [
+    "media.analyze_image",
+    "video_editing.manage_projects",
+    "video_editing.edit_timeline",
+    "video_editing.color_grade",
+    "video_editing.render",
+    "video_production.scene_manage",
+    "video_production.record",
+    "video_production.stream_control"
+  ],
+  "components": {
+    "tools": 46,
+    "mcp_requirements": 5,
+    "scheduled_tasks": 1
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": true,
+  "tags": [
+    "job",
+    "hipster-energy",
+    "artist",
+    "creative-production",
+    "video"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "davinci-resolve",
+    "media",
+    "obs-studio",
+    "video-editing",
+    "vision"
+  ],
+  "target_ecosystems": [
+    "hipster-energy"
+  ],
+  "signature": "3933e8c7199658b0542c81174ee9a444ca0d0c7d0962d216c98751502d7aadfab432c51fe494338f18e493338e5cd6d397b42aacae7d385801776e8115f82d0c",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:47.504372+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

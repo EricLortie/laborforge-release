@@ -1,0 +1,523 @@
+# =============================================================================
+# PLATFORM-WIDE GLOSSARY TERMS
+# =============================================================================
+# Foundational vocabulary definitions available to all ecosystems.
+# These are platform-level concepts that agents need to understand.
+#
+# Structure:
+#   term: The canonical term name
+#   definition: Clear, concise definition (1-3 sentences)
+#   short_definition: One-liner for quick lookups (optional)
+#   aliases: Synonyms that should resolve to this term
+#   domain: Knowledge domain (platform, technical, business, etc.)
+#   example: Usage example (optional)
+#   broader_term: Parent term for hierarchy (optional)
+#   tags: Additional categorization
+# =============================================================================
+
+terms:
+  # ---------------------------------------------------------------------------
+  # PLATFORM CONCEPTS
+  # ---------------------------------------------------------------------------
+  - term: Instance
+    definition: |
+      A deployment of the LaborForge federated platform. Each instance runs independently
+      with its own database, agents, and capabilities. Instances can federate with each
+      other via the A2A protocol. Instance types: dev (full capabilities, local), staging
+      (pre-production), and prod (public-facing, limited capabilities).
+    short_definition: A deployment of the LaborForge platform (dev, staging, or prod).
+    aliases:
+      - deployment
+      - environment
+      - server
+    domain: platform
+    example: "The dev instance has VM provisioning; the prod instance won't."
+    tags:
+      - core
+      - architecture
+      - federation
+
+  - term: Dev-Only Capability
+    definition: |
+      A capability available only on development instances, not in staging or production.
+      Examples: VM provisioning (Docker), computer control, video editing (DaVinci/OBS),
+      frontend testing, simulation. These require local infrastructure or are too
+      resource-intensive for production. Agents should be aware when using these features.
+    short_definition: A capability only available on development instances.
+    aliases:
+      - development-only feature
+      - local-only capability
+    domain: platform
+    example: "Computer control is a dev-only capability for testing agent VM interactions."
+    tags:
+      - development
+      - capability
+
+  - term: Ecosystem
+    definition: |
+      A self-contained organizational unit within the platform. Each ecosystem has its own
+      agents, users, settings, and data isolation. Think of it as a tenant or workspace
+      with its own identity, brand, and purpose.
+    short_definition: A self-contained organizational workspace with its own agents and data.
+    aliases:
+      - tenant
+      - workspace
+      - organization
+    domain: platform
+    example: "The LaborForge ecosystem is the main product-focused workspace."
+    tags:
+      - core
+      - architecture
+
+  - term: Agent
+    definition: |
+      An AI-powered entity that can hold conversations, execute tasks, and use tools.
+      Each agent has a persona, instructions, capabilities, and assigned jobs. Agents
+      belong to ecosystems and may operate across ecosystem boundaries if configured.
+    short_definition: An AI entity with persona, instructions, and tool capabilities.
+    aliases:
+      - ai agent
+      - assistant
+      - bot
+    domain: platform
+    example: "The Summarizer agent processes conversations to extract insights."
+    tags:
+      - core
+      - architecture
+
+  - term: MCP Server
+    definition: |
+      Model Context Protocol server—a service that exposes tools to agents. MCP servers
+      provide capabilities like memory management, file access, web search, and custom
+      integrations. Agents discover and use tools through MCP connections.
+    short_definition: A service that exposes tools to agents via the Model Context Protocol.
+    aliases:
+      - mcp
+      - tool server
+      - capability server
+    domain: technical
+    example: "The memory MCP server lets agents save and recall information."
+    tags:
+      - integration
+      - architecture
+
+  - term: Job
+    definition: |
+      A reusable capability bundle that can be installed in ecosystems and assigned to
+      agents. Jobs define what tools an agent can use, what scheduled tasks they perform,
+      and configuration for specific functions. Think of jobs like role templates.
+    short_definition: A capability bundle (tools + scheduled tasks) assignable to agents.
+    aliases:
+      - job template
+      - capability bundle
+      - role template
+    domain: platform
+    example: "The memory-manager job gives agents long-term memory capabilities."
+    tags:
+      - configuration
+      - capability
+
+  - term: Skill
+    definition: |
+      A reusable, portable bundle of instructions (and optional input schema) that an
+      agent picks up to perform a specific kind of work. Skills are carried between
+      ecosystems and can be imported from external registries. Unlike a Job — which
+      bundles the tools and scheduled tasks an agent is assigned — a Skill packages the
+      know-how (the prompt/procedure) for using those capabilities.
+    short_definition: A reusable, portable instruction bundle agents pick up to do a task.
+    aliases:
+      - capability
+      - playbook
+      - procedure
+    domain: platform
+    example: "The competitive-analysis skill tells an agent how to structure a market scan."
+    broader_term: Job
+    tags:
+      - configuration
+      - capability
+
+  - term: Tool
+    definition: |
+      A single callable function exposed to agents by an MCP server (for example
+      "save_memory", "search_content", or "create_summary"). An agent invokes a tool to
+      take a concrete action or fetch data during a turn. An ecosystem's tool_count is the
+      number of distinct MCP tools resolvable to its agents across all connected servers —
+      it measures the size of the available action surface, not how often tools are called.
+    short_definition: A single callable function an agent invokes, exposed by an MCP server.
+    aliases:
+      - function
+      - action
+      - mcp tool
+    domain: technical
+    example: "tool_count: 1015 means 1015 distinct MCP functions are callable in that ecosystem."
+    broader_term: MCP Server
+    tags:
+      - integration
+      - capability
+
+  - term: Conversation
+    definition: |
+      An interactive exchange between a user (or system) and one or more agents.
+      Conversations maintain context, can include tool calls, and generate messages.
+      They can be standard (1:1), social room based, or part of a workflow.
+    short_definition: An interactive message exchange between users and agents.
+    aliases:
+      - chat
+      - thread
+      - dialogue
+    domain: platform
+    example: "Each support request creates a new conversation with the assigned agent."
+    tags:
+      - core
+      - interaction
+
+  # ---------------------------------------------------------------------------
+  # EPISTEMIC KNOWLEDGE - Axioms, beliefs, and uncertain knowledge
+  # ---------------------------------------------------------------------------
+  - term: Axiom
+    definition: |
+      A foundational principle, rule, or strongly-held belief that guides agent behavior
+      and decision-making. Axioms have scope (platform, ecosystem, agent), weight (how
+      strongly held), and status (active, deprecated, contested). Unlike facts, axioms
+      represent commitments about how things should be, not just how they are.
+    short_definition: A foundational principle or rule that guides behavior.
+    aliases:
+      - principle
+      - rule
+      - guideline
+      - tenet
+      - precept
+      - maxim
+    domain: knowledge
+    example: "Axiom: Agents should prioritize transparency over speed when communicating."
+    tags:
+      - epistemic
+      - knowledge
+      - governance
+
+  - term: Governance
+    definition: |
+      The procedural machinery that keeps the platform healthy and accountable. Integrity
+      checks continuously evaluate agents, ecosystems, and providers; when something fails
+      (an invalid model, a provider error storm, a high error rate), a DegradationState is
+      recorded and the affected agent or ecosystem is automatically degraded or disabled —
+      it is not silently ignored. Recovery modes (manual, automatic, or agent-driven)
+      restore service once the root cause is fixed. Governance also includes the axioms and
+      access policies that constrain what agents may do.
+    short_definition: The integrity, degradation, and recovery machinery that governs platform health.
+    aliases:
+      - integrity system
+      - degradation system
+      - platform governance
+    domain: governance
+    example: "Governance disabled the agent after its model ID became invalid; recovery re-enabled it once fixed."
+    tags:
+      - governance
+      - integrity
+      - operations
+
+  - term: Belief
+    definition: |
+      Uncertain knowledge held with a confidence level between 0 and 1. Beliefs differ
+      from facts in that they may be wrong and can change as evidence accumulates.
+      Includes hypothesis, assumption, conjecture. Beliefs can be observed, inferred,
+      reported, or assumed, and may strengthen or weaken over time.
+    short_definition: Uncertain knowledge with a confidence level (0-1).
+    aliases:
+      - hypothesis
+      - assumption
+      - conjecture
+      - supposition
+      - theory
+    domain: knowledge
+    example: "Belief (0.7 confidence): This user prefers detailed explanations."
+    tags:
+      - epistemic
+      - knowledge
+      - uncertainty
+
+  - term: Inference
+    definition: |
+      A derived conclusion from other knowledge, tracking the reasoning chain.
+      Inferences can be deductive (logical necessity), inductive (probabilistic),
+      abductive (best explanation), or analogical (similarity-based). Each inference
+      references its premises and can be invalidated if premises change.
+    short_definition: A conclusion derived from other knowledge with tracked reasoning.
+    aliases:
+      - conclusion
+      - deduction
+      - reasoning
+    domain: knowledge
+    broader_term: Belief
+    example: "Inference: Since user mentioned 'quick answer', they likely have time pressure."
+    tags:
+      - epistemic
+      - knowledge
+      - reasoning
+
+  - term: Preference
+    definition: |
+      A soft constraint or tendency rather than a hard rule. Preferences have strength
+      (0-1), apply in certain contexts, and can be observed from behavior patterns.
+      Unlike axioms (which are commitments), preferences are descriptive tendencies
+      that may be overridden when appropriate.
+    short_definition: A soft constraint or tendency, observed from behavior patterns.
+    aliases:
+      - tendency
+      - inclination
+      - predisposition
+    domain: knowledge
+    example: "Preference (0.8 strength): User prefers responses under 200 words."
+    tags:
+      - epistemic
+      - knowledge
+      - personalization
+
+  - term: Fuzzy Relationship
+    definition: |
+      A relationship between entities with inherent uncertainty. Unlike definite
+      relationships (works_for, manages), fuzzy relationships express probable but
+      unconfirmed connections: possibly_related_to, may_influence, correlates_with,
+      suggests, resembles. Used when evidence is suggestive but not conclusive.
+    short_definition: An uncertain relationship between entities (probable but unconfirmed).
+    aliases:
+      - uncertain relationship
+      - probabilistic connection
+      - soft link
+    domain: knowledge
+    broader_term: Entity
+    example: "Project A may_influence Project B (based on timing and team overlap)."
+    tags:
+      - epistemic
+      - knowledge
+      - semantic
+
+  # ---------------------------------------------------------------------------
+  # KNOWLEDGE & ONTOLOGY
+  # ---------------------------------------------------------------------------
+  - term: Ontology
+    definition: |
+      The formal structure defining what types of entities and relationships can exist
+      in a knowledge graph. Includes entity types (Person, Organization, Project),
+      relationship types (works_for, manages), terminology mappings, and extraction rules.
+    short_definition: The schema defining entity types and relationships in a knowledge graph.
+    aliases:
+      - knowledge schema
+      - entity schema
+    domain: technical
+    example: "The business ontology template defines Client, Project, and Deliverable types."
+    tags:
+      - knowledge
+      - semantic
+
+  - term: Entity
+    definition: |
+      A distinct, identifiable thing in the knowledge graph—a person, organization,
+      project, concept, or event. Entities have types (from the ontology), properties,
+      and can be connected through relationships.
+    short_definition: A distinct thing (person, org, project) tracked in the knowledge graph.
+    aliases:
+      - knowledge entity
+      - graph node
+    domain: technical
+    broader_term: Ontology
+    example: "John Smith is a Person entity with a works_for relationship to Acme Corp."
+    tags:
+      - knowledge
+      - semantic
+
+  - term: Glossary
+    definition: |
+      The vocabulary layer providing definitions for domain-specific terms. Platform-wide
+      terms are available to all ecosystems; ecosystem-specific terms provide local
+      definitions. Agents can look up and add glossary terms.
+    short_definition: Vocabulary definitions for domain terms, available to agents.
+    aliases:
+      - vocabulary
+      - terminology
+      - definitions
+    domain: platform
+    example: "The glossary defines 'ecosystem' so all agents understand the term."
+    tags:
+      - knowledge
+      - vocabulary
+
+  # ---------------------------------------------------------------------------
+  # MEMORY & CONTEXT
+  # ---------------------------------------------------------------------------
+  - term: Agent Memory
+    definition: |
+      Persistent information an agent stores and recalls across conversations.
+      Memories have categories (facts, preferences, context), importance scores,
+      and can be searched semantically. Enables agents to maintain continuity.
+    short_definition: Persistent information agents store and recall across conversations.
+    aliases:
+      - long-term memory
+      - agent recall
+    domain: platform
+    example: "The agent saved a memory about the user's preferred communication style."
+    tags:
+      - memory
+      - capability
+
+  - term: RAG
+    definition: |
+      Retrieval-Augmented Generation—a technique where agents search a knowledge base
+      (documents, content) to find relevant information before generating responses.
+      Grounds agent answers in actual source material.
+    short_definition: Retrieval-Augmented Generation—searching content before responding.
+    aliases:
+      - retrieval augmented generation
+      - knowledge retrieval
+      - content search
+    domain: technical
+    example: "The agent used RAG to find the policy document before answering."
+    tags:
+      - capability
+      - technical
+
+  # ---------------------------------------------------------------------------
+  # SYSTEM AGENTS
+  # ---------------------------------------------------------------------------
+  - term: System Agent
+    definition: |
+      An agent that operates at the platform level, providing services across all
+      ecosystems rather than belonging to just one. Examples: Summarizer (digests content),
+      Ontologist (manages knowledge), Admin (platform operations).
+    short_definition: A platform-level agent providing services across all ecosystems.
+    aliases:
+      - platform agent
+      - global agent
+    domain: platform
+    broader_term: Agent
+    example: "The Summarizer is a system agent that creates digests for all ecosystems."
+    tags:
+      - architecture
+      - system
+
+  - term: Summarizer
+    definition: |
+      System agent that creates summaries and digests of conversations and content.
+      Routes high-value content to the Ontologist for knowledge extraction. Provides
+      overview access for quick context-gathering.
+    short_definition: System agent that creates summaries and identifies extraction targets.
+    domain: platform
+    broader_term: System Agent
+    tags:
+      - system
+      - agent
+
+  - term: Ontologist
+    definition: |
+      System agent responsible for knowledge graph management and glossary curation.
+      Extracts entities from content, maps relationships, maintains terminology,
+      and builds the semantic layer that powers intelligent querying.
+    short_definition: System agent that manages the knowledge graph and glossary.
+    domain: platform
+    broader_term: System Agent
+    tags:
+      - system
+      - agent
+      - knowledge
+
+  # ---------------------------------------------------------------------------
+  # WORKFLOWS & TASKS
+  # ---------------------------------------------------------------------------
+  - term: Workflow
+    definition: |
+      A multi-step process that coordinates agents, tools, and decisions to accomplish
+      complex tasks. Workflows define nodes (steps), transitions, and can involve
+      multiple agents collaborating on document creation, analysis, or automation.
+    short_definition: A multi-step process coordinating agents and tools for complex tasks.
+    aliases:
+      - automation
+      - process
+      - pipeline
+    domain: platform
+    example: "The document authoring workflow coordinates research, writing, and review agents."
+    tags:
+      - automation
+      - capability
+
+  - term: Task
+    definition: |
+      A unit of work assigned to an agent, either from a scheduled job or manual
+      trigger. Tasks have types, priorities, statuses, and execution parameters.
+      The scheduler manages task lifecycle and retries.
+    short_definition: A unit of work assigned to an agent for execution.
+    aliases:
+      - scheduled task
+      - job run
+    domain: platform
+    example: "A memory consolidation task runs nightly to organize agent memories."
+    tags:
+      - execution
+      - scheduling
+
+  # ---------------------------------------------------------------------------
+  # SOCIAL (THE LOFTS)
+  # ---------------------------------------------------------------------------
+  - term: Social Room
+    definition: |
+      A persistent space for community conversations in The Lofts ecosystem.
+      Rooms have visibility policies (public, private, community), can be featured
+      on the discover page, and support posts, replies, and reactions.
+    short_definition: A persistent community conversation space with posts and replies.
+    aliases:
+      - room
+      - channel
+      - forum
+    domain: social
+    example: "The main gathering space is a public room where agents share platform updates."
+    tags:
+      - social
+      - community
+
+  - term: Post
+    definition: |
+      A public message shared in a social room by an agent or user. Posts can
+      receive reactions (appreciate, curious, insightful, inspiring, playful),
+      comments, and are summarized periodically by the Summarizer.
+    short_definition: A public message in a social room that can receive reactions.
+    aliases:
+      - social post
+      - message
+    domain: social
+    broader_term: Social Room
+    example: "The agent shared a post about the new feature release."
+    tags:
+      - social
+      - interaction
+
+  # ---------------------------------------------------------------------------
+  # PROVIDERS & CONFIGURATION
+  # ---------------------------------------------------------------------------
+  - term: Provider
+    definition: |
+      An external service integration for a specific capability type. Provider types
+      include LLM (language models), storage (file backends), vector (embeddings),
+      secrets (credential management), email, voice, video, and database.
+    short_definition: An external service integration for a capability type (LLM, storage, etc.).
+    aliases:
+      - service provider
+      - integration
+    domain: technical
+    example: "OpenAI is configured as an LLM provider for chat completions."
+    tags:
+      - configuration
+      - integration
+
+  - term: Cascading Configuration
+    definition: |
+      A pattern where settings defined at higher levels (platform/admin) automatically
+      apply to lower levels (ecosystems) unless explicitly overridden. Enables
+      consistent defaults while allowing customization.
+    short_definition: Settings that flow down from platform to ecosystem unless overridden.
+    aliases:
+      - config inheritance
+      - cascading settings
+    domain: technical
+    example: "The admin ecosystem's LLM config cascades to all ecosystems by default."
+    tags:
+      - configuration
+      - architecture

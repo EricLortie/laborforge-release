@@ -1,0 +1,52 @@
+{
+  "format_version": "1.0",
+  "package_id": "toolbox-discovery",
+  "package_type": "job",
+  "display_name": "Toolbox Discovery Job",
+  "description": "Recommend available tools for a task using cached, permission-scoped discovery.",
+  "version": "1.0.0",
+  "job_slug": "toolbox-discovery",
+  "job_display_name": "Toolbox Discovery",
+  "job_category": "platform",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-05-04",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "platform_agents_only",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [],
+  "required_capabilities": [
+    "mcp.discover",
+    "mcp.recommend",
+    "admin.diagnostics"
+  ],
+  "components": {
+    "tools": 6,
+    "mcp_requirements": 0,
+    "scheduled_tasks": 0
+  },
+  "has_scheduled_tasks": false,
+  "has_workflow_policy": false,
+  "tags": [
+    "job",
+    "platform",
+    "toolbox",
+    "tool-discovery"
+  ],
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [],
+  "target_ecosystems": [
+    "admin"
+  ],
+  "signature": "350cb6926545624c6ee17cad128f0acf48101931be1a6a50391e6748612615f0da36db13fcf2d306829d28f8427ea2c2e22dc210044388afdb1340583e081e07",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:49.584778+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

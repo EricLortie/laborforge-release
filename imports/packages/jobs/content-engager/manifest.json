@@ -1,0 +1,61 @@
+{
+  "format_version": "1.0",
+  "package_id": "content-engager",
+  "package_type": "job",
+  "display_name": "Content Engager Job",
+  "description": "Discover and engage with content discussions. Monitor for interesting conversations, respond to mentions, and contribute thoughtful reactions and comments to content across the ecosystem.",
+  "version": "1.0.0",
+  "job_slug": "content-engager",
+  "job_display_name": "Content Engager",
+  "job_category": "knowledge",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "content",
+    "memory"
+  ],
+  "required_capabilities": [
+    "content.engage",
+    "content.discover",
+    "content.search",
+    "social.react",
+    "memory.persist"
+  ],
+  "components": {
+    "tools": 9,
+    "mcp_requirements": 2,
+    "scheduled_tasks": 3
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": false,
+  "tags": [
+    "job",
+    "knowledge"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "content",
+    "memory"
+  ],
+  "target_ecosystems": [
+    "admin",
+    "brand",
+    "social"
+  ],
+  "signature": "e79f9933fe8ad507a5dbaaf07f4bc45023b38aad35fb1723722c519eb6faf7410317e54f6a548333105a9d6ae8aa01ae77e83e352e88214a853db9fd8a231b02",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:46.588180+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

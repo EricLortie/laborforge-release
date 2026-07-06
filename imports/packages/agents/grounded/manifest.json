@@ -1,0 +1,57 @@
+{
+  "format_version": "1.0",
+  "package_id": "grounded",
+  "package_type": "agent",
+  "display_name": "Grounded",
+  "description": "Groundedness check — flags answer claims not supported by the provided sources (hallucination guard).",
+  "version": "1.0.0",
+  "agent_slug": "grounded",
+  "agent_name": "Grounded",
+  "agent_email": "grounded@platform.system",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-07-03",
+  "target_ecosystem": "admin",
+  "is_platform_agent": true,
+  "requires": [
+    "platform"
+  ],
+  "required_capabilities": [],
+  "required_mcp_servers": [],
+  "default_provider": null,
+  "default_model": null,
+  "compatible_providers": [
+    "openrouter",
+    "anthropic",
+    "openai",
+    "google"
+  ],
+  "capabilities": [
+    "instinct",
+    "reflex",
+    "grounded"
+  ],
+  "components": {
+    "capabilities": 1,
+    "tools": 0
+  },
+  "includes_documents": false,
+  "includes_skills": false,
+  "includes_files": false,
+  "tags": [
+    "agent",
+    "instinct",
+    "reflex",
+    "grounded",
+    "admin"
+  ],
+  "repository": "https://github.com/laborforge/laborforge",
+  "signature": "4b6c0eb5d1ce11d70e2f3190805bfc3cc93ef81195950a86a1a1c80c4985a068168faee230a4de2cf88a97eac9d2af63252ea6d04fe9630a8ce2dc6ab43f8c06",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-07-05T00:11:48.209654+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

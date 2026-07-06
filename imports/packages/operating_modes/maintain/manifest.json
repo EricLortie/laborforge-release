@@ -1,0 +1,30 @@
+{
+  "format_version": "1.0",
+  "package_id": "operating-mode-maintain",
+  "package_type": "operating_mode",
+  "display_name": "Maintain Mode",
+  "description": "A housekeeping posture for any agent: read what exists, then remove what is stale, duplicate, or obsolete — delete, archive, purge, prune, deactivate — and nothing generative. The one sanctioned home for destructive verbs; meant to be pinned and approval-gated.",
+  "version": "1.0.0",
+  "mode_slug": "maintain",
+  "mode_display_name": "Maintain",
+  "mode_category": "maintain",
+  "author": "LaborForge",
+  "license": "platform",
+  "owner_scope": "system",
+  "visibility": "public",
+  "assignability": "any_agent",
+  "tags": [
+    "housekeeping",
+    "destructive",
+    "cleanup",
+    "generic",
+    "canonical"
+  ],
+  "signature": "63162ce82ac7b61e37670228a969e3a509abf0c2c5fea71d9e3aadc70b66d83754389d54dd4d8917b167288681a73abbf97e30f2e1dd53a5f9c8b02c0ebaa800",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:51.749829+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

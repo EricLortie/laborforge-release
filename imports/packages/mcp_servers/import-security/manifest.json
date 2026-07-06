@@ -1,0 +1,48 @@
+{
+  "format_version": "1.0",
+  "package_id": "import-security",
+  "package_type": "mcp_server",
+  "display_name": "Import Security MCP Server",
+  "description": "Security validation tools for package imports, including signature verification, capability scanning, prompt-injection checks, risk scoring, and approval workflows.",
+  "version": "1.0.0",
+  "server_name": "import_security",
+  "server_display_name": "Import Security",
+  "transport_type": "sse",
+  "scope": "platform",
+  "is_internal": true,
+  "is_official": false,
+  "provides_capabilities": [
+    "packages.scan",
+    "packages.review",
+    "packages.approve",
+    "security.audit",
+    "security.analyze_threat"
+  ],
+  "required_secrets": [],
+  "action_cost": 3,
+  "author": "LaborForge",
+  "license": "MIT",
+  "tags": [
+    "mcp-server",
+    "security",
+    "imports"
+  ],
+  "components": {
+    "tools": 11
+  },
+  "runtime": {
+    "compose_service_name": "mcp-import-security",
+    "port": -1,
+    "category": "infrastructure",
+    "env_profiles": [
+      "core"
+    ]
+  },
+  "signature": "d5b7a5996cfed17b6bdd2642bbb3be40e188a3ab827d47e467ea5ddf6b87752e73383c5755adc2effda5ead7cf995b8202daa0f48dcb4412eaf07ab65f56ce09",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:50.519700+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

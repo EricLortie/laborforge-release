@@ -1,0 +1,46 @@
+# Calendar Provider Configuration
+# Provides configuration for OAuth-backed calendar providers that should exist
+# after reset/seed even before an account is connected.
+
+providers:
+  google_calendar:
+    display_name: "Google Calendar"
+    description: |
+      Google Calendar integration via OAuth. Supports watch-backed account health,
+      calendar inventory, and later event-driven calendar workflows.
+    provider_type: "oauth"
+    is_active: true
+    is_default: true
+    config_key: "google_calendar"
+    credential_prefix: "calendar:google_calendar"
+    requires_oauth: true
+    provider_config:
+      default_calendar_id: "primary"
+      sync_interval_minutes: 15
+    capabilities:
+      supports_recurring: true
+      supports_attendees: true
+      supports_reminders: true
+      supports_attachments: true
+      supports_free_busy: true
+      supports_video_conferencing: true
+
+  microsoft_outlook:
+    display_name: "Microsoft Outlook"
+    description: |
+      Microsoft Outlook Calendar integration via Microsoft Graph OAuth. Supports
+      watch-backed account health, calendar inventory, and later event routing.
+    provider_type: "oauth"
+    is_active: true
+    is_default: false
+    config_key: "outlook_calendar"
+    credential_prefix: "calendar:microsoft_outlook"
+    requires_oauth: true
+    provider_config:
+      sync_interval_minutes: 15
+    capabilities:
+      supports_recurring: true
+      supports_attendees: true
+      supports_reminders: true
+      supports_free_busy: true
+      supports_video_conferencing: true

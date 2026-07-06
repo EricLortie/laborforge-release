@@ -1,0 +1,162 @@
+name: campaigns
+display_name: Campaigns MCP Server
+description: Multi-phase campaign management for coordinated agent work. Enables creation,
+  tracking, and orchestration of campaigns with phases, assignments, and artifacts.
+transport_type: sse
+scope: platform
+is_internal: true
+is_official: false
+action_cost: 2
+config_schema:
+  type: object
+  properties: {}
+  required: []
+default_permissions:
+  permission_level: read_write
+  rate_limit_per_minute: 20
+capability_metadata:
+  type: campaign_management
+  tenancy:
+    shared_runtime: true
+  capabilities:
+    campaign_creation: true
+    phase_tracking: true
+    agent_assignments: true
+    artifact_creation: true
+    progress_logging: true
+    per_ecosystem_isolation: true
+    multi_tenant: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking: null
+  mcp_connection:
+    url: http://mcp-campaigns:8080/mcp/
+    transport: sse
+    timeout: 30
+  mcp_tools:
+  - name: list_campaigns
+    description: List campaigns with optional filtering by status, complexity, or assignment
+    required_params: []
+    optional_params:
+    - status_filter
+    - complexity_filter
+    - assigned_to_me
+    - limit
+    returns: campaign_list
+  - name: get_campaign
+    description: Get detailed information about a specific campaign
+    required_params:
+    - campaign_id
+    optional_params: []
+    returns: campaign_details
+  - name: create_campaign
+    description: Create a new campaign from scratch or from a template
+    required_params:
+    - name
+    optional_params:
+    - template_slug
+    - description
+    - complexity_tier
+    - phases
+    returns: campaign_creation_result
+  - name: update_campaign_status
+    description: Update the status of a campaign (draft, active, paused, completed, cancelled)
+    required_params:
+    - campaign_id
+    - status
+    optional_params:
+    - reason
+    returns: status_update_result
+  - name: list_phases
+    description: List all phases for a campaign
+    required_params:
+    - campaign_id
+    optional_params: []
+    returns: phase_list
+  - name: get_current_phase
+    description: Get the currently active phase for a campaign
+    required_params:
+    - campaign_id
+    optional_params: []
+    returns: current_phase
+  - name: create_phase
+    description: Add a new phase to a campaign
+    required_params:
+    - campaign_id
+    - name
+    optional_params:
+    - description
+    - order_index
+    - duration_days
+    returns: phase_creation_result
+  - name: advance_phase
+    description: Advance to the next phase in a campaign
+    required_params:
+    - campaign_id
+    optional_params:
+    - completion_notes
+    returns: phase_advance_result
+  - name: complete_phase
+    description: Mark the current phase as complete without advancing
+    required_params:
+    - campaign_id
+    optional_params:
+    - completion_notes
+    returns: phase_completion_result
+  - name: assign_agent
+    description: Assign an agent to a campaign or phase
+    required_params:
+    - campaign_id
+    - agent_id
+    optional_params:
+    - phase_id
+    - role
+    returns: assignment_result
+  - name: list_assignments
+    description: List agent assignments for a campaign
+    required_params:
+    - campaign_id
+    optional_params:
+    - phase_id
+    returns: assignment_list
+  - name: create_artifact
+    description: Create a campaign artifact (deliverable, document, or output)
+    required_params:
+    - campaign_id
+    - name
+    - artifact_type
+    optional_params:
+    - phase_id
+    - content
+    - url
+    returns: artifact_creation_result
+  - name: list_artifacts
+    description: List artifacts created for a campaign
+    required_params:
+    - campaign_id
+    optional_params:
+    - phase_id
+    - artifact_type
+    returns: artifact_list
+  - name: get_execution_status
+    description: Get the current execution status and metrics for a campaign
+    required_params:
+    - campaign_id
+    optional_params: []
+    returns: execution_status
+  - name: start_campaign
+    description: Start a campaign (transition from draft to active)
+    required_params:
+    - campaign_id
+    optional_params: []
+    returns: start_result
+  - name: log_progress
+    description: Log a progress update for a campaign
+    required_params:
+    - campaign_id
+    - message
+    optional_params:
+    - phase_id
+    - activity_metadata
+    returns: progress_log_result

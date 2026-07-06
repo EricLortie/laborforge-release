@@ -1,0 +1,99 @@
+slug: template-research
+name: '[Template] Research Analysis'
+description: Fork this to build research skills. Prefer platform tools and `execute_skill` over invented function names.
+category: templates
+visibility: system
+icon: clipboard
+author: LaborForge
+version: 1.0.0
+tags:
+  - template
+  - research
+  - starter
+  - forkable
+prompt_template: |
+  # Research: {{topic}}
+
+  ## Objective
+  {{#if objective}}
+  {{objective}}
+  {{else}}
+  Produce a concise, well-sourced analysis of the topic.
+  {{/if}}
+
+  ## Method (LaborForge)
+  1. **Institutional knowledge** — If you have RAG tools (e.g. `rag_search_content`, `rag_get_document`), search them first.
+  2. **Memory** — If you have memory tools (`search_agent_memory`, `get_memory_context`), pull relevant prior context.
+  3. **Other skills** — Chain with `execute_skill('search-knowledge-base', …)` or `execute_skill('recall-context', …)` when those skills exist for this agent; never invent `search_knowledge_base()` helpers.
+  4. **Web** — Use real web-search tools only when present in the bound tool list (e.g. provider-specific search tools), not placeholders.
+
+  {{#if depth}}
+  ## Depth: {{depth}}
+  - quick — few bullets, fastest path
+  - standard — balanced coverage
+  - deep — exhaustive, still cite limitations
+  {{/if}}
+
+  {{#if audience}}
+  ## Audience
+  {{audience}}
+  {{/if}}
+
+  ## Deliverables
+  1. Executive summary (2–3 sentences)
+  2. Key findings (bullets)
+  3. Detailed analysis (by theme)
+  4. Sources & confidence (what was consulted, what was inferred)
+  5. Open questions / follow-ups
+
+input_schema:
+  type: object
+  properties:
+    topic:
+      type: string
+      description: The topic to research
+    objective:
+      type: string
+      description: Specific research question or goal
+    depth:
+      type: string
+      enum:
+        - quick
+        - standard
+        - deep
+      default: standard
+      description: How thorough the research should be
+    audience:
+      type: string
+      description: Who the output is for (affects tone and depth)
+  required:
+    - topic
+output_schema:
+  type: object
+  properties:
+    executive_summary:
+      type: string
+    key_findings:
+      type: array
+      items:
+        type: string
+    detailed_analysis:
+      type: string
+    sources:
+      type: array
+      items:
+        type: object
+        properties:
+          source:
+            type: string
+          confidence:
+            type: string
+    further_questions:
+      type: array
+      items:
+        type: string
+
+required_tools: []
+
+required_capabilities:
+  - content.search

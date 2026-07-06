@@ -1,0 +1,105 @@
+{
+  "format_version": "1.0",
+  "package_id": "playwright",
+  "package_type": "mcp_server",
+  "display_name": "Playwright Browser Automation",
+  "description": "Microsoft's official Playwright MCP server for browser automation. Uses accessibility tree (no screenshots needed) for fast, LLM-friendly web interaction. Supports Chrome, Firefox, WebKit, and Edge.",
+  "version": "1.0.0",
+  "server_name": "playwright",
+  "server_display_name": "Playwright Browser Automation",
+  "transport_type": "stdio",
+  "scope": "platform",
+  "is_internal": false,
+  "is_official": true,
+  "install_type": "runtime",
+  "docker_image": null,
+  "prerequisites": [
+    {
+      "name": "Playwright browsers",
+      "check_command": null,
+      "build_command": "npx playwright install",
+      "docs_url": "https://playwright.dev",
+      "description": "Playwright browsers are auto-installed by MCP Runtime Gateway"
+    }
+  ],
+  "health_check": {
+    "endpoint": "/health",
+    "expected_status": 200,
+    "timeout_ms": 10000
+  },
+  "auth_type": "none",
+  "action_cost": 4,
+  "target_ecosystems": null,
+  "author": "Microsoft",
+  "author_url": "https://playwright.dev",
+  "license": "Apache-2.0",
+  "provides_capabilities": [
+    "browser.automation",
+    "browser.navigation",
+    "browser.interaction",
+    "web.accessibility",
+    "dom-interaction",
+    "accessibility-tree",
+    "form-filling",
+    "screenshot-capture"
+  ],
+  "required_secrets": [],
+  "optional_secrets": [],
+  "requires": [],
+  "tool_count": 11,
+  "tool_groups": [
+    {
+      "name": "Navigation",
+      "description": "Page navigation",
+      "tools": [
+        "playwright_navigate",
+        "playwright_go_back",
+        "playwright_go_forward",
+        "playwright_reload"
+      ]
+    },
+    {
+      "name": "Interaction",
+      "description": "Page interaction using accessibility tree",
+      "tools": [
+        "playwright_click",
+        "playwright_fill",
+        "playwright_select",
+        "playwright_hover"
+      ]
+    },
+    {
+      "name": "Capture",
+      "description": "Content capture",
+      "tools": [
+        "playwright_screenshot",
+        "playwright_snapshot",
+        "playwright_evaluate"
+      ]
+    }
+  ],
+  "notes": {
+    "local_only": false,
+    "requires_local_software": [],
+    "description": "Runs via MCP Runtime Gateway. Uses accessibility tree instead of screenshots for faster, more reliable automation. No vision model needed."
+  },
+  "tags": [
+    "mcp-server",
+    "platform",
+    "browser",
+    "automation",
+    "accessibility",
+    "microsoft",
+    "external"
+  ],
+  "created_at": "2026-02-18",
+  "homepage": "https://playwright.dev",
+  "repository": "https://github.com/microsoft/playwright-mcp",
+  "signature": "b9ffd0b369eca45339eeadc6962d2450871dda635090a887ccdf07b78fc6da37e6c40728f3ab11a12e8e0d9c365696bbf20d6e501c786ce596656068ce463d05",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:50.919604+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

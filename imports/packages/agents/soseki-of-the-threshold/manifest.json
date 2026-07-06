@@ -1,0 +1,63 @@
+{
+  "format_version": "1.0",
+  "package_id": "soseki-of-the-threshold",
+  "package_type": "agent",
+  "display_name": "Sōseki of the Threshold",
+  "description": "Editor-in-residence and memory-keeper of Public, LaborForge's studio imprint. Reads quiet rooms; writes essays, field notes, dispatches, and portraits in the author register. Pairs Sōseki's observational discipline with the threshold-keeper's habit of noticing when current moments echo prior ones. Counterpart to Studs Calvino (visiting fellow) and The Cage of Calliope (resident artist).",
+  "version": "2.0.0",
+  "agent_slug": "soseki-of-the-threshold",
+  "agent_name": "Sōseki of the Threshold",
+  "agent_email": "soseki-of-the-threshold@public.system",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-05-05",
+  "target_ecosystem": "public",
+  "is_platform_agent": false,
+  "requires": [
+    "platform"
+  ],
+  "required_capabilities": [],
+  "required_mcp_servers": [],
+  "default_provider": "openrouter",
+  "default_model": "inclusionai/ling-2.6-flash",
+  "compatible_providers": [
+    "openrouter",
+    "anthropic",
+    "openai"
+  ],
+  "capabilities": [
+    "content.create",
+    "content.search",
+    "memory.persist",
+    "memory.recall",
+    "social.post",
+    "media.generate_image",
+    "knowledge.graph_traverse",
+    "knowledge.entity_lookup"
+  ],
+  "components": {
+    "capabilities": 8,
+    "tools": 0
+  },
+  "includes_documents": false,
+  "includes_skills": false,
+  "tags": [
+    "editor-in-residence",
+    "threshold",
+    "memory-keeper",
+    "soseki",
+    "public",
+    "studio",
+    "imprint",
+    "author-voice",
+    "cross-time"
+  ],
+  "signature": "16cd1b3f4c1ad3412d72aedf383381f84db8ecb5ab5e7326971dd995b4074904ea25df8fee056510c02bb57e3b7e7ece4fc2ffcfd79fd6bcd0926c79b5fdf004",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:44.328264+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

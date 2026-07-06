@@ -1,0 +1,222 @@
+slug: update-issue-status
+name: Update Issue Status
+description: |
+  Intelligent issue status transitions with workflow validation, blocker detection,
+  completion verification, and automatic follow-up actions.
+category: productivity
+visibility: system
+icon: check-circle
+author: LaborForge
+version: '2.0.1'
+tags:
+- issues
+- status
+- workflow
+- agentic
+- transitions
+
+prompt_template: |
+  Transition an issue through workflow states with intelligent validation.
+
+  ## Issue
+  {{issue_id}}
+
+  ## New Status
+  {{new_status}}
+
+  {{#if comment}}
+  ## Transition Comment
+  {{comment}}
+  {{/if}}
+
+  {{#if resolution}}
+  ## Resolution
+  {{resolution}}
+  {{/if}}
+
+  ## Status Transition Strategy
+
+  **Phase 1 - Transition Validation**
+  Before transitioning, verify:
+  - Current status allows this transition
+  - Required fields are populated
+  - Blockers are resolved (for completion)
+  - Assignee has capacity (for starting work)
+
+  **Phase 2 - Transition-Specific Checks**
+
+  Apply the checklist for the value of `new_status` (template conditionals cannot match string literals):
+
+  **in_progress — Starting work:**
+  - Verify assignee is set
+  - Check for blocking dependencies
+  - Confirm sprint/iteration assignment
+  - Note start time for cycle time tracking
+
+  **review — Moving to review:**
+  - Verify implementation is complete
+  - Check for linked PRs/changes
+  - Identify reviewers
+  - Ensure acceptance criteria documented
+
+  **done — Completing issue:**
+  - Verify all acceptance criteria met
+  - Check for pending sub-tasks
+  - Confirm no open blockers
+  - Set resolution reason
+  - Calculate cycle time
+
+  **blocked — Marking as blocked:**
+  - Document blocker clearly
+  - Link to blocking issue/external factor
+  - Identify who can unblock
+  - Set reminder to follow up
+
+  **Phase 3 - Automatic Actions**
+  Based on transition:
+  - **To In Progress**: Start time tracking
+  - **To Review**: Notify reviewers
+  - **To Done**: Update metrics, close sub-tasks
+  - **To Blocked**: Create follow-up task, notify stakeholders
+
+  **Phase 4 - Follow-up Recommendations**
+  After transition:
+  - Suggest next actions
+  - Identify related issues to update
+  - Recommend communication (status update, etc.)
+
+  ## Output Contract
+
+  ```json
+  {
+    "transition_result": {
+      "issue_id": "issue ID",
+      "previous_status": "where it was",
+      "new_status": "where it is now",
+      "transitioned_at": "ISO timestamp",
+      "transitioned_by": "who did it",
+      "comment_added": "transition comment if any"
+    },
+    "validation_results": {
+      "transition_allowed": true,
+      "validations_passed": ["list of checks passed"],
+      "validations_warned": ["warnings but proceeded"],
+      "validations_blocked": ["would have blocked if strict"]
+    },
+    "automatic_actions_taken": [
+      {
+        "action": "what was done",
+        "result": "outcome",
+        "details": "specifics"
+      }
+    ],
+    "metrics_updated": {
+      "time_in_previous_status": "duration",
+      "cycle_time_so_far": "if applicable",
+      "resolution_time": "if completed"
+    },
+    "follow_up_recommendations": [
+      {
+        "action": "what to do next",
+        "reason": "why it matters",
+        "urgency": "now|soon|later"
+      }
+    ],
+    "related_updates_needed": [
+      {
+        "issue_id": "related issue",
+        "suggested_action": "what to do with it",
+        "reason": "why"
+      }
+    ]
+  }
+  ```
+
+input_schema:
+  type: object
+  properties:
+    issue_id:
+      type: string
+      description: Issue ID to update
+    new_status:
+      type: string
+      enum:
+        - open
+        - in_progress
+        - blocked
+        - review
+        - done
+        - closed
+        - wont_fix
+        - duplicate
+      description: Target status
+    comment:
+      type: string
+      description: Comment explaining the transition
+    resolution:
+      type: string
+      enum:
+        - fixed
+        - wont_fix
+        - duplicate
+        - cannot_reproduce
+        - by_design
+      description: Resolution reason (for closing)
+    blocker_description:
+      type: string
+      description: What's blocking (if moving to blocked)
+    blocking_issue_id:
+      type: string
+      description: ID of the blocking issue
+    skip_validation:
+      type: boolean
+      default: false
+      description: Skip transition validation checks
+    notify_stakeholders:
+      type: boolean
+      default: true
+      description: Send notifications for significant transitions
+  required:
+    - issue_id
+    - new_status
+
+output_schema:
+  type: object
+  properties:
+    transition_result:
+      type: object
+      properties:
+        issue_id:
+          type: string
+        previous_status:
+          type: string
+        new_status:
+          type: string
+        transitioned_at:
+          type: string
+    validation_results:
+      type: object
+      properties:
+        transition_allowed:
+          type: boolean
+        validations_passed:
+          type: array
+        validations_warned:
+          type: array
+    automatic_actions_taken:
+      type: array
+      items:
+        type: object
+    follow_up_recommendations:
+      type: array
+      items:
+        type: object
+
+required_tools:
+  - transition_issue
+  - get_issue
+  - list_issues
+  - add_issue_comment
+
+required_capabilities:
+  - integration.project

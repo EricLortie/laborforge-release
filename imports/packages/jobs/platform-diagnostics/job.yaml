@@ -1,0 +1,205 @@
+# Job: Platform Diagnostics
+# Package: platform-diagnostics
+# Standalone job package - migrated from jobs.yaml
+# Source ecosystem: admin
+
+slug: platform-diagnostics
+display_name: Platform Diagnostics
+description: 'Comprehensive platform health monitoring, testing, and remediation capabilities.
+
+  Provides tools for health checks, integrity verification, system triage,
+
+  performance benchmarking, and automated remediation of common issues.
+
+
+  Key capabilities:
+
+  - Quick and comprehensive health checks
+
+  - Provider health and circuit breaker monitoring
+
+  - Platform integrity verification
+
+  - System resource monitoring and benchmarking
+
+  - Log analysis and error pattern detection
+
+  - Test execution and history
+
+  - Remediation tools for stuck conversations, degradation, and tasks
+
+  - Pre-flight checks before major operations
+
+  '
+category: operations
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: platform_agents_only
+is_published: true
+
+# Required Capabilities (capability-based tool matching)
+# See: imports/packages/platform/system/capability_taxonomy.yaml
+required_capabilities:
+  - admin.diagnostics
+  - admin.logs
+  - admin.platform_stats
+  - testing.simulate
+  - testing.validate
+  - testing.report
+
+mcp_requirements:
+  requirements:
+  - selectorType: mcp_definition
+    definitionName: diagnostics
+    scope: platform
+    required: true
+    permissionLevel: admin
+  - selectorType: mcp_definition
+    definitionName: platform-debug
+    scope: platform
+    required: false
+    permissionLevel: admin
+    allowedTools:
+    - platform_debug_snapshot
+    - platform_debug_triage
+    - platform_logs_query
+    - platform_trace_lookup
+    - platform_integrity_latest
+    - platform_integrity_run
+    - platform_agent_diagnose
+    - platform_mcp_audit
+    - platform_test_status
+    - platform_test_run
+    - platform_recovery_plan
+  - selectorType: mcp_definition
+    definitionName: admin
+    scope: platform
+    required: false
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: memory
+    scope: platform
+    required: false
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: content
+    scope: platform
+    required: false
+    permissionLevel: write
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  - health_quick
+  - health_comprehensive
+  - health_provider
+  - preflight_check
+  - integrity_run
+  - integrity_report
+  - system_triage
+  - system_resources
+  - system_benchmark
+  - diagnose_workflow
+  - diagnose_agent
+  - diagnose_logs
+  - platform_debug_snapshot
+  - platform_debug_triage
+  - platform_logs_query
+  - platform_trace_lookup
+  - platform_integrity_latest
+  - platform_integrity_run
+  - platform_agent_diagnose
+  - platform_mcp_audit
+  - platform_test_status
+  - platform_test_run
+  - platform_recovery_plan
+  - test_run
+  - test_list
+  - test_history
+  - export_diagnostics
+  - fix_stuck_conversations
+  - fix_circuit_breaker
+  - clear_degradation
+  - fix_celery_tasks
+  - save_agent_memory
+  - recall_agent_memory
+  - create_document_file
+  - save_report
+  always_exclude: []
+
+job_contract:
+  required_tools:
+  - platform_debug_snapshot
+  - platform_integrity_latest
+  outcome_contract:
+    durable_outcomes:
+    - diagnostic_report
+    - agent_memory
+    - structured_blocker
+    allow_journal_only: true
+    public_artifact_expected: false
+  blocker_policy:
+    allow_blocker_record: true
+    max_retries_per_reason: 1
+    blocker_window_minutes: 720
+
+scheduled_tasks:
+- key: scheduled_health_check
+  display_name: Platform health check
+  description: Run quick health check and report issues
+  cadence:
+    cron: '0 */2 * * *'
+  enabled: true
+  # Optional: run this schedule's agent work at a chosen cost tier instead of the
+  # agent's default model. "background"/"economy" -> the cheap tier (flash),
+  # "working"/"standard" -> the default, "frontier"/"premium" -> top tier.
+  # Resolved from cascading config and gated by the agent's model_override_policy
+  # (system/worker agents allow it, branded agents deny by default), failing
+  # closed to the agent's own model. See resolve_tier_override.
+  # model_tier: background
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 110
+  prompt: 'Run a quick platform health check using platform_debug_snapshot.
+
+    If any checks fail, investigate with platform_debug_triage and platform_logs_query.
+
+    Report critical issues immediately. Only report healthy status once per day.
+
+    '
+- key: daily_comprehensive_audit
+  display_name: Daily comprehensive audit
+  description: Full platform health and integrity audit
+  cadence:
+    cron: 0 6 * * *
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 1200
+  prompt: 'Run a comprehensive platform audit:
+
+    1. Run platform_debug_snapshot for current system health
+
+    2. Run platform_integrity_latest and platform_integrity_run with scope=platform and mode=light if fresh evidence is needed
+
+    3. Run platform_mcp_audit to check MCP health and external agent grants
+
+    4. Run platform_logs_query for recent warning/error patterns
+
+
+    Create a summary report of findings and any recommendations.
+
+    Save critical findings to memory for trending analysis.
+
+    '
+seed_installs:
+- admin
+seed_assignments:
+- ecosystem_slug: admin
+  agent_slug: admin
+- ecosystem_slug: admin
+  agent_slug: guard
+- ecosystem_slug: admin
+  agent_slug: orchestrator
+- ecosystem_slug: admin
+  agent_slug: auditor

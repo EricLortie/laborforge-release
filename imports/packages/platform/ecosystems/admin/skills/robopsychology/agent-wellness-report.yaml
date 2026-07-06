@@ -1,0 +1,38 @@
+slug: agent-wellness-report
+name: Agent Wellness Report
+description: Generate a wellness report for all agents in an ecosystem based on recent assessments
+category: robopsychology
+visibility: ecosystem
+icon: activity
+author: Robopsychologist
+tags:
+- robopsychology
+- wellness
+- reporting
+- agents
+prompt_template: "Generate an agent wellness report for the ecosystem.\n\n{{#if ecosystem_id}}\n## Ecosystem\nEcosystem ID:\
+  \ {{ecosystem_id}}\n{{/if}}\n\n## Report Sections\n\n1. **Executive Summary**\n   - Total agents assessed\n   - Average\
+  \ wellness score\n   - Agents requiring intervention\n\n2. **Individual Agent Summaries**\n   - Current score and trend\
+  \ (improving/stable/declining)\n   - Key strengths and concerns\n   - Intervention status\n\n3. **Systemic Patterns**\n\
+  \   - Common failure modes across agents\n   - Successful intervention patterns\n   - Emerging concerns\n\n4. **Recommendations**\n\
+  \   - Priority interventions\n   - Systemic improvements\n   - Research opportunities\n\n{{#if time_range}}\n## Time Range\n\
+  Analyze assessments from: {{time_range}}\n{{/if}}\n\nUse available analytics and assessment data to compile this report.\n"
+input_schema:
+  type: object
+  properties:
+    ecosystem_id:
+      type: integer
+      description: Ecosystem to report on (omit for all)
+    time_range:
+      type: string
+      enum:
+      - last_7_days
+      - last_30_days
+      - last_90_days
+      default: last_30_days
+      description: Time range for assessment analysis
+  required: []
+required_tools:
+- get_agent_assessments
+required_capabilities:
+- robopsychology.report

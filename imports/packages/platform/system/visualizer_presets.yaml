@@ -1,0 +1,620 @@
+# Audio Visualizer Presets
+# System-wide presets for audio visualization
+# These are available to all ecosystems
+
+presets:
+  # =============================================================================
+  # Bars Visualizers
+  # =============================================================================
+  - name: "Neon Equalizer"
+    slug: "neon-equalizer"
+    description: "Classic neon green equalizer bars with glow"
+    category: "classic"
+    visualizer_type: "bars"
+    is_default: true
+    is_featured: true
+    tags: ["classic", "equalizer", "neon"]
+    config:
+      name: "Neon Equalizer"
+      type: "bars"
+      enabled: true
+      width: 400
+      height: 200
+      fps: 60
+      reactivity: "normal"
+      fft_size: 256
+      smoothing_time: 0.8
+      min_decibels: -90
+      max_decibels: -10
+      colors:
+        scheme: "neon_green"
+        primary: "#00ff00"
+        secondary: "#00ff88"
+        accent: "#00ffcc"
+        background: "#0a0a0a"
+        glow_color: "#00ff44"
+        glow_intensity: 0.6
+      bars:
+        bar_count: 32
+        bar_width: 0.8
+        bar_spacing: 0.2
+        bar_radius: 2
+        mirror: false
+        symmetrical: false
+        smoothing: 0.7
+        min_height: 0.02
+
+  - name: "Cyberpunk Mirror"
+    slug: "cyberpunk-mirror"
+    description: "Mirrored bars with cyberpunk color scheme"
+    category: "classic"
+    visualizer_type: "bars"
+    is_featured: true
+    tags: ["cyberpunk", "mirror", "equalizer"]
+    config:
+      name: "Cyberpunk Mirror"
+      type: "bars"
+      enabled: true
+      width: 400
+      height: 200
+      fps: 60
+      reactivity: "intense"
+      fft_size: 256
+      smoothing_time: 0.7
+      min_decibels: -90
+      max_decibels: -10
+      colors:
+        scheme: "cyberpunk"
+        primary: "#ff00ff"
+        secondary: "#00ffff"
+        accent: "#ffff00"
+        background: "#0a0012"
+        glow_color: "#ff00ff"
+        glow_intensity: 0.7
+      bars:
+        bar_count: 48
+        bar_width: 0.85
+        bar_spacing: 0.15
+        bar_radius: 0
+        mirror: true
+        symmetrical: false
+        smoothing: 0.6
+        min_height: 0.02
+
+  # =============================================================================
+  # Waveform Visualizers
+  # =============================================================================
+  - name: "Classic Oscilloscope"
+    slug: "classic-oscilloscope"
+    description: "Green oscilloscope-style waveform"
+    category: "waveform"
+    visualizer_type: "waveform"
+    is_default: true
+    is_featured: true
+    tags: ["oscilloscope", "waveform", "classic"]
+    config:
+      name: "Classic Oscilloscope"
+      type: "waveform"
+      enabled: true
+      width: 400
+      height: 200
+      fps: 60
+      reactivity: "normal"
+      fft_size: 256
+      smoothing_time: 0.8
+      min_decibels: -90
+      max_decibels: -10
+      colors:
+        scheme: "neon_green"
+        primary: "#00ff00"
+        secondary: "#00ff88"
+        accent: "#00ffcc"
+        background: "#0a0a0a"
+        glow_color: "#00ff44"
+        glow_intensity: 0.5
+      waveform:
+        line_width: 2
+        samples: 128
+        fill: true
+        fill_opacity: 0.3
+        smoothing: 0.5
+        centered: true
+
+  - name: "Ocean Wave"
+    slug: "ocean-wave"
+    description: "Calm ocean-themed waveform visualization"
+    category: "ambient"
+    visualizer_type: "waveform"
+    tags: ["ocean", "calm", "ambient"]
+    config:
+      name: "Ocean Wave"
+      type: "waveform"
+      enabled: true
+      width: 400
+      height: 200
+      fps: 60
+      reactivity: "subtle"
+      fft_size: 256
+      smoothing_time: 0.9
+      min_decibels: -90
+      max_decibels: -10
+      colors:
+        scheme: "ocean"
+        primary: "#00b4d8"
+        secondary: "#0077b6"
+        accent: "#90e0ef"
+        background: "#03045e"
+        glow_color: "#00b4d8"
+        glow_intensity: 0.5
+      waveform:
+        line_width: 3
+        samples: 96
+        fill: true
+        fill_opacity: 0.4
+        smoothing: 0.7
+        centered: true
+
+  # =============================================================================
+  # Radial Visualizers
+  # =============================================================================
+  - name: "Radial Pulse"
+    slug: "radial-pulse"
+    description: "Circular visualization with rotating bars"
+    category: "circular"
+    visualizer_type: "radial"
+    is_default: true
+    is_featured: true
+    tags: ["radial", "circular", "rotating"]
+    config:
+      name: "Radial Pulse"
+      type: "radial"
+      enabled: true
+      width: 300
+      height: 300
+      fps: 60
+      reactivity: "normal"
+      fft_size: 256
+      smoothing_time: 0.8
+      min_decibels: -90
+      max_decibels: -10
+      colors:
+        scheme: "cyberpunk"
+        primary: "#ff00ff"
+        secondary: "#00ffff"
+        accent: "#ffff00"
+        background: "#0a0012"
+        glow_color: "#ff00ff"
+        glow_intensity: 0.6
+      radial:
+        bar_count: 64
+        inner_radius: 0.3
+        outer_radius: 0.9
+        rotation_speed: 0.5
+        mirror: true
+        glow: true
+
+  - name: "Fire Ring"
+    slug: "fire-ring"
+    description: "Intense fire-colored radial visualization"
+    category: "circular"
+    visualizer_type: "radial"
+    tags: ["fire", "intense", "radial"]
+    config:
+      name: "Fire Ring"
+      type: "radial"
+      enabled: true
+      width: 300
+      height: 300
+      fps: 60
+      reactivity: "intense"
+      fft_size: 256
+      smoothing_time: 0.6
+      min_decibels: -90
+      max_decibels: -10
+      colors:
+        scheme: "fire"
+        primary: "#ff4500"
+        secondary: "#ff8c00"
+        accent: "#ffd700"
+        background: "#1a0500"
+        glow_color: "#ff4500"
+        glow_intensity: 0.7
+        gradient_stops: ["#ff0000", "#ff4500", "#ff8c00", "#ffd700"]
+      radial:
+        bar_count: 48
+        inner_radius: 0.25
+        outer_radius: 0.95
+        rotation_speed: 1.0
+        mirror: false
+        glow: true
+
+  # =============================================================================
+  # Orb Visualizers
+  # =============================================================================
+  - name: "Energy Orb"
+    slug: "energy-orb"
+    description: "Pulsing energy orb for AI voice visualization"
+    category: "voice"
+    visualizer_type: "orb"
+    is_default: true
+    is_featured: true
+    tags: ["orb", "ai", "voice", "energy"]
+    config:
+      name: "Energy Orb"
+      type: "orb"
+      enabled: true
+      width: 300
+      height: 300
+      fps: 60
+      reactivity: "normal"
+      fft_size: 256
+      smoothing_time: 0.8
+      min_decibels: -90
+      max_decibels: -10
+      colors:
+        scheme: "neon_green"
+        primary: "#00ff00"
+        secondary: "#00ff88"
+        accent: "#00ffcc"
+        background: "#0a0a0a"
+        glow_color: "#00ff44"
+        glow_intensity: 0.7
+      orb:
+        base_radius: 0.3
+        pulse_intensity: 0.3
+        distortion: 0.5
+        layers: 3
+        inner_glow: true
+        outer_rings: true
+        noise_scale: 1.0
+
+  - name: "Ice Crystal"
+    slug: "ice-crystal"
+    description: "Cool ice-themed orb visualization"
+    category: "ambient"
+    visualizer_type: "orb"
+    tags: ["ice", "cool", "crystal"]
+    config:
+      name: "Ice Crystal"
+      type: "orb"
+      enabled: true
+      width: 300
+      height: 300
+      fps: 60
+      reactivity: "subtle"
+      fft_size: 256
+      smoothing_time: 0.9
+      min_decibels: -90
+      max_decibels: -10
+      colors:
+        scheme: "ice"
+        primary: "#a0d2eb"
+        secondary: "#e5e5e5"
+        accent: "#ffffff"
+        background: "#0a1628"
+        glow_color: "#a0d2eb"
+        glow_intensity: 0.6
+        gradient_stops: ["#0077b6", "#00b4d8", "#90e0ef", "#caf0f8"]
+      orb:
+        base_radius: 0.35
+        pulse_intensity: 0.2
+        distortion: 0.3
+        layers: 4
+        inner_glow: true
+        outer_rings: true
+        noise_scale: 0.8
+
+  # =============================================================================
+  # Neural Visualizers
+  # =============================================================================
+  - name: "Neural Network"
+    slug: "neural-network"
+    description: "AI-themed connected node visualization"
+    category: "ai"
+    visualizer_type: "neural"
+    is_default: true
+    is_featured: true
+    tags: ["neural", "ai", "network", "nodes"]
+    config:
+      name: "Neural Network"
+      type: "neural"
+      enabled: true
+      width: 400
+      height: 300
+      fps: 60
+      reactivity: "normal"
+      fft_size: 256
+      smoothing_time: 0.8
+      min_decibels: -90
+      max_decibels: -10
+      colors:
+        scheme: "cyberpunk"
+        primary: "#ff00ff"
+        secondary: "#00ffff"
+        accent: "#ffff00"
+        background: "#0a0012"
+        glow_color: "#00ffff"
+        glow_intensity: 0.5
+      neural:
+        node_count: 20
+        min_connections: 2
+        max_connections: 5
+        node_size: 8
+        pulse_nodes: true
+        pulse_connections: true
+        flow_particles: true
+        layout: "force"
+
+  - name: "Synaptic Grid"
+    slug: "synaptic-grid"
+    description: "Grid-based neural visualization"
+    category: "ai"
+    visualizer_type: "neural"
+    tags: ["neural", "grid", "synaptic"]
+    config:
+      name: "Synaptic Grid"
+      type: "neural"
+      enabled: true
+      width: 400
+      height: 300
+      fps: 60
+      reactivity: "intense"
+      fft_size: 256
+      smoothing_time: 0.7
+      min_decibels: -90
+      max_decibels: -10
+      colors:
+        scheme: "neon_green"
+        primary: "#00ff00"
+        secondary: "#00ff88"
+        accent: "#ffffff"
+        background: "#050505"
+        glow_color: "#00ff00"
+        glow_intensity: 0.6
+      neural:
+        node_count: 25
+        min_connections: 3
+        max_connections: 6
+        node_size: 6
+        pulse_nodes: true
+        pulse_connections: true
+        flow_particles: true
+        layout: "grid"
+
+  # =============================================================================
+  # Particles Visualizers
+  # =============================================================================
+  - name: "Star Field"
+    slug: "star-field"
+    description: "Particle system with star-like effects"
+    category: "particles"
+    visualizer_type: "particles"
+    is_default: true
+    is_featured: true
+    tags: ["particles", "stars", "space"]
+    config:
+      name: "Star Field"
+      type: "particles"
+      enabled: true
+      width: 400
+      height: 300
+      fps: 60
+      reactivity: "normal"
+      fft_size: 256
+      smoothing_time: 0.8
+      min_decibels: -90
+      max_decibels: -10
+      colors:
+        scheme: "monochrome"
+        primary: "#ffffff"
+        secondary: "#cccccc"
+        accent: "#888888"
+        background: "#000000"
+        glow_color: "#ffffff"
+        glow_intensity: 0.4
+      particles:
+        particle_count: 100
+        min_size: 2
+        max_size: 6
+        speed_factor: 1.0
+        spawn_rate: 0.5
+        gravity: 0
+        trail_length: 5
+        connection_distance: 100
+
+  - name: "Fireflies"
+    slug: "fireflies"
+    description: "Warm particle visualization like fireflies"
+    category: "ambient"
+    visualizer_type: "particles"
+    tags: ["fireflies", "warm", "ambient"]
+    config:
+      name: "Fireflies"
+      type: "particles"
+      enabled: true
+      width: 400
+      height: 300
+      fps: 60
+      reactivity: "subtle"
+      fft_size: 256
+      smoothing_time: 0.9
+      min_decibels: -90
+      max_decibels: -10
+      colors:
+        scheme: "sunset"
+        primary: "#ff6b35"
+        secondary: "#f7931e"
+        accent: "#ffcc00"
+        background: "#1a0a05"
+        glow_color: "#ffcc00"
+        glow_intensity: 0.6
+      particles:
+        particle_count: 60
+        min_size: 3
+        max_size: 8
+        speed_factor: 0.5
+        spawn_rate: 0.3
+        gravity: -0.05
+        trail_length: 8
+        connection_distance: 0
+
+  # =============================================================================
+  # Spectrum Visualizers
+  # =============================================================================
+  - name: "Rainbow Spectrum"
+    slug: "rainbow-spectrum"
+    description: "Full rainbow gradient spectrum display"
+    category: "spectrum"
+    visualizer_type: "spectrum"
+    is_default: true
+    is_featured: true
+    tags: ["spectrum", "rainbow", "gradient"]
+    config:
+      name: "Rainbow Spectrum"
+      type: "spectrum"
+      enabled: true
+      width: 400
+      height: 150
+      fps: 60
+      reactivity: "normal"
+      fft_size: 512
+      smoothing_time: 0.75
+      min_decibels: -90
+      max_decibels: -10
+      colors:
+        scheme: "rainbow"
+        primary: "#ff0000"
+        secondary: "#00ff00"
+        accent: "#0000ff"
+        background: "#0a0a0a"
+        glow_color: "#ffffff"
+        glow_intensity: 0.4
+        gradient_stops: ["#ff0000", "#ff8800", "#ffff00", "#00ff00", "#0088ff", "#8800ff"]
+      spectrum:
+        segments: 64
+        height: 1.0
+        peaks_enabled: true
+        peak_fall_speed: 0.02
+        peak_hold_time: 30
+        gradient: true
+
+  - name: "Monochrome Analyzer"
+    slug: "monochrome-analyzer"
+    description: "Clean monochrome spectrum analyzer"
+    category: "classic"
+    visualizer_type: "spectrum"
+    tags: ["spectrum", "monochrome", "analyzer"]
+    config:
+      name: "Monochrome Analyzer"
+      type: "spectrum"
+      enabled: true
+      width: 400
+      height: 150
+      fps: 60
+      reactivity: "normal"
+      fft_size: 256
+      smoothing_time: 0.8
+      min_decibels: -90
+      max_decibels: -10
+      colors:
+        scheme: "monochrome"
+        primary: "#ffffff"
+        secondary: "#cccccc"
+        accent: "#ff0000"
+        background: "#000000"
+        glow_color: "#ffffff"
+        glow_intensity: 0.3
+      spectrum:
+        segments: 48
+        height: 0.9
+        peaks_enabled: true
+        peak_fall_speed: 0.015
+        peak_hold_time: 45
+        gradient: false
+
+  # =============================================================================
+  # Blocks Visualizers
+  # =============================================================================
+  - name: "LED Matrix"
+    slug: "led-matrix"
+    description: "LED-style block grid visualization"
+    category: "retro"
+    visualizer_type: "blocks"
+    is_default: true
+    is_featured: true
+    tags: ["blocks", "led", "matrix", "retro"]
+    config:
+      name: "LED Matrix"
+      type: "blocks"
+      enabled: true
+      width: 400
+      height: 200
+      fps: 60
+      reactivity: "normal"
+      fft_size: 256
+      smoothing_time: 0.8
+      min_decibels: -90
+      max_decibels: -10
+      colors:
+        scheme: "neon_green"
+        primary: "#00ff00"
+        secondary: "#00cc00"
+        accent: "#00ff88"
+        background: "#0a0a0a"
+        glow_color: "#00ff00"
+        glow_intensity: 0.5
+        gradient_stops: ["#003300", "#00ff00", "#00ff88"]
+      blocks:
+        grid_cols: 16
+        grid_rows: 8
+        gap: 2
+        block_radius: 2
+        mode: "frequency"
+        wave_effect: true
+
+  - name: "Pixel Ripple"
+    slug: "pixel-ripple"
+    description: "Amplitude-based ripple effect blocks"
+    category: "effects"
+    visualizer_type: "blocks"
+    tags: ["blocks", "ripple", "pixel"]
+    config:
+      name: "Pixel Ripple"
+      type: "blocks"
+      enabled: true
+      width: 400
+      height: 200
+      fps: 60
+      reactivity: "intense"
+      fft_size: 256
+      smoothing_time: 0.7
+      min_decibels: -90
+      max_decibels: -10
+      colors:
+        scheme: "cyberpunk"
+        primary: "#ff00ff"
+        secondary: "#00ffff"
+        accent: "#ffff00"
+        background: "#0a0012"
+        glow_color: "#ff00ff"
+        glow_intensity: 0.6
+      blocks:
+        grid_cols: 20
+        grid_rows: 10
+        gap: 3
+        block_radius: 0
+        mode: "amplitude"
+        wave_effect: false
+
+# Category descriptions for UI
+categories:
+  classic: "Traditional audio visualization styles"
+  waveform: "Oscilloscope and wave displays"
+  circular: "Radial and circular visualizations"
+  voice: "Optimized for voice/speech visualization"
+  ai: "AI and neural network themed"
+  particles: "Particle system effects"
+  spectrum: "Frequency spectrum analyzers"
+  retro: "Retro and LED-style displays"
+  ambient: "Calm and atmospheric"
+  effects: "Special visual effects"

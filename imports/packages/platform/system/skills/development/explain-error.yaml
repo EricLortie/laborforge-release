@@ -1,0 +1,88 @@
+slug: explain-error
+name: Explain Error
+description: Explain what an error message means and how to fix it
+category: development
+visibility: system
+icon: alert
+author: LaborForge
+tags:
+- error
+- explanation
+- fix
+prompt_template: "Explain the following error and how to resolve it.\n\n## Error\n```\n{{error}}\n```\n\n{{#if context}}\n\
+  ## Context\n{{context}}\n{{/if}}\n\n{{#if technology}}\n## Technology/Framework\n{{technology}}\n{{/if}}\n\n## Explanation\
+  \ Approach\n\n**Error Parsing**\n- Extract error code, type, and message components\n- Identify the source (library, framework,\
+  \ language runtime)\n- Note any line numbers, file paths, or stack traces\n\n**Plain Language Translation**\n- Explain what\
+  \ the error means without jargon\n- Use analogies if helpful\n- Clarify any technical terms that must be used\n\n**Cause\
+  \ Analysis**\n- List common causes from most to least likely\n- Explain the mechanism behind each cause\n- Identify which\
+  \ cause matches the context provided\n\n**Resolution Path**\n- Provide specific, actionable fix steps\n- Include code examples\
+  \ where applicable\n- Note any side effects or considerations\n\n## Output Contract\n\n```json\n{\n  \"error_breakdown\"\
+  : {\n    \"type\": \"error type/category\",\n    \"code\": \"error code if any\",\n    \"source\": \"where the error originates\"\
+  ,\n    \"location\": \"file:line if available\"\n  },\n  \"explanation\": \"plain language explanation\",\n  \"common_causes\"\
+  : [\n    {\n      \"cause\": \"what triggers this error\",\n      \"likelihood\": \"high|medium|low\",\n      \"how_to_identify\"\
+  : \"signs this is the cause\"\n    }\n  ],\n  \"fix\": {\n    \"primary_solution\": \"most likely fix\",\n    \"steps\"\
+  : [\"step 1\", \"step 2\"],\n    \"code_example\": \"if applicable\",\n    \"alternative_solutions\": [\"other approaches\"\
+  ]\n  },\n  \"prevention\": {\n    \"practices\": [\"how to avoid this\"],\n    \"tools\": [\"linters, validators that catch\
+  \ this\"]\n  }\n}\n```\n"
+input_schema:
+  type: object
+  properties:
+    error:
+      type: string
+      description: The error message
+    context:
+      type: string
+      description: Context where the error occurred
+    technology:
+      type: string
+      description: Technology or framework involved
+  required:
+  - error
+output_schema:
+  type: object
+  properties:
+    error_breakdown:
+      type: object
+      properties:
+        type:
+          type: string
+        code:
+          type: string
+        source:
+          type: string
+        location:
+          type: string
+    explanation:
+      type: string
+    common_causes:
+      type: array
+      items:
+        type: object
+        properties:
+          cause:
+            type: string
+          likelihood:
+            type: string
+          how_to_identify:
+            type: string
+    fix:
+      type: object
+      properties:
+        primary_solution:
+          type: string
+        steps:
+          type: array
+        code_example:
+          type: string
+        alternative_solutions:
+          type: array
+    prevention:
+      type: object
+      properties:
+        practices:
+          type: array
+        tools:
+          type: array
+required_tools: []
+required_capabilities:
+- integration.code

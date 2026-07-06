@@ -1,0 +1,67 @@
+{
+  "format_version": "1.0",
+  "package_id": "curator",
+  "package_type": "job",
+  "display_name": "Curator Job",
+  "description": "Select and present the best - content, exhibits, collections, recommendations. Combines knowledge discovery with editorial judgment.",
+  "version": "2.1.0",
+  "job_slug": "curator",
+  "job_display_name": "Curator",
+  "job_category": "knowledge",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "content",
+    "memory",
+    "search",
+    "social",
+    "vector"
+  ],
+  "required_capabilities": [
+    "content.search",
+    "content.read",
+    "content.analyze",
+    "knowledge.web_search",
+    "memory.persist"
+  ],
+  "components": {
+    "tools": 11,
+    "mcp_requirements": 5,
+    "scheduled_tasks": 2
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": true,
+  "tags": [
+    "job",
+    "knowledge"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "content",
+    "memory",
+    "search",
+    "social",
+    "vector"
+  ],
+  "target_ecosystems": [
+    "admin",
+    "brand",
+    "social"
+  ],
+  "signature": "d2e1cf3000beec1b7f77d2be389b22bcd19369ebebb8d12b12239d5e305bbe862e592bbdcd2137d3a3a5ff701bb180dbb9ca6bb66f3b9cfa61df566babe78305",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:46.810937+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

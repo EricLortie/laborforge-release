@@ -1,0 +1,100 @@
+# Ecosystem API Keys Template
+# ============================
+#
+# This file defines API keys SPECIFIC to this ecosystem.
+# Place this file at: imports/packages/platform/ecosystems/{your-slug}/api_keys.yaml
+#
+# IMPORTANT: This file is gitignored by default. Never commit actual API keys.
+#
+# INHERITANCE:
+# - Platform ecosystems (is_platform: true) cascade credentials from admin
+# - Non-platform ecosystems MUST provide their own keys here
+# - Keys in this file override any inherited credentials
+#
+# WHEN TO USE THIS FILE:
+# 1. Your ecosystem is NOT a platform ecosystem (is_platform: false)
+# 2. Your ecosystem needs DIFFERENT keys than admin provides
+# 3. You want ecosystem-specific provider configurations
+#
+# FORMAT OPTIONS:
+# This file supports two formats - use whichever you prefer:
+
+# ------------------------------------------------------------------------------
+# OPTION 1: Flat Format (Recommended for simplicity)
+# ------------------------------------------------------------------------------
+# Just the key values, one per line:
+
+# openai_api_key: "sk-..."
+# anthropic_api_key: "sk-ant-..."
+# openrouter_api_key: "sk-or-..."
+# gemini_api_key: "..."
+# huggingface_api_key: "hf_..."
+# elevenlabs_api_key: "..."
+# deepgram_api_key: "..."
+# heygen_api_key: "..."
+# tavily_api_key: "tvly-..."
+# brave_api_key: "..."
+
+# Ollama (local LLM - endpoint only, no API key needed):
+# ollama_endpoint: "http://host.docker.internal:11434"
+
+# ------------------------------------------------------------------------------
+# OPTION 2: Provider Block Format (For additional configuration)
+# ------------------------------------------------------------------------------
+# Use this when you need custom endpoints or extra config:
+
+# openai:
+#   api_key: "sk-..."
+#   # organization: "org-..."  # Optional
+
+# anthropic:
+#   api_key: "sk-ant-..."
+
+# openrouter:
+#   api_key: "sk-or-..."
+
+# deepgram:
+#   api_key: "..."
+#   project_id: "..."           # Optional
+#   base_url: "https://api.deepgram.com/v1"  # Optional custom endpoint
+#   defaults:
+#     model: "nova-2"
+#     language: "en"
+#     smart_format: true
+#     punctuate: true
+
+# ollama:
+#   base_url: "http://host.docker.internal:11434"
+
+# ------------------------------------------------------------------------------
+# SETUP INSTRUCTIONS:
+# ------------------------------------------------------------------------------
+#
+# 1. Copy this template:
+#    cp api_keys.yaml.template api_keys.yaml
+#
+# 2. Add your actual API keys (uncomment and fill in values)
+#
+# 3. The file is automatically gitignored - verify with:
+#    git status imports/packages/platform/ecosystems/*/api_keys.yaml
+#
+# 4. Run seeding to import the keys:
+#    docker exec laborforge-dev-api-1 python scripts/seed/run_seed.py
+#
+# ------------------------------------------------------------------------------
+# PROVIDER QUICK REFERENCE:
+# ------------------------------------------------------------------------------
+#
+# | Provider    | Get Keys At                                    |
+# |-------------|------------------------------------------------|
+# | OpenAI      | https://platform.openai.com/api-keys           |
+# | Anthropic   | https://console.anthropic.com/settings/keys    |
+# | OpenRouter  | https://openrouter.ai/keys                     |
+# | Google/Gemini | https://aistudio.google.com/app/apikey       |
+# | HuggingFace | https://huggingface.co/settings/tokens         |
+# | ElevenLabs  | https://elevenlabs.io/subscription             |
+# | Deepgram    | https://console.deepgram.com/                  |
+# | HeyGen      | https://app.heygen.com/settings                |
+# | Tavily      | https://tavily.com/#api                        |
+# | Brave       | https://brave.com/search/api/                  |
+#

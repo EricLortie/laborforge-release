@@ -1,0 +1,68 @@
+{
+  "format_version": "1.0",
+  "package_id": "researcher",
+  "package_type": "agent",
+  "display_name": "Researcher Agent",
+  "description": "Multi-source research analyst that combines web intelligence, internal knowledge bases, and structured data to produce comprehensive, citation-backed research outputs.",
+  "version": "1.0.0",
+  "agent_slug": "researcher",
+  "agent_name": "Researcher",
+  "agent_email": null,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-16",
+  "target_ecosystem": "admin",
+  "is_platform_agent": true,
+  "requires": [
+    "platform"
+  ],
+  "required_capabilities": [],
+  "required_mcp_servers": [
+    "search",
+    "content",
+    "memory",
+    "ontology",
+    "workflow"
+  ],
+  "default_provider": "openrouter",
+  "default_model": "moonshotai/kimi-k2.6",
+  "compatible_providers": [
+    "openrouter",
+    "anthropic",
+    "openai",
+    "google"
+  ],
+  "capabilities": [
+    "research",
+    "web_search",
+    "knowledge_synthesis",
+    "fact_checking",
+    "entity_verification",
+    "document_analysis"
+  ],
+  "components": {
+    "capabilities": 6,
+    "tools": 12
+  },
+  "includes_documents": false,
+  "includes_skills": false,
+  "tags": [
+    "agent",
+    "researcher",
+    "research",
+    "analysis",
+    "web_search",
+    "knowledge_synthesis",
+    "platform"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "signature": "ace3bde6ff893c1fd3feba1f5b3c86635ac185b28e5e38a7fb6f8738de53cdbcec5d83540299c3294d146d56434b5276158005f073505d36bad659b5bcb3cf0c",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:44.049022+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

@@ -1,0 +1,93 @@
+slug: search-capability-gap
+name: Search for Missing Capability
+description: 'When you encounter a task requiring capabilities you don''t have, use this skill
+
+  to search external registries (ClawHub, MCP Registry) for relevant skills.
+
+
+  IMPORTANT: External skills use semantic descriptions, not exact tool names.
+
+  Search with natural language describing what you need to accomplish, not
+
+  specific tool or function names. For example:
+
+  - Instead of "browser.navigate", search "browse web pages"
+
+  - Instead of "file.write", search "create files" or "save content"
+
+  - Instead of "github.create_pr", search "pull request" or "github automation"
+
+  '
+category: social
+visibility: system
+icon: search-plus
+author: LaborForge
+tags:
+- discovery
+- external-skills
+- clawhub
+- capability-gap
+- meta-skill
+prompt_template: "I need to find a skill or capability to accomplish the following task:\n\n## What I Need\n{{capability_description}}\n\
+  \n{{#if context}}\n## Context\n{{context}}\n{{/if}}\n\n## Search Strategy\n\n1. **Search ClawHub first** (community skills\
+  \ from OpenClaw ecosystem):\n   - Use `search_external_skills(registry=\"clawhub\", query=\"{{search_terms}}\")`\n   - ClawHub\
+  \ has 3,000+ skills for browser automation, file management, APIs, etc.\n   - Skills are in SKILL.md format with prompt\
+  \ templates and input schemas\n\n2. **Search MCP Registry** (official MCP server tools):\n   - Use `search_external_skills(registry=\"\
+  mcp-registry\", query=\"{{search_terms}}\")`\n   - MCP Registry has official and community MCP servers\n\n## Important Notes\
+  \ on ClawHub Skills\n\nClawHub skills are designed for the OpenClaw runtime and use **semantic descriptions**,\nnot exact\
+  \ LaborForge tool names. When evaluating results:\n\n- **Skill names are descriptive** (e.g., \"Web Scraper\", \"GitHub\
+  \ PR Creator\")\n- **Required tools may differ** - ClawHub uses: `browser`, `read`, `write`, `edit`, `exec`\n- **Dependencies\
+  \ matter** - Check `required_bins` and `required_env` fields\n- **Preview before importing** - Use `preview_external_skill`\
+  \ to see full content\n\n## Workflow\n\n1. Search with semantic terms (what you want to DO, not tool names)\n2. Review results\
+  \ for relevance\n3. Preview promising skills to check compatibility\n4. Import if appropriate: `import_external_skill(registry,\
+  \ slug, visibility=\"ecosystem\")`\n5. The skill is now available locally via `list_available_skills`\n\n{{#if fallback_approach}}\n\
+  ## If No Skills Found\n{{fallback_approach}}\n{{/if}}\n"
+input_schema:
+  type: object
+  properties:
+    capability_description:
+      type: string
+      description: Natural language description of what capability you need
+    search_terms:
+      type: string
+      description: Semantic search terms (action-oriented, not tool names)
+    context:
+      type: string
+      description: Additional context about why you need this capability
+    fallback_approach:
+      type: string
+      description: What to do if no suitable skill is found
+  required:
+  - capability_description
+  - search_terms
+output_format: '## Search Results
+
+
+  ### ClawHub Results
+
+  [List of relevant skills found]
+
+
+  ### MCP Registry Results
+
+  [List of relevant tools found]
+
+
+  ## Recommendation
+
+  [Which skill to import and why, or alternative approach]
+
+
+  ## Next Steps
+
+  [Specific actions to take]
+
+  '
+required_tools:
+- search_external_skills
+- preview_external_skill
+- import_external_skill
+- list_available_skills
+required_capabilities:
+- mcp.discover
+- content.search

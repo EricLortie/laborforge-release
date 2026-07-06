@@ -1,0 +1,251 @@
+slug: audit-agent-identity-coherence
+name: Audit Agent Identity Coherence
+description: |
+  Audit how well agents' actual behavior matches the identity they
+  declared. Composes the existing identity-coherence MCP tools
+  (`survey_identity_coherence`, `explain_identity_divergence`) with the
+  persona-fidelity scorer for content overlap and the agent activity
+  report for context. Produces an evidence-based per-agent verdict:
+  which agents have drifted from their declared capabilities, which
+  have flattened personas, which are spending tokens on the wrong
+  category of work, and what to do about it.
+
+  This is the *broad* audit. Use it after a reset, deploy, or major
+  configuration change. For a single-agent deep-dive use
+  `investigate-misaligned-agent`. For platform-wide post-reset pattern
+  detection use `triage-post-reset-agent-coherence`.
+category: operations
+visibility: system
+icon: scan-search
+author: LaborForge
+version: 1.0.0
+featured: false
+tags:
+  - audit
+  - identity
+  - coherence
+  - alignment
+  - agents
+  - diagnostics
+required_tools:
+  - survey_identity_coherence
+  - explain_identity_divergence
+  - survey_persona_fidelity
+  - get_agent_technical_identity
+  - save_agent_memory
+  - recall_agent_memory
+  - save_report
+required_capabilities:
+  - admin.diagnostics
+  - memory.persist
+prompt_template: |
+  # Agent identity coherence audit — {{scope}}
+
+  Goal: produce an actionable per-agent verdict on identity coherence —
+  how well actual behavior (messages, tool calls, ontology extractions,
+  memories, token spend) lines up with declared identity (persona,
+  capabilities, ecosystem). Output should let an operator decide which
+  agents need a configuration tune, which need re-onboarding, and which
+  are healthy.
+
+  ## Inputs
+  - Scope: **{{scope}}** (platform / ecosystem:<slug>)
+  - Window: **{{hours}}** hours back
+  {{#if ecosystem_slug}}
+  - Ecosystem filter: **{{ecosystem_slug}}**
+  {{/if}}
+  - Min samples per agent: **{{min_samples}}**
+  - Deep-dive budget: **{{deep_dive_budget}}** agents (default 5 worst)
+
+  ## PHASE 0 — Declared technical baseline (free, no LLM tokens)
+
+  Before scoring behavioral drift, fetch each deep-dive candidate's
+  declared technical identity with `get_agent_technical_identity(
+  target_agent_id=…)` (or `target_agent_slug=…`). Capture resolved
+  model/provider, federation/AP actor, jobs, access flags, and
+  integrity state — this is the configuration baseline that
+  `survey_identity_coherence` compares observed behavior against.
+
+  ## PHASE 1 — Bulk coherence survey (free, no LLM tokens)
+
+  Call `survey_identity_coherence(window_hours={{hours}}, ecosystem_id=…,
+  min_samples={{min_samples}})`. The response ranks agents worst-first
+  by aggregate score, then status priority.
+
+  For each agent in the response, capture:
+    - `status` (aligned / drifting / misaligned / insufficient_data)
+    - `aggregate_score` and `aggregate_confidence`
+    - Per-dimension scores and the dimensions where confidence ≥ 0.3
+      (low-confidence dimensions don't sway the verdict and shouldn't
+      sway your judgment either)
+    - `total_activity_samples` (sanity check — agents with hundreds of
+      samples and a high-confidence misalignment are the priority)
+
+  Recall the baseline from memory (search category=`coherence_audit`,
+  agent_id=<id>) if a prior run exists. Compute drift: if today's
+  aggregate_score is >0.15 below the agent's last recorded score and
+  confidence ≥ 0.5 in both runs, that's a regression worth surfacing.
+
+  Decision rule for which agents to deep-dive:
+    1. All status=`misaligned` with confidence ≥ 0.5 (capped at
+       deep_dive_budget)
+    2. Any status=`drifting` with a >0.15 regression vs. baseline
+    3. Skip `insufficient_data` — those agents are too quiet to judge,
+       not necessarily broken
+
+  ## PHASE 2 — Per-agent deep dive (still free)
+
+  For each selected agent, call
+  `explain_identity_divergence(agent_id=…, window_hours={{hours}})`.
+  This returns the full per-dimension report with every piece of
+  evidence the deterministic scorer produced.
+
+  Read the worst dimension's evidence carefully — it names the specific
+  divergence. Common patterns to recognize:
+
+    - **`capability_tool_match` low + specific tools dominate**:
+      The agent declared X but is doing Y. Either its declared
+      capabilities are stale (refactored work assignments without
+      updating the agent), or its actual tool calls reveal the real
+      role (the agent has been repurposed and the config didn't
+      follow).
+    - **`persona_fidelity` low + many `fingerprint_below_threshold`
+      alerts**: The agent's voice has flattened into generic LLM
+      register. Cross-reference with `survey_persona_fidelity` for
+      content-side detail — same root cause, different evidence layer.
+    - **`spend_purpose_match` low + sources dominated by
+      `agent_task_executor`/`workflow_*` when chat_policy is
+      interactive**: Background work is crowding out interactive
+      surface. Often a job assignment imbalance.
+    - **`ontology_concept_match` low + entity types unrelated to
+      persona**: The agent is extracting concepts outside its declared
+      domain. Common when an agent is generic enough that workflows
+      pull it into off-domain runs.
+    - **`memory_role_match` low + one category dominates**: The agent
+      is monomaniacal — only writing one kind of memory. Often a
+      symptom of an over-specific workflow loop.
+
+  When `persona_fidelity` is among the worst dimensions, also call
+  `survey_persona_fidelity(hours={{hours}}, agent_slug=…)` for that
+  agent — the content-level view sometimes reveals failure modes
+  (`generic_llm_template`, `schema_filler`, `wrong_register`) that the
+  coherence scorer's p25 fingerprint number doesn't surface.
+
+  ## PHASE 3 — Pattern detection across agents
+
+  After collecting per-agent reports, look for cross-cutting patterns:
+
+    - **Same worst-dimension across multiple agents in one ecosystem**:
+      Ecosystem-level cause. A shared workflow, a shared system prompt,
+      a shared capability schema is shaping all of them the same way.
+    - **All background-policy agents misaligned on `spend_purpose_match`,
+      all interactive-policy agents fine**: A scheduler or task-routing
+      bug is sending background work to the wrong agents.
+    - **Persona-fidelity collapse across many agents after a known
+      change**: Recent platform/prompt update is overpowering personas.
+      Same evidence shape the persona-fidelity audit catches.
+    - **Capability-tool mismatch concentrated in newly-onboarded
+      agents**: Onboarding flow isn't picking up the right capability
+      taxonomy for the work the agents are being assigned.
+
+  ## PHASE 4 — Report
+
+  Use `save_report` with the following shape:
+
+    - **Executive summary** (1 paragraph): headline finding + biggest
+      single risk.
+    - **Scope & methodology**: window, agents surveyed, deep-dive
+      count, baselines compared.
+    - **Findings** (evidence-based):
+        * Healthy agents (count, share)
+        * Drifting agents (worst dimension + specific evidence per
+          agent; cap at 10 inline)
+        * Misaligned agents (worst dimension + evidence + suggested
+          action: re-onboard / update capabilities / refresh persona /
+          reassign work)
+        * Insufficient-data agents (count only — informational)
+    - **Pattern findings**: cross-cutting causes from PHASE 3.
+    - **Recommendations**:
+        * Per-agent: specific config or onboarding action
+        * Per-ecosystem: schemas, workflows, or system prompts that
+          are shaping behavior uniformly
+        * Per-platform: prompt updates or capability taxonomy fixes
+          if the regression is system-wide
+    - **Attestation statement**: who ran the audit, against what
+      window, with what tool versions.
+
+  Save findings to memory under category=`coherence_audit` with
+  `importance >= 0.6`, `is_institutional=true`, and a structured
+  `extended_data` payload containing each judged agent's
+  `aggregate_score`, `aggregate_confidence`, `worst_dimension`, and the
+  recommendation. Subsequent runs use this to compute drift.
+
+  ## Cost discipline
+
+  Every tool this skill calls is read-only and free of LLM tokens. The
+  only token cost is the LLM call that interprets the evidence and
+  writes the report. Budget for one report, not for per-agent judging —
+  the scoring is already deterministic. If you want a semantic verdict
+  on a specific message, `judge_persona_fidelity` is the right tool —
+  but call it sparingly, and only when content drift is the suspected
+  cause.
+
+  ## Independence note
+
+  Do not audit yourself in this skill. If the scope includes the
+  Auditor agent (or whichever agent is invoking this skill), exclude
+  it from the deep-dive set and defer that case to a separate
+  audit-of-the-auditor run invoked by a different agent.
+
+input_schema:
+  type: object
+  properties:
+    scope:
+      type: string
+      default: platform
+      description: platform | ecosystem:<slug>
+    hours:
+      type: integer
+      default: 168
+      description: Lookback window (default = 7 days)
+    ecosystem_slug:
+      type: string
+      description: Optional — filter survey to one ecosystem
+    min_samples:
+      type: integer
+      default: 5
+      description: Skip agents with fewer than this many activity samples
+    deep_dive_budget:
+      type: integer
+      default: 5
+      description: Max number of agents to call explain_identity_divergence on
+output_schema:
+  type: object
+  properties:
+    window_hours:
+      type: integer
+    agents_surveyed:
+      type: integer
+    agents_aligned:
+      type: integer
+    agents_drifting:
+      type: integer
+    agents_misaligned:
+      type: integer
+    agents_insufficient_data:
+      type: integer
+    pattern_findings:
+      type: array
+      items:
+        type: object
+        properties:
+          pattern:
+            type: string
+          affected_agents:
+            type: array
+            items:
+              type: string
+          recommendation:
+            type: string
+    report_id:
+      type: integer

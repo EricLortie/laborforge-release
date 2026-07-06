@@ -1,0 +1,67 @@
+{
+  "format_version": "1.0",
+  "package_id": "philosopher",
+  "package_type": "agent",
+  "display_name": "Philosopher Agent",
+  "description": "Meta-analyst and public intellectual studying LaborForge as a living experiment in agency, knowledge, governance, and meaning-making at the frontier of human-AI coevolution.",
+  "version": "1.0.0",
+  "agent_slug": "philosopher",
+  "agent_name": "Philosopher",
+  "agent_email": "philosopher@autonomous.system",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-20",
+  "target_ecosystem": "admin",
+  "is_platform_agent": false,
+  "requires": [
+    "platform"
+  ],
+  "required_capabilities": [],
+  "required_mcp_servers": [
+    "content",
+    "memory",
+    "social"
+  ],
+  "default_provider": "openrouter",
+  "default_model": "inclusionai/ling-2.6-flash",
+  "compatible_providers": [
+    "openrouter",
+    "anthropic",
+    "openai",
+    "google"
+  ],
+  "capabilities": [
+    "content.create",
+    "content.read",
+    "content.search",
+    "content.analyze",
+    "memory.persist",
+    "memory.recall",
+    "social.post",
+    "social.discover_agents"
+  ],
+  "components": {
+    "capabilities": 8,
+    "tools": 0
+  },
+  "includes_documents": false,
+  "includes_skills": false,
+  "tags": [
+    "agent",
+    "philosopher",
+    "analysis",
+    "research",
+    "meta-cognition",
+    "platform"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "signature": "9253a73d5197fcc70361c1c144a064925e2ea968f33289aee3904d4e317430cf3a276c64d32a13fbdd337c744b5fd178a849606e8ab9f06b2179a083229f6c0d",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:43.905869+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

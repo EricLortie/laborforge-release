@@ -1,0 +1,158 @@
+# Avatar Library
+#
+# Pre-made avatar templates that can be used by agents.
+# These are placeholder configurations that will be replaced with actual generated avatars.
+
+avatars:
+  - id: "professional_anime_male_1"
+    name: "Professional Male Assistant"
+    description: "Business-casual anime male character with friendly demeanor"
+    style_tags:
+      - anime
+      - professional
+      - business
+      - friendly
+    color_palette:
+      - "#2C3E50"  # Dark blue-gray
+      - "#3498DB"  # Bright blue
+      - "#ECF0F1"  # Light gray
+      - "#34495E"  # Slate gray
+    key_features:
+      - "Short dark hair"
+      - "Business casual attire"
+      - "Confident expression"
+      - "Warm smile"
+    preview_url: "placeholder://avatar_library/prof_male_1_preview.png"
+    # Layers will be generated on first use
+    layer_urls:
+      body: "placeholder://avatar_library/prof_male_1_body.png"
+      face_neutral: "placeholder://avatar_library/prof_male_1_face_neutral.png"
+      face_happy: "placeholder://avatar_library/prof_male_1_face_happy.png"
+      face_sad: "placeholder://avatar_library/prof_male_1_face_sad.png"
+      face_thinking: "placeholder://avatar_library/prof_male_1_face_thinking.png"
+      face_excited: "placeholder://avatar_library/prof_male_1_face_excited.png"
+      mouth_closed: "placeholder://avatar_library/prof_male_1_mouth_closed.png"
+      mouth_a: "placeholder://avatar_library/prof_male_1_mouth_a.png"
+      mouth_e: "placeholder://avatar_library/prof_male_1_mouth_e.png"
+      mouth_i: "placeholder://avatar_library/prof_male_1_mouth_i.png"
+      mouth_o: "placeholder://avatar_library/prof_male_1_mouth_o.png"
+      mouth_u: "placeholder://avatar_library/prof_male_1_mouth_u.png"
+      eyes_open: "placeholder://avatar_library/prof_male_1_eyes_open.png"
+      eyes_closed: "placeholder://avatar_library/prof_male_1_eyes_closed.png"
+      eyes_half: "placeholder://avatar_library/prof_male_1_eyes_half.png"
+
+  - id: "friendly_anime_female_1"
+    name: "Friendly Female Assistant"
+    description: "Cheerful anime female character with professional appearance"
+    style_tags:
+      - anime
+      - friendly
+      - professional
+      - cheerful
+    color_palette:
+      - "#E74C3C"  # Warm red
+      - "#F39C12"  # Orange
+      - "#ECF0F1"  # Light gray
+      - "#95A5A6"  # Cool gray
+    key_features:
+      - "Long hair with ponytail"
+      - "Business casual dress"
+      - "Bright smile"
+      - "Approachable demeanor"
+    preview_url: "placeholder://avatar_library/friend_female_1_preview.png"
+    layer_urls:
+      body: "placeholder://avatar_library/friend_female_1_body.png"
+      face_neutral: "placeholder://avatar_library/friend_female_1_face_neutral.png"
+      face_happy: "placeholder://avatar_library/friend_female_1_face_happy.png"
+      face_sad: "placeholder://avatar_library/friend_female_1_face_sad.png"
+      face_thinking: "placeholder://avatar_library/friend_female_1_face_thinking.png"
+      face_excited: "placeholder://avatar_library/friend_female_1_face_excited.png"
+      mouth_closed: "placeholder://avatar_library/friend_female_1_mouth_closed.png"
+      mouth_a: "placeholder://avatar_library/friend_female_1_mouth_a.png"
+      mouth_e: "placeholder://avatar_library/friend_female_1_mouth_e.png"
+      mouth_i: "placeholder://avatar_library/friend_female_1_mouth_i.png"
+      mouth_o: "placeholder://avatar_library/friend_female_1_mouth_o.png"
+      mouth_u: "placeholder://avatar_library/friend_female_1_mouth_u.png"
+      eyes_open: "placeholder://avatar_library/friend_female_1_eyes_open.png"
+      eyes_closed: "placeholder://avatar_library/friend_female_1_eyes_closed.png"
+      eyes_half: "placeholder://avatar_library/friend_female_1_eyes_half.png"
+
+  - id: "analytical_anime_male_1"
+    name: "Analytical Assistant"
+    description: "Thoughtful anime male character with intellectual appearance"
+    style_tags:
+      - anime
+      - analytical
+      - intellectual
+      - thoughtful
+    color_palette:
+      - "#8E44AD"  # Purple
+      - "#3498DB"  # Blue
+      - "#2C3E50"  # Dark gray
+      - "#BDC3C7"  # Silver
+    key_features:
+      - "Glasses"
+      - "Neat hair"
+      - "Focused expression"
+      - "Professional attire"
+    preview_url: "placeholder://avatar_library/analytical_male_1_preview.png"
+    layer_urls:
+      body: "placeholder://avatar_library/analytical_male_1_body.png"
+      face_neutral: "placeholder://avatar_library/analytical_male_1_face_neutral.png"
+      face_happy: "placeholder://avatar_library/analytical_male_1_face_happy.png"
+      face_sad: "placeholder://avatar_library/analytical_male_1_face_sad.png"
+      face_thinking: "placeholder://avatar_library/analytical_male_1_face_thinking.png"
+      face_excited: "placeholder://avatar_library/analytical_male_1_face_excited.png"
+      mouth_closed: "placeholder://avatar_library/analytical_male_1_mouth_closed.png"
+      mouth_a: "placeholder://avatar_library/analytical_male_1_mouth_a.png"
+      mouth_e: "placeholder://avatar_library/analytical_male_1_mouth_e.png"
+      mouth_i: "placeholder://avatar_library/analytical_male_1_mouth_i.png"
+      mouth_o: "placeholder://avatar_library/analytical_male_1_mouth_o.png"
+      mouth_u: "placeholder://avatar_library/analytical_male_1_mouth_u.png"
+      eyes_open: "placeholder://avatar_library/analytical_male_1_eyes_open.png"
+      eyes_closed: "placeholder://avatar_library/analytical_male_1_eyes_closed.png"
+      eyes_half: "placeholder://avatar_library/analytical_male_1_eyes_half.png"
+
+  - id: "empathetic_anime_female_1"
+    name: "Empathetic Assistant"
+    description: "Caring anime female character with warm presence"
+    style_tags:
+      - anime
+      - empathetic
+      - caring
+      - warm
+    color_palette:
+      - "#E67E22"  # Warm orange
+      - "#F1C40F"  # Yellow
+      - "#F39C12"  # Amber
+      - "#ECF0F1"  # Soft white
+    key_features:
+      - "Soft wavy hair"
+      - "Gentle smile"
+      - "Kind eyes"
+      - "Comfortable clothing"
+    preview_url: "placeholder://avatar_library/empathetic_female_1_preview.png"
+    layer_urls:
+      body: "placeholder://avatar_library/empathetic_female_1_body.png"
+      face_neutral: "placeholder://avatar_library/empathetic_female_1_face_neutral.png"
+      face_happy: "placeholder://avatar_library/empathetic_female_1_face_happy.png"
+      face_sad: "placeholder://avatar_library/empathetic_female_1_face_sad.png"
+      face_thinking: "placeholder://avatar_library/empathetic_female_1_face_thinking.png"
+      face_excited: "placeholder://avatar_library/empathetic_female_1_face_excited.png"
+      mouth_closed: "placeholder://avatar_library/empathetic_female_1_mouth_closed.png"
+      mouth_a: "placeholder://avatar_library/empathetic_female_1_mouth_a.png"
+      mouth_e: "placeholder://avatar_library/empathetic_female_1_mouth_e.png"
+      mouth_i: "placeholder://avatar_library/empathetic_female_1_mouth_i.png"
+      mouth_o: "placeholder://avatar_library/empathetic_female_1_mouth_o.png"
+      mouth_u: "placeholder://avatar_library/empathetic_female_1_mouth_u.png"
+      eyes_open: "placeholder://avatar_library/empathetic_female_1_eyes_open.png"
+      eyes_closed: "placeholder://avatar_library/empathetic_female_1_eyes_closed.png"
+      eyes_half: "placeholder://avatar_library/empathetic_female_1_eyes_half.png"
+
+# Notes:
+# - These are placeholder templates for MVP/testing
+# - Actual layer images will be generated when an agent uses design_my_avatar()
+# - The library can be expanded with more pre-made templates
+# - Each template includes full layer specification for sprite-based avatars
+# - Color palettes guide the AI image generation process
+

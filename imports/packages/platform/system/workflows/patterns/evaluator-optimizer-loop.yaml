@@ -1,0 +1,120 @@
+name: Evaluator Optimizer Loop
+slug: evaluator-optimizer-loop
+description: |
+  Canonical evaluator-optimizer refinement loop.
+
+  Use when an initial output already exists and the workflow should iterate on
+  quality, safety, or policy alignment until it meets a bounded acceptance bar.
+is_active: true
+is_public: true
+is_system: true
+can_be_called_as_subworkflow: true
+timeout_seconds: 900
+max_retries: 2
+version: 1
+workflow_category: patterns
+
+input_schema:
+  type: object
+  properties:
+    artifact:
+      type: string
+    optimization_goal:
+      type: string
+  required:
+    - artifact
+
+output_schema:
+  type: object
+  properties:
+    optimized_artifact:
+      type: string
+    evaluation:
+      type: object
+
+reactflow_definition:
+  nodes:
+    - id: trigger_1
+      type: manual_trigger
+      position: { x: 80, y: 220 }
+      data:
+        label: Start
+        config:
+          input_schema:
+            artifact: string
+            optimization_goal: string
+
+    - id: evaluate
+      type: agent_call
+      position: { x: 340, y: 220 }
+      data:
+        label: Evaluate
+        config:
+          agent_slug: admin
+          message: |
+            Evaluate this artifact and identify the highest-value improvements.
+
+            Goal: {{input.optimization_goal | default("improve quality and correctness")}}
+            Artifact: {{optimized_artifact | default(input.artifact)}}
+          output_key: evaluation
+
+    - id: optimize
+      type: agent_call
+      position: { x: 640, y: 220 }
+      data:
+        label: Optimize
+        config:
+          agent_slug: admin
+          message: |
+            Apply the evaluator feedback to improve the artifact.
+
+            Current artifact: {{optimized_artifact | default(input.artifact)}}
+            Evaluation: {{evaluation}}
+          output_key: optimized_artifact
+
+    - id: route_quality
+      type: conditional
+      position: { x: 940, y: 220 }
+      data:
+        label: Quality Met?
+        config:
+          conditions:
+            - condition: evaluation.approved == true
+              target: complete
+              label: Done
+            - condition: 'true'
+              target: optimize
+              label: Improve Again
+
+    - id: complete
+      type: log
+      position: { x: 1180, y: 160 }
+      data:
+        label: Complete
+        config:
+          message_template: Evaluator-optimizer loop completed
+          log_level: info
+
+  edges:
+    - id: e_start
+      source: start
+      target: trigger_1
+    - id: e1
+      source: trigger_1
+      target: evaluate
+    - id: e2
+      source: evaluate
+      target: route_quality
+    - id: e3
+      source: route_quality
+      target: complete
+      condition:
+        field: approved
+        true_target: complete
+        false_target: optimize
+    - id: e4
+      source: optimize
+      target: evaluate
+    - id: e_end
+      source: complete
+      target: end

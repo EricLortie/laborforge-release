@@ -1,0 +1,69 @@
+{
+  "format_version": "1.0",
+  "package_id": "author",
+  "package_type": "job",
+  "display_name": "Author Job",
+  "description": "Research-backed document authoring with integrated research phase.\nCombines RAG search, web search, and memory for citation-backed documents.\nSupports 14 document types including tutorials, whitepapers, and case studies.",
+  "version": "2.1.0",
+  "job_slug": "author",
+  "job_display_name": "Author",
+  "job_category": "creation",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "content",
+    "memory",
+    "search",
+    "vector"
+  ],
+  "required_capabilities": [
+    "content.create",
+    "content.search",
+    "content.summarize",
+    "content.read",
+    "knowledge.web_search",
+    "knowledge.wikipedia",
+    "memory.persist",
+    "memory.recall",
+    "workflow.trigger"
+  ],
+  "components": {
+    "tools": 17,
+    "mcp_requirements": 4,
+    "scheduled_tasks": 1
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": true,
+  "tags": [
+    "job",
+    "creation"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "content",
+    "memory",
+    "search",
+    "vector"
+  ],
+  "target_ecosystems": [
+    "admin",
+    "brand",
+    "social"
+  ],
+  "signature": "2083afdd0b75c3987000425c96780e6a951636a5eccf640530e1263609a13f694a1a3ff2bee5d4187a05288e12a3a65feabad5cf4e88dc620f0dad90ca220102",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:45.972034+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

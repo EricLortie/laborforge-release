@@ -1,0 +1,112 @@
+name: entity_management
+display_name: Entity Management MCP Server
+description: Entity lifecycle management - export agents/ecosystems to YAML, bulk operations,
+  GitOps synchronization, and PR review automation.
+transport_type: sse
+scope: platform
+is_internal: true
+is_official: false
+action_cost: 1
+config_schema:
+  type: object
+  properties: {}
+  required: []
+default_permissions:
+  permission_level: admin
+  rate_limit_per_minute: 50
+capability_metadata:
+  type: entity_management
+  capabilities:
+    export_agents: true
+    export_ecosystems: true
+    bulk_operations: true
+    gitops_sync: true
+    pr_review: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking: null
+  mcp_connection:
+    url: http://mcp-entity-management:8080/mcp/
+    transport: sse
+    timeout: 60
+  mcp_tools:
+  - name: export_agent
+    description: Export an agent to YAML/package format for backup, sharing, or migration
+    required_params:
+    - agent_slug
+    optional_params:
+    - include_skills
+    - include_documents
+    - version
+    returns: export_result
+  - name: export_ecosystem
+    description: Export an ecosystem to YAML format for backup, sharing, or migration
+    required_params:
+    - ecosystem_slug
+    optional_params:
+    - include_agents
+    - profile
+    returns: export_result
+  - name: bulk_update_agents
+    description: Bulk update agents matching specified filters
+    required_params:
+    - updates
+    optional_params:
+    - filter_ecosystem_id
+    - filter_tags
+    - dry_run
+    returns: bulk_update_result
+  - name: bulk_export_agents
+    description: Bulk export agents to YAML packages
+    required_params: []
+    optional_params:
+    - ecosystem_id
+    - agent_slugs
+    - include_disabled
+    returns: bulk_export_result
+  - name: register_git_source
+    description: Register a git repository for GitOps synchronization
+    required_params:
+    - repo_url
+    optional_params:
+    - branch
+    - path_pattern
+    - sync_policy
+    - install_mode
+    returns: git_source_result
+  - name: sync_git_source
+    description: Trigger synchronization from a git source
+    required_params:
+    - source_slug
+    optional_params:
+    - force
+    returns: sync_result
+  - name: list_git_sources
+    description: List configured git sources for the ecosystem
+    required_params: []
+    optional_params: []
+    returns: git_sources_list
+  - name: configure_pr_review
+    description: Configure automated PR review for a git source
+    required_params:
+    - source_slug
+    optional_params:
+    - enable
+    - review_agent_slug
+    - auto_approve
+    - path_filters
+    returns: pr_review_config
+  - name: get_pr_reviews
+    description: Get history of PR reviews for a git source
+    required_params:
+    - source_slug
+    optional_params:
+    - status
+    - limit
+    returns: pr_reviews_list
+default_capability_tags:
+- entity.export
+- entity.bulk_operations
+- gitops.sync
+- gitops.pr_review

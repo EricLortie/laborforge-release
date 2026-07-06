@@ -1,0 +1,22 @@
+{
+  "format_version": "1.0",
+  "package_id": "{{PACKAGE_ID}}",
+  "display_name": "{{PACKAGE_NAME}}",
+  "description": "{{PACKAGE_DESCRIPTION}}",
+  "author": "{{AUTHOR}}",
+  "author_url": "",
+  "license": "{{LICENSE}}",
+  "version": "1.0.0",
+  "created_at": "{{CREATED_AT}}",
+  "package_type": "ecosystem",
+  "requires": ["platform"],
+  "ecosystems": ["{{ECOSYSTEM_SLUG}}"],
+  "components": {
+    "ecosystems": 1,
+    "agents": 1,
+    "documents": 0,
+    "jobs": 0,
+    "users": 0
+  },
+  "tags": []
+}

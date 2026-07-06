@@ -1,0 +1,209 @@
+# Video Editing Providers
+#
+# Configuration for video editing software integrations.
+# Each provider implements the VideoEditingProvider interface.
+#
+# Integration patterns:
+# - DaVinci Resolve: External MCP server (local software)
+# - Premiere Pro: CEP/UXP panel (future)
+# - Final Cut Pro: AppleScript (future, macOS only)
+
+providers:
+  davinci_resolve:
+    display_name: "DaVinci Resolve Studio"
+    description: |
+      Professional video editing, color grading, VFX, and audio post-production.
+      Industry-standard for color grading and finishing.
+      Requires DaVinci Resolve Studio (v17+) installed locally.
+    provider_type: "video_editing"
+    is_active: true
+    is_default: true
+    is_public: true
+
+    # Connection via external MCP server running on host
+    connection:
+      type: "mcp_sse"
+      # When running from Docker, connect to host via host.docker.internal
+      # When running locally, connect to localhost
+      mcp_endpoint: "http://host.docker.internal:8888/mcp/"
+      mcp_endpoint_local: "http://localhost:8888/mcp/"
+      mcp_server: "davinci-resolve"  # For stdio fallback
+      requires_local_software: true
+      timeout: 60
+
+    # How to start the external MCP server (on host, NOT in Docker):
+    #   1. Open cmd.exe or PowerShell (NOT Git Bash - COM issues)
+    #   2. Run: python scripts/run_davinci_mcp_http.py --port 8888
+    #   3. Server will be available at http://localhost:8888/mcp/
+    #   4. Docker containers connect via http://host.docker.internal:8888/mcp/
+
+    # Supported platforms
+    platforms:
+      - windows
+      - macos
+      # Linux: DaVinci works but MCP servers don't officially support it yet
+
+    # Full capability list
+    capabilities:
+      # Core editing
+      project_management: true
+      timeline_editing: true
+      multi_track: true
+      markers: true
+
+      # Effects & color
+      color_correction: true
+      color_grading_advanced: true  # Node-based, scopes, etc.
+      effects: true
+      transitions: true
+
+      # Graphics
+      titles: true
+      compositing: true  # Fusion page
+      motion_graphics: true
+
+      # Audio
+      audio_mixing: true
+      audio_advanced: true  # Fairlight
+
+      # Rendering
+      render_queue: true
+      render_background: true
+
+      # AI (Neural Engine - requires Studio)
+      ai_scene_detection: true
+      ai_smart_reframe: true
+      ai_voice_isolation: true
+      ai_object_tracking: true
+      ai_face_recognition: true
+      ai_transcription: true
+
+      # Advanced
+      scripting: true  # Python & Lua
+      remote_grading: true
+      collaboration: true
+
+    # Supported formats
+    formats:
+      video_input:
+        - mp4
+        - mov
+        - avi
+        - mxf
+        - r3d   # RED Raw
+        - braw  # Blackmagic Raw
+        - prores
+        - dnxhd
+        - h264
+        - h265
+      video_output:
+        - mp4
+        - mov
+        - prores
+        - dnxhd
+        - h264
+        - h265
+        - av1
+      audio:
+        - wav
+        - aiff
+        - mp3
+        - aac
+        - flac
+      image:
+        - jpg
+        - png
+        - tiff
+        - exr
+        - dpx
+
+    # Common render presets
+    render_presets:
+      - id: youtube_1080p
+        name: "YouTube 1080p"
+        format: mp4
+        codec: h264
+        resolution: [1920, 1080]
+        bitrate: "20Mbps"
+        category: social
+
+      - id: youtube_4k
+        name: "YouTube 4K"
+        format: mp4
+        codec: h265
+        resolution: [3840, 2160]
+        bitrate: "50Mbps"
+        category: social
+
+      - id: instagram_vertical
+        name: "Instagram/TikTok Vertical"
+        format: mp4
+        codec: h264
+        resolution: [1080, 1920]
+        bitrate: "15Mbps"
+        category: social
+
+      - id: prores_422
+        name: "ProRes 422"
+        format: mov
+        codec: prores_422
+        resolution: source
+        category: broadcast
+
+      - id: prores_4444
+        name: "ProRes 4444"
+        format: mov
+        codec: prores_4444
+        resolution: source
+        category: broadcast
+
+      - id: dnxhd_1080
+        name: "DNxHD 1080p"
+        format: mxf
+        codec: dnxhd
+        resolution: [1920, 1080]
+        category: broadcast
+
+    # Requirements
+    requirements:
+      software: "DaVinci Resolve Studio 17+"
+      python: "3.10+"
+      mcp_server: "davinci-resolve-mcp (pip install)"
+
+    # Local software - no API costs
+    cost_tracking: null
+
+  # Future: Premiere Pro
+  # premiere_pro:
+  #   display_name: "Adobe Premiere Pro"
+  #   description: "Industry-standard video editing for film and TV"
+  #   provider_type: "video_editing"
+  #   is_active: false
+  #   connection:
+  #     type: "cep"  # Common Extensibility Platform
+  #     panel_id: "com.laborforge.premiere"
+  #   platforms: [windows, macos]
+  #   capabilities:
+  #     project_management: true
+  #     timeline_editing: true
+  #     color_correction: true
+  #     effects: true
+  #     audio_mixing: true
+  #     render_queue: true
+  #     # Note: Advanced color, compositing via After Effects
+
+  # Future: Final Cut Pro
+  # final_cut_pro:
+  #   display_name: "Final Cut Pro"
+  #   description: "Apple's professional video editing for macOS"
+  #   provider_type: "video_editing"
+  #   is_active: false
+  #   connection:
+  #     type: "applescript"
+  #   platforms: [macos]  # macOS only
+  #   capabilities:
+  #     project_management: true
+  #     timeline_editing: true
+  #     color_correction: true
+  #     ai_smart_reframe: true
+  #     ai_voice_isolation: true

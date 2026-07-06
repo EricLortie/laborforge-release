@@ -1,0 +1,64 @@
+# Full Installation Bundle
+#
+# Everything including all integrations.
+
+bundle_id: full
+bundle_type: installation
+display_name: "Full Installation"
+description: |
+  The full installation includes all ecosystems plus all available integrations:
+  OpenClaw for autonomous agents, ElevenLabs for voice, and Federation for
+  multi-instance deployments.
+
+version: "1.0.0"
+
+# What gets installed
+components:
+  ecosystems:
+    - ecosystem-admin
+    - ecosystem-laborforge
+    - ecosystem-the-lofts
+
+  integrations:
+    - integration-openclaw
+    - integration-elevenlabs
+    - integration-federation
+
+  system:
+    - providers
+    - workflows
+    - tools
+    - social_rooms
+
+# Installation profile
+profile:
+  total_agents: 34  # 31 + 3 external from OpenClaw
+  total_ecosystems: 3
+  estimated_db_size: "~200MB"
+  estimated_seed_time: "8-12 minutes"
+
+# Requirements
+requirements:
+  - Docker (for OpenClaw container)
+  - ElevenLabs API key (optional, for voice)
+  - Additional memory for OpenClaw (~512MB)
+
+# Use cases
+recommended_for:
+  - Full-featured deployments
+  - Enterprise environments
+  - Advanced automation needs
+  - Voice-enabled applications
+
+# Installation order
+install_order:
+  - system/providers
+  - system/tools
+  - system/workflows
+  - ecosystems/admin
+  - ecosystems/laborforge
+  - ecosystems/the-lofts
+  - system/social_rooms
+  - integrations/elevenlabs
+  - integrations/federation
+  - integrations/openclaw  # Last, as it starts containers

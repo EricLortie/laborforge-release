@@ -1,0 +1,177 @@
+slug: mcp-health-scan
+name: MCP Health Scan
+description: Check MCP server health, refresh stale tool schemas, and diagnose connectivity issues
+category: operations
+version: "1.0.0"
+visibility: system
+icon: server
+author: LaborForge
+tags:
+  - mcp
+  - health
+  - tools
+  - diagnostics
+  - infrastructure
+
+prompt_template: |
+  Review MCP **instances** for this ecosystem using the **mcp_management** tool surface. Names below are the actual tool identifiers—call them directly, not fictional helpers like `list_mcp_instances()`.
+
+  {{#if scope}}
+  ## Scope
+  {{scope}}
+  {{/if}}
+
+  {{#if server_filter}}
+  ## Server filter
+  Restrict analysis to: {{server_filter}}
+  {{/if}}
+
+  ## Method
+  1. **`mcp_list_ecosystem_servers`** — inventory installed definitions, enabled flags, and health summaries returned by the API.
+  2. **`mcp_health_check`** — per-instance or targeted checks when instance identifiers are known.
+  3. **`mcp_get_telemetry`** — pull recent errors, latency, or usage spikes when the tool is available.
+  4. **Refresh** — when `auto_refresh_stale` is true and a instance is stale, call **`mcp_refresh_tools`** (not `sync_mcp_tools`) and re-fetch telemetry.
+  5. **Impact** — correlate failing MCP instances with jobs whose `mcp_requirements` reference the same definition names.
+
+  ## Output
+  1. Status summary (healthy / degraded / action-needed)
+  2. Detailed findings per instance
+  3. Actions already taken (refreshes, escalations)
+  4. Impact on agents or jobs
+  5. Remediation plan with owners / next steps
+
+input_schema:
+  type: object
+  properties:
+    scope:
+      type: string
+      enum:
+        - all
+        - platform
+        - ecosystem
+      default: all
+      description: Scope of health scan
+    server_filter:
+      type: array
+      items:
+        type: string
+      description: Specific server slugs to check
+    auto_refresh_stale:
+      type: boolean
+      default: true
+      description: Automatically refresh stale tool schemas
+    stale_threshold_hours:
+      type: integer
+      default: 168
+      description: Hours after which schema is considered stale
+    include_tool_details:
+      type: boolean
+      default: false
+      description: Include detailed tool lists in output
+  required: []
+
+output_schema:
+  type: object
+  properties:
+    summary:
+      type: object
+      properties:
+        total_instances:
+          type: integer
+        healthy:
+          type: integer
+        warning:
+          type: integer
+        critical:
+          type: integer
+        total_tools:
+          type: integer
+        stale_schemas:
+          type: integer
+    instance_details:
+      type: array
+      items:
+        type: object
+        properties:
+          instance_id:
+            type: integer
+          server_slug:
+            type: string
+          status:
+            type: string
+          health_level:
+            type: string
+            description: healthy|warning|critical
+          tools_discovered:
+            type: integer
+          last_sync:
+            type: string
+          last_error:
+            type: string
+          issues:
+            type: array
+            items:
+              type: string
+    actions_taken:
+      type: array
+      items:
+        type: object
+        properties:
+          action:
+            type: string
+          instance_id:
+            type: integer
+          result:
+            type: string
+          tools_before:
+            type: integer
+          tools_after:
+            type: integer
+    impact_assessment:
+      type: object
+      properties:
+        agents_affected:
+          type: array
+          items:
+            type: object
+            properties:
+              agent_slug:
+                type: string
+              missing_tools:
+                type: array
+                items:
+                  type: string
+        jobs_blocked:
+          type: integer
+        capabilities_impacted:
+          type: array
+          items:
+            type: string
+    remediation_plan:
+      type: array
+      items:
+        type: object
+        properties:
+          priority:
+            type: string
+            description: critical|high|medium|low
+          instance_id:
+            type: integer
+          issue:
+            type: string
+          recommendation:
+            type: string
+          manual_steps:
+            type: array
+            items:
+              type: string
+
+required_tools:
+  - mcp_list_ecosystem_servers
+  - mcp_health_check
+  - mcp_get_telemetry
+  - mcp_refresh_tools
+
+required_capabilities:
+  - mcp.monitor
+  - mcp.manage

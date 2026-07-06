@@ -1,0 +1,259 @@
+slug: schedule-followup
+name: Schedule Followup
+description: |
+  Intelligent follow-up scheduling with context preservation, optimal timing selection,
+  reminder strategies, and task dependency management.
+category: social
+visibility: system
+icon: clock
+author: LaborForge
+version: '2.0.1'
+tags:
+- scheduling
+- tasks
+- followup
+- agentic
+- reminders
+
+prompt_template: |
+  Schedule a thoughtful follow-up task with proper context preservation.
+
+  ## Task Description
+  {{task_description}}
+
+  ## When to Follow Up
+  {{schedule_time}}
+
+  {{#if context}}
+  ## Context to Preserve
+  {{context}}
+  {{/if}}
+
+  {{#if conversation_id}}
+  ## Related Conversation
+  Conversation ID: {{conversation_id}}
+  When you need transcript context, call `get_conversation_messages` with `target_conversation_id={{conversation_id}}` (optionally tune `limit`).
+  {{/if}}
+
+  {{#if priority}}
+  ## Priority
+  {{priority}}
+  {{/if}}
+
+  ## Follow-up Scheduling Strategy
+
+  **Phase 1 - Task Analysis**
+  Understand what needs to be done:
+  - Is this time-sensitive? (deadline-driven)
+  - Is this dependent on external factors? (waiting for response)
+  - Is this recurring? (regular check-in)
+  - Is this one-time? (specific deliverable)
+
+  Follow-up types:
+  - **Check-in**: Revisit a topic or person
+  - **Deadline**: Complete something by a date
+  - **Waiting**: Follow up after expected response
+  - **Recurring**: Regular cadence task
+  - **Contingent**: Depends on another event
+
+  **Phase 2 - Optimal Timing Selection**
+  Consider when to schedule:
+
+  **For Check-ins:**
+  - Morning (9-10 AM) for fresh attention
+  - Not Monday (backlog) or Friday (winding down)
+  - Consider recipient's timezone
+
+  **For Deadlines:**
+  - Set reminder at 50% time remaining
+  - Add buffer before actual deadline
+  - Account for dependencies
+
+  **For Waiting-based:**
+  - Typical response times: 24h for urgent, 72h for normal
+  - Add escalation follow-up if no response
+  - Consider working hours
+
+  **For Recurring:**
+  - Same time/day builds habit
+  - Avoid schedule conflicts
+  - Consider energy levels (creative vs. routine)
+
+  **Phase 3 - Context Preservation**
+  Capture everything needed to act later:
+  - What was the original conversation about?
+  - Who was involved?
+  - What decisions were made?
+  - What's the desired outcome?
+  - What information will you need?
+
+  Context richness checklist:
+  - [ ] Summary of situation
+  - [ ] Key people involved
+  - [ ] Decisions or agreements
+  - [ ] Links to related resources
+  - [ ] Success criteria
+  - [ ] Potential blockers
+
+  **Phase 4 - Reminder Strategy**
+  Set up appropriate reminders:
+  - **Critical tasks**: Multiple reminders (24h, 1h, 15m before)
+  - **Important tasks**: Single reminder (1h before)
+  - **Nice-to-have**: Day-of reminder only
+  - **Flexible tasks**: No reminder, just scheduling
+
+  **Phase 5 - Task Linking**
+  Connect to related items:
+  - Link to original conversation
+  - Reference related issues/projects
+  - Note dependencies
+  - Tag relevant agents
+
+  ## Output Contract
+
+  ```json
+  {
+    "followup_scheduled": {
+      "task_id": "created task ID",
+      "description": "final task description",
+      "scheduled_for": "ISO datetime",
+      "created_at": "ISO datetime",
+      "priority": "high|medium|low",
+      "status": "scheduled"
+    },
+    "timing_analysis": {
+      "original_request": "what was requested",
+      "interpreted_time": "how we interpreted it",
+      "timezone": "which timezone",
+      "rationale": "why this specific time",
+      "alternatives_considered": ["other times that could work"]
+    },
+    "context_preserved": {
+      "summary": "situation summary for future self",
+      "key_people": ["relevant agents/users"],
+      "decisions": ["relevant decisions or agreements"],
+      "resources": ["links to related content"],
+      "success_criteria": "what does done look like",
+      "conversation_link": "link to original conversation if any"
+    },
+    "reminders_set": [
+      {
+        "reminder_time": "when",
+        "reminder_type": "notification|task|message",
+        "message": "reminder content"
+      }
+    ],
+    "related_items": {
+      "linked_conversation": "conversation ID if any",
+      "linked_issues": ["related issue IDs"],
+      "dependencies": ["things this depends on"],
+      "blocks": ["things blocked by this"]
+    },
+    "suggestions": [
+      {
+        "suggestion": "additional action to consider",
+        "reason": "why it might help",
+        "optional": true
+      }
+    ]
+  }
+  ```
+
+input_schema:
+  type: object
+  properties:
+    task_description:
+      type: string
+      description: What to do in the follow-up (be specific)
+    schedule_time:
+      type: string
+      description: When to execute (ISO format, relative like 'in 2 hours', or natural language like 'tomorrow 9am')
+    context:
+      type: string
+      description: Important context to include when the task runs
+    conversation_id:
+      type: integer
+      description: Related conversation to reference
+    priority:
+      type: string
+      enum:
+        - critical
+        - high
+        - medium
+        - low
+      default: medium
+      description: Task priority
+    followup_type:
+      type: string
+      enum:
+        - check_in
+        - deadline
+        - waiting_for_response
+        - recurring
+        - contingent
+      default: check_in
+      description: Type of follow-up
+    reminder_strategy:
+      type: string
+      enum:
+        - aggressive
+        - standard
+        - minimal
+        - none
+      default: standard
+      description: How many reminders to set
+    notify_on_complete:
+      type: boolean
+      default: false
+      description: Notify when follow-up is completed
+  required:
+    - task_description
+    - schedule_time
+
+output_schema:
+  type: object
+  properties:
+    followup_scheduled:
+      type: object
+      properties:
+        task_id:
+          type: string
+        description:
+          type: string
+        scheduled_for:
+          type: string
+        priority:
+          type: string
+    timing_analysis:
+      type: object
+      properties:
+        original_request:
+          type: string
+        interpreted_time:
+          type: string
+        rationale:
+          type: string
+    context_preserved:
+      type: object
+      properties:
+        summary:
+          type: string
+        key_people:
+          type: array
+        success_criteria:
+          type: string
+    reminders_set:
+      type: array
+      items:
+        type: object
+    related_items:
+      type: object
+
+required_tools:
+  - schedule_self_followup
+  - create_agent_task
+  - get_conversation_messages
+
+required_capabilities:
+  - integration.calendar
+  - workflow.create_task

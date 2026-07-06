@@ -1,0 +1,82 @@
+name: computer_control
+display_name: Computer Control MCP Server
+description: |
+  Remote computer control via connected CLI clients. Enables AI agents to:
+  - Capture screenshots from user computers
+  - Execute mouse and keyboard actions
+  - List and manage control sessions
+
+  Users must explicitly start control sessions via 'lf control start' CLI command.
+  All actions are logged for audit, and permission modes control what's allowed.
+transport_type: sse
+scope: platform
+is_internal: false
+is_official: true
+action_cost: 5
+required_secrets: []
+config_schema:
+  type: object
+  properties:
+    default_timeout:
+      type: integer
+      description: Default action timeout in seconds
+      default: 30
+    screenshot_timeout:
+      type: integer
+      description: Screenshot capture timeout in seconds
+      default: 30
+  required: []
+default_permissions:
+  permission_level: execute
+  rate_limit_per_minute: 30
+capability_metadata:
+  type: computer_control
+  capabilities:
+    screenshot_capture: true
+    mouse_control: true
+    keyboard_control: true
+    session_management: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking: null
+  mcp_connection:
+    url: http://mcp-computer-control:8080/mcp/
+    transport: sse
+    timeout: 60
+  mcp_tools:
+  - name: request_screenshot
+    description: Capture a screenshot from a connected CLI client's display. Returns a base64-encoded PNG image.
+    required_params: []
+    optional_params:
+    - session_id
+    - region
+    returns: screenshot_data_with_dimensions
+  - name: computer_action
+    description: |
+      Execute a mouse or keyboard action on a connected CLI client.
+      Actions: screenshot, left_click, right_click, double_click, type, key, mouse_move, scroll.
+      Coordinates are in pixels from top-left of screen.
+    required_params:
+    - action
+    optional_params:
+    - session_id
+    - x
+    - y
+    - text
+    - modifiers
+    - scroll_direction
+    - scroll_amount
+    returns: action_result
+  - name: list_control_sessions
+    description: List connected CLI clients available for computer control. Shows session details including hostname, OS, and display resolution.
+    required_params: []
+    optional_params:
+    - include_disconnected
+    returns: session_list
+  - name: end_control_session
+    description: End a computer control session, disconnecting the CLI client.
+    required_params:
+    - session_id
+    optional_params: []
+    returns: end_session_result

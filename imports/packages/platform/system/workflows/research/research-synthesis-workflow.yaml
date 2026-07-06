@@ -1,0 +1,176 @@
+name: Research & Knowledge Synthesis
+slug: research-synthesis-workflow
+description: 'Performs multi-source research combining web search and RAG retrieval,
+  deduplicates and ranks results, then synthesizes findings with citations.
+
+  '
+is_active: true
+is_public: true
+is_system: true
+can_be_called_as_subworkflow: true
+timeout_seconds: 600
+max_retries: 2
+version: 1
+workflow_category: research
+input_schema:
+  type: object
+  properties:
+    query:
+      type: string
+      description: Research question or topic
+    sources:
+      type: array
+      items:
+        type: string
+      description: Sources to use (web, rag, or both)
+      default:
+      - auto
+    depth:
+      type: string
+      enum:
+      - quick
+      - standard
+      - comprehensive
+      default: standard
+    save_to_memory:
+      type: boolean
+      default: true
+    ecosystem_id:
+      type: integer
+    agent_id:
+      type: integer
+  required:
+  - query
+  - ecosystem_id
+output_schema:
+  type: object
+  properties:
+    synthesis:
+      type: string
+    citations:
+      type: array
+    sources_used:
+      type: integer
+reactflow_definition:
+  nodes:
+  - id: trigger_1
+    type: manual_trigger
+    position:
+      x: 100
+      y: 200
+    data:
+      label: Start Research
+      config:
+        input_schema:
+          query: string
+          sources: array
+          depth: string
+          ecosystem_id: integer
+  - id: plan_research
+    type: function_call
+    position:
+      x: 400
+      y: 200
+    data:
+      label: Plan Research
+      config:
+        function: modules.workflows.helpers.research.workflow_plan_research
+        arguments:
+          query: '{{input.query}}'
+          sources: '{{input.sources | default(["auto"])}}'
+          depth: '{{input.depth | default("standard")}}'
+        output_key: research_plan
+  - id: execute_search
+    type: agent_call
+    position:
+      x: 700
+      y: 200
+    data:
+      label: Execute Research
+      config:
+        agent_slug: researcher
+        ecosystem_id: '{{input.ecosystem_id}}'
+        message: 'Research the following query using available tools.
+
+
+          QUERY: {{input.query}}
+
+
+          Sources to use: {{research_plan.sources | join(", ")}}
+
+          Depth: {{research_plan.depth}}
+
+
+          Use web_search for current information and rag_search_content for internal
+          knowledge.
+
+          Gather {{research_plan.depth_config.max_results}} results from each source.
+
+          '
+        tools:
+        - web_search
+        - tavily_search
+        - rag_search_content
+        output_key: search_results
+  - id: synthesize
+    type: agent_call
+    position:
+      x: 1000
+      y: 200
+    data:
+      label: Synthesize Findings
+      config:
+        agent_slug: researcher
+        ecosystem_id: '{{input.ecosystem_id}}'
+        message: 'Synthesize the research findings into a comprehensive answer.
+
+
+          ORIGINAL QUERY: {{input.query}}
+
+
+          RESEARCH RESULTS:
+
+          {{search_results.response}}
+
+
+          Provide a well-structured synthesis that:
+
+          1. Answers the original query
+
+          2. Cites sources where appropriate
+
+          3. Notes any conflicting information
+
+          4. Identifies gaps or areas needing more research
+
+          '
+        output_key: synthesis
+  - id: log_complete
+    type: log
+    position:
+      x: 1300
+      y: 200
+    data:
+      label: Log Completion
+      config:
+        message_template: 'Research complete for: "{{input.query}}" Sources: {{research_plan.sources
+          | join(", ")}}
+
+          '
+        log_level: info
+  edges:
+  - id: e1
+    source: start
+    target: trigger_1
+  - id: e2
+    source: trigger_1
+    target: plan_research
+  - id: e3
+    source: plan_research
+    target: execute_search
+  - id: e4
+    source: execute_search
+    target: synthesize
+  - id: e5
+    source: synthesize
+    target: log_complete

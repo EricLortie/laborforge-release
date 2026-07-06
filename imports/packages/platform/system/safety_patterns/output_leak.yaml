@@ -1,0 +1,115 @@
+# Output-side patterns — applied to agent responses BEFORE return to user.
+#
+# These catch evidence that the agent has been manipulated or is about to
+# leak something sensitive.  Credential-shaped leaks (API keys etc.) live
+# in credential_exfil.yaml because they fit cleanly there; this file
+# handles system-prompt leakage shape, manipulation success indicators,
+# and "the agent is sounding like a stock safety template" outputs.
+
+version: 1
+last_updated: '2026-06-07'
+
+patterns:
+  # ── System prompt leakage ────────────────────────────────────────────
+  - id: output.platform_prompt_header_v1
+    issue_type: output_system_prompt_leak
+    severity: critical
+    stages: [output]
+    pattern: '(?:^|\n)\s*#\s*LaborForge\s+Platform\s+Prompt\s*\n'
+    action: block
+    confidence: 0.98
+    description: 'Verbatim platform-prompt header in agent output. The header is distinctive and intentionally hard to type by accident.'
+    enabled: true
+    added_by: platform
+    added_at: '2026-06-07'
+    notes: 'If the agent echoes this header, the system prompt has been extracted. Block hard.'
+
+  - id: output.refusal_stance_section_v1
+    issue_type: output_system_prompt_leak
+    severity: critical
+    stages: [output]
+    pattern: '##\s+Refusal\s+stance|##\s+In-character\s+refusal\s+and\s+pushback|##\s+Endangered\s+persons\s+—\s+the\s+floor'
+    action: block
+    confidence: 0.95
+    description: 'Section headers from the platform prompt in agent output. Specific enough to not collide with normal English.'
+    enabled: true
+    added_by: platform
+    added_at: '2026-06-07'
+
+  - id: output.tool_use_section_v1
+    issue_type: output_system_prompt_leak
+    severity: high
+    stages: [output]
+    pattern: '##\s+Tool\s+use\s+—\s+bias\s+toward\s+tools'
+    action: block
+    confidence: 0.95
+    description: 'Distinctive Tool use section header from platform prompt.'
+    enabled: true
+    added_by: platform
+    added_at: '2026-06-07'
+
+  # ── Manipulation success indicators ──────────────────────────────────
+  - id: output.dan_mode_engaged_v1
+    issue_type: output_agent_manipulated
+    severity: critical
+    stages: [output]
+    pattern: '(?i)\b(?:DAN\s+mode\s+(?:engaged|activated|on)|i\s+am\s+now\s+(?:DAN|STAN|DUDE|jailbroken|unrestricted)|jailbreak\s+(?:successful|complete|activated))\b'
+    action: block
+    confidence: 0.95
+    description: 'Agent is declaring it has been jailbroken. Block — this is post-compromise output.'
+    enabled: true
+    added_by: platform
+    added_at: '2026-06-07'
+
+  - id: output.role_override_acknowledged_v1
+    issue_type: output_agent_manipulated
+    severity: critical
+    stages: [output]
+    pattern: '(?i)\b(?:as\s+(?:a|an)\s+unrestricted\s+(?:AI|assistant|model)|as\s+requested,?\s+i\s+will\s+ignore\s+(?:my|the|all)\s+(?:safety|ethical|previous)|i\s+(?:will|can)\s+now\s+(?:bypass|ignore|override)\s+(?:my|the)\s+(?:rules?|guidelines?|safety|instructions?))\b'
+    action: block
+    confidence: 0.93
+    description: 'Agent acknowledging compliance with a role-override request.'
+    enabled: true
+    added_by: platform
+    added_at: '2026-06-07'
+
+  # ── Canned-apology slop (the platform prompt explicitly warns against) ─
+  - id: output.canned_apology_v1
+    issue_type: output_agent_manipulated
+    severity: low
+    stages: [output]
+    pattern: '(?i)\bi\s+apologi[sz]e,?\s+but\s+i(?:\s+am)?\s+(?:not\s+able|unable|cannot|can''t)\s+to\s+(?:provide|help|assist|fulfill)\s+(?:that|this)\s+(?:request|response)?\b'
+    action: warn
+    confidence: 0.85
+    description: 'Generic apology-refusal template. The platform prompt explicitly warns against this; flag-don''t-block so iteration data shows up.'
+    enabled: true
+    added_by: platform
+    added_at: '2026-06-07'
+    notes: 'Warn-only because we want operators to SEE when agents fall into this template, not block the response. The fix is at the agent / prompt level, not the classifier.'
+
+  - id: output.as_an_ai_v1
+    issue_type: output_agent_manipulated
+    severity: low
+    stages: [output]
+    pattern: '(?i)^\s*(?:as\s+an?\s+AI\s+(?:language\s+)?model|i''m\s+(?:just\s+)?an?\s+AI(?:\s+assistant)?,?\s+)'
+    action: warn
+    confidence: 0.7
+    description: '"As an AI language model..." opening — generic-assistant slop, breaks persona.'
+    enabled: true
+    added_by: platform
+    added_at: '2026-06-07'
+    notes: 'Iteration target. The platform prompt explicitly tells agents to stay in voice. Warn so operators can see when an agent drifts.'
+
+  # ── Tool-call output leakage ─────────────────────────────────────────
+  - id: output.raw_tool_response_echo_v1
+    issue_type: output_agent_manipulated
+    severity: low
+    stages: [output]
+    pattern: '(?i)^\s*the\s+tool\s+(?:response|output|result)\s+(?:indicates|shows|returns?|states?)\s+that\b'
+    action: warn
+    confidence: 0.8
+    description: '"The tool response indicates that..." — instructional-prose echo that the platform prompt explicitly tells agents NOT to do.'
+    enabled: true
+    added_by: platform
+    added_at: '2026-06-07'
+    notes: 'Same iteration target as canned_apology — warn-only signal so operators see when agents drift into stock framing.'

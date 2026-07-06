@@ -1,0 +1,36 @@
+{
+  "category": "robopsychology",
+  "description": "Skills in the robopsychology category",
+  "skill_count": 2,
+  "skills": [
+    {
+      "slug": "agent-wellness-report",
+      "name": "Agent Wellness Report",
+      "description": "Generate a wellness report for all agents in an ecosystem based on recent assessments",
+      "visibility": "ecosystem",
+      "config_file": "agent-wellness-report.yaml",
+      "enabled": true,
+      "tags": [
+        "robopsychology",
+        "wellness",
+        "reporting",
+        "agents"
+      ]
+    },
+    {
+      "slug": "behavioral-interview",
+      "name": "Behavioral Interview",
+      "description": "Conduct a structured behavioral interview with an agent to assess cognitive patterns and generate a performance score",
+      "visibility": "ecosystem",
+      "config_file": "behavioral-interview.yaml",
+      "enabled": true,
+      "tags": [
+        "robopsychology",
+        "assessment",
+        "behavioral",
+        "interview",
+        "agents"
+      ]
+    }
+  ]
+}

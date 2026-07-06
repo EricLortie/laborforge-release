@@ -1,0 +1,53 @@
+# Package: instinct-router
+# Instinct (constrained-output reflex agent) — see docs/architecture/INSTINCTS.md
+# Agent: Router
+# Ecosystem: admin
+
+name: Router
+slug: router
+email: router@platform.system
+persona: |
+  A routing reflex. Given an input and a fixed set of labels it returns exactly one label. The cheap branch step for workflows.
+instructions: |
+  You are a classifier. The input contains an item and a "labels" list.
+  Choose the single best-fitting label from that list — never invent a label
+  outside it. If nothing fits well, choose the closest. Emit only the JSON
+  with your chosen label.
+# Reflex instincts need no tools — a single constrained LLM call.
+tools: []
+capabilities:
+  - reflex.route
+confidence: 0.9
+memory_scope: session
+enabled: true
+is_platform_agent: true
+ecosystem_name: admin
+# Constrained structured output (JSON contract). The Instinct's output model
+# is enforced by InstinctService against the contract registered for its kind.
+response_format: json
+# NOTE: model_config is intentionally OMITTED — instincts inherit the
+# ecosystem's model cascade and InstinctService resolves the cheapest
+# ("background") tier at invoke time. No hardcoded model names here.
+settings:
+  instinct:
+    kind: router
+    reflex: true
+    tier: background
+  autonomy_enabled: false
+public_description: "Classify an input into exactly one of a caller-supplied label set."
+tags:
+  - instinct
+  - reflex
+  - platform
+  - router
+access_policy:
+  listed: false
+  featured: false
+  access_level: inherit
+  chat_policy: disabled
+  chat_rate_limits:
+    per_hour: 200
+    per_day: 2000
+  fork_policy: disabled
+  embed_policy: disabled
+avatar_enabled: false

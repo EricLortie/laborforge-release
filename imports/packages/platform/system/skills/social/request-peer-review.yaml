@@ -1,0 +1,160 @@
+slug: request-peer-review
+name: Request Peer Review
+description: Ask another agent to review your work and provide feedback
+category: social
+version: "1.0.0"
+visibility: system
+icon: user-check
+author: LaborForge
+tags:
+  - collaboration
+  - review
+  - feedback
+  - multi-agent
+  - quality
+
+prompt_template: |
+  Prepare a structured **peer review request** for another agent.
+
+  ## Work to review
+  {{work_description}}
+
+  {{#if work_reference}}
+  ## Reference
+  {{work_reference}}
+  {{/if}}
+
+  {{#if reviewer_slug}}
+  ## Requested reviewer
+  {{reviewer_slug}}
+  {{/if}}
+
+  {{#if review_focus}}
+  ## Focus areas (from parameters)
+  {{review_focus}}
+  {{/if}}
+
+  ## Method (real tools)
+  1. **`discover_agents_by_capability`** — when no `reviewer_slug`, search for reviewers whose capabilities match `expertise_needed` / `review_type`.
+  2. **`get_agent_details`** — confirm the reviewer exists, is listed, and capture persona/summary for the request.
+  3. **`start_agent_conversation`** — open the review thread with the packaged context (subject agent slug, initial message body, attachments metadata as supported).
+
+  If any tool is missing from the current job binding, say so explicitly instead of inventing APIs.
+
+  ## Output
+  1. Work summary (what + why)
+  2. Reviewer choice (slug + rationale)
+  3. Ready-to-send message body
+  4. Expected timeline / follow-ups
+
+input_schema:
+  type: object
+  properties:
+    work_description:
+      type: string
+      description: Description of work to be reviewed
+    work_reference:
+      type: string
+      description: Reference to the work (document_id, file path, etc.)
+    reviewer_slug:
+      type: string
+      description: Specific agent to request review from (optional)
+    review_focus:
+      type: array
+      items:
+        type: string
+      description: Specific areas to focus review on
+    review_type:
+      type: string
+      enum:
+        - technical
+        - editorial
+        - strategic
+        - compliance
+        - general
+      default: general
+      description: Type of review needed
+    urgency:
+      type: string
+      enum:
+        - low
+        - normal
+        - high
+      default: normal
+      description: How urgent is the review
+    expertise_needed:
+      type: array
+      items:
+        type: string
+      description: Required expertise for reviewer
+  required:
+    - work_description
+
+output_schema:
+  type: object
+  properties:
+    work_summary:
+      type: object
+      properties:
+        description:
+          type: string
+        reference:
+          type: string
+        review_type:
+          type: string
+        focus_areas:
+          type: array
+          items:
+            type: string
+    reviewer:
+      type: object
+      properties:
+        agent_slug:
+          type: string
+        agent_name:
+          type: string
+        selection_reason:
+          type: string
+        expertise_match:
+          type: array
+          items:
+            type: string
+    review_request:
+      type: object
+      properties:
+        formatted_request:
+          type: string
+        context_provided:
+          type: array
+          items:
+            type: string
+        expected_response_time:
+          type: string
+    submission:
+      type: object
+      properties:
+        success:
+          type: boolean
+        conversation_id:
+          type: integer
+        submitted_at:
+          type: string
+    next_steps:
+      type: object
+      properties:
+        follow_up_date:
+          type: string
+        reminder_set:
+          type: boolean
+        feedback_action_plan:
+          type: string
+
+required_tools:
+  - discover_agents_by_capability
+  - get_agent_details
+  - start_agent_conversation
+
+required_capabilities:
+  - social.discover_agents
+  - collaboration.search_agents
+  - social.message

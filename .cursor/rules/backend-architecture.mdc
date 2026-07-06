@@ -1,0 +1,85 @@
+# Backend Architecture and API Structure
+
+## Core Backend Components
+
+### API Endpoints Structure
+- **Authentication**: [modules/api/auth.py](mdc:modules/api/auth.py) - JWT login, registration, token refresh
+- **Agents**: [modules/api/agents.py](mdc:modules/api/agents.py) - Agent CRUD operations
+  - **Quick Ref**: [.cursor/rules/agents-api.mdc](mdc:.cursor/rules/agents-api.mdc) - Agent API patterns and access control
+  - **Comprehensive**: [docs/architecture/modules/api/agents.md](mdc:docs/architecture/modules/api/agents.md) - Full documentation
+- **Conversations**: [modules/api/conversations.py](mdc:modules/api/conversations.py) - Chat conversation management
+- **Analytics**: [modules/api/analytics.py](mdc:modules/api/analytics.py) - Analytics and reporting
+- **Admin**: [modules/api/admin.py](mdc:modules/api/admin.py) - Administrative functions
+- **Tasks**: [modules/api/tasks.py](mdc:modules/api/tasks.py) - Task management
+- **Memory**: [modules/api/memory.py](mdc:modules/api/memory.py) - Memory system
+- **Settings**: [modules/api/settings.py](mdc:modules/api/settings.py) - Configuration management
+- **Tests**: [modules/api/tests.py](mdc:modules/api/tests.py) - Test suite management, execution orchestration, catalog discovery, multi-tenant smoke checks
+
+### Core Modules
+- **Database Models**: [modules/models.py](mdc:modules/models.py) - SQLAlchemy ORM models
+- **Database Connection**: [modules/database.py](mdc:modules/database.py) - Database session management
+- **Analytics Collector**: [modules/analytics_collector.py](mdc:modules/analytics_collector.py) - Analytics data collection
+- **Cost Tracker**: [modules/cost_tracker.py](mdc:modules/cost_tracker.py) - Cost calculation and tracking
+- **System Monitoring**: [modules/system_monitoring.py](mdc:modules/system_monitoring.py) - Real-time system monitoring
+- **Scheduler**: [modules/scheduler.py](mdc:modules/scheduler.py) - Task scheduling system
+
+### AI Provider Integrations
+- **Provider Factory**: [modules/providers/factory.py](mdc:modules/providers/factory.py) - Provider management
+- **OpenAI**: [modules/providers/openai.py](mdc:modules/providers/openai.py) - OpenAI GPT models
+- **Anthropic**: [modules/providers/anthropic.py](mdc:modules/providers/anthropic.py) - Claude models
+- **Gemini**: [modules/providers/gemini.py](mdc:modules/providers/gemini.py) - Google Gemini models
+
+## Key Data Flow
+
+### Chat Flow
+1. Frontend sends message to `/api/conversations/{id}/messages`
+2. Backend validates user permissions and ecosystem membership
+3. Message is stored in database
+4. Agent processes message using configured provider
+5. Response is streamed back to frontend
+6. Analytics are collected for cost tracking
+
+### Analytics Flow
+1. Scheduled tasks collect analytics data every 5 minutes
+2. System monitoring collects real-time metrics
+3. Data is stored in analytics tables
+4. Dashboard queries analytics data via API endpoints
+5. Real-time updates via WebSocket connections
+
+## Authentication & Authorization
+
+### JWT Authentication
+- All API endpoints require JWT token except login/registration
+- Tokens include user ID, roles, and ecosystem information
+- Token refresh mechanism for long-running sessions
+
+### Multi-Ecosystem Support
+- Users can belong to multiple ecosystems
+- API requests require `X-Ecosystem-ID` header
+- Superusers have cross-ecosystem access
+- Ecosystem isolation is enforced at database level
+
+## Database Schema
+
+### Core Tables
+- **users**: User accounts and authentication
+- **ecosystems**: Multi-tenant ecosystem isolation
+- **agents**: AI agent configurations
+- **conversations**: Chat conversation management
+- **messages**: Individual chat messages
+- **analytics**: Platform and ecosystem analytics
+
+### Key Relationships
+- Users ↔ Ecosystems (many-to-many via user_ecosystem_memberships)
+- Ecosystems → Agents (one-to-many)
+- Agents → Conversations (one-to-many)
+- Conversations → Messages (one-to-many)
+
+## Entry Points
+- **Main API**: [runtime/api.py](mdc:runtime/api.py) - FastAPI application entry point
+- **Database Migrations**: [alembic/](mdc:alembic/) - Database schema migrations
+- **Configuration**: [config/settings.yaml](mdc:config/settings.yaml) - Application settings
+description:
+globs:
+alwaysApply: false
+---

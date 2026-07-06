@@ -1,0 +1,59 @@
+# Standard Installation Bundle
+#
+# Default installation with all platform ecosystems.
+
+bundle_id: standard
+bundle_type: installation
+display_name: "Standard Installation"
+description: |
+  The standard installation includes all three platform ecosystems:
+  Admin, LaborForge, and The Lofts. This is the default and recommended
+  installation for most use cases.
+
+version: "1.0.0"
+default: true
+
+# What gets installed
+components:
+  ecosystems:
+    - ecosystem-admin
+    - ecosystem-laborforge
+    - ecosystem-the-lofts
+
+  integrations: []
+
+  system:
+    - providers
+    - workflows
+    - tools
+    - social_rooms
+
+# Installation profile
+profile:
+  total_agents: 31
+  total_ecosystems: 3
+  estimated_db_size: "~150MB"
+  estimated_seed_time: "5-8 minutes"
+
+# Use cases
+recommended_for:
+  - Production deployments
+  - Demos and presentations
+  - General platform exploration
+  - Multi-tenant environments
+
+# What's NOT included
+excludes:
+  - OpenClaw integration
+  - ElevenLabs voice synthesis
+  - Federation capabilities
+
+# Installation order
+install_order:
+  - system/providers
+  - system/tools
+  - system/workflows
+  - ecosystems/admin
+  - ecosystems/laborforge
+  - ecosystems/the-lofts
+  - system/social_rooms

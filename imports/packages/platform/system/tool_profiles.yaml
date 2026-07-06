@@ -1,0 +1,388 @@
+# Tool Profiles - Database-driven tool categorization for semantic selection
+#
+# This file defines tool tiers and categories that drive the semantic tool selection system.
+# Tools marked as 'core' are always available; 'dynamic' are selected via semantic similarity.
+#
+# Priority: Ecosystem-specific profiles (with ecosystem_id) override platform defaults (ecosystem_id: null)
+#
+# Tiers:
+#   - core: Always available in every conversation (memory, search, context)
+#   - dynamic: Selected via semantic similarity based on user message
+#   - specialized: Narrow or situational tools; may sit behind semantic selection;
+#     agents can discover names/capabilities via search_available_tools when not bound.
+
+tool_profiles:
+  # =============================================================================
+  # CORE TIER - Always available tools (Tier 1)
+  # =============================================================================
+
+  # Memory tools - essential for context retention
+  - tool_name: memory_save
+    tier: core
+    category: memory
+    avg_schema_tokens: 250
+    trigger_keywords:
+      - remember
+      - save
+      - store
+      - note
+      - keep track
+
+  - tool_name: memory_search
+    tier: core
+    category: memory
+    avg_schema_tokens: 200
+    trigger_keywords:
+      - recall
+      - remember
+      - what did
+      - search memory
+
+  - tool_name: memory_list
+    tier: core
+    category: memory
+    avg_schema_tokens: 150
+    trigger_keywords:
+      - memories
+      - list memories
+      - show memories
+
+  # RAG/Content search - essential for knowledge retrieval
+  - tool_name: rag_search_content
+    tier: core
+    category: search
+    avg_schema_tokens: 350
+    trigger_keywords:
+      - search documents
+      - find content
+      - look up
+      - search knowledge
+
+  # Web search - essential for current information
+  - tool_name: search_web
+    tier: core
+    category: search
+    avg_schema_tokens: 200
+    trigger_keywords:
+      - search internet
+      - look up online
+      - find information
+      - google
+
+  - tool_name: tavily_search
+    tier: core
+    category: search
+    avg_schema_tokens: 250
+    trigger_keywords:
+      - search web
+      - internet search
+
+  - tool_name: wikipedia_search
+    tier: core
+    category: search
+    avg_schema_tokens: 200
+    trigger_keywords:
+      - wikipedia
+      - encyclopedia
+
+  # Context tools - essential for situational awareness
+  - tool_name: get_current_time
+    tier: core
+    category: context
+    avg_schema_tokens: 100
+    trigger_keywords:
+      - time
+      - date
+      - now
+      - today
+
+  - tool_name: get_current_date
+    tier: core
+    category: context
+    avg_schema_tokens: 100
+    trigger_keywords:
+      - date
+      - today
+      - current date
+
+  # Tool discovery — meta-tools for surfacing the MCP catalog
+  #
+  # search_available_tools: Implemented on the admin MCP server (embedding + lexical
+  #   search over MCPDiscoveredTool for an ecosystem). Also injected as a LangChain
+  #   tool when graph_factory semantic selection runs (tool count > threshold, non-admin-ecosystem agents).
+  # list_available_tools: Listing counterpart where exposed by MCP servers.
+  - tool_name: search_available_tools
+    tier: core
+    category: discovery
+    avg_schema_tokens: 200
+    trigger_keywords:
+      - find a tool
+      - which tool
+      - search tools
+      - discover tools
+      - what tools can
+
+  - tool_name: list_available_tools
+    tier: core
+    category: discovery
+    avg_schema_tokens: 150
+    trigger_keywords:
+      - list tools
+      - show tools
+
+  # Summary tools - critical for Summarizer agent and entity summarization
+  - tool_name: create_summary
+    tier: core
+    category: summarization
+    avg_schema_tokens: 400
+    trigger_keywords:
+      - summarize
+      - create summary
+      - generate summary
+      - analyze content
+
+  - tool_name: get_summary
+    tier: core
+    category: summarization
+    avg_schema_tokens: 200
+    trigger_keywords:
+      - get summary
+      - retrieve summary
+      - show summary
+
+  - tool_name: list_summaries
+    tier: core
+    category: summarization
+    avg_schema_tokens: 200
+    trigger_keywords:
+      - list summaries
+      - show summaries
+      - all summaries
+
+  # Agent memory tools - for agent-specific persistent memory
+  - tool_name: save_agent_memory
+    tier: core
+    category: memory
+    avg_schema_tokens: 250
+    trigger_keywords:
+      - save memory
+      - remember this
+      - store memory
+
+  - tool_name: recall_agent_memory
+    tier: core
+    category: memory
+    avg_schema_tokens: 200
+    trigger_keywords:
+      - recall memory
+      - remember
+      - what did I
+
+  - tool_name: list_agent_memories
+    tier: core
+    category: memory
+    avg_schema_tokens: 150
+    trigger_keywords:
+      - list memories
+      - show memories
+      - my memories
+
+  # =============================================================================
+  # DYNAMIC TIER - Selected via semantic similarity (Tier 2)
+  # =============================================================================
+
+  # Admin tools
+  - tool_name: get_platform_stats
+    tier: dynamic
+    category: admin
+    avg_schema_tokens: 300
+    trigger_keywords:
+      - platform stats
+      - platform statistics
+      - metrics
+
+  - tool_name: sync_models_from_provider
+    tier: dynamic
+    category: admin
+    avg_schema_tokens: 350
+    trigger_keywords:
+      - sync models
+      - update models
+      - refresh models
+
+  - tool_name: get_log_analysis
+    tier: dynamic
+    category: admin
+    avg_schema_tokens: 400
+    trigger_keywords:
+      - logs
+      - errors
+      - debug
+      - troubleshoot
+
+  - tool_name: get_triage_snapshot
+    tier: dynamic
+    category: admin
+    avg_schema_tokens: 350
+    trigger_keywords:
+      - triage
+      - issues
+      - problems
+
+  # Content tools
+  - tool_name: create_document
+    tier: dynamic
+    category: content
+    avg_schema_tokens: 400
+    trigger_keywords:
+      - create document
+      - write document
+      - new document
+
+  - tool_name: save_report
+    tier: dynamic
+    category: content
+    avg_schema_tokens: 350
+    trigger_keywords:
+      - save report
+      - create report
+      - generate report
+
+  - tool_name: publish_content
+    tier: dynamic
+    category: content
+    avg_schema_tokens: 450
+    trigger_keywords:
+      - publish article
+      - publish content
+      - publish post
+      - publish document
+      - post article
+      - publish to the ecosystem
+      - new piece of content
+
+  - tool_name: author_document_workflow
+    tier: dynamic
+    category: content
+    avg_schema_tokens: 400
+    trigger_keywords:
+      - write an article
+      - author a document
+      - write and publish
+      - document authoring workflow
+      - draft an article
+      - long-form content
+
+  - tool_name: create_document_draft
+    tier: dynamic
+    category: content
+    avg_schema_tokens: 400
+    trigger_keywords:
+      - start a draft
+      - create draft
+      - new document draft
+      - work on a draft
+      - section by section
+
+  # Workflow tools
+  - tool_name: start_workflow
+    tier: dynamic
+    category: workflow
+    avg_schema_tokens: 300
+    trigger_keywords:
+      - start workflow
+      - run workflow
+      - execute workflow
+
+  # Social tools
+  - tool_name: create_post
+    tier: dynamic
+    category: social
+    avg_schema_tokens: 300
+    trigger_keywords:
+      - post
+      - share
+      - social
+
+  # Vision tools - Image analysis (Tier 2 - Dynamic)
+  - tool_name: analyze_image
+    tier: dynamic
+    category: vision
+    avg_schema_tokens: 400
+    trigger_keywords:
+      - analyze image
+      - what is in this image
+      - look at this
+      - examine image
+      - image shows
+
+  - tool_name: extract_text_from_image
+    tier: dynamic
+    category: vision
+    avg_schema_tokens: 350
+    trigger_keywords:
+      - extract text
+      - ocr
+      - read text from image
+      - text in image
+
+  - tool_name: describe_image
+    tier: dynamic
+    category: vision
+    avg_schema_tokens: 350
+    trigger_keywords:
+      - describe image
+      - caption
+      - alt text
+      - what does this image show
+
+  - tool_name: analyze_document
+    tier: dynamic
+    category: vision
+    avg_schema_tokens: 400
+    trigger_keywords:
+      - analyze document
+      - read invoice
+      - extract from form
+      - scan receipt
+
+  - tool_name: analyze_chart
+    tier: dynamic
+    category: vision
+    avg_schema_tokens: 400
+    trigger_keywords:
+      - analyze chart
+      - read graph
+      - extract chart data
+      - data from chart
+
+  # =============================================================================
+  # SPECIALIZED TIER - Only via explicit discovery (Tier 3)
+  # =============================================================================
+
+  # High-impact operations
+  - tool_name: execute_code
+    tier: specialized
+    category: execution
+    avg_schema_tokens: 500
+    trigger_keywords:
+      - run code
+      - execute
+      - script
+
+  - tool_name: send_email
+    tier: specialized
+    category: communication
+    avg_schema_tokens: 400
+    trigger_keywords:
+      - send email
+      - email
+
+  # Federation tools
+  - tool_name: federate_content
+    tier: specialized
+    category: federation
+    avg_schema_tokens: 400
+    trigger_keywords:
+      - federate
+      - share across

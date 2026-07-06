@@ -1,0 +1,30 @@
+# VCS and editor files
+.git
+.gitignore
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Dependencies and caches (rebuilt inside container)
+node_modules/
+.npm/
+.yarn/
+.eslintcache
+.cache/
+
+# Build outputs
+dist/
+.vite/
+
+# Tests/coverage
+coverage/
+.nyc_output/
+
+# Public uploads (mounted externally if needed)
+public/uploads/
+
+# Misc
+*.log
+*.tmp
+node_modules

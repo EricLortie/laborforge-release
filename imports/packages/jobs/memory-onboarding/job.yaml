@@ -1,0 +1,118 @@
+# Memory Onboarding - Temporary Institutional-Memory Build-Out (platform-level)
+#
+# Companion to ontology-onboarding. Static ecosystem `seed_memories` are written
+# into a namespace/type/flag combination (entity_type=ecosystem,
+# memory_type=ecosystem_knowledge, is_institutional=false) that NO runtime recall
+# path queries -- they are embedded but inert. This job has the ecosystem's
+# steward agent re-ground the durable canon facts through the REAL memory tools
+# (save_institutional_knowledge / save_agent_memory), so they become
+# classifier-checked, embedded, recallable, and prompt-injected -- then RETIRES.
+#
+# It exercises the live memory system (recall + write-classifier + the stable
+# prompt section) instead of leaving the canon as inert rows.
+
+slug: memory-onboarding
+display_name: Memory Onboarding
+description: |
+  Bounded institutional-memory build-out for an ecosystem with a canon/corpus.
+  Each run, the steward agent reads the ecosystem's canon and saves the durable,
+  load-bearing facts (thesis, tenets, refusals, stance, voice, toolkit, lineage)
+  as institutional memories, plus short dossiers about each specialist — using
+  the real memory tools so the write classifier runs and the facts are recallable
+  and prompt-injected. The schedule retires after a fixed number of passes;
+  thereafter the conversation->memory extractor and the agents' own saves
+  maintain memory.
+
+  Designed so a canon exercises the live memory system instead of sitting as
+  inert seed rows.
+category: knowledge
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+required_capabilities:
+  - content.read
+  - content.search
+  - memory.persist
+  - memory.recall
+  - memory.list
+
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: memory
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: content
+      scope: platform
+      required: true
+      permissionLevel: read
+    - selectorType: mcp_definition
+      definitionName: ontology
+      scope: platform
+      required: false
+      permissionLevel: read
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    # Check what's already onboarded (don't repeat)
+    - recall_institutional
+    - recall_agent_memory
+    - recall_about_entity
+    - list_agent_memories
+    # Write durable memory through the real path
+    - save_institutional_knowledge
+    - save_agent_memory
+    # Read the canon/corpus to ground the facts
+    - rag_search_content
+    - read_document_chunks
+    - search_glossary
+  always_exclude: []
+
+scheduled_tasks:
+  - key: memory_buildout_pass
+    model_tier: background
+    display_name: Institutional memory build-out pass
+    description: Save a batch of durable canon facts as institutional memory, then retires after the last pass.
+    cadence:
+      cron: "0 */12 * * *"   # every 12h — five passes ≈ 2.5 days, then retires
+      max_runs: 5
+    enabled: true
+    delivery:
+      mode: per_agent_task
+      dedupe_window_minutes: 360
+    prompt: |
+      Onboard this ecosystem's DURABLE knowledge into live memory, one batch per
+      run. This schedule retires after the last pass — don't repeat what's done.
+
+      1. **Recall what's onboarded.** recall_institutional + recall_agent_memory(
+         category="memory_onboarding") so you extend rather than duplicate. (The
+         write classifier will also catch duplicates, but be deliberate.)
+      2. **Ground in the canon.** rag_search_content / read_document_chunks over
+         the ecosystem's Canon & Revival Brief and glossary — these are the
+         durable, load-bearing facts. search_glossary to use canonical terms.
+      3. **Save institutional facts** (save_institutional_knowledge) for the
+         ecosystem-level durables NOT yet stored — one coherent fact per call,
+         high importance: the thesis/purpose, the manifesto tenets, the refusals
+         and guardrails, the stance, the voice, the toolkit, the lineage. These
+         become recallable AND injected into the stable prompt section.
+      4. **Save specialist dossiers** (save_agent_memory, about each teammate)
+         — a short fact on each specialist's role and voice — so memory *about*
+         a teammate is retrievable.
+      5. **Discipline.** Institutional memory is for durable, load-bearing facts,
+         not ephemera or restating the prompt. A few well-formed facts per pass.
+      6. **Save progress.** save_agent_memory(category="memory_onboarding",
+         content=<what you stored + what remains>).
+
+seed_installs:
+  - hipster-energy
+
+seed_assignments:
+  # Single steward per ecosystem (avoid redundant fan-out).
+  - ecosystem_slug: hipster-energy
+    agent_slug: hipster-harmonizer    # synthesis lead / canon author

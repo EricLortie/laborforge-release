@@ -1,0 +1,61 @@
+{
+  "format_version": "1.0",
+  "package_id": "roadmap-review-cycle",
+  "package_type": "job",
+  "display_name": "Roadmap Review Cycle Job",
+  "description": "Product roadmap review and strategy updates. Monthly cadence for\nstrategic planning and feature prioritization.",
+  "version": "1.1.0",
+  "job_slug": "roadmap-review-cycle",
+  "job_display_name": "Roadmap Review Cycle",
+  "job_category": "strategy",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "owner_scope": "ecosystem",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "content",
+    "memory",
+    "search",
+    "social"
+  ],
+  "required_capabilities": [
+    "content.analyze",
+    "workflow.status",
+    "memory.persist"
+  ],
+  "components": {
+    "tools": 12,
+    "mcp_requirements": 4,
+    "scheduled_tasks": 1
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": true,
+  "tags": [
+    "job",
+    "strategy"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "content",
+    "memory",
+    "search",
+    "social"
+  ],
+  "target_ecosystems": [
+    "brand"
+  ],
+  "signature": "5e71a74884ba4c03327425c30de55f15372e467957b4a26e144dd94e856df17a90d74951c4c92ea94d6c6df56c1a603e5b8b811cfb56334640bfb5dfcba1f802",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:49.055853+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

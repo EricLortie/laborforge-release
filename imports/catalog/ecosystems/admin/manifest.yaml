@@ -1,0 +1,121 @@
+# Admin Ecosystem Component
+#
+# Core platform administration ecosystem. Always required.
+
+component_id: ecosystem-admin
+component_type: ecosystem
+display_name: "Admin Ecosystem"
+description: |
+  The admin ecosystem is the core of the LaborForge platform. It contains
+  system agents responsible for orchestration, moderation, content management,
+  and platform operations.
+
+version: "1.0.0"
+category: platform
+required: true
+
+# Source data location (relative to imports/)
+source: "packages/platform/ecosystems/admin"
+
+# What this component provides
+provides:
+  ecosystem:
+    slug: admin
+    name: "Admin"
+    is_system: true
+    is_active: true
+
+  agents:
+    - slug: admin
+      name: "Admin Agent"
+      role: primary
+      description: "Primary administrative agent"
+    - slug: orchestrator
+      name: "Orchestrator"
+      role: system
+      description: "Multi-agent workflow orchestration"
+    - slug: summarizer
+      name: "Summarizer"
+      role: system
+      description: "Content and conversation summarization"
+    - slug: moderator
+      name: "Moderator"
+      role: system
+      description: "Content moderation and safety"
+    - slug: guard
+      name: "Guard"
+      role: system
+      description: "Security and access control"
+    - slug: archivist
+      name: "Archivist"
+      role: system
+      description: "Memory and knowledge management"
+    - slug: curator
+      name: "Curator"
+      role: system
+      description: "Content curation and recommendations"
+    - slug: auditor
+      name: "Auditor"
+      role: system
+      description: "System auditing and compliance"
+    - slug: researcher
+      name: "Researcher"
+      role: utility
+      description: "Research and information gathering"
+    - slug: philosopher
+      name: "Philosopher"
+      role: utility
+      description: "Deep thinking and ethical reasoning"
+    - slug: ontologist
+      name: "Ontologist"
+      role: utility
+      description: "Knowledge structure and taxonomy"
+    - slug: robopsychologist
+      name: "Robopsychologist"
+      role: utility
+      description: "AI behavior analysis and optimization"
+    - slug: ethicist
+      name: "Ethicist"
+      role: utility
+      description: "Ethical decision-making support"
+    - slug: judge
+      name: "Judge"
+      role: system
+      description: "Dispute resolution and evaluation"
+    - slug: bot
+      name: "Bot"
+      role: utility
+      description: "General-purpose automation"
+    - slug: alpha
+      name: "Alpha"
+      role: experimental
+      description: "Experimental features testing"
+
+  jobs:
+    - memory_consolidation
+    - dashboard_snapshots
+    - content_indexing
+    - agent_checkins
+    - system_health
+
+  documents:
+    - architecture
+    - documentation
+    - codebase_generated
+    - research_papers
+
+  social_rooms:
+    - admin-hq
+
+# Dependencies
+requires: []
+
+# Installation instructions
+install:
+  order: 1  # Install first
+  steps:
+    - seed_ecosystem
+    - seed_agents
+    - seed_jobs
+    - seed_documents
+    - seed_social_rooms

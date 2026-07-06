@@ -1,0 +1,88 @@
+name: firecrawl
+display_name: Firecrawl Web Extraction
+description: AI-optimized web scraping and content extraction. Converts websites to clean markdown, handles
+  JavaScript rendering, and extracts structured data. Tenants provide their own Firecrawl API key.
+transport_type: stdio
+scope: platform
+is_internal: false
+is_official: true
+action_cost: 5
+required_secrets:
+- FIRECRAWL_API_KEY
+config_schema:
+  type: object
+  properties:
+    firecrawl_api_key:
+      type: string
+      description: Firecrawl API key (tenant-provided)
+  required:
+  - firecrawl_api_key
+default_permissions:
+  permission_level: read
+  rate_limit_per_minute: 20
+capability_metadata:
+  type: web_extraction
+  capabilities:
+    web_scraping: true
+    content_extraction: true
+    markdown_conversion: true
+    javascript_rendering: true
+    structured_extraction: true
+    site_crawling: true
+    site_mapping: true
+    ai_agent_research: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking:
+    unit: page
+    estimated_cost_per_unit: 0.001
+  mcp_connection:
+    command: npx
+    args:
+    - -y
+    - firecrawl-mcp
+    transport: stdio
+    timeout: 120
+    env:
+      FIRECRAWL_API_KEY: ${FIRECRAWL_API_KEY}
+  mcp_tools:
+  - name: firecrawl_scrape
+    description: Scrape a single URL and convert to clean markdown
+    required_params:
+    - url
+    optional_params:
+    - formats
+    - onlyMainContent
+    - includeTags
+    - excludeTags
+    returns: scraped_content
+  - name: firecrawl_crawl
+    description: Crawl a website starting from a URL with configurable depth
+    required_params:
+    - url
+    optional_params:
+    - maxDepth
+    - limit
+    - allowBackwardLinks
+    - allowExternalLinks
+    returns: crawl_results
+  - name: firecrawl_map
+    description: Get a sitemap of all URLs on a website
+    required_params:
+    - url
+    optional_params:
+    - search
+    - limit
+    returns: sitemap
+  - name: firecrawl_extract
+    description: Extract structured data from a page using a schema
+    required_params:
+    - url
+    - schema
+    optional_params: []
+    returns: structured_data
+default_capability_tags:
+- web.extraction
+- web.scraping
+- content.markdown

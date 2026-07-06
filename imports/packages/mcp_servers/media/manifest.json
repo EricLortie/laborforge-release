@@ -1,0 +1,52 @@
+{
+  "format_version": "1.0",
+  "package_id": "media",
+  "package_type": "mcp_server",
+  "display_name": "Media MCP Server",
+  "description": "Image generation, avatar design, and video creation tools. Enables agents to generate images, design avatars, and create AI avatar videos using ecosystem-configured providers.",
+  "version": "1.0.0",
+  "server_name": "media",
+  "server_display_name": "Media",
+  "transport_type": "sse",
+  "scope": "ecosystem",
+  "is_internal": true,
+  "is_official": false,
+  "provides_capabilities": [
+    "rate-limiting",
+    "per-ecosystem-isolation",
+    "image-generation",
+    "avatar-management",
+    "avatar-design",
+    "video-generation",
+    "multi-tenant"
+  ],
+  "required_secrets": [],
+  "action_cost": 15,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "repository": "https://github.com/laborforge/laborforge",
+  "tags": [
+    "mcp-server",
+    "ecosystem"
+  ],
+  "components": {
+    "tools": 7
+  },
+  "runtime": {
+    "compose_service_name": "mcp-media",
+    "port": 17105,
+    "category": "core",
+    "env_profiles": [
+      "core"
+    ]
+  },
+  "signature": "e454cbc1753e7f2a3e277cca7aef8afac52ab4676c45b060809f28b988e8c8a7ae32e9ddd8d6a93b0559f4ddaaef21657fbbe1b0125354a84b1a5df61012b002",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:50.669587+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

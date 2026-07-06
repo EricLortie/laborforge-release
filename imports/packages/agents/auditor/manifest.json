@@ -1,0 +1,69 @@
+{
+  "format_version": "1.0",
+  "package_id": "auditor",
+  "package_type": "agent",
+  "display_name": "Auditor",
+  "description": "Compliance auditor—reviews historical events, produces formal audit reports, and maintains accountability through evidence-based retrospective analysis.",
+  "version": "1.0.0",
+  "agent_slug": "auditor",
+  "agent_name": "Auditor",
+  "agent_email": "auditor@platform.system",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-17",
+  "target_ecosystem": "admin",
+  "is_platform_agent": true,
+  "requires": [
+    "platform"
+  ],
+  "required_capabilities": [],
+  "required_mcp_servers": [
+    "content",
+    "human_interaction",
+    "media",
+    "memory",
+    "search"
+  ],
+  "default_provider": "openrouter",
+  "default_model": "moonshotai/kimi-k2.6",
+  "compatible_providers": [
+    "openrouter",
+    "anthropic",
+    "openai",
+    "google"
+  ],
+  "capabilities": [
+    "compliance_auditing",
+    "historical_analysis",
+    "evidence_collection",
+    "formal_reporting",
+    "pattern_detection",
+    "diagnostics.health",
+    "diagnostics.integrity",
+    "diagnostics.testing",
+    "versioning.history"
+  ],
+  "components": {
+    "capabilities": 9,
+    "tools": 32
+  },
+  "includes_documents": false,
+  "includes_skills": false,
+  "tags": [
+    "agent",
+    "auditor",
+    "admin",
+    "compliance-auditing",
+    "historical-analysis",
+    "evidence-collection"
+  ],
+  "repository": "https://github.com/laborforge/laborforge",
+  "signature": "2efc684dd0ad12584173539a1305a1a03c14cf288a3b2ee8eab5020b68f4cb76534b368962b83d6832aafbe291b64d528ee1231ae1af46d713827d927b910a00",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:42.696593+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

@@ -1,0 +1,63 @@
+slug: review-flagged-content
+name: Review Flagged Content
+description: Review messages and content that have been flagged for security review
+category: operations
+visibility: ecosystem
+icon: flag
+author: LaborForge
+tags:
+- security
+- moderation
+- review
+prompt_template: 'Review flagged content pending security assessment.
+
+
+  {{#if flag_type}}
+
+  ## Flag Type
+
+  Filter by: {{flag_type}}
+
+  {{/if}}
+
+
+  {{#if limit}}
+
+  ## Limit
+
+  Review up to: {{limit}} items
+
+  {{/if}}
+
+
+  ## Review Process
+
+  1. Examine each flagged item
+
+  2. Determine if the flag is valid
+
+  3. Recommend action (dismiss, escalate, restrict)
+
+  4. Document reasoning
+
+
+  Use review_flagged_messages to retrieve and process flagged content.
+
+  '
+input_schema:
+  type: object
+  properties:
+    flag_type:
+      type: string
+      description: Type of flag to filter by
+    limit:
+      type: integer
+      minimum: 1
+      maximum: 50
+      default: 10
+      description: Maximum items to review
+  required: []
+required_tools:
+- review_flagged_messages
+required_capabilities:
+- security.moderate

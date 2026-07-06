@@ -1,0 +1,76 @@
+slug: enrich-from-knowledge
+name: Enrich from Knowledge
+description: Pull relevant knowledge from platform sources (documents, memories, social) to enrich context
+category: intelligence
+visibility: system
+icon: database
+author: LaborForge
+version: '2.0'
+tags:
+- enrichment
+- knowledge
+- rag
+- agentic
+prompt_template: "Enrich the conversation context with relevant platform knowledge.\n\n## Topic\n{{topic}}\n\n{{#if context}}\n\
+  ## Conversation Context\n{{context}}\n{{/if}}\n\n## Knowledge Sources\n\nSearch across available knowledge sources:\n- **Documents**:\
+  \ Technical guides, documentation, uploaded content\n- **Memories**: Extracted insights from past conversations\n- **Social**:\
+  \ Relevant discussions from community rooms\n\n{{#if sources}}\nLimit to: {{sources}}\n{{/if}}\n\n## Enrichment Strategy\n\
+  \n1. Semantic search for relevant chunks\n2. Extract key facts, definitions, or context\n3. Synthesize into coherent enrichment\n\
+  4. Cite sources for attribution\n\n## Output Contract\n\n```json\n{\n  \"enrichments\": [\n    {\n      \"source_type\"\
+  : \"document|memory|social\",\n      \"source_id\": \"ID or reference\",\n      \"source_title\": \"human-readable source\
+  \ name\",\n      \"content\": \"extracted relevant content\",\n      \"relevance_score\": 0.0-1.0,\n      \"citation\":\
+  \ \"formatted citation\"\n    }\n  ],\n  \"synthesis\": \"coherent summary combining enrichments\",\n  \"knowledge_gaps\"\
+  : [\"topics not found in knowledge base\"]\n}\n```\n"
+input_schema:
+  type: object
+  properties:
+    topic:
+      type: string
+      description: Topic or query to enrich
+    context:
+      type: string
+      description: Conversation context for relevance scoring
+    sources:
+      type: array
+      items:
+        type: string
+        enum:
+        - documents
+        - memories
+        - social
+      description: Limit to specific source types
+    max_enrichments:
+      type: integer
+      minimum: 1
+      maximum: 10
+      default: 5
+      description: Maximum enrichments to return
+    min_relevance:
+      type: number
+      minimum: 0
+      maximum: 1
+      default: 0.65
+      description: Minimum relevance score
+    include_system_content:
+      type: boolean
+      default: true
+      description: Include publicly searchable system content
+  required:
+  - topic
+output_schema:
+  type: object
+  properties:
+    enrichments:
+      type: array
+      items:
+        type: object
+    synthesis:
+      type: string
+    knowledge_gaps:
+      type: array
+      items:
+        type: string
+required_tools: []
+required_capabilities:
+- content.search
+- memory.recall

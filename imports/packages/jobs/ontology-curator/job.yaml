@@ -1,0 +1,547 @@
+# Job: Ontology Curator
+# Package: ontology-curator
+# Core job for the Ontologist agent - knowledge graph curation and maintenance
+
+slug: ontology-curator
+display_name: Ontology Curator
+description: |
+  Core curation work for the knowledge graph system. Extracts entities from
+  high-value content, maintains glossary definitions, verifies entity quality,
+  and ensures knowledge graph health across all ecosystems.
+category: knowledge
+version: 1.0.0
+owner_scope: system
+visibility: platform_only
+assignability: specific_agents
+is_published: true
+
+# Required Capabilities
+required_capabilities:
+  - knowledge.entity_lookup
+  - content.analyze
+  - content.search
+  - memory.persist
+  - memory.recall
+  - ontology.propose_schema
+  - ontology.manage_proposals
+
+mcp_requirements:
+  requirements:
+  - selectorType: mcp_definition
+    definitionName: ontology
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: content
+    scope: platform
+    required: true
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: memory
+    scope: platform
+    required: true
+    permissionLevel: write
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  # Ontology schema tools
+  - get_ontology_schema
+  - list_entity_types
+  - list_relationship_types
+  - get_terminology
+  - resolve_term
+  # Entity management
+  - search_entities
+  - get_entity
+  - get_entity_by_name
+  - add_entity
+  - update_entity
+  - archive_entity
+  - verify_entity
+  # Relationship management
+  - add_relationship
+  - get_entity_relationships
+  - traverse_graph
+  - get_connected_entities
+  # Glossary management
+  - lookup_glossary_term
+  - define_term
+  - add_glossary_term
+  - search_glossary
+  - get_glossary_stats
+  # Stats and monitoring
+  - get_ontology_stats
+  # Content search for extraction candidates
+  - rag_search_content
+  # Memory for patterns
+  - save_agent_memory
+  - recall_agent_memory
+  # Schema evolution (proposals)
+  - propose_entity_type
+  - propose_relationship_type
+  - propose_terminology
+  - propose_inference_rule
+  - get_schema_proposals
+  - get_schema_proposal
+  - withdraw_schema_proposal
+  always_exclude: []
+
+scheduled_tasks:
+# =============================================================================
+# DAILY: Entity Verification
+# =============================================================================
+- key: daily_entity_verification
+  display_name: Daily Entity Verification
+  description: Review recently extracted entities for quality and accuracy.
+  cadence:
+    cron: "0 7 * * *"  # Daily 7 AM
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 1440
+  prompt: |
+    ## Daily Entity Verification
+
+    Review recently extracted entities across all ecosystems for quality.
+
+    **Step 1: Get extraction statistics**
+    ```
+    get_ontology_stats()
+    ```
+
+    **Step 2: Find unverified entities**
+    ```
+    search_entities(verified=false, limit=20, sort_by="created_at", order="desc")
+    ```
+
+    **Step 3: For each unverified entity, evaluate:**
+
+    - **Specificity**: Is this a specific, extractable concept or too generic?
+      - FAIL: "AI", "software", "user", "system", "data"
+      - PASS: "LaborForge", "The Manager agent", "MCP protocol"
+
+    - **Persistence**: Will this matter in 30 days?
+      - FAIL: Transient operational noise, temporary states
+      - PASS: Durable concepts, named entities, domain terms
+
+    - **Confidence**: Is extraction confidence appropriate?
+      - Below 0.75: Should not have been extracted
+      - 0.75-0.85: Acceptable for well-supported inference
+      - 0.85+: Should be verifiable
+
+    **Step 4: Take action**
+    For quality entities:
+    ```
+    verify_entity(entity_id=X, verification_notes="[reason]")
+    ```
+
+    For low-quality entities:
+    ```
+    archive_entity(entity_id=X, reason="[specific issue]")
+    ```
+
+    **Step 5: Save patterns**
+    If you notice recurring extraction errors, save them:
+    ```
+    save_agent_memory(
+      content="Extraction pattern issue: [description]",
+      category="context",
+      importance=0.8
+    )
+    ```
+
+    **Output**: Summary of entities reviewed, verified, and archived.
+
+# =============================================================================
+# DAILY: Glossary Gap Detection
+# =============================================================================
+- key: daily_glossary_gaps
+  display_name: Daily Glossary Gap Detection
+  description: Identify domain terms used but not defined in the glossary.
+  cadence:
+    cron: "0 9 * * *"  # Daily 9 AM
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 1440
+  prompt: |
+    ## Glossary Gap Detection
+
+    Identify domain-specific terms that appear in content but lack glossary definitions.
+
+    **Step 1: Get current glossary stats**
+    ```
+    get_glossary_stats()
+    ```
+
+    **Step 2: Search recent content for technical terms**
+    ```
+    rag_search_content(query="definition meaning refers to", limit=10)
+    ```
+
+    Look for patterns like:
+    - "X refers to..."
+    - "X is defined as..."
+    - "X means..."
+    - Capitalized terms that appear frequently
+
+    **Step 3: For each candidate term, check if defined**
+    ```
+    lookup_glossary_term(term="[candidate]")
+    ```
+
+    **Step 4: Define missing critical terms**
+    For terms that are:
+    - Used repeatedly across content
+    - Domain-specific (not general English)
+    - Central to platform understanding
+
+    ```
+    add_glossary_term(
+      term="[term]",
+      definition="[clear, concise definition]",
+      domain="[platform|technical|business|social]",
+      aliases=["[synonym1]", "[synonym2]"]
+    )
+    ```
+
+    **Definition quality:**
+    - State what something IS, not examples
+    - 1-3 sentences maximum
+    - Avoid circular definitions
+    - Include domain context
+
+    **Do NOT define:**
+    - Generic technical terms (API, database, server)
+    - Common English words
+    - Temporary/transient concepts
+
+    **Output**: List of terms defined and terms flagged for future definition.
+
+# =============================================================================
+# WEEKLY: Knowledge Graph Health Check
+# =============================================================================
+- key: weekly_graph_health
+  display_name: Weekly Knowledge Graph Health
+  description: Comprehensive health check of the knowledge graph structure.
+  cadence:
+    cron: "0 10 * * 1"  # Monday 10 AM
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 10080
+  prompt: |
+    ## Weekly Knowledge Graph Health Check
+
+    Comprehensive review of knowledge graph structure and quality.
+
+    **Step 1: Get overall statistics**
+    ```
+    get_ontology_stats()
+    ```
+
+    Review:
+    - Total entities by type
+    - Total relationships by type
+    - Extraction rate trends
+    - Verification rate
+
+    **Step 2: Find orphaned entities**
+    Entities with no relationships may indicate:
+    - Incomplete extraction (missing relationships)
+    - Low-value entities (should be archived)
+    - New entities needing connection
+
+    ```
+    search_entities(has_relationships=false, limit=30)
+    ```
+
+    For each orphan:
+    - If valuable: Find and add relationships
+    - If low-value: Archive with reason
+
+    **Step 3: Find relationship imbalances**
+    ```
+    list_relationship_types()
+    ```
+
+    Check for:
+    - Overused relationships (everything is "related_to")
+    - Missing relationship types for the domain
+    - Asymmetric relationships that should be symmetric
+
+    **Step 4: Entity type distribution**
+    ```
+    list_entity_types()
+    ```
+
+    Check for:
+    - Overloaded types (too many entities of one type)
+    - Unused types (defined but no entities)
+    - Missing types for important domain concepts
+
+    **Step 5: Cross-ecosystem consistency**
+    Review entity naming across ecosystems:
+    - Same concept with different names?
+    - Conflicting definitions?
+    - Missing cross-references?
+
+    **Step 6: Generate health report**
+    Save findings:
+    ```
+    save_agent_memory(
+      content="Knowledge Graph Health Report [DATE]: [summary]",
+      category="context",
+      importance=0.85
+    )
+    ```
+
+    **Output**: Structured health report with metrics and action items.
+
+# =============================================================================
+# WEEKLY: High-Value Content Extraction
+# =============================================================================
+- key: weekly_content_extraction
+  display_name: Weekly High-Value Content Extraction
+  description: Manually extract from important content the auto-extractor may have missed.
+  cadence:
+    cron: "0 14 * * 3"  # Wednesday 2 PM
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 10080
+  prompt: |
+    ## High-Value Content Extraction
+
+    Manually review and extract from important content that may need
+    more careful ontological analysis than auto-extraction provides.
+
+    **Step 1: Find high-value content**
+    ```
+    rag_search_content(
+      query="architecture design decision strategy roadmap",
+      limit=15
+    )
+    ```
+
+    Prioritize:
+    - Architecture documents
+    - Strategy/roadmap documents
+    - Decision records
+    - Entity-rich content (many proper nouns)
+
+    **Step 2: For each document, analyze carefully**
+
+    Apply your extraction discipline:
+    - Will it persist? Does it reveal structure?
+    - Would it matter in 30 days?
+    - Can you articulate why it belongs?
+
+    **Step 3: Extract with precision**
+    For each entity:
+    ```
+    add_entity(
+      name="[precise name]",
+      entity_type="[from schema]",
+      description="[what this entity IS]",
+      confidence=0.XX,
+      source_reference="[document title]"
+    )
+    ```
+
+    **Step 4: Map relationships**
+    For each relationship:
+    ```
+    add_relationship(
+      source_entity_id=X,
+      target_entity_id=Y,
+      relationship_type="[precise type]",
+      confidence=0.XX
+    )
+    ```
+
+    **Extraction discipline reminders:**
+    - Most content yields zero entities. That's correct.
+    - If extraction rate exceeds 20%, recalibrate.
+    - Prefer enriching existing entities over creating new ones.
+    - An empty graph beats a polluted one.
+
+    **Output**: Entities and relationships extracted, with reasoning.
+
+# =============================================================================
+# MONTHLY: Ontology Schema Review
+# =============================================================================
+- key: monthly_schema_review
+  display_name: Monthly Ontology Schema Review
+  description: Review and evolve the ontology schema based on usage patterns.
+  cadence:
+    cron: "0 11 1 * *"  # 1st of month, 11 AM
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 43200
+  prompt: |
+    ## Monthly Ontology Schema Review
+
+    Review the ontology schema for each ecosystem and recommend evolution.
+
+    **Step 1: Get current schema**
+    ```
+    get_ontology_schema()
+    ```
+
+    **Step 2: Analyze entity type usage**
+    ```
+    get_ontology_stats()
+    list_entity_types()
+    ```
+
+    For each entity type:
+    - How many entities use it?
+    - Is it too broad (catch-all)?
+    - Is it too narrow (unused)?
+    - Should it be split or merged?
+
+    **Step 3: Analyze relationship type usage**
+    ```
+    list_relationship_types()
+    ```
+
+    For each relationship type:
+    - Is it being used correctly?
+    - Are there missing inverse relationships?
+    - Should new types be added?
+
+    **Step 4: Review terminology coverage**
+    ```
+    get_terminology()
+    get_glossary_stats()
+    ```
+
+    - Are extraction rules capturing domain terms?
+    - Are there terminology gaps?
+    - Do aliases resolve correctly?
+
+    **Step 5: Cross-ecosystem comparison**
+    Compare schemas across ecosystems:
+    - Should some types be platform-wide?
+    - Are there conflicting definitions?
+    - Can templates be improved?
+
+    **Step 6: Propose schema changes (if warranted)**
+
+    If your review identifies strong evidence for schema evolution:
+
+    For new entity types needed:
+    ```
+    propose_entity_type(
+      name="[PascalCase name]",
+      description="[What this type represents]",
+      properties=[{"name": "...", "type": "string", "required": true}],
+      confidence=0.85,  # Must be 0.75+
+      evidence=["Observed X entities mistyped", "Pattern Y lacks proper home"],
+      priority="medium"
+    )
+    ```
+
+    For new relationship types:
+    ```
+    propose_relationship_type(
+      name="[snake_case_name]",
+      domain="[SourceType]",
+      range_type="[TargetType]",
+      description="[What this relationship represents]",
+      confidence=0.80,
+      evidence=["Relationship pattern observed between X and Y"],
+      priority="medium"
+    )
+    ```
+
+    For terminology mappings:
+    ```
+    propose_terminology(
+      mappings={"alias": "canonical", ...},
+      confidence=0.85,
+      evidence=["Terms X, Y, Z all refer to same concept"],
+      priority="low"
+    )
+    ```
+
+    **Step 7: Document findings**
+    ```
+    save_agent_memory(
+      content="Ontology Schema Review [DATE]: [summary of findings and proposals made]",
+      category="context",
+      importance=0.9
+    )
+    ```
+
+    **Note**: Only propose changes with strong evidence (confidence 0.75+).
+    Schema pollution is worse than schema gaps.
+
+    **Output**: Schema health assessment and any proposals submitted.
+
+# =============================================================================
+# WEEKLY: Schema Proposal Status Check
+# =============================================================================
+- key: weekly_proposal_status
+  display_name: Weekly Proposal Status Check
+  description: Check status of pending schema proposals and follow up.
+  cadence:
+    cron: "0 9 * * 2"  # Tuesday 9 AM
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 10080
+  prompt: |
+    ## Weekly Schema Proposal Status Check
+
+    Review the status of any schema proposals you've submitted.
+
+    **Step 1: Check pending proposals**
+    ```
+    get_schema_proposals(status="pending")
+    ```
+
+    **Step 2: For each pending proposal**
+    - How long has it been pending?
+    - Is the evidence still valid?
+    - Should it be withdrawn and resubmitted with better evidence?
+
+    **Step 3: Check recently reviewed proposals**
+    ```
+    get_schema_proposals(status="approved")
+    get_schema_proposals(status="rejected")
+    ```
+
+    **Step 4: Learn from rejections**
+    If proposals were rejected:
+    - Review the rejection reasoning
+    - Save lessons learned to memory
+    - Adjust future proposal criteria
+
+    **Step 5: Withdraw stale proposals**
+    If a proposal is no longer relevant:
+    ```
+    withdraw_schema_proposal(proposal_id=X, reason="[why no longer needed]")
+    ```
+
+    **Step 6: Save status summary**
+    ```
+    save_agent_memory(
+      content="Proposal Status [DATE]: [pending], [approved], [rejected] proposals",
+      category="context",
+      importance=0.6
+    )
+    ```
+
+    **Output**: Summary of proposal statuses and any actions taken.
+
+seed_installs:
+- admin
+
+seed_assignments:
+- ecosystem_slug: admin
+  agent_slug: ontologist

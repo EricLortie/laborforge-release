@@ -1,0 +1,235 @@
+slug: workflow-health-report
+name: Workflow Health Report
+description: Analyze workflow execution patterns, identify failures, and recommend optimizations
+category: operations
+version: "1.0.0"
+visibility: system
+icon: activity
+author: LaborForge
+tags:
+  - workflow
+  - analytics
+  - health
+  - optimization
+  - monitoring
+
+prompt_template: |
+  Build a **workflow health** narrative using the Workflow MCP tools that actually exist.
+
+  {{#if workflow_slug}}
+  ## Focus workflow
+  {{workflow_slug}}
+  {{/if}}
+
+  {{#if time_range}}
+  ## Time range
+  {{time_range}}
+  {{/if}}
+
+  ## Data gathering
+  1. **`list_available_workflows`** — enumerate templates the ecosystem can run; note categories and ownership.
+  2. **`list_workflow_metrics`** — pull aggregated snapshots (`period_type` daily/weekly as needed). When a specific workflow id is known, filter with `workflow_id`.
+  3. **`get_workflow_execution_status`** — for representative failures or long-running executions, poll detailed status (requires execution id from logs or UI context).
+
+  Do **not** reference `list_workflow_runs` — it is not a bound tool.
+
+  ## Analysis
+  - Summarize success vs failure counts, average duration, and cost signals returned by metrics.
+  - Call out workflows with regressing success rate or rising duration.
+  - Separate systemic issues (tooling, MCP) from workflow-definition issues when evidence supports it.
+
+  ## Output
+  1. Executive summary
+  2. Metric highlights (tables or bullets)
+  3. Failure / risk focus
+  4. Performance observations
+  5. Recommendations with owners / next steps
+
+input_schema:
+  type: object
+  properties:
+    workflow_slug:
+      type: string
+      description: Specific workflow to analyze (omit for all)
+    time_range:
+      type: string
+      default: "7d"
+      description: Time range to analyze (e.g., "24h", "7d", "30d")
+    include_step_analysis:
+      type: boolean
+      default: true
+      description: Include per-step breakdown
+    include_agent_breakdown:
+      type: boolean
+      default: true
+      description: Include agent-level statistics
+    minimum_runs:
+      type: integer
+      default: 3
+      description: Minimum runs to include workflow in analysis
+  required: []
+
+output_schema:
+  type: object
+  properties:
+    summary:
+      type: object
+      properties:
+        time_range:
+          type: string
+        total_workflows:
+          type: integer
+        total_runs:
+          type: integer
+        overall_success_rate:
+          type: number
+        avg_execution_time_ms:
+          type: number
+        health_status:
+          type: string
+          description: healthy|warning|critical
+    execution_metrics:
+      type: object
+      properties:
+        runs_by_status:
+          type: object
+          properties:
+            completed:
+              type: integer
+            failed:
+              type: integer
+            running:
+              type: integer
+            cancelled:
+              type: integer
+        runs_by_day:
+          type: array
+          items:
+            type: object
+            properties:
+              date:
+                type: string
+              count:
+                type: integer
+              success_rate:
+                type: number
+        top_workflows:
+          type: array
+          items:
+            type: object
+            properties:
+              workflow_slug:
+                type: string
+              runs:
+                type: integer
+              success_rate:
+                type: number
+    failure_analysis:
+      type: object
+      properties:
+        total_failures:
+          type: integer
+        failure_rate:
+          type: number
+        failures_by_type:
+          type: object
+        failing_workflows:
+          type: array
+          items:
+            type: object
+            properties:
+              workflow_slug:
+                type: string
+              failure_count:
+                type: integer
+              common_error:
+                type: string
+              failing_step:
+                type: string
+        mtbf_hours:
+          type: number
+          description: Mean time between failures
+    performance:
+      type: object
+      properties:
+        fastest_workflow:
+          type: object
+          properties:
+            slug:
+              type: string
+            avg_duration_ms:
+              type: number
+        slowest_workflow:
+          type: object
+          properties:
+            slug:
+              type: string
+            avg_duration_ms:
+              type: number
+        duration_percentiles:
+          type: object
+          properties:
+            p50:
+              type: number
+            p90:
+              type: number
+            p95:
+              type: number
+            p99:
+              type: number
+        bottleneck_steps:
+          type: array
+          items:
+            type: object
+            properties:
+              workflow_slug:
+                type: string
+              step_name:
+                type: string
+              avg_duration_ms:
+                type: number
+              pct_of_total:
+                type: number
+    usage_patterns:
+      type: object
+      properties:
+        peak_hour:
+          type: integer
+        most_active_agent:
+          type: string
+        underutilized_workflows:
+          type: array
+          items:
+            type: string
+        never_run_workflows:
+          type: array
+          items:
+            type: string
+    recommendations:
+      type: array
+      items:
+        type: object
+        properties:
+          priority:
+            type: string
+            description: critical|high|medium|low
+          category:
+            type: string
+            description: reliability|performance|cleanup|scaling
+          workflow_slug:
+            type: string
+          issue:
+            type: string
+          recommendation:
+            type: string
+          expected_impact:
+            type: string
+
+required_tools:
+  - list_workflow_metrics
+  - list_available_workflows
+  - get_workflow_execution_status
+
+required_capabilities:
+  - workflow.status
+  - admin.diagnostics

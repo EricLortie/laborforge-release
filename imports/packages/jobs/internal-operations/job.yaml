@@ -1,0 +1,137 @@
+# Job: Internal Operations
+# Package: internal-operations
+# Backstage partner for personal ecosystems - admin tools, diagnostics, delegation.
+# Pairs with front-facing assistant (e.g., Buddy) as the power half of the duo.
+
+slug: internal-operations
+display_name: Internal Operations
+description: |
+  Backstage operations for personal ecosystems. Admin diagnostics, platform stats,
+  log analysis, task delegation, and agent collaboration. The power half of the
+  duo—handles what the front-facing assistant delegates or what requires
+  elevated access.
+category: productivity
+version: 1.0.0
+owner_scope: system
+visibility: ecosystem
+assignability: any_agent
+is_published: true
+
+required_capabilities:
+  - admin.platform_stats
+  - admin.logs
+  - admin.diagnostics
+  - workflow.create_task
+  - workflow.trigger
+  - memory.persist
+  - memory.recall
+  - content.create
+
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_instance
+      instanceName: admin-mcp-server
+      scope: platform
+      required: true
+      permissionLevel: admin
+    - selectorType: mcp_definition
+      definitionName: platform-debug
+      scope: platform
+      required: false
+      permissionLevel: read
+      allowedTools:
+        - platform_debug_snapshot
+        - platform_debug_triage
+        - platform_logs_query
+        - platform_trace_lookup
+        - platform_integrity_latest
+        - platform_agent_diagnose
+        - platform_mcp_audit
+        - platform_test_status
+        - platform_recovery_plan
+    - selectorType: mcp_definition
+      definitionName: content
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: memory
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: workflow
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: collaboration
+      scope: platform
+      required: false
+      permissionLevel: write
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    - search_available_tools
+    - search_available_tools
+    # Platform stats and health
+    - collect_platform_analytics
+    - collect_platform_analytics
+    - health_comprehensive
+    - health_quick
+    - health_check
+    # Logs and diagnostics
+    - get_log_analysis
+    - get_recent_logs
+    - diagnose_logs
+    - diagnose_workflow
+    - diagnose_agent
+    - system_triage
+    - system_resources
+    - platform_debug_snapshot
+    - platform_debug_triage
+    - platform_logs_query
+    - platform_trace_lookup
+    - platform_integrity_latest
+    - platform_agent_diagnose
+    - platform_mcp_audit
+    - platform_test_status
+    - platform_recovery_plan
+    # Task and workflow management
+    - create_agent_task
+    - get_task_status
+    - list_agent_tasks
+    - schedule_self_followup
+    - list_available_workflows
+    - trigger_workflow
+    # Agent delegation
+    - discover_agents_by_capability
+    - discover_agents_by_role
+    - start_agent_conversation
+    - send_message_to_agent
+    - invoke_agent
+    - delegate_task
+    - get_my_delegations
+    - get_my_assigned_tasks
+    - get_delegation_status
+    - accept_delegation
+    - start_delegation
+    - complete_delegation
+    - update_delegation_progress
+    - provide_delegation_feedback
+    - cancel_delegation
+    # Memory and content
+    - save_agent_memory
+    - recall_agent_memory
+    - list_agent_memories
+    - create_document_file
+    - save_report
+    # Human escalation
+    - contact_human
+    - find_user
+  always_exclude: []
+
+seed_installs: []
+
+seed_assignments: []

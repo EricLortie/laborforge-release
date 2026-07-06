@@ -1,0 +1,47 @@
+# Admin MCP Server Definition
+# Platform-wide MCP server for administrative functions
+
+name: admin
+display_name: Admin MCP Server
+description: |
+  Platform administration and model management tools.
+  Provides system-level operations like model sync, capability management,
+  system statistics, and provider configuration validation.
+
+# Docker image for the admin MCP server (to be built in Phase 3)
+docker_image: laborforge/mcp-admin:latest
+
+# Transport type: sse = Server-Sent Events over HTTP
+transport_type: sse
+
+# Scope: platform = available to all ecosystems
+scope: platform
+
+# This is an internal LaborForge server
+is_official: false
+is_internal: true
+
+# No secrets required (uses database connection from environment)
+required_secrets: []
+
+# Configuration schema (none needed for admin server)
+config_schema:
+  type: object
+  properties: {}
+  required: []
+
+# Default permissions for agents accessing this server
+default_permissions:
+  permission_level: admin
+  rate_limit_per_minute: 30
+  allowed_tools:
+    - sync_models_from_provider
+    - update_model_capabilities
+    - get_model_info
+    - audit_model_metadata
+    - validate_provider_config
+    - get_system_stats
+
+
+
+

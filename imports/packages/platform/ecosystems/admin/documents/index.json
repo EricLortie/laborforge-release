@@ -1,0 +1,1029 @@
+{
+  "default_category": "documentation",
+  "default_rag_enabled": true,
+  "default_search_tier": "platform",
+  "collection_name": "admin",
+  "collection_description": "Admin ecosystem documentation - platform architecture, operations, and governance",
+  "documents": [
+    {
+      "filename": "INSTINCTS.md",
+      "title": "Instincts — Constrained-Output Reflex Agents",
+      "subtitle": "The Instinct agent class: a closed output contract, invoked over a lightweight reflex rail (one LLM call, no conversation) or the capable summon_bot rail. Includes the invocation diagram and the nine output contracts.",
+      "category": "architecture",
+      "tags": [
+        "platform",
+        "agents",
+        "instincts",
+        "reflex",
+        "architecture"
+      ],
+      "author_agent_slug": "admin",
+      "word_count": 700
+    },
+    {
+      "filename": "DEPLOYMENT_PROFILE_MATRIX.md",
+      "title": "Deployment Profile Matrix",
+      "category": "configuration",
+      "subtitle": "The deployment archetypes (personal_assistant, research_node, local_ollama, ...) mapped to the capability axes that distinguish them — the input to the install profile picker.",
+      "tags": [
+        "platform",
+        "deployment",
+        "profiles",
+        "configuration",
+        "install"
+      ],
+      "word_count": 1200
+    },
+    {
+      "filename": "INSTANCE_CONTEXT.md",
+      "title": "Instance Context",
+      "subtitle": "The text that tells every agent which LaborForge instance it's running on.",
+      "category": "architecture",
+      "tags": [
+        "platform",
+        "prompts",
+        "deployment"
+      ],
+      "word_count": 820
+    },
+    {
+      "filename": "OWASP_TOP_10_ALIGNMENT.md",
+      "title": "OWASP LLM Top 10 — LaborForge Alignment",
+      "subtitle": "How the platform's existing architecture addresses each OWASP LLM risk category, with residual gaps flagged.",
+      "category": "architecture",
+      "tags": [
+        "platform",
+        "security",
+        "compliance"
+      ],
+      "word_count": 1480
+    },
+    {
+      "filename": "AGENT_INTEGRATION_BINDINGS.md",
+      "title": "Agent Integration Bindings System",
+      "category": "architecture",
+      "tags": [
+        "platform",
+        "agents",
+        "integrations"
+      ],
+      "word_count": 521
+    },
+    {
+      "filename": "AUTONOMOUS_AI_ECOSYSTEM_MAP.md",
+      "title": "Autonomous AI Ecosystem Map",
+      "category": "architecture",
+      "subtitle": "First-principles map of the platform's first-class components and the systems that connect them.",
+      "tags": [
+        "platform",
+        "architecture"
+      ],
+      "word_count": 508
+    },
+    {
+      "filename": "CORE_SYSTEMS_GUIDE.md",
+      "title": "Core Systems Guide",
+      "category": "architecture",
+      "tags": [
+        "platform",
+        "guide"
+      ],
+      "word_count": 557
+    },
+    {
+      "filename": "FEDERATION_SYSTEM.md",
+      "title": "Federation System Guide",
+      "category": "architecture",
+      "subtitle": "Trust-tiered instance cards, discovery, and cross-instance agent coordination.",
+      "tags": [
+        "platform",
+        "federation"
+      ],
+      "word_count": 850
+    },
+    {
+      "filename": "MCP_SERVER_INTEGRATION.md",
+      "title": "MCP Server Integration Guide",
+      "category": "architecture",
+      "subtitle": "Model Context Protocol for agent capabilities - architecture, security, and operations.",
+      "tags": [
+        "platform",
+        "mcp",
+        "tools"
+      ],
+      "word_count": 800
+    },
+    {
+      "filename": "PERFORMANCE_AND_OPTIMIZATION.md",
+      "title": "Performance and Optimization Guide",
+      "category": "architecture",
+      "subtitle": "System performance, tuning, and optimization strategies.",
+      "tags": [
+        "platform",
+        "performance"
+      ],
+      "word_count": 950
+    },
+    {
+      "filename": "PROMPT_SYSTEM_ARCHITECTURE.md",
+      "title": "Prompt System Architecture",
+      "category": "architecture",
+      "tags": [
+        "platform",
+        "prompts"
+      ],
+      "word_count": 750
+    },
+    {
+      "filename": "IMPORT_PACKAGE_SYSTEM.md",
+      "title": "Import Package System",
+      "subtitle": "Standardized format for packaging, distributing, and seeding platform components.",
+      "category": "architecture",
+      "tags": [
+        "platform",
+        "packages",
+        "seeding",
+        "imports"
+      ],
+      "word_count": 750
+    },
+    {
+      "filename": "ENTITY_IMPORT_INSTALL_ROADMAP.md",
+      "title": "Entity Import & Install System Roadmap",
+      "subtitle": "Vision for portable, composable, agent-creatable platform entities with federation and marketplace capabilities.",
+      "category": "architecture",
+      "tags": [
+        "platform",
+        "roadmap",
+        "packages",
+        "federation"
+      ],
+      "featured": true,
+      "word_count": 850
+    },
+    {
+      "filename": "PLATFORM_CAPABILITIES_AUDIT.md",
+      "title": "Platform Capabilities Audit",
+      "subtitle": "Capability-oriented audit of what the platform can do.",
+      "category": "architecture",
+      "tags": [
+        "platform",
+        "audit",
+        "capabilities"
+      ],
+      "featured": true,
+      "word_count": 900
+    },
+    {
+      "filename": "COMPLEX_MULTISTEP_WORKFLOWS.md",
+      "title": "Complex Multi-Step Workflows",
+      "subtitle": "Generalized orchestration patterns across external agents, MCP tools, workflows, and authoring.",
+      "category": "architecture",
+      "tags": [
+        "platform",
+        "workflows",
+        "orchestration",
+        "authoring",
+        "mcp",
+        "external-agents"
+      ],
+      "featured": true,
+      "word_count": 1372
+    },
+    {
+      "filename": "SKILLS_SYSTEM.md",
+      "title": "Skills System",
+      "subtitle": "Reusable Prompt Templates for Agent Capabilities",
+      "category": "architecture",
+      "tags": [
+        "platform",
+        "skills",
+        "agents",
+        "mcp"
+      ],
+      "featured": true,
+      "word_count": 600
+    },
+    {
+      "filename": "JOB_ASSIGNMENT_SYSTEM.md",
+      "title": "Job Assignment System",
+      "subtitle": "Capability-Based Dynamic Job Assignment",
+      "category": "architecture",
+      "tags": [
+        "platform",
+        "jobs",
+        "agents",
+        "capabilities"
+      ],
+      "featured": true,
+      "word_count": 700
+    },
+    {
+      "filename": "CAPABILITY_TAXONOMY.md",
+      "title": "Capability Taxonomy",
+      "subtitle": "Agent capabilities and tool matching system - hierarchical taxonomy for dynamic tool assignment.",
+      "category": "architecture",
+      "tags": [
+        "platform",
+        "capabilities",
+        "tools",
+        "agents",
+        "jobs",
+        "presentation",
+        "live-view"
+      ],
+      "featured": true,
+      "word_count": 1500
+    },
+    {
+      "filename": "CELERY_TASK_SYSTEM.md",
+      "title": "Celery Task System",
+      "subtitle": "Distributed background task processing with priority queues and LLM priority integration.",
+      "category": "architecture",
+      "tags": [
+        "platform",
+        "celery",
+        "tasks",
+        "background-jobs"
+      ],
+      "word_count": 1100
+    },
+    {
+      "filename": "COST_AND_USAGE.md",
+      "title": "Cost and Usage Tracking",
+      "subtitle": "LLM costs, token usage, action points, and budget controls.",
+      "category": "architecture",
+      "tags": [
+        "platform",
+        "costs",
+        "usage",
+        "budgets"
+      ],
+      "word_count": 1200
+    },
+    {
+      "filename": "ERROR_PATTERNS.md",
+      "title": "Error Patterns",
+      "subtitle": "Error classification, handling, and recovery strategies.",
+      "category": "architecture",
+      "tags": [
+        "platform",
+        "errors",
+        "debugging"
+      ],
+      "word_count": 1000
+    },
+    {
+      "filename": "DEGRADATION_AND_RECOVERY.md",
+      "title": "Degradation and Recovery",
+      "subtitle": "Automatic failure detection, circuit breakers, and recovery procedures.",
+      "category": "architecture",
+      "tags": [
+        "platform",
+        "resilience",
+        "recovery"
+      ],
+      "word_count": 900
+    },
+    {
+      "filename": "PROVIDER_SYSTEM.md",
+      "title": "Provider System",
+      "subtitle": "LLM, vector, storage, and search provider architecture with cascading configuration.",
+      "category": "architecture",
+      "tags": [
+        "platform",
+        "providers",
+        "llm"
+      ],
+      "word_count": 800
+    },
+    {
+      "filename": "INTEGRATION_CONVERGENCE_VISION.md",
+      "title": "Integration Convergence Vision",
+      "subtitle": "Aspirational architecture for making providers, connected accounts, bindings, watches, and human action loops feel like one platform.",
+      "category": "architecture",
+      "tags": [
+        "platform",
+        "integrations",
+        "providers",
+        "oauth",
+        "watches",
+        "architecture"
+      ],
+      "featured": true,
+      "word_count": 1450
+    },
+    {
+      "filename": "PROVIDER_CONVERGENCE_MATRIX.md",
+      "title": "Provider Convergence Matrix",
+      "subtitle": "Working matrix for converging provider families toward a common operator and agent contract.",
+      "category": "architecture",
+      "tags": [
+        "platform",
+        "providers",
+        "integrations",
+        "matrix",
+        "planning"
+      ],
+      "featured": true,
+      "word_count": 1500
+    },
+    {
+      "filename": "INFRASTRUCTURE_PROVIDER_CONVERGENCE_NOTES.md",
+      "title": "Infrastructure Provider Convergence Notes",
+      "subtitle": "Assessment of storage, database, secrets, memory, and related backend families for the later convergence wave.",
+      "category": "architecture",
+      "tags": [
+        "platform",
+        "providers",
+        "infrastructure",
+        "convergence",
+        "operations"
+      ],
+      "word_count": 780
+    },
+    {
+      "filename": "MULTI_TENANCY_GUIDE.md",
+      "title": "Multi-Tenancy Guide",
+      "subtitle": "Ecosystem isolation, resource scoping, and tenant management.",
+      "category": "architecture",
+      "tags": [
+        "platform",
+        "multi-tenancy",
+        "ecosystems"
+      ],
+      "word_count": 750
+    },
+    {
+      "filename": "VERSIONING_SYSTEM.md",
+      "title": "Versioning System",
+      "subtitle": "Entity version control with workspaces, rollback, and forking.",
+      "category": "architecture",
+      "tags": [
+        "platform",
+        "versioning",
+        "deployment"
+      ],
+      "word_count": 700
+    },
+    {
+      "filename": "SECURITY_MODEL.md",
+      "title": "Security Model",
+      "subtitle": "Authentication, authorization, and security architecture.",
+      "category": "architecture",
+      "tags": [
+        "platform",
+        "security",
+        "authentication"
+      ],
+      "word_count": 850
+    },
+    {
+      "filename": "AGENT_COORDINATION.md",
+      "title": "Agent Coordination",
+      "subtitle": "Multi-agent communication, task delegation, and collaboration patterns.",
+      "category": "architecture",
+      "tags": [
+        "platform",
+        "agents",
+        "coordination"
+      ],
+      "word_count": 650
+    },
+    {
+      "filename": "ONTOLOGY_SYSTEM.md",
+      "title": "Ontology System",
+      "subtitle": "Knowledge graph and vocabulary management - entity types, relationships, bi-temporal model, schema evolution.",
+      "category": "architecture",
+      "tags": [
+        "platform",
+        "ontology",
+        "knowledge-graph",
+        "vocabulary"
+      ],
+      "featured": true,
+      "word_count": 1300
+    },
+    {
+      "filename": "ORGANIZATION_AND_ROLES.md",
+      "title": "Organization and Roles System",
+      "subtitle": "RBAC for agents and humans - roles, assignments, delegations, routing, and teams.",
+      "category": "architecture",
+      "tags": [
+        "platform",
+        "rbac",
+        "roles",
+        "organization",
+        "teams"
+      ],
+      "featured": true,
+      "word_count": 1400
+    },
+    {
+      "filename": "VOICE_AND_REALTIME.md",
+      "title": "Voice and Realtime System",
+      "subtitle": "Voice chat, phone, TTS/STT, WebSocket streaming, and realtime providers.",
+      "category": "architecture",
+      "tags": [
+        "platform",
+        "voice",
+        "realtime",
+        "phone",
+        "websocket"
+      ],
+      "featured": true,
+      "word_count": 1300
+    },
+    {
+      "filename": "SIMULATION_AND_TESTING.md",
+      "title": "Simulation and Testing System",
+      "subtitle": "Platform testing, simulations, test suites, prompt graphs, and quality assurance.",
+      "category": "architecture",
+      "tags": [
+        "platform",
+        "testing",
+        "simulation",
+        "quality"
+      ],
+      "featured": true,
+      "word_count": 1400
+    },
+    {
+      "filename": "CAMPAIGNS_AND_ORCHESTRATION.md",
+      "title": "Campaigns and Orchestration",
+      "subtitle": "Multi-phase collaborative agent work - campaigns, phases, artifacts, handoffs.",
+      "category": "architecture",
+      "tags": [
+        "platform",
+        "campaigns",
+        "orchestration",
+        "collaboration"
+      ],
+      "featured": true,
+      "word_count": 1500
+    },
+    {
+      "filename": "EXTERNAL_INTEGRATIONS.md",
+      "title": "External Integrations",
+      "subtitle": "Calendar, project management, CRM, and third-party service integrations.",
+      "category": "architecture",
+      "tags": [
+        "platform",
+        "integrations",
+        "oauth"
+      ],
+      "word_count": 600
+    },
+    {
+      "filename": "INTEGRATION_OAUTH_SETUP.md",
+      "title": "Integration OAuth Setup Guide",
+      "category": "configuration",
+      "subtitle": "How to configure OAuth integrations for calendar and project management providers.",
+      "tags": [
+        "platform",
+        "oauth",
+        "configuration"
+      ],
+      "word_count": 487
+    },
+    {
+      "filename": "CONFIGURATION_ONBOARDING_MODEL.md",
+      "title": "Configuration & Onboarding Model",
+      "category": "configuration",
+      "subtitle": "The decision model for install/config — config as an ordered set of orthogonal choices; profiles as presets; the three surfaces (UI/MCP/import) and the gaps to close before locking deployment profiles.",
+      "tags": [
+        "platform",
+        "deployment",
+        "configuration",
+        "install",
+        "onboarding",
+        "providers"
+      ],
+      "featured": true,
+      "word_count": 2200
+    },
+    {
+      "filename": "PLATFORM_EXTENSION_GUIDE.md",
+      "title": "Platform Extension Guide",
+      "subtitle": "How to add new providers, MCP servers, workflow nodes, tools, and data to the platform.",
+      "category": "architecture",
+      "tags": [
+        "platform",
+        "extension",
+        "development",
+        "guide"
+      ],
+      "featured": true,
+      "word_count": 4500
+    },
+    {
+      "filename": "ACCESSING_PLATFORM_INFO.md",
+      "title": "Accessing Platform Information",
+      "category": "documentation",
+      "tags": [
+        "platform"
+      ],
+      "word_count": 557
+    },
+    {
+      "filename": "CODEBASE_STATS_REPORT.md",
+      "title": "Codebase Statistics Report",
+      "subtitle": "Point-in-time repository size snapshot with methodology, exclusions, and detailed LOC breakdown.",
+      "category": "documentation",
+      "tags": [
+        "platform",
+        "report",
+        "codebase",
+        "metrics",
+        "operations"
+      ],
+      "featured": true,
+      "word_count": 904
+    },
+    {
+      "filename": "admin_agent_guide.md",
+      "title": "Admin Agent Guide",
+      "category": "documentation",
+      "tags": [
+        "platform",
+        "guide",
+        "admin"
+      ],
+      "word_count": 850
+    },
+    {
+      "filename": "AGENT_LIFECYCLE.md",
+      "title": "Agent Lifecycle",
+      "category": "documentation",
+      "subtitle": "Agents in LaborForge are not permanent. They are created, operate, and can be archived.",
+      "tags": [
+        "platform",
+        "agents"
+      ],
+      "word_count": 599
+    },
+    {
+      "filename": "CONTENT_AND_RAG.md",
+      "title": "Content and RAG",
+      "category": "documentation",
+      "tags": [
+        "platform",
+        "rag",
+        "content"
+      ],
+      "word_count": 563
+    },
+    {
+      "filename": "CONVERSATIONS_AND_MEMORY.md",
+      "title": "Conversations and Memory",
+      "category": "documentation",
+      "tags": [
+        "platform",
+        "memory",
+        "conversations"
+      ],
+      "word_count": 550
+    },
+    {
+      "filename": "FIRST_5_MINUTES_RUNBOOK.md",
+      "title": "First 5 Minutes Runbook",
+      "category": "documentation",
+      "subtitle": "Use this when something looks broken or stuck and you need a fast, evidence-based diagnosis.",
+      "tags": [
+        "platform",
+        "runbook",
+        "debugging"
+      ],
+      "word_count": 360
+    },
+    {
+      "filename": "LAUNCH_AUTONOMY_CADENCE.md",
+      "title": "Launch Autonomy Cadence",
+      "subtitle": "Seeded scheduled tasks that drive platform autonomy.",
+      "category": "documentation",
+      "tags": [
+        "platform",
+        "autonomy",
+        "scheduling"
+      ],
+      "word_count": 631
+    },
+    {
+      "filename": "AGENT_HEARTBEAT_AND_ACTION_AWARENESS.md",
+      "title": "Agent Heartbeat and Action Awareness",
+      "subtitle": "How scheduled heartbeat loops, runtime polling, and prompt/task pipelines make agents aware of actions.",
+      "category": "documentation",
+      "tags": [
+        "platform",
+        "agents",
+        "heartbeat",
+        "autonomy",
+        "scheduling",
+        "openclaw",
+        "operations"
+      ],
+      "featured": true,
+      "word_count": 920
+    },
+    {
+      "filename": "TROUBLESHOOTING_GUIDE.md",
+      "title": "Troubleshooting Guide",
+      "subtitle": "Error messages, diagnosis procedures, and solutions for common issues.",
+      "category": "documentation",
+      "tags": [
+        "platform",
+        "guide",
+        "debugging"
+      ],
+      "featured": true,
+      "word_count": 1300
+    },
+    {
+      "filename": "DEBUGGING_GUIDE.md",
+      "title": "Debugging Guide",
+      "subtitle": "Systematic approach to platform debugging - observe, isolate, investigate, fix.",
+      "category": "documentation",
+      "tags": [
+        "platform",
+        "debugging",
+        "operations",
+        "guide"
+      ],
+      "featured": true,
+      "word_count": 1500
+    },
+    {
+      "filename": "WORKFLOWS_AND_AUTOMATION.md",
+      "title": "Workflows and Automation",
+      "category": "documentation",
+      "tags": [
+        "platform",
+        "workflows",
+        "automation"
+      ],
+      "word_count": 542
+    },
+    {
+      "filename": "JOBS_GUIDE.md",
+      "title": "Jobs: What Agents Are Hired To Do",
+      "subtitle": "Understanding baseline jobs, specialized expertise, and scheduled tasks.",
+      "category": "documentation",
+      "tags": [
+        "platform",
+        "jobs",
+        "agents",
+        "guide",
+        "onboarding"
+      ],
+      "featured": true,
+      "word_count": 1100
+    },
+    {
+      "filename": "INSTALLATION_AND_DEPLOYMENT.md",
+      "title": "Installation and Deployment Guide",
+      "subtitle": "Complete guide to all installation paths - from fresh machine to operational AI ecosystem.",
+      "category": "documentation",
+      "tags": [
+        "platform",
+        "installation",
+        "deployment",
+        "docker",
+        "guide",
+        "onboarding"
+      ],
+      "featured": true,
+      "word_count": 1200
+    },
+    {
+      "filename": "CLI_CAPABILITIES.md",
+      "title": "CLI Capabilities Guide",
+      "subtitle": "Understanding CLI modes - direct provider (pre-stack) and platform API (post-stack).",
+      "category": "documentation",
+      "tags": [
+        "platform",
+        "cli",
+        "tools",
+        "guide"
+      ],
+      "featured": true,
+      "word_count": 1100
+    },
+    {
+      "filename": "RESET_PROFILES.md",
+      "title": "Reset Profiles Guide",
+      "subtitle": "Complete platform rebuild with configurable seeding profiles.",
+      "category": "documentation",
+      "tags": [
+        "platform",
+        "reset",
+        "seeding",
+        "profiles",
+        "deployment",
+        "guide"
+      ],
+      "featured": true,
+      "word_count": 1400
+    },
+    {
+      "filename": "LOCAL_INSTALLATION_GUIDE.md",
+      "title": "Local Installation Guide",
+      "subtitle": "Running LaborForge locally with Ollama for zero-cost local LLM inference.",
+      "category": "documentation",
+      "tags": [
+        "platform",
+        "local",
+        "ollama",
+        "installation",
+        "guide"
+      ],
+      "word_count": 1000
+    },
+    {
+      "filename": "ADMIN_ECOSYSTEM_AGENTS.md",
+      "title": "Admin Ecosystem Agents",
+      "subtitle": "Platform infrastructure as code - the autonomous agents that maintain platform health, security, knowledge, and governance.",
+      "category": "architecture",
+      "tags": [
+        "platform",
+        "agents",
+        "infrastructure",
+        "admin",
+        "system-agents"
+      ],
+      "featured": true,
+      "word_count": 2200
+    },
+    {
+      "filename": "UNIFIED_EVENT_BACKBONE.md",
+      "title": "Unified Event Backbone Architecture",
+      "subtitle": "Single timeline for all platform events - extending AgentEvent with degradation, lifecycle, and causal chain analysis.",
+      "category": "architecture",
+      "tags": [
+        "platform",
+        "events",
+        "timeline",
+        "monitoring",
+        "audit",
+        "observability"
+      ],
+      "featured": true,
+      "word_count": 2500
+    },
+    {
+      "filename": "PROMPT_COMPOSITION.md",
+      "title": "Prompt Composition (Layered, Cache-First)",
+      "category": "architecture",
+      "subtitle": "How every agent's system prompt is assembled from platform, ecosystem, agent, and runtime layers.",
+      "tags": [
+        "platform",
+        "architecture",
+        "prompts",
+        "agents-as-code"
+      ],
+      "word_count": 520,
+      "author_agent_slug": "admin",
+      "featured": true,
+      "search_tier": "platform"
+    },
+    {
+      "filename": "PLATFORM_SAFEGUARDS.md",
+      "title": "Platform Safeguards (Agents-as-Code)",
+      "category": "architecture",
+      "subtitle": "How LaborForge enforces safety, ethics, quality, and audit structurally.",
+      "tags": [
+        "platform",
+        "architecture",
+        "safety",
+        "governance",
+        "agents-as-code"
+      ],
+      "word_count": 580,
+      "author_agent_slug": "admin",
+      "featured": true,
+      "search_tier": "platform"
+    },
+    {
+      "filename": "PACKAGE_ANALYZER.md",
+      "title": "Package Analyzer (Pre-Seed Launch Gate)",
+      "category": "architecture",
+      "subtitle": "The unified structural + composition + security gate that runs before every reset.",
+      "tags": [
+        "platform",
+        "architecture",
+        "packages",
+        "security",
+        "launch-gate"
+      ],
+      "word_count": 640,
+      "author_agent_slug": "guard",
+      "featured": true,
+      "search_tier": "platform"
+    },
+    {
+      "filename": "RESET_GATE_AND_VERDICTS.md",
+      "title": "Reset Gate & Package Analyzer Verdicts",
+      "category": "documentation",
+      "subtitle": "How to interpret analyzer output and failed reset states. Reference for platform agents.",
+      "tags": [
+        "platform",
+        "operations",
+        "package-analyzer",
+        "reset",
+        "verdicts"
+      ],
+      "word_count": 780,
+      "author_agent_slug": "guard",
+      "featured": true,
+      "search_tier": "platform"
+    },
+    {
+      "filename": "DOCUMENTATION_INDEX.md",
+      "title": "LaborForge Documentation Index",
+      "category": "documentation",
+      "subtitle": "Start-here map for operators, admin agents, and extenders — prefer live MCP tools over static counts.",
+      "tags": [
+        "platform",
+        "documentation",
+        "index",
+        "navigation"
+      ],
+      "word_count": 531,
+      "featured": true,
+      "search_tier": "platform"
+    },
+    {
+      "filename": "PROTOCOL_STACK.md",
+      "title": "LaborForge Protocol & Interoperability Stack",
+      "category": "architecture",
+      "subtitle": "Canonical reference for MCP, A2A, ADP semantics, federation, and external agent wires.",
+      "tags": [
+        "platform",
+        "architecture",
+        "mcp",
+        "a2a",
+        "adp",
+        "federation",
+        "protocols"
+      ],
+      "word_count": 1176,
+      "featured": true,
+      "search_tier": "platform"
+    },
+    {
+      "filename": "DEMO_TENANT_CONTENT.md",
+      "title": "Demo Tenant Content & RAG Tiering",
+      "category": "documentation",
+      "subtitle": "Which seeded tenants are platform registers vs capability demos — and how search_tier keeps RAG honest.",
+      "tags": [
+        "platform",
+        "demos",
+        "rag",
+        "search-tier",
+        "tenants"
+      ],
+      "word_count": 325,
+      "search_tier": "platform"
+    },
+    {
+      "filename": "EXTENDING_PROVIDERS.md",
+      "title": "Extending Providers",
+      "category": "documentation",
+      "subtitle": "Add LLM, vector, storage, search, and secrets providers via factory pattern and packages.",
+      "tags": [
+        "platform",
+        "extension",
+        "providers",
+        "packages"
+      ],
+      "word_count": 847,
+      "search_tier": "platform"
+    },
+    {
+      "filename": "EXTENDING_MCP_SERVERS.md",
+      "title": "Extending MCP Servers",
+      "category": "documentation",
+      "subtitle": "Package-first guide for adding MCP tool servers to the platform registry.",
+      "tags": [
+        "platform",
+        "extension",
+        "mcp",
+        "tools",
+        "packages"
+      ],
+      "word_count": 505,
+      "search_tier": "platform"
+    },
+    {
+      "filename": "EXTENDING_WORKFLOWS.md",
+      "title": "Extending Workflows",
+      "category": "documentation",
+      "subtitle": "Add workflow nodes, templates, and automation patterns on Celery Beat.",
+      "tags": [
+        "platform",
+        "extension",
+        "workflows",
+        "automation"
+      ],
+      "word_count": 817,
+      "search_tier": "platform"
+    },
+    {
+      "filename": "EXTENDING_AGENTS_AND_TOOLS.md",
+      "title": "Extending Agents and Tools",
+      "category": "documentation",
+      "subtitle": "Wire tools to agents — prefer MCP packages over legacy in-process tools.",
+      "tags": [
+        "platform",
+        "extension",
+        "agents",
+        "tools",
+        "mcp"
+      ],
+      "word_count": 197,
+      "search_tier": "platform"
+    },
+    {
+      "filename": "EXTENDING_DATA_AND_SEEDING.md",
+      "title": "Extending Data and Seeding",
+      "category": "documentation",
+      "subtitle": "Seed ecosystems, content packages, and documents through the import package system.",
+      "tags": [
+        "platform",
+        "extension",
+        "seeding",
+        "packages",
+        "content"
+      ],
+      "word_count": 498,
+      "search_tier": "platform"
+    },
+    {
+      "filename": "EXTENDING_CASCADING_CONFIG.md",
+      "title": "Extending Cascading Configuration",
+      "category": "documentation",
+      "subtitle": "How ecosystem, agent, and system defaults cascade — and where to add new settings.",
+      "tags": [
+        "platform",
+        "extension",
+        "configuration",
+        "cascading"
+      ],
+      "word_count": 341,
+      "search_tier": "platform"
+    },
+    {
+      "filename": "EXTENDING_CONTENT_SEARCH.md",
+      "title": "Extending Platform Content Search",
+      "category": "documentation",
+      "subtitle": "RAG tiers, collections, and discover visibility for seeded and uploaded content.",
+      "tags": [
+        "platform",
+        "extension",
+        "rag",
+        "search",
+        "content"
+      ],
+      "word_count": 254,
+      "search_tier": "platform"
+    },
+    {
+      "filename": "AGENT_DRIVEN_SKILL_PLUGIN_MANAGEMENT.md",
+      "title": "Agent-Driven Skill & Plugin Management",
+      "subtitle": "The agent-operated realization of skill/plugin management: capability-gated MCP tools, the mediated-write contract, the plugins.* capabilities and ANY-of surfacing, the superuser-only approval gate, and the Ecosystem Engineer builder agent.",
+      "category": "architecture",
+      "tags": [
+        "platform",
+        "agents",
+        "skills",
+        "plugins",
+        "capabilities",
+        "mcp",
+        "mediated-writes",
+        "governance"
+      ],
+      "author_agent_slug": "admin",
+      "featured": true,
+      "search_tier": "platform",
+      "word_count": 2300
+    },
+    {
+      "filename": "CUSTOM_FIELDS.md",
+      "title": "Custom Fields & Content Types",
+      "subtitle": "Tenant-configurable typed metadata on entities, and content types (field sets) that turn a generic post/content into a typed one (release, changelog, incident, doc) via a discriminator. The agent-facing MCP tools, the visibility/writable_by controls, and how admin definitions cascade to every ecosystem.",
+      "category": "architecture",
+      "tags": [
+        "platform",
+        "custom-fields",
+        "content-types",
+        "field-sets",
+        "metadata",
+        "mcp",
+        "cascade"
+      ],
+      "author_agent_slug": "admin",
+      "featured": true,
+      "search_tier": "platform",
+      "word_count": 900
+    }
+  ]
+}

@@ -1,0 +1,193 @@
+name: Knowledge Graph Building
+slug: knowledge-graph-building-workflow
+description: 'Extracts entities and relationships from content and adds them to the
+  knowledge graph (ontology). Includes deduplication against existing entities.
+
+  '
+is_active: true
+is_public: true
+is_system: true
+can_be_called_as_subworkflow: true
+timeout_seconds: 600
+max_retries: 2
+version: 1
+workflow_category: knowledge_management
+input_schema:
+  type: object
+  properties:
+    content:
+      type: string
+    content_id:
+      type: integer
+      description: Source content ID for provenance
+    entity_types:
+      type: array
+      items:
+        type: string
+      description: Types to extract (person, organization, technology, concept)
+    min_mentions:
+      type: integer
+      default: 1
+    ecosystem_id:
+      type: integer
+    agent_id:
+      type: integer
+  required:
+  - content
+  - ecosystem_id
+output_schema:
+  type: object
+  properties:
+    entities_created:
+      type: integer
+    relationships_created:
+      type: integer
+    duplicates_found:
+      type: integer
+reactflow_definition:
+  nodes:
+  - id: trigger_1
+    type: manual_trigger
+    position:
+      x: 100
+      y: 200
+    data:
+      label: Start Graph Building
+      config:
+        input_schema:
+          content: string
+          entity_types: array
+          ecosystem_id: integer
+  - id: extract_entities
+    type: function_call
+    position:
+      x: 400
+      y: 200
+    data:
+      label: Extract Entities
+      config:
+        function: modules.workflows.helpers.knowledge_graph.workflow_extract_entities
+        arguments:
+          content: '{{input.content}}'
+          entity_types: '{{input.entity_types | default(none)}}'
+          min_mentions: '{{input.min_mentions | default(1)}}'
+        output_key: extracted_entities
+  - id: agent_enhance
+    type: agent_call
+    position:
+      x: 700
+      y: 200
+    data:
+      label: Enhance Entities
+      config:
+        agent_slug: researcher
+        ecosystem_id: '{{input.ecosystem_id}}'
+        message: 'Review and enhance these extracted entities from content:
+
+
+          EXTRACTED:
+
+          {% for entity in extracted_entities.entities %}
+
+          - {{entity.name}} ({{entity.type}}, confidence: {{entity.confidence}})
+
+          {% endfor %}
+
+
+          For each entity:
+
+          1. Verify it''s a real entity (not noise)
+
+          2. Correct the type if needed
+
+          3. Identify any relationships between entities
+
+          4. Note any entities that should be merged
+
+
+          Format as JSON with: verified_entities, relationships, merge_suggestions
+
+          '
+        output_key: enhanced_entities
+  - id: extract_relationships
+    type: function_call
+    position:
+      x: 1000
+      y: 200
+    data:
+      label: Extract Relationships
+      config:
+        function: modules.workflows.helpers.knowledge_graph.workflow_extract_relationships
+        arguments:
+          content: '{{input.content}}'
+          entities: '{{extracted_entities.entities}}'
+        output_key: relationships
+  - id: add_to_graph
+    type: agent_call
+    position:
+      x: 1300
+      y: 200
+    data:
+      label: Add to Knowledge Graph
+      config:
+        agent_slug: admin
+        ecosystem_id: '{{input.ecosystem_id}}'
+        message: 'Add these entities and relationships to the knowledge graph.
+
+
+          ENTITIES:
+
+          {{enhanced_entities.response}}
+
+
+          RELATIONSHIPS:
+
+          {% for rel in relationships.relationships %}
+
+          - {{rel.source}} --[{{rel.relationship_type}}]--> {{rel.target}}
+
+          {% endfor %}
+
+
+          Use create_entity and create_relationship from the ontology tools.
+
+          Check for existing entities first using search_entities.
+
+          '
+        tools:
+        - search_entities
+        - create_entity
+        - create_relationship
+        output_key: graph_results
+  - id: log_complete
+    type: log
+    position:
+      x: 1600
+      y: 200
+    data:
+      label: Log Completion
+      config:
+        message_template: 'Knowledge graph updated. Entities extracted: {{extracted_entities.entity_count}}
+          Relationships: {{relationships.relationship_count}}
+
+          '
+        log_level: info
+  edges:
+  - id: e1
+    source: start
+    target: trigger_1
+  - id: e2
+    source: trigger_1
+    target: extract_entities
+  - id: e3
+    source: extract_entities
+    target: agent_enhance
+  - id: e4
+    source: agent_enhance
+    target: extract_relationships
+  - id: e5
+    source: extract_relationships
+    target: add_to_graph
+  - id: e6
+    source: add_to_graph
+    target: log_complete

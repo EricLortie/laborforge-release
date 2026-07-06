@@ -1,0 +1,128 @@
+slug: read-document
+name: Read Document
+description: Read and comprehend a document using optimal chunking strategy
+category: content
+visibility: system
+icon: book-open
+author: LaborForge
+tags:
+- reading
+- documents
+- comprehension
+prompt_template: 'Read and comprehend this document.
+
+
+  ## Document
+
+  {{document_id}}
+
+
+  ## Reading Goal
+
+  {{#if goal}}
+
+  {{goal}}
+
+  {{else}}
+
+  Understand the key points and be prepared to answer questions.
+
+  {{/if}}
+
+
+  ## Strategy
+
+  1. First, get document info to understand structure and size
+
+  2. Determine optimal reading approach (sequential or section-based)
+
+  3. Read with token budget awareness
+
+  4. Synthesize understanding
+
+
+  {{#if focus_sections}}
+
+  ## Focus On
+
+  {{focus_sections}}
+
+  {{/if}}
+
+
+  Use get_document_info first, then read_document_chunks or read_document_section as appropriate.
+
+  '
+input_schema:
+  type: object
+  properties:
+    document_id:
+      type: integer
+      description: ID of the document to read
+    goal:
+      type: string
+      description: What you're trying to learn or find
+    focus_sections:
+      type: string
+      description: Specific sections to focus on
+  required:
+  - document_id
+output_schema:
+  type: object
+  properties:
+    document_info:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        total_sections:
+          type: integer
+        word_count:
+          type: integer
+        reading_strategy:
+          type: string
+          description: sequential|section-based|chunked
+    comprehension:
+      type: object
+      properties:
+        summary:
+          type: string
+          description: High-level summary of document
+        key_points:
+          type: array
+          items:
+            type: string
+        sections_read:
+          type: array
+          items:
+            type: object
+            properties:
+              section_name:
+                type: string
+              key_takeaways:
+                type: array
+    goal_alignment:
+      type: object
+      properties:
+        goal_addressed:
+          type: boolean
+        relevant_findings:
+          type: array
+          items:
+            type: string
+        gaps:
+          type: array
+          items:
+            type: string
+          description: Information not found in document
+    tokens_used:
+      type: integer
+      description: Token budget consumed during reading
+required_tools:
+- get_document_info
+- read_document_chunks
+- read_document_section
+required_capabilities:
+- content.read

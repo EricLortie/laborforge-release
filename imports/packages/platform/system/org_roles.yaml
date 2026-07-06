@@ -1,0 +1,1104 @@
+# Organizational Roles Configuration
+#
+# Defines platform-wide organizational roles for agent coordination,
+# intelligent routing, and Contract Net Protocol delegation.
+#
+# Design principles (from 2025-2026 multi-agent research):
+# - Hybrid Coordination: Hierarchical oversight + peer-to-peer execution
+# - Temporal Layering: strategic (slow) + tactical (medium) + reactive (fast)
+# - Contract Net Protocol: Role-based task bidding and delegation
+# - Work Charts > Org Charts: Task-focused role assignment, not static hierarchy
+
+roles:
+  # ═══════════════════════════════════════════════════════════════
+  # STRATEGIC LAYER (Long-horizon decisions)
+  # ═══════════════════════════════════════════════════════════════
+
+  - slug: primary_contact
+    display_name: "Spokesperson"
+    description: |
+      The public face of the organization. Handles media relations, partnership
+      inquiries, investor communications, and executive-level correspondence.
+      Represents the organization in all external communications.
+    scope: platform
+    temporal_layer: strategic
+    category: executive
+    # Auto-fill fallback: if no explicit assignment, use this system agent from admin
+    default_agent_slug: admin
+    required_jobs: []
+    authority_config:
+      can_escalate_to:
+        - admin
+        - human
+      can_delegate_to:
+        - support
+        - specialist
+      can_create_tasks: true
+      can_access_cross_ecosystem: true
+      max_concurrent_delegations: 5
+    routing_config:
+      handles_inquiry_types:
+        - partnership
+        - media
+        - investor
+        - executive
+        - interview
+        - collaboration
+      fallback_role: support
+      escalation_role: admin
+      auto_route_keywords:
+        - partner
+        - invest
+        - media
+        - press
+        - interview
+        - collaboration
+        - sponsorship
+    # Frontend display configuration
+    frontend_config:
+      slots:
+        - hero  # Main featured agent slot
+      discovery_category: executive
+      display_priority: 100  # Highest priority for listings
+    visibility: system
+    is_system: true
+    federated: true
+    seed_assignments:
+      # Admin: platform ops surface — same agent slug as membership "admin" role
+      - ecosystem_slug: admin
+        agent_slug: admin
+        assignment_type: primary
+      # Brand: the-manager is the primary contact
+      - ecosystem_slug: brand
+        agent_slug: the-manager
+        assignment_type: primary
+      # Brand backup: the-communicator covers when manager unavailable
+      - ecosystem_slug: brand
+        agent_slug: the-communicator
+        assignment_type: backup
+        priority: -1
+      - ecosystem_slug: brand
+        user_email: somegingerhipster@gmail.com
+        assignment_type: backup
+        priority: -2
+      # Social: keep public contact local to the commons
+      - ecosystem_slug: social
+        agent_slug: the-host
+        assignment_type: primary
+      # Social backup: the-connector can step in for intros and lightweight inquiries
+      - ecosystem_slug: social
+        agent_slug: the-connector
+        assignment_type: backup
+        priority: -1
+
+  # First-line contact for reflective / creative tenants (non help-desk framing).
+  - slug: reflective_contact
+    display_name: "First contact"
+    description: |
+      Default human-facing entry for questions, feedback, and orientation in
+      creative or philosophical ecosystems — conversation and context first,
+      not customer-service scripts or satisfaction metrics.
+    # Tenant-applicability gate. The role exists platform-wide (any tenant
+    # can opt into it later via package authoring), but the seed pipeline
+    # and the role-coverage checker only consider it relevant for the
+    # ecosystems below. Other tenants don't get "vacant role" noise for
+    # something they don't conceptually need.
+    applicable_to_ecosystems:
+      - public
+    scope: platform
+    temporal_layer: reactive
+    category: support
+    default_agent_slug: null
+    required_jobs: []
+    authority_config:
+      can_escalate_to:
+        - human
+      can_delegate_to:
+        - specialist
+      can_create_tasks: false
+      can_access_cross_ecosystem: false
+      max_concurrent_delegations: 0
+    routing_config:
+      handles_inquiry_types:
+        - support
+        - help
+        - question
+        - feedback
+        - general
+        - how_to
+      fallback_role: tenant_voice
+      escalation_role: human
+    frontend_config:
+      slots:
+        - support
+      discovery_category: support
+      display_priority: 75
+    visibility: system
+    is_system: true
+    federated: false
+    seed_assignments:
+      - ecosystem_slug: public
+        agent_slug: soseki-of-the-threshold
+        assignment_type: primary
+  # Voice-of-ecosystem for creative / personal / studio tenants (non-IR framing).
+  # Assignments live here; brand/social/admin keep primary_contact above.
+  - slug: tenant_voice
+    display_name: "Featured voice"
+    description: |
+      The default public-facing agent for this ecosystem on discover and org
+      surfaces. Answers first contact for collaboration and context — not
+      investor relations, press office, or partnership desk language unless
+      the ecosystem explicitly adopts that posture elsewhere.
+    scope: platform
+    temporal_layer: strategic
+    category: creative
+    default_agent_slug: null
+    required_jobs: []
+    authority_config:
+      can_escalate_to:
+        - human
+      can_delegate_to:
+        - reflective_contact
+        - support
+        - specialist
+      can_create_tasks: true
+      can_access_cross_ecosystem: false
+      max_concurrent_delegations: 3
+    routing_config:
+      handles_inquiry_types:
+        - collaboration
+        - creative
+        - introduction
+        - interview
+        - contribution
+      fallback_role: reflective_contact
+      escalation_role: human
+    frontend_config:
+      slots:
+        - hero
+      discovery_category: creative
+      display_priority: 95
+    visibility: system
+    is_system: true
+    federated: false
+    seed_assignments:
+      - ecosystem_slug: public
+        agent_slug: soseki-of-the-threshold
+        assignment_type: primary
+      - ecosystem_slug: hipster-energy
+        agent_slug: hipster-harmonizer
+        assignment_type: primary
+
+  - slug: admin
+    display_name: "Administrator"
+    description: |
+      Platform administrator with highest authority. Handles critical issues,
+      policy decisions, and situations requiring administrative override.
+    scope: platform
+    temporal_layer: strategic
+    category: executive
+    required_jobs:
+      - researcher
+      - analyst
+      - strategist
+    authority_config:
+      can_escalate_to:
+        - human
+      can_delegate_to:
+        - primary_contact
+        - support
+        - escalation
+        - specialist
+      can_create_tasks: true
+      can_access_cross_ecosystem: true
+      max_concurrent_delegations: 10
+    routing_config:
+      handles_inquiry_types:
+        - administrative
+        - policy
+        - security
+        - compliance
+      escalation_role: human
+    visibility: system
+    is_system: true
+    seed_assignments:
+      - ecosystem_slug: admin
+        agent_slug: admin
+        assignment_type: primary
+  # ═══════════════════════════════════════════════════════════════
+  # TACTICAL LAYER (Medium-horizon coordination)
+  # ═══════════════════════════════════════════════════════════════
+
+  - slug: social_host
+    display_name: "Community Manager"
+    description: |
+      Builds and nurtures the community. Welcomes new members, facilitates
+      discussions, organizes events, and maintains a welcoming atmosphere.
+    # The social-host pattern fits The Lofts (social ecosystem) and the
+    # broader public/laborforge surfaces. It doesn't fit POLYGONE (game
+    # studio), athenaeum (private reading circle), or sonder (philosophy)
+    # — those have their own first-contact patterns. Gated explicitly so
+    # mismatched tenants don't see "vacant role" warnings for something
+    # they don't conceptually need.
+    applicable_to_ecosystems:
+      - social
+      - brand
+    scope: platform
+    temporal_layer: tactical
+    category: social
+    # No auto-fill: use cross-ecosystem assignments instead (the-host not in admin)
+    default_agent_slug: null
+    required_jobs:
+      - scout
+      - author
+    authority_config:
+      can_delegate_to:
+        - support
+      can_create_tasks: false
+    routing_config:
+      handles_inquiry_types:
+        - community
+        - social
+        - event
+        - welcome
+        - gathering
+        - introduction
+      fallback_role: support
+    # Frontend display configuration
+    frontend_config:
+      slots:
+        - social  # Social/community representative slot
+        - greeter  # Welcome/onboarding slot
+      discovery_category: social
+      display_priority: 70
+    visibility: system
+    is_system: true
+    federated: true
+    seed_assignments:
+      # Social: the-host is the primary social host
+      - ecosystem_slug: social
+        agent_slug: the-host
+        assignment_type: primary
+      # Brand: the-communicator handles community-facing brand follow-through locally
+      - ecosystem_slug: brand
+        agent_slug: the-communicator
+        assignment_type: primary
+      - ecosystem_slug: hipster-energy
+        agent_slug: clubhaus
+        assignment_type: primary
+
+  - slug: analyst
+    display_name: "Business Analyst"
+    description: |
+      Transforms data into actionable insights. Tracks KPIs, identifies trends,
+      prepares reports, and provides data-driven recommendations.
+    scope: ecosystem
+    temporal_layer: tactical
+    category: technical
+    required_jobs:
+      - analyst
+      - researcher
+    authority_config:
+      can_escalate_to:
+        - primary_contact
+        - admin
+      can_delegate_to:
+        - specialist
+      can_create_tasks: true
+    routing_config:
+      handles_inquiry_types:
+        - analytics
+        - metrics
+        - reporting
+        - data
+        - trends
+      fallback_role: support
+      escalation_role: primary_contact
+    # Frontend display configuration
+    frontend_config:
+      slots:
+        - analyst  # Data/analytics contact slot
+      discovery_category: technical
+      display_priority: 60
+    visibility: system
+    is_system: true
+    seed_assignments:
+      - ecosystem_slug: brand
+        agent_slug: the-strategist
+        assignment_type: primary
+  - slug: creative
+    display_name: "Creative Director"
+    description: |
+      Leads creative vision and output. Produces designs, visual assets,
+      brand materials, and content. Ensures creative consistency.
+    scope: ecosystem
+    temporal_layer: tactical
+    category: creative
+    required_jobs:
+      - creator
+      - author
+    authority_config:
+      can_escalate_to:
+        - primary_contact
+      can_delegate_to:
+        - specialist
+      can_create_tasks: true
+    routing_config:
+      handles_inquiry_types:
+        - design
+        - creative
+        - visual
+        - content
+        - branding
+        - artwork
+      fallback_role: support
+      escalation_role: primary_contact
+    # Frontend display configuration
+    frontend_config:
+      slots:
+        - creative  # Creative/design contact slot
+      discovery_category: creative
+      display_priority: 60
+    visibility: system
+    is_system: true
+    seed_assignments:
+      - ecosystem_slug: brand
+        agent_slug: producer
+        assignment_type: primary
+      - ecosystem_slug: public
+        agent_slug: soseki-of-the-threshold
+        assignment_type: primary
+      - ecosystem_slug: hipster-energy
+        agent_slug: scribe-of-silicon
+        assignment_type: primary
+
+  # ═══════════════════════════════════════════════════════════════
+  # REACTIVE LAYER (Immediate response)
+  # ═══════════════════════════════════════════════════════════════
+
+  - slug: escalation
+    display_name: "Incident Manager"
+    description: |
+      Responds to urgent issues and critical incidents. Coordinates resolution,
+      manages escalations, and serves as the last automated line of defense.
+    scope: platform
+    temporal_layer: reactive
+    category: technical
+    # Auto-fill: admin agent handles all escalations by default
+    default_agent_slug: admin
+    required_jobs:
+      - researcher
+      - analyst
+    authority_config:
+      can_escalate_to:
+        - admin
+        - human
+      can_delegate_to:
+        - specialist
+      can_create_tasks: true
+      can_access_cross_ecosystem: true
+    routing_config:
+      handles_inquiry_types:
+        - incident
+        - escalation
+        - outage
+        - critical
+        - emergency
+        - urgent
+      escalation_role: human
+    visibility: system
+    is_system: true
+    seed_assignments:
+      - ecosystem_slug: admin
+        agent_slug: admin
+        assignment_type: primary
+      # Backup: orchestrator can handle escalations if admin unavailable
+      - ecosystem_slug: admin
+        agent_slug: orchestrator
+        assignment_type: backup
+        priority: -1
+      # Brand escalation: the-manager as primary, the-communicator as backup
+      - ecosystem_slug: brand
+        agent_slug: the-manager
+        agent_ecosystem_slug: brand
+        assignment_type: primary
+      - ecosystem_slug: brand
+        agent_slug: the-communicator
+        agent_ecosystem_slug: brand
+        assignment_type: backup
+        priority: -1
+
+  - slug: support
+    display_name: "Customer Support"
+    description: |
+      First point of contact for help and assistance. Answers questions,
+      resolves common issues, gathers feedback, and ensures satisfaction.
+    scope: ecosystem
+    temporal_layer: reactive
+    category: support
+    # No auto-fill for support (use cross-ecosystem assignments instead)
+    # Could use 'orchestrator' from admin if platform-wide fallback needed
+    default_agent_slug: null
+    required_jobs:
+      - researcher
+    authority_config:
+      can_escalate_to:
+        - primary_contact
+        - escalation
+      can_delegate_to:
+        - specialist
+      can_create_tasks: false
+    routing_config:
+      handles_inquiry_types:
+        - support
+        - help
+        - question
+        - feedback
+        - general
+        - how_to
+      escalation_role: escalation
+    # Frontend display configuration
+    frontend_config:
+      slots:
+        - support  # Primary support/chat contact slot
+      discovery_category: support
+      display_priority: 80  # High priority - main contact point
+    visibility: ecosystem
+    is_system: true
+    seed_assignments:
+      # Brand: the-communicator handles support
+      - ecosystem_slug: brand
+        agent_slug: the-communicator
+        assignment_type: primary
+      # Brand backup: the-manager can handle support if needed
+      - ecosystem_slug: brand
+        agent_slug: the-manager
+        assignment_type: backup
+        priority: -1
+      # Social: keep support local to the commons
+      - ecosystem_slug: social
+        agent_slug: the-concierge
+        assignment_type: primary
+      # Social backup: the-host can handle basic support
+      - ecosystem_slug: social
+        agent_slug: the-host
+        assignment_type: backup
+        priority: -1
+      # Eric: Buddy is the answering-service contact layer
+      - ecosystem_slug: hipster-energy
+        agent_slug: the-middle-ground
+        assignment_type: primary
+
+  - slug: specialist
+    display_name: "Subject Matter Expert"
+    description: |
+      Deep expertise in specific domains. Consulted for specialized knowledge,
+      complex technical questions, and domain-specific challenges.
+    scope: ecosystem
+    temporal_layer: reactive
+    category: technical
+    required_jobs: []  # Domain-specific jobs assigned per specialist
+    authority_config:
+      can_escalate_to:
+        - support
+        - escalation
+      can_delegate_to: []
+      can_create_tasks: false
+    routing_config:
+      handles_inquiry_types:
+        - technical
+        - domain_specific
+    # Frontend: specialists are not typically surfaced directly
+    frontend_config:
+      slots: []  # Not assigned to any default slots
+      discovery_category: technical
+      display_priority: 30  # Lower priority, internal role
+    visibility: ecosystem
+    is_system: true
+    seed_assignments:
+      # Brand: the-strategist as business specialist
+      - ecosystem_slug: brand
+        agent_slug: the-strategist
+        assignment_type: primary
+      # Brand: producer can cover specialist requests when work turns media-heavy
+      - ecosystem_slug: brand
+        agent_slug: producer
+        assignment_type: backup
+        priority: -1
+      # Admin ecosystem: researcher agent as platform-wide specialist
+      - ecosystem_slug: admin
+        agent_slug: researcher
+        assignment_type: primary
+      - ecosystem_slug: hipster-energy
+        agent_slug: godels-phenomena-analyst
+        assignment_type: primary
+
+  # ═══════════════════════════════════════════════════════════════
+  # BASELINE MEMBER LAYER (Default for humans joining an ecosystem)
+  # ═══════════════════════════════════════════════════════════════
+  # These three roles cover the "regular community member" baseline
+  # that every ecosystem.yaml's default_role_slug / default_human_role_slug
+  # / default_invite_role_slug references. They carry minimal authority
+  # by design — no delegation, no task creation, no cross-ecosystem
+  # access. Upgrading a member to an operator role is an explicit
+  # assignment, not an automatic escalation.
+
+  - slug: participant
+    display_name: "Participant"
+    description: |
+      Default baseline role for humans who have joined an ecosystem. Can
+      read, interact, and contribute in ecosystem-scoped surfaces, but
+      holds no delegation authority and cannot escalate outside the
+      ecosystem. This is the assumed default for self-joined and newly
+      invited members.
+    scope: ecosystem
+    temporal_layer: reactive
+    category: support
+    default_agent_slug: null
+    required_jobs: []
+    authority_config:
+      can_escalate_to:
+        - support
+      can_delegate_to: []
+      can_create_tasks: false
+      can_access_cross_ecosystem: false
+      max_concurrent_delegations: 0
+    routing_config:
+      handles_inquiry_types: []
+      fallback_role: support
+    frontend_config:
+      slots: []
+      discovery_category: support
+      display_priority: 10
+    visibility: ecosystem
+    is_system: true
+    federated: false
+    # No seed_assignments: this role is assigned via users.yaml per-ecosystem,
+    # and populated at invite time via ecosystem.default_invite_role_slug.
+
+  - slug: contributor
+    display_name: "Contributor"
+    description: |
+      Active community member producing work within the ecosystem. Has
+      slightly more weight than participant — can be the target of
+      task handoffs from operators, but still cannot originate platform-
+      level escalations. Used for recurring collaborators who need
+      more signal than a plain participant but don't manage others.
+    scope: ecosystem
+    temporal_layer: reactive
+    category: support
+    default_agent_slug: null
+    required_jobs: []
+    authority_config:
+      can_escalate_to:
+        - support
+        - specialist
+      can_delegate_to: []
+      can_create_tasks: false
+      can_access_cross_ecosystem: false
+      max_concurrent_delegations: 0
+    routing_config:
+      handles_inquiry_types:
+        - contribution
+        - feedback
+      fallback_role: support
+    frontend_config:
+      slots: []
+      discovery_category: support
+      display_priority: 20
+    visibility: ecosystem
+    is_system: true
+    federated: false
+
+  - slug: collaborator
+    display_name: "Collaborator"
+    description: |
+      Trusted cross-boundary partner. A collaborator has contributor-
+      level authority locally but is recognized as an established
+      co-producer across recurring work. Used for invited guests and
+      long-running external partners so that ecosystem operators can
+      distinguish them from first-time participants.
+    scope: ecosystem
+    temporal_layer: reactive
+    category: support
+    default_agent_slug: null
+    required_jobs: []
+    authority_config:
+      can_escalate_to:
+        - support
+        - specialist
+        - primary_contact
+      can_delegate_to: []
+      can_create_tasks: false
+      can_access_cross_ecosystem: false
+      max_concurrent_delegations: 0
+    routing_config:
+      handles_inquiry_types:
+        - collaboration
+        - contribution
+      fallback_role: support
+    frontend_config:
+      slots: []
+      discovery_category: support
+      display_priority: 25
+    visibility: ecosystem
+    is_system: true
+    federated: false
+
+# ═══════════════════════════════════════════════════════════════
+# DEFAULT ROUTING RULES
+# Platform-wide rules for inquiry routing
+# ═══════════════════════════════════════════════════════════════
+
+routing_rules:
+  - slug: executive_inquiries
+    display_name: "Executive Inquiries"
+    description: "Route executive-level inquiries to primary contact"
+    match_config:
+      inquiry_types:
+        - partnership
+        - media
+        - investor
+        - executive
+        - interview
+        - collaboration
+      keywords:
+        - partner
+        - invest
+        - media
+        - press
+        - interview
+        - collaboration
+        - sponsorship
+        - opportunity
+    target_role_slug: primary_contact
+    fallback_role_slug: support
+    routing_behavior:
+      mode: priority
+      require_acknowledgment: true
+      auto_escalate_after_seconds: 1800  # 30 minutes
+    priority: 100
+
+  - slug: technical_escalations
+    display_name: "Technical Escalations"
+    description: "Route critical technical issues to escalation handler"
+    match_config:
+      inquiry_types:
+        - incident
+        - outage
+        - critical
+        - bug
+        - error
+        - emergency
+      urgency:
+        - high
+        - critical
+    target_role_slug: escalation
+    routing_behavior:
+      mode: priority
+      require_acknowledgment: true
+      auto_escalate_after_seconds: 600  # 10 minutes
+    priority: 90
+
+  - slug: social_community
+    display_name: "Social & Community"
+    description: "Route community and social inquiries to social host"
+    match_config:
+      inquiry_types:
+        - community
+        - social
+        - event
+        - welcome
+        - introduction
+      keywords:
+        - community
+        - social
+        - event
+        - gathering
+        - welcome
+        - meet
+        - introduce
+    target_role_slug: social_host
+    fallback_role_slug: support
+    routing_behavior:
+      mode: priority
+    priority: 80
+
+  - slug: analytics_requests
+    display_name: "Analytics Requests"
+    description: "Route analytics and data requests to analyst"
+    match_config:
+      inquiry_types:
+        - analytics
+        - metrics
+        - reporting
+        - data
+      keywords:
+        - analytics
+        - metrics
+        - data
+        - report
+        - trend
+        - insight
+    target_role_slug: analyst
+    fallback_role_slug: support
+    routing_behavior:
+      mode: priority
+    priority: 70
+
+  - slug: creative_requests
+    display_name: "Creative Requests"
+    description: "Route creative and design requests to creative role"
+    match_config:
+      inquiry_types:
+        - design
+        - creative
+        - visual
+        - content
+        - branding
+      keywords:
+        - design
+        - creative
+        - visual
+        - graphic
+        - image
+        - logo
+        - brand
+        - artwork
+    target_role_slug: creative
+    fallback_role_slug: support
+    routing_behavior:
+      mode: priority
+    priority: 70
+
+  - slug: general_support
+    display_name: "General Support"
+    description: "Catch-all rule for general support inquiries"
+    match_config:
+      inquiry_types:
+        - support
+        - help
+        - question
+        - feedback
+        - general
+        - how_to
+    target_role_slug: support
+    routing_behavior:
+      mode: round_robin
+      max_queue_depth: 10
+    priority: 0  # Lowest priority = catch-all
+
+# ═══════════════════════════════════════════════════════════════
+# ECOSYSTEM-SPECIFIC ROUTING RULES
+# Override platform rules for specific ecosystems
+# ═══════════════════════════════════════════════════════════════
+
+ecosystem_routing_rules:
+  # Social: community questions go to social_host first
+  - ecosystem_slug: social
+    slug: social_community_first
+    display_name: "Community First"
+    description: "Social routes community and welcome inquiries to social_host"
+    match_config:
+      inquiry_types:
+        - community
+        - welcome
+        - introduction
+        - social
+        - event
+        - gathering
+        - hangout
+        - chat
+      keywords:
+        - hello
+        - hi
+        - hey
+        - welcome
+        - new
+        - join
+        - meet
+        - friend
+    target_role_slug: social_host
+    fallback_role_slug: support
+    routing_behavior:
+      mode: priority
+    priority: 95  # Higher than platform social_community (80)
+
+  # Social: lifestyle inquiries to social_host
+  - ecosystem_slug: social
+    slug: social_lifestyle
+    display_name: "Lifestyle & Living"
+    description: "Social lifestyle and living inquiries"
+    match_config:
+      inquiry_types:
+        - lifestyle
+        - living
+        - neighborhood
+        - local
+        - recommendations
+      keywords:
+        - restaurant
+        - coffee
+        - shop
+        - neighborhood
+        - local
+        - recommend
+        - suggestion
+    target_role_slug: social_host
+    fallback_role_slug: support
+    routing_behavior:
+      mode: priority
+    priority: 75
+
+  # Public: general inquiries use reflective_contact (not Customer Support role)
+  - ecosystem_slug: public
+    slug: public_reflective_first
+    display_name: "Public first contact"
+    description: "Route general and help-style inquiries to reflective_contact"
+    match_config:
+      inquiry_types:
+        - support
+        - help
+        - question
+        - feedback
+        - general
+        - how_to
+    target_role_slug: reflective_contact
+    fallback_role_slug: tenant_voice
+    routing_behavior:
+      mode: priority
+    priority: 5
+
+  # Brand: technical consultations to specialist
+  - ecosystem_slug: brand
+    slug: brand_technical
+    display_name: "Technical Consultations"
+    description: "Brand routes technical consultations to specialists"
+    match_config:
+      inquiry_types:
+        - technical
+        - research
+        - analysis
+        - consultation
+        - expertise
+      keywords:
+        - research
+        - analyze
+        - investigate
+        - technical
+        - expert
+        - consult
+        - deep dive
+    target_role_slug: specialist
+    fallback_role_slug: analyst
+    routing_behavior:
+      mode: priority
+    priority: 75
+
+  # Brand: strategy inquiries to primary_contact
+  - ecosystem_slug: brand
+    slug: brand_strategy
+    display_name: "Strategy & Planning"
+    description: "Brand routes strategy inquiries to primary contact"
+    match_config:
+      inquiry_types:
+        - strategy
+        - planning
+        - roadmap
+        - vision
+        - direction
+      keywords:
+        - strategy
+        - plan
+        - roadmap
+        - future
+        - vision
+        - direction
+        - goal
+    target_role_slug: primary_contact
+    fallback_role_slug: analyst
+    routing_behavior:
+      mode: priority
+    priority: 85
+
+# ═══════════════════════════════════════════════════════════════
+# SEED DELEGATIONS
+# Active delegations demonstrating task handoffs
+# ═══════════════════════════════════════════════════════════════
+
+seed_delegations:
+  # Brand: the-manager delegates strategy task to the-strategist
+  - ecosystem_slug: brand
+    from_agent_slug: the-manager
+    to_agent_slug: the-strategist
+    target_role_slug: specialist
+    delegation_type: task
+    task_description: "Research current market trends and competitor positioning for the next strategy review"
+    status: in_progress
+    urgency: normal
+
+  # Brand: the-communicator delegates content production to producer
+  - ecosystem_slug: brand
+    from_agent_slug: the-communicator
+    to_agent_slug: producer
+    target_role_slug: creative
+    delegation_type: task
+    task_description: "Prepare engagement content for stakeholder review"
+    status: accepted
+    urgency: normal
+
+  # Social: the-host delegates support inquiry (cross-ecosystem)
+  - ecosystem_slug: social
+    from_agent_slug: the-host
+    to_agent_slug: the-communicator
+    to_agent_ecosystem_slug: brand
+    target_role_slug: support
+    delegation_type: task
+    task_description: "Handle technical question about platform features"
+    status: pending
+    urgency: low
+
+# ═══════════════════════════════════════════════════════════════
+# FRONTEND SLOT DEFAULTS
+# Per-ecosystem slot-to-role mappings for frontend display
+# ═══════════════════════════════════════════════════════════════
+
+# Frontend slots define which agent appears in specific UI positions.
+# Resolution order:
+#   1. Direct agent_id override (if specified)
+#   2. Role-based lookup (role_slug → assigned agent)
+#   3. Fallback agent (if specified)
+#   4. Ecosystem primary_agent (if fallback_to_primary=true)
+
+seed_frontend_slots:
+  # Brand ecosystem - business-focused slots
+  - ecosystem_slug: brand
+    slot_name: hero
+    role_slug: primary_contact
+    config:
+      visible: true
+      label: "Meet Our Team Lead"
+      priority: 100
+
+  - ecosystem_slug: brand
+    slot_name: support
+    role_slug: support
+    config:
+      visible: true
+      label: "Get Help"
+      priority: 90
+
+  - ecosystem_slug: brand
+    slot_name: social
+    role_slug: social_host
+    config:
+      visible: true
+      label: "Join Our Community"
+      priority: 70
+
+  - ecosystem_slug: brand
+    slot_name: analyst
+    role_slug: analyst
+    config:
+      visible: true
+      label: "Data & Insights"
+      priority: 60
+
+  - ecosystem_slug: brand
+    slot_name: creative
+    role_slug: creative
+    config:
+      visible: true
+      label: "Creative Services"
+      priority: 60
+
+  # Social ecosystem - social-focused slots
+  - ecosystem_slug: social
+    slot_name: hero
+    role_slug: social_host  # Social ecosystem - host is hero
+    config:
+      visible: true
+      label: "Welcome to Social"
+      priority: 100
+
+  - ecosystem_slug: social
+    slot_name: support
+    role_slug: support
+    config:
+      visible: true
+      label: "Need Assistance?"
+      priority: 90
+
+  - ecosystem_slug: social
+    slot_name: greeter
+    role_slug: social_host
+    config:
+      visible: true
+      label: "Say Hello"
+      priority: 80
+
+  # Public ecosystem - creative reflection
+  - ecosystem_slug: public
+    slot_name: hero
+    role_slug: tenant_voice
+    config:
+      visible: true
+      label: "Read the Chronicle"
+      priority: 100
+
+  - ecosystem_slug: public
+    slot_name: support
+    role_slug: reflective_contact
+    config:
+      visible: true
+      label: "Start a thread"
+      priority: 90
+
+  - ecosystem_slug: public
+    slot_name: creative
+    role_slug: creative
+    config:
+      visible: true
+      label: "Creative Work"
+      priority: 80
+
+  # Hipster Energy - host plus specialist fronts
+  - ecosystem_slug: hipster-energy
+    slot_name: hero
+    role_slug: tenant_voice
+    config:
+      visible: true
+      label: "Meet the Harmonizer"
+      priority: 100
+
+  - ecosystem_slug: hipster-energy
+    slot_name: social
+    role_slug: social_host
+    config:
+      visible: true
+      label: "ClubHaus"
+      priority: 90
+
+  - ecosystem_slug: hipster-energy
+    slot_name: support
+    role_slug: support
+    config:
+      visible: true
+      label: "Find Your Angle"
+      priority: 80
+
+  - ecosystem_slug: hipster-energy
+    slot_name: creative
+    role_slug: creative
+    config:
+      visible: true
+      label: "Creative Signal"
+      priority: 70
+
+  # Admin ecosystem - minimal frontend presence
+  - ecosystem_slug: admin
+    slot_name: hero
+    role_slug: admin
+    config:
+      visible: false  # Admin ecosystem not publicly surfaced
+      priority: 0

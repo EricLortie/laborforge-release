@@ -1,0 +1,84 @@
+name: Operator Alert Review Queue
+slug: operator-alert-review-queue
+description: Prepare operator-facing review payloads for urgent watch events, launch alerts, and incident routing.
+is_active: true
+is_public: true
+is_system: true
+can_be_called_as_subworkflow: true
+timeout_seconds: 180
+max_retries: 2
+version: 1
+workflow_category: communication
+input_schema:
+  type: object
+  properties:
+    ecosystem_id: { type: integer }
+    strategy_slug: { type: string }
+    phase: { type: string }
+    lane_key: { type: string }
+    message_class: { type: string }
+    audience: { type: string }
+    channels: { type: array }
+    intent_id: { type: string }
+    window_key: { type: string }
+  required: [ecosystem_id, strategy_slug, lane_key, message_class]
+reactflow_definition:
+  nodes:
+    - id: trigger_1
+      type: manual_trigger
+      position: { x: 100, y: 180 }
+      data:
+        label: Start
+        config: {}
+    - id: prepare_payload
+      type: function_call
+      position: { x: 360, y: 180 }
+      data:
+        label: Prepare Alert Payload
+        config:
+          function: modules.workflows.helpers.comms_strategy.prepare_comms_payload
+          arguments:
+            message_class: '{{input.message_class | default("operator_alert")}}'
+            lane_key: '{{input.lane_key}}'
+            strategy_slug: '{{input.strategy_slug}}'
+            phase: '{{input.phase | default("incident")}}'
+            audience: '{{input.audience | default("operators")}}'
+            channels: '{{input.channels}}'
+            ecosystem_id: '{{input.ecosystem_id}}'
+            intent_id: '{{input.intent_id}}'
+            window_key: '{{input.window_key}}'
+          output_key: comms_payload
+    - id: summarize
+      type: function_call
+      position: { x: 670, y: 180 }
+      data:
+        label: Summarize Orchestration
+        config:
+          function: modules.workflows.helpers.comms_strategy.summarize_comms_orchestration
+          arguments:
+            title: '{{comms_payload.title}}'
+            message: '{{comms_payload.message}}'
+            lane_key: '{{comms_payload.lane_key}}'
+            channels: '{{comms_payload.channels}}'
+          output_key: orchestration_summary
+    - id: log_complete
+      type: log
+      position: { x: 980, y: 180 }
+      data:
+        label: Log Completion
+        config:
+          log_level: info
+          message_template: 'Operator alert prepared: {{orchestration_summary.title}} via {{orchestration_summary.channels | join(", ")}}'
+  edges:
+    - id: e1
+      source: start
+      target: trigger_1
+    - id: e2
+      source: trigger_1
+      target: prepare_payload
+    - id: e3
+      source: prepare_payload
+      target: summarize
+    - id: e4
+      source: summarize
+      target: log_complete

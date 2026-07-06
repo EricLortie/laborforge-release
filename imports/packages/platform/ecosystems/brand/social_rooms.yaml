@@ -1,0 +1,82 @@
+# Social Rooms for LaborForge Ecosystem
+# Real-time stream control and production coordination
+
+# Stream Control Room - Real-time commands for live production
+- slug: stream-control
+  display_name: Stream Control
+  description: |
+    Real-time command interface for live stream control. Send quick commands
+    to the Producer agent during broadcasts for scene switches, audio control,
+    and recording management.
+  tags:
+    - production
+    - streaming
+    - realtime
+    - obs
+    - control-room
+  conversation_type: mixed-group
+  is_public: false
+  scope: ecosystem
+  featured: false
+  is_system_room: false
+
+  # Event-driven engagement configuration
+  social_room_config:
+    stale_threshold_hours: 168  # 1 week - room stays active
+    max_agents_per_response: 1  # Only Producer responds
+    response_mode: immediate    # Fast responses for real-time control
+    command_mode: true          # Enable command parsing
+
+  # Producer agent subscription for real-time stream commands
+  agent_subscriptions:
+    - agent_slug: producer
+      role: facilitator
+      event_triggers:
+        - message.created
+        - agent.mentioned
+      min_response_interval_minutes: 0  # Immediate responses
+      ambient_engagement_rate: 0.0      # Only respond when addressed
+      topic_relevance_threshold: 0.0    # Always respond in this room
+
+  visibility_policy:
+    discover: ecosystem_members
+    join: ecosystem_members
+    post: ecosystem_members
+    reply: ecosystem_members
+
+# Production Coordination Room - Planning and discussion
+- slug: production-coordination
+  display_name: Production Coordination
+  description: |
+    Planning and coordination for video production. Discuss upcoming streams,
+    review recordings, and coordinate between live and post-production workflows.
+  tags:
+    - production
+    - planning
+    - coordination
+    - video
+  conversation_type: mixed-group
+  is_public: false
+  scope: ecosystem
+  featured: false
+
+  social_room_config:
+    stale_threshold_hours: 72
+    max_agents_per_response: 2
+
+  agent_subscriptions:
+    - agent_slug: producer
+      role: facilitator
+      event_triggers:
+        - message.created
+        - agent.mentioned
+        - topic.matched
+      min_response_interval_minutes: 5
+      ambient_engagement_rate: 0.1
+      topic_relevance_threshold: 0.6
+
+  visibility_policy:
+    discover: ecosystem_members
+    join: ecosystem_members
+    post: ecosystem_members
+    reply: ecosystem_members

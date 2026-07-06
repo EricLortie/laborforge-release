@@ -1,0 +1,125 @@
+# Claude Code overlay for docker-compose.dev.yml.
+#
+# These services were profile-gated inside the main dev compose file but were
+# still being rebuilt on every `docker compose build` (~30s of wasted time per
+# cycle on common Compose versions). Moved to this overlay file so they don't
+# exist at all in the default dev stack — they only appear when an operator
+# explicitly opts in.
+#
+# Run with both files when you want Claude Code:
+#   docker compose -f docker/docker-compose.dev.yml \
+#                  -f docker/docker-compose.claude-code.yml up -d
+#
+# Or via the docker compose profile (works once the overlay is loaded):
+#   docker compose -f docker/docker-compose.dev.yml \
+#                  -f docker/docker-compose.claude-code.yml \
+#                  --profile claude-code up -d
+#
+# Mirrors the docker-compose.ollama.yml pattern: opt-in optional capabilities
+# live in their own overlay so the default stack stays small.
+
+services:
+  # Claude Code is the platform's self-healing mechanism. System agents (Admin,
+  # Diagnostics) detect issues, investigate, and escalate to Claude Code when
+  # code changes are required to fix integrity failures, test failures, or errors.
+  #
+  # HTTP API: http://localhost:17140
+  # Workspace: /app (the LaborForge codebase - same as API container)
+  claude-code:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.claude-code
+    image: laborforge-claude-code:latest
+    container_name: laborforge-dev-claude-code-1
+    profiles: ["claude-code"]
+    ports:
+      - "127.0.0.1:17140:8090"  # HTTP API
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - CLAUDE_CODE_API_KEY=${CLAUDE_CODE_API_KEY:-}
+      - CLAUDE_CODE_PORT=8090
+      - CLAUDE_CODE_MAX_TURNS=25
+      - CLAUDE_CODE_TIMEOUT=600
+      - CLAUDE_CODE_WORKSPACE=/app
+      - GIT_USER_NAME=Claude Code Agent
+      - GIT_USER_EMAIL=claude-agent@laborforge.io
+    volumes:
+      - ..:/app
+      - claude_code_home:/home/claude/.claude
+      - ${SSH_KEY_PATH:-~/.ssh}:/home/claude/.ssh:ro
+    networks: [laborforge_network]
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+    mem_limit: 2g
+    cpus: "1.0"
+    healthcheck:
+      test: ["CMD-SHELL", "/usr/local/bin/health-check.sh || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    tmpfs:
+      - /tmp:size=512m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+
+  # Claude Code MCP Server — exposes Claude Code capabilities as MCP tools.
+  mcp-claude-code:
+    image: laborforge-mcp:latest
+    container_name: laborforge-dev-mcp-claude-code-1
+    profiles: ["claude-code"]
+    ports:
+      - "127.0.0.1:17141:8080"
+    volumes:
+      - ../modules:/app/modules
+      - ../config:/app/config
+      - ../imports:/app/imports
+    environment:
+      - MCP_SERVER=claude_code
+      - MCP_PORT=8080
+      - API_BASE_URL=http://api:8000
+      - CLAUDE_CODE_GATEWAY_URL=http://claude-code:8090
+      - INTERNAL_SERVICE_JWT_SECRET=${INTERNAL_SERVICE_JWT_SECRET:-${VOICE_SIDECAR_JWT_SECRET:-dev-secret}}
+      - DATABASE_URL=postgresql+psycopg2://laborforge_app:laborforge_app_dev@postgres:5432/app_db
+      - ADMIN_DATABASE_URL=postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@postgres:5432/app_db
+      - PYTHONUNBUFFERED=1
+    depends_on:
+      api:
+        condition: service_healthy
+      claude-code:
+        condition: service_healthy
+    networks: [laborforge_network]
+    restart: unless-stopped
+    mem_limit: 256m
+    cpus: "0.25"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:8080/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # API gateway URL only matters when Claude Code is actually running.
+  # Additive overlay: when this file is loaded, the api service learns where
+  # to reach the Claude Code gateway. With the overlay absent, the env var
+  # is unset and code paths that need it skip cleanly.
+  api:
+    environment:
+      - CLAUDE_CODE_GATEWAY_URL=http://claude-code:8090
+
+volumes:
+  claude_code_home:  # Claude Code configuration and session data

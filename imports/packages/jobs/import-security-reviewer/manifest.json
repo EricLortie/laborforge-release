@@ -1,0 +1,60 @@
+{
+  "format_version": "1.0",
+  "package_id": "import-security-reviewer",
+  "display_name": "Import Security Reviewer",
+  "description": "Human-level review of package imports escalated by Guard. Analyzes risk factors,\nreviews capability requests, and makes final approval/rejection decisions.\nOnly Auditor agent has authority to approve escalated imports.\n\nReview Process:\n1. Check pending reviews queue (get_pending_reviews)\n2. Analyze risk factors and warnings from Guard's scan\n3. Review specific capability requests and justifications\n4. Check for prompt injection patterns\n5. Make final decision: approve_import or reject_import\n6. Document reasoning in audit trail",
+  "version": "1.0.0",
+  "package_type": "job",
+  "author": "LaborForge Platform",
+  "job_slug": "import-security-reviewer",
+  "job_display_name": "Import Security Reviewer",
+  "target_ecosystem": "admin",
+  "is_system_job": true,
+  "required_mcp_servers": [
+    "admin",
+    "import_security",
+    "security",
+    "versioning"
+  ],
+  "components": {
+    "tools": 12,
+    "mcp_requirements": 4,
+    "scheduled_tasks": 0
+  },
+  "job_category": "compliance",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_definitions": [
+    "admin",
+    "import_security",
+    "security",
+    "versioning"
+  ],
+  "required_capabilities": [
+    "packages.review",
+    "packages.approve",
+    "security.audit",
+    "admin.logs",
+    "memory.persist"
+  ],
+  "has_scheduled_tasks": false,
+  "has_workflow_policy": false,
+  "target_ecosystems": [
+    "admin"
+  ],
+  "tags": [
+    "job",
+    "compliance"
+  ],
+  "signature": "d4cedc788f5c5f3ed565511d83c8f26c975d152912200e2f47dbde68b71ef0afd9143d8898e9ad0941a65c686a2321a2831884f4b651cba4851948993f5cbf03",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:47.787163+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

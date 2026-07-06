@@ -1,0 +1,30 @@
+{
+  "format_version": "1.0",
+  "package_id": "operating-mode-content-creation",
+  "package_type": "operating_mode",
+  "display_name": "Content Creation Mode",
+  "description": "A creation posture for any agent: produce, refine, and publish work using your own authoring tools, excluding destructive and administrative actions.",
+  "version": "1.0.0",
+  "mode_slug": "content_creation",
+  "mode_display_name": "Content Creation",
+  "mode_category": "content",
+  "author": "LaborForge",
+  "license": "platform",
+  "owner_scope": "system",
+  "visibility": "public",
+  "assignability": "any_agent",
+  "tags": [
+    "content",
+    "authoring",
+    "publishing",
+    "generic",
+    "canonical"
+  ],
+  "signature": "f44b04f22288d23635ea12a243540a48246d014ea3dcccd3329981c5c3ec592228589cd3484098a5bf364bca42425c756e30278b9aa92c001ff96e74d2d3b306",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:51.653580+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

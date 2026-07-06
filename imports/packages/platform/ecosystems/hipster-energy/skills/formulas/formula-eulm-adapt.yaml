@@ -1,0 +1,69 @@
+slug: formula-eulm-adapt
+name: E-ULM ADAPT - Personal Evolution
+description: Evolutionary ULM for assessing an individual's adaptability and potential for personal evolution. Part of the Individual Evolutionary Universal Life Metrics (I-E-ULM).
+category: formulas
+visibility: ecosystem
+icon: 🦎
+author: Hipster Energy Tools
+version: 1.0.0
+tags:
+- formula
+- eulm
+- individual
+- adaptability
+- het
+prompt_template: |
+  # E-ULM ADAPT Assessment: {{individual}}
+
+  Apply the ADAPT framework to assess an individual's adaptability and
+  potential for personal evolution.
+
+  ## Components (score each 0-5)
+
+  **A - Awareness** — self-awareness and conscious knowledge of one's character and feelings.
+  **D - Dynamism** — energy and a proactive attitude toward change.
+  **A - Adaptability** — flexibility in learning from experience and modifying behavior.
+  **P - Perseverance** — steadfastness despite difficulty in achieving success.
+  **T - Tenacity** — being very determined; determination.
+
+  ## Formula
+
+  ADAPT Score = (A + D + A + P + T) / 5
+
+  ## Individual to Assess
+
+  {{individual}}
+
+  {{#if observations}}
+  ## Observations
+  {{observations}}
+  {{/if}}
+input_schema:
+  type: object
+  properties:
+    individual:
+      type: string
+      description: The individual to assess
+    observations:
+      type: string
+      description: Specific observations or behaviors to consider
+  required:
+  - individual
+output_schema:
+  type: object
+  properties:
+    components:
+      type: object
+    adapt_score:
+      type: number
+    strengths:
+      type: array
+      items:
+        type: string
+    growth_areas:
+      type: array
+      items:
+        type: string
+required_tools: []
+required_capabilities:
+- formulas.eulm

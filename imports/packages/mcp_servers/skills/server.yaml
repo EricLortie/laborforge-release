@@ -1,0 +1,155 @@
+name: skills
+display_name: Skills MCP Server
+description: Discover, execute, and author reusable skills (parameterized prompt templates), and
+  author sandboxed tenant plugins (runnable code). Skills encapsulate procedural knowledge - 'how to
+  accomplish specific tasks' - in a discoverable, executable format; plugins turn that knowledge into
+  deterministic computed code. Includes skill lifecycle (create/update/deactivate) and plugin authoring.
+transport_type: sse
+scope: platform
+is_internal: true
+is_official: false
+action_cost: 2
+config_schema:
+  type: object
+  properties: {}
+  required: []
+default_permissions:
+  permission_level: read_write
+  rate_limit_per_minute: 30
+capability_metadata:
+  type: skill_execution
+  capabilities:
+    skill_discovery: true
+    skill_execution: true
+    template_resolution: true
+    parameter_validation: true
+    execution_tracking: true
+    cascading_resolution: true
+    multi_tenant: true
+    rate_limiting: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking: null
+  mcp_connection:
+    url: http://mcp-skills:8080/mcp/
+    transport: sse
+    timeout: 120
+  mcp_tools:
+  - name: list_available_skills
+    description: List skills available to the current agent, including system and ecosystem skills
+    required_params: []
+    optional_params:
+    - category
+    - search
+    - limit
+    returns: skill_list_with_categories
+  - name: get_skill_details
+    description: Get detailed information about a skill including its input parameters
+    required_params:
+    - skill_slug
+    optional_params: []
+    returns: skill_details_with_parameters
+  - name: execute_skill
+    description: Execute a skill with the given parameters and return the result
+    required_params:
+    - skill_slug
+    optional_params:
+    - parameters
+    returns: skill_execution_result
+  - name: preview_skill
+    description: Preview how a skill's prompt will be resolved with given parameters (without executing)
+    required_params:
+    - skill_slug
+    optional_params:
+    - parameters
+    returns: resolved_prompt_preview
+  - name: get_skill_execution_history
+    description: Get recent skill execution history
+    required_params: []
+    optional_params:
+    - skill_slug
+    - limit
+    returns: execution_history_list
+  - name: list_skill_categories
+    description: List all available skill categories
+    required_params: []
+    optional_params: []
+    returns: category_list
+  - name: create_skill
+    description: Create a new reusable skill (parameterized prompt template) in your ecosystem
+    required_params:
+    - name
+    - prompt_template
+    optional_params:
+    - description
+    - category
+    - input_schema
+    - output_format
+    - required_tools
+    - tags
+    - slug
+    returns: created_skill_summary
+  - name: update_skill
+    description: Update an existing skill that you own
+    required_params:
+    - skill_slug
+    optional_params:
+    - name
+    - prompt_template
+    - description
+    - category
+    - input_schema
+    - output_format
+    - required_tools
+    - tags
+    - backend
+    - is_active
+    returns: updated_skill_summary
+  - name: deactivate_skill
+    description: Deactivate a skill you own so it stops resolving and listing (reversible)
+    required_params:
+    - skill_slug
+    optional_params: []
+    returns: updated_skill_summary
+  - name: reactivate_skill
+    description: Reactivate a skill you previously deactivated
+    required_params:
+    - skill_slug
+    optional_params: []
+    returns: updated_skill_summary
+  - name: create_plugin
+    description: Author a tenant plugin (runnable logic) in your ecosystem; risk-audited, lands 'pending' for human approval
+    required_params:
+    - manifest
+    - files
+    optional_params: []
+    returns: created_plugin_summary
+  - name: list_plugins
+    description: List tenant plugins in your ecosystem (plus cascaded platform plugins) with approval state and risk
+    required_params: []
+    optional_params: []
+    returns: plugin_list
+  - name: fork_skill
+    description: Fork (copy) a skill from another ecosystem to customize for your own use
+    required_params:
+    - skill_slug
+    optional_params:
+    - new_name
+    - new_slug
+    returns: forked_skill_summary
+  - name: delete_skill
+    description: Delete a skill that you own
+    required_params:
+    - skill_slug
+    optional_params: []
+    returns: deletion_confirmation
+  - name: health_check
+    description: Check the health status of the Skills MCP Server
+    required_params: []
+    optional_params: []
+    returns: health_status
+default_capability_tags:
+- skill.discover
+- skill.execute
+- skill.preview

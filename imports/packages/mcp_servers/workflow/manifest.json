@@ -1,0 +1,51 @@
+{
+  "format_version": "1.0",
+  "package_id": "workflow",
+  "package_type": "mcp_server",
+  "display_name": "Workflow MCP Server",
+  "description": "Agent collaboration and task management for multi-agent workflows. Enables agents to create tasks, start conversations with other agents, and coordinate work.",
+  "version": "1.0.0",
+  "server_name": "workflow",
+  "server_display_name": "Workflow",
+  "transport_type": "sse",
+  "scope": "ecosystem",
+  "is_internal": true,
+  "is_official": false,
+  "provides_capabilities": [
+    "task-tracking",
+    "per-ecosystem-isolation",
+    "collaboration",
+    "agent-conversations",
+    "task-creation",
+    "multi-tenant"
+  ],
+  "required_secrets": [],
+  "action_cost": 2,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "repository": "https://github.com/laborforge/laborforge",
+  "tags": [
+    "mcp-server",
+    "ecosystem"
+  ],
+  "components": {
+    "tools": 11
+  },
+  "runtime": {
+    "compose_service_name": "mcp-workflow",
+    "port": 17103,
+    "category": "core",
+    "env_profiles": [
+      "core"
+    ]
+  },
+  "signature": "ee037071f8ea44392406655934eac0c3cbc822acc0f21b0a315170f8e677943f69c10e0096f3629750552917d83c8f85cfeac36aa4f06a2ef9f31e6fc015ed09",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:51.577690+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

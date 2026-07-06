@@ -1,0 +1,55 @@
+# Creative Workstation Archetype
+# Use case: Media production with video editing, image generation, audio processing
+
+archetype: creative_workstation
+name: Creative Workstation
+description: >
+  A media production deployment with video editing, image generation, and audio processing.
+  Includes vision capabilities for image analysis and external MCP server dependencies
+  for DaVinci Resolve and OBS Studio integration.
+
+# Ecosystem filtering
+ecosystems:
+  - creative
+
+# Agent filtering
+agent_tags:
+  - creative
+  - media
+  - video
+  - image
+  - audio
+
+# MCP server configuration
+mcp_servers:
+  include:
+    - core
+    - memory
+    - vision
+    - video-editing
+  skip:
+    - social
+    - federation
+
+# Feature flags
+features:
+  video:
+    enabled: true
+    external_deps: true  # Clone davinci-resolve, obs-studio repos
+  vision:
+    enabled: true
+  skip:
+    - social
+    - federation
+
+# Capability patterns
+capabilities:
+  - media.*
+  - generation.*
+  - vision.*
+
+# Resource requirements
+requirements:
+  min_memory_gb: 16
+  min_disk_gb: 100
+  gpu_recommended: true

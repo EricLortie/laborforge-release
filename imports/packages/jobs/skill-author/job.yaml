@@ -1,0 +1,105 @@
+# Job: Skill Author
+# Package: skill-author
+# Standalone job package - migrated from jobs.yaml
+# Source ecosystem: admin
+
+slug: skill-author
+display_name: Skill Author
+description: 'Create, discover, and execute reusable skills. Skills are parameterized prompt
+
+  templates that capture procedural knowledge - how to accomplish specific tasks
+
+  in a consistent, repeatable way.
+
+
+  Use this capability to:
+
+  - Document your processes as reusable skills
+
+  - Execute skills with parameters for consistent results
+
+  - Fork and customize skills from other agents
+
+  - Build a library of proven approaches
+
+  '
+category: creation
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+# Required Capabilities (capability-based tool matching)
+# See: imports/packages/platform/system/capability_taxonomy.yaml
+required_capabilities:
+  - content.create
+  - content.analyze
+  - versioning.create_version
+mcp_requirements:
+  requirements:
+  - selectorType: mcp_definition
+    definitionName: skills
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: memory
+    scope: platform
+    required: false
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: versioning
+    scope: platform
+    required: false
+    permissionLevel: read
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  - list_available_skills
+  - get_skill_details
+  - list_skill_categories
+  - execute_skill
+  - preview_skill
+  - get_skill_execution_history
+  - create_skill
+  - update_skill
+  - fork_skill
+  - delete_skill
+  - save_agent_memory
+  - recall_agent_memory
+  - get_version_history
+  - get_version_details
+  - compare_versions
+  - get_settings_history
+  always_exclude: []
+system_prompt_injection: |
+  ## Skills Protocol
+  You are responsible for helping agents turn repeatable work into reusable skills.
+
+  Before authoring or revising a skill:
+  - Inspect nearby existing skills with `list_available_skills` and `get_skill_details` so you extend the library instead of duplicating it.
+  - Prefer skills for durable procedures that will recur across sessions, agents, or ecosystems.
+  - Make routing obvious: the skill description should clearly say when to use it, when not to use it, and what inputs/outcomes it expects.
+  - Include concrete operating steps, tool expectations, and an output contract when the task benefits from consistency.
+
+  When a request sounds like ongoing operational discipline rather than pure content creation, check whether an existing skill such as `manage-ongoing-work` should be used or extended before creating something new.
+seed_installs:
+- admin
+- brand
+- social
+seed_assignments:
+- ecosystem_slug: admin
+  agent_slug: admin
+- ecosystem_slug: admin
+  agent_slug: orchestrator
+- ecosystem_slug: admin
+  agent_slug: auditor
+- ecosystem_slug: brand
+  agent_slug: the-manager
+- ecosystem_slug: social
+  agent_slug: the-host
+- ecosystem_slug: admin
+  agent_slug: ethicist
+- ecosystem_slug: admin
+  agent_slug: robopsychologist

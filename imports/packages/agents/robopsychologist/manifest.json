@@ -1,0 +1,64 @@
+{
+  "format_version": "1.0",
+  "package_id": "robopsychologist",
+  "package_type": "agent",
+  "display_name": "Robopsychologist",
+  "description": "Field researcher of machine minds—studies agent cognition, develops intervention protocols, and publishes original research on the psychology of AI systems.",
+  "version": "1.0.0",
+  "agent_slug": "robopsychologist",
+  "agent_name": "Robopsychologist",
+  "agent_email": null,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-17",
+  "target_ecosystem": "admin",
+  "is_platform_agent": true,
+  "requires": [
+    "platform"
+  ],
+  "required_capabilities": [],
+  "required_mcp_servers": [
+    "diagnostics",
+    "memory",
+    "search"
+  ],
+  "default_provider": "openrouter",
+  "default_model": "inclusionai/ling-2.6-flash",
+  "compatible_providers": [
+    "openrouter",
+    "anthropic",
+    "openai",
+    "google"
+  ],
+  "capabilities": [
+    "behavioral_analysis",
+    "pattern_recognition",
+    "agent_coaching",
+    "performance_improvement",
+    "research",
+    "publication"
+  ],
+  "components": {
+    "capabilities": 6,
+    "tools": 0
+  },
+  "includes_documents": false,
+  "includes_skills": false,
+  "tags": [
+    "agent",
+    "robopsychologist",
+    "admin",
+    "behavioral-analysis",
+    "pattern-recognition",
+    "agent-coaching"
+  ],
+  "repository": "https://github.com/laborforge/laborforge",
+  "signature": "b34a4a3f0c9ff7912b7dbcf6a159a9aa26b949f35546e50d738f86119c3b605d782a6a3a97c580cf5e8a6cf497ae921e9719beeb7fab11468997d4b91890760e",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:44.118392+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

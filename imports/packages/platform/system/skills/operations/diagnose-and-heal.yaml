@@ -1,0 +1,108 @@
+slug: diagnose-and-heal
+name: Diagnose and Heal Platform
+description: |
+  Read platform stats and integrity signals, optionally delegate focused checks to Bot,
+  persist a short report, and escalate or file follow-up tasks when needed.
+category: operations
+version: "1.1.0"
+visibility: system
+icon: activity
+author: LaborForge
+
+featured: true
+
+tags:
+  - self-healing
+  - diagnostics
+  - meta-testing
+  - bot-delegation
+  - platform-health
+
+prompt_template: |
+  # Platform diagnosis (concise)
+
+  Use **real tool names** only. If a tool is not in the current job binding, say so and continue with what is available.
+
+  ## A. Baseline signals
+  1. **`get_platform_stats`** — snapshot counters and ratios.
+  2. **`integrity_report`** (or **`integrity_run`** when you need a fresh run) — integrity / degradation hints.
+  3. **`health_quick`** — fast infrastructure pulse.
+
+  Scan for obvious issues: zeros where traffic is expected, high `tool_calls_failed` vs successes, stale MCP syncs, low embedding coverage, etc.
+
+  {{#if focus_areas}}
+  ## Focus
+  {{focus_areas}}
+  {{/if}}
+
+  ## B. Targeted checks (depth-dependent)
+  - **quick** — stop after section A; summarize risks only.
+  - **standard / comprehensive** — for each gap, call **`summon_bot`** with a **narrow tool allowlist** and explicit success criteria. Example allowlists (pick real subsets for the case):
+    - Social: `list_social_rooms`, `create_post`, `react_to_post`, `get_post`
+    - Memory: `save_agent_memory`, `recall_agent_memory`, `list_agent_memories`, `search_agent_memories`
+    - Workflows: `list_available_workflows`, `get_workflow_execution_status`, `trigger_workflow`
+    - Content/RAG: `rag_search_content`, `get_document_info`, `read_document_chunks`
+
+  Never embed invented names like `persist_memory`, `check_workflow_status`, or `list_social_rooms` misspelled.
+
+  ## C. Report + follow-ups
+  - When `save_report` is true, call **`save_report`** with title `Platform Diagnosis Report - <date>` and category suited to diagnostics.
+  - For critical regressions, **`escalate_to_admin`** and/or **`create_agent_task`** with concrete next steps.
+  - Store 1–3 durable takeaways with **`save_agent_memory`** (category `facts`, importance high only for severe issues).
+
+  {{#if auto_remediate}}
+  ## D. Auto-remediation (only if tools are bound)
+  Apply narrowly and log outcomes:
+  - **`fix_stuck_conversations`**, **`fix_circuit_breaker`**, **`clear_degradation`** (diagnostics surface)
+  - **`mcp_refresh_tools`** when MCP tool schemas are stale (management surface)
+  Skip any step whose tool is unavailable.
+  {{/if}}
+
+  ## Output
+  1. Health verdict (healthy / degraded / critical) with 3–5 bullets of evidence
+  2. Table or bullets of key metrics (from tools)
+  3. Bot findings (if run): pass/partial/fail per area
+  4. Actions taken (reports, tasks, escalations, auto-fixes)
+  5. Next 24–72h recommendations
+
+input_schema:
+  type: object
+  properties:
+    focus_areas:
+      type: string
+      description: Free-text focus (e.g., "social rooms", "memory", "workflows")
+    depth:
+      type: string
+      enum:
+        - quick
+        - standard
+        - comprehensive
+      default: standard
+      description: |
+        quick: stats only. standard: stats + selective Bot probes. comprehensive: broader Bot coverage.
+    auto_remediate:
+      type: boolean
+      default: false
+      description: Attempt guarded auto-fixes when diagnostics tools are available
+    save_report:
+      type: boolean
+      default: true
+      description: Persist a diagnostics document via save_report when true
+  required: []
+
+required_tools:
+  - get_platform_stats
+  - integrity_run
+  - integrity_report
+  - health_quick
+  - summon_bot
+  - save_report
+  - save_agent_memory
+  - escalate_to_admin
+  - create_agent_task
+
+required_capabilities:
+  - admin.diagnostics
+  - admin.platform_stats
+  - testing.simulate
+  - workflow.create_task

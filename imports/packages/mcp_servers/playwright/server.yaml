@@ -1,0 +1,138 @@
+name: playwright
+display_name: Playwright Browser Automation
+description: Microsoft's official Playwright MCP server for browser automation. Uses accessibility tree
+  (no screenshots needed) for fast, LLM-friendly web interaction. Supports Chrome, Firefox, WebKit, and
+  Edge.
+transport_type: stdio
+scope: platform
+is_internal: false
+is_official: true
+action_cost: 4
+config_schema:
+  type: object
+  properties:
+    browser:
+      type: string
+      enum:
+      - chromium
+      - firefox
+      - webkit
+      - msedge
+      default: chromium
+      description: Browser engine to use
+    headless:
+      type: boolean
+      default: true
+      description: Run browser in headless mode
+  required: []
+default_permissions:
+  permission_level: read_write
+  rate_limit_per_minute: 30
+capability_metadata:
+  type: browser_automation
+  capabilities:
+    browser_navigation: true
+    dom_interaction: true
+    accessibility_tree: true
+    form_filling: true
+    screenshot_capture: true
+    multi_browser: true
+    headless_mode: true
+    no_vision_model_needed: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking: null
+  mcp_connection:
+    command: npx
+    args:
+    - -y
+    - '@playwright/mcp@latest'
+    - --headless
+    - --browser
+    - chromium
+    - --no-sandbox
+    transport: stdio
+    timeout: 180
+    env: {}
+  mcp_tools:
+  - name: browser_navigate
+    description: Navigate to a URL in the browser
+    required_params:
+    - url
+    optional_params: []
+    returns: navigation_result
+  - name: browser_snapshot
+    description: Get accessibility tree snapshot of current page (for LLM analysis)
+    required_params: []
+    optional_params:
+    - selector
+    returns: accessibility_snapshot
+  - name: browser_click
+    description: Click on an element using accessibility selector
+    required_params:
+    - selector
+    optional_params: []
+    returns: click_result
+  - name: browser_fill
+    description: Fill a form field with text
+    required_params:
+    - selector
+    - value
+    optional_params: []
+    returns: fill_result
+  - name: browser_select
+    description: Select an option from a dropdown
+    required_params:
+    - selector
+    - value
+    optional_params: []
+    returns: select_result
+  - name: browser_screenshot
+    description: Take a screenshot of the current page
+    required_params: []
+    optional_params:
+    - selector
+    - fullPage
+    returns: screenshot_base64
+  - name: browser_scroll
+    description: Scroll the page or element
+    required_params:
+    - direction
+    optional_params:
+    - selector
+    - amount
+    returns: scroll_result
+  - name: browser_type
+    description: Type text with keyboard (for complex inputs)
+    required_params:
+    - text
+    optional_params:
+    - selector
+    returns: type_result
+  - name: browser_press
+    description: Press a keyboard key (Enter, Tab, etc.)
+    required_params:
+    - key
+    optional_params:
+    - selector
+    returns: press_result
+  - name: browser_hover
+    description: Hover over an element
+    required_params:
+    - selector
+    optional_params: []
+    returns: hover_result
+  - name: browser_wait
+    description: Wait for an element or condition
+    required_params:
+    - selector
+    optional_params:
+    - state
+    - timeout
+    returns: wait_result
+default_capability_tags:
+- browser.automation
+- browser.navigation
+- browser.interaction
+- web.accessibility

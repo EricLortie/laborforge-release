@@ -1,0 +1,98 @@
+name: scratchpad
+display_name: Scratchpad MCP Server
+description: Shared structured working state for multi-agent conversations. Lets
+  every participating agent read and write the same conversation-local slots
+  (outline, open_questions, citations, decisions, draft_sections, ...) with
+  optimistic concurrency and provenance tracking. Conversation-scoped by
+  definition - slots evict with the conversation.
+transport_type: sse
+scope: platform
+is_internal: true
+is_official: false
+action_cost: 1
+config_schema:
+  type: object
+  properties: {}
+  required: []
+default_permissions:
+  permission_level: read_write
+  rate_limit_per_minute: 60
+capability_metadata:
+  type: shared_working_state
+  capabilities:
+    structured_slots: true
+    optimistic_concurrency: true
+    provenance_tracking: true
+    multi_agent_coordination: true
+    conversation_scoped: true
+    multi_tenant: true
+    rate_limiting: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking: null
+  mcp_connection:
+    url: http://mcp-scratchpad:8080/mcp/
+    transport: sse
+    timeout: 30
+  mcp_tools:
+  - name: read_scratchpad_slot
+    description: Read one structured slot from the shared multi-agent
+      scratchpad (outline, open_questions, citations, decisions,
+      draft_sections, etc.)
+    required_params:
+    - slot_key
+    - conversation_id
+    optional_params: []
+    returns: slot_snapshot
+  - name: list_scratchpad_slots
+    description: List every slot currently set on the conversation
+      scratchpad, with their values and metadata. Also returns the standard
+      slot vocabulary so agents know which keys other participants will
+      look at.
+    required_params:
+    - conversation_id
+    optional_params: []
+    returns: slot_listing
+  - name: write_scratchpad_slot
+    description: Replace the value of a scratchpad slot (or create it).
+      slot_kind must be one of 'structured' (dict), 'list' (array), 'text'
+      (string). Pass expected_version to detect lost updates in
+      read-modify-write cycles.
+    required_params:
+    - slot_key
+    - slot_kind
+    - value
+    - conversation_id
+    optional_params:
+    - agent_id
+    - user_id
+    - expected_version
+    returns: slot_snapshot
+  - name: append_scratchpad_slot
+    description: Atomic append to a scratchpad slot. List slots append the
+      item; text slots concatenate; structured slots shallow-merge a dict.
+      Creates the slot with a sensible default kind if it doesn't yet exist.
+    required_params:
+    - slot_key
+    - item
+    - conversation_id
+    optional_params:
+    - slot_kind
+    - agent_id
+    - user_id
+    - text_separator
+    returns: slot_snapshot
+  - name: clear_scratchpad_slot
+    description: Remove a single slot from the scratchpad.
+    required_params:
+    - slot_key
+    - conversation_id
+    optional_params: []
+    returns: clear_confirmation
+default_capability_tags:
+- scratchpad.read
+- scratchpad.write
+- scratchpad.append
+- scratchpad.list
+- scratchpad.clear

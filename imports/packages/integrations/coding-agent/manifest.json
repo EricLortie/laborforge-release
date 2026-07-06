@@ -1,0 +1,22 @@
+{
+  "format_version": "1.0",
+  "package_id": "coding-agent",
+  "package_type": "integration",
+  "display_name": "AI Coding Agent Integration",
+  "description": "Registers the external coding agent (Claude Code, Aider, etc.) as a platform agent with full MCP access.",
+  "version": "1.0.0",
+  "author": "LaborForge",
+  "license": "MIT",
+  "requires": [],
+  "agents": [
+    "developer"
+  ],
+  "target_ecosystem": "admin",
+  "signature": "4ade71300de84ae2ef12ec10ead2e33634670fe392c846a62fd82d2ce093a34dad8448860d08153ff3e5ddd3daf528754b242fa79d4dde90835cc2d454d30502",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:45.458000+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

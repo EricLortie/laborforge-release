@@ -1,0 +1,128 @@
+# VCS and editor files
+.git
+.gitignore
+.vscode/
+.idea/
+.cursor/
+.agents/
+.claude/
+*.swp
+*.orig
+.DS_Store
+Thumbs.db
+.Trash-*/
+
+# Python caches and virtualenvs
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Exclude entire frontend and docs from API image context
+frontend/**
+# ...but bake the committed codebase-stats artifact into the API image. The public
+# /api/public/stats/codebase endpoint (and /llms-full.txt + the no-JS /stats SEO
+# prerender) read this file at runtime, and Dockerfile.prod's `COPY . /app` is the
+# only way it reaches the prod API container (prod has no source bind-mount).
+!frontend/public/
+!frontend/public/codebase_stats.json
+docs/**
+
+# Local-only / sensitive config files that must never be baked into images
+config/api_keys.yaml
+config/api_keys.yml
+config/local_auth_bypass.flag
+
+# Node/yarn artifacts anywhere in tree (not needed for API image)
+node_modules/
+**/node_modules/
+**/.npm/
+**/.yarn/cache/
+**/.pnp.*
+
+# Build/coverage/logs
+dist/
+build/
+coverage/
+htmlcov/
+.coverage*
+reports/
+logs/
+*.log
+exports/
+
+# Local developer tooling and external checkouts are not runtime image input.
+cli/
+external/
+installer/
+keys/
+uploads/
+mcp_runtime/
+assets/
+.github/
+.storybook/
+.laborforge/
+.config/
+
+# Large local data that should not be baked into the image
+data/
+data /**
+content/
+public/uploads/
+
+# Local vector stores and dev DB caches
+data/vector_db/
+data/vector-db/
+docker/data/
+docker/data/**
+
+# Misc
+*.tmp
+*.temp
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+
+# Node/Frontend artifacts (kept for completeness; entire frontend is excluded above)
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/.cache/
+
+# Local data and logs (runtime volumes mount these)
+data/
+logs/
+
+# Docker build caches and local volumes (not needed in image)
+docker/chroma_data/
+docker/redis_data/
+docker/postgres_data/
+docker/qdrant_data/
+docker/milvus_data/
+docker/ollama_data/
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.cursor/
+
+# Keep tests and source code
+!tests/**
+!modules/**
+!runtime/**
+!scripts/**
+
+# But exclude dev-only modules (must be AFTER the !modules/** re-include)
+modules/dev/

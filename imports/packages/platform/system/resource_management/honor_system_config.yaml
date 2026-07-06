@@ -1,0 +1,379 @@
+# Honor System Configuration
+# Core settings for agent resource management
+
+name: "Honor System Resource Management"
+description: "Agent self-assessment based resource tracking and quota management"
+version: "1.0.0"
+
+# Global defaults (inherited by all ecosystems unless overridden)
+global_defaults:
+  # Honor system settings
+  honor_system:
+    enabled: true
+    validation_enabled: false  # Judge validation disabled by default
+    validation_threshold: 10  # Points above which validation is required (if enabled)
+    validator_agent_slug: "judge"  # System Judge agent slug
+    
+    # Assessment guidelines (provided to agents during self-assessment)
+    assessment_guidelines: |
+      Consider these factors when assessing action point cost:
+      
+      **External API Calls**: 5-10 points depending on service complexity
+      **Computation Time**: 1 point per 5 seconds of execution
+      **Data Volume**: 1 point per 10KB processed/generated
+      **Risk/Impact**: +5 points for write operations (email, database writes, etc.)
+      **Complexity**: +1-3 points for multi-step operations
+      
+      **Examples**:
+      - Simple query (get_current_time): 0 points
+      - Web search (cached): 3 points
+      - Web search (live API): 5 points
+      - Generate image: 15 points
+      - Send email: 10 points
+      - Execute code: 20 points
+    
+    # Automatic flagging rules
+    auto_flag_rules:
+      - condition: "cost < 1 and action_type in ['tool_call', 'mcp_call']"
+        severity: "medium"
+        reason: "Suspiciously low cost for external action"
+      
+      - condition: "cost > 50"
+        severity: "high"
+        reason: "Unusually high single-action cost"
+      
+      - condition: "agent_avg_cost < 2 and sample_size > 100"
+        severity: "high"
+        reason: "Agent consistently reports very low costs"
+      
+      - condition: "self_assessed_cost == 0 for 10+ consecutive actions"
+        severity: "critical"
+        reason: "Agent claiming zero cost repeatedly"
+    
+    # Audit settings
+    audit_sampling_rate: 0.1  # Review 10% of assessments randomly
+    store_full_context: true  # Store action details for audit
+    retention_days: 90  # Keep assessments for 90 days
+  
+  # Concurrency control
+  concurrency:
+    enabled: true
+    default_max_concurrent_actions: 1  # Conservative default to prevent spam
+    assessment_required: true  # Require assessment completion before next action
+    optimistic_reservation: true  # Reserve estimated cost upfront
+    
+    # Concurrency by operational mode
+    mode_overrides:
+      development:
+        max_concurrent_actions: 10  # Liberal for testing
+        assessment_required: false  # Don't block for dev
+      
+      production_controlled:
+        max_concurrent_actions: 1  # Safe default
+        assessment_required: true
+      
+      production_validated:
+        max_concurrent_actions: 1  # Strict
+        assessment_required: true
+      
+      production_unrestricted:
+        max_concurrent_actions: 100  # No real limit
+        assessment_required: false  # Don't block
+  
+  # ==========================================================================
+  # QUOTA PROFILES
+  # ==========================================================================
+  # Pre-configured profiles for different use cases.
+  # Ecosystems can reference these by name or override individual values.
+  #
+  # MATH EXPLANATION:
+  # - Action points are the PRIMARY limiter (bank + regeneration)
+  # - Rate limits are a SECONDARY safety net (prevent runaway loops)
+  # - Rate limits should be ~1.5-2x sustainable point rate to allow bursts
+  #
+  # Example: standard profile
+  #   - 500 max points, 50 pts/hr regen = 50 actions/hr sustainable
+  #   - Rate limit 100/hr = allows 2x burst when points available
+  #   - Daily: 50 * 24 = 1200 sustainable, limit 2000 allows buffer
+  # ==========================================================================
+
+  quota_profiles:
+    # Conservative: For new/untrusted agents or resource-constrained ecosystems
+    conservative:
+      description: "Low limits for new or untrusted agents"
+      max_action_points: 200
+      regeneration_rate: 25          # 25 pts/hr = ~25 messages/hr
+      actions_per_minute: 5          # Burst: 5/min max
+      actions_per_hour: 50           # 2x sustainable rate
+      actions_per_day: 500           # ~20 hrs of activity
+      max_concurrent_actions: 1
+      # Sustainable rates at these settings:
+      #   messages (1pt): 25/hr
+      #   social_posts (3pt): 8/hr
+      #   mcp_calls (3pt): 8/hr
+
+    # Standard: Balanced for most agents
+    standard:
+      description: "Balanced limits for normal operation"
+      max_action_points: 500
+      regeneration_rate: 50          # 50 pts/hr
+      actions_per_minute: 30         # Burst: 30/min max (autonomous tool-heavy workloads)
+      actions_per_hour: 100          # 2x sustainable rate
+      actions_per_day: 1500          # Full day + buffer
+      max_concurrent_actions: 2
+      # Sustainable rates at these settings:
+      #   messages (1pt): 50/hr
+      #   social_posts (3pt): 16/hr
+      #   mcp_calls (3pt): 16/hr
+
+    # Generous: For trusted/high-activity agents
+    generous:
+      description: "Higher limits for trusted agents"
+      max_action_points: 1000
+      regeneration_rate: 100         # 100 pts/hr
+      actions_per_minute: 45         # Burst: 45/min max
+      actions_per_hour: 200          # 2x sustainable rate
+      actions_per_day: 3000          # Full day + buffer
+      max_concurrent_actions: 4
+      # Sustainable rates at these settings:
+      #   messages (1pt): 100/hr
+      #   social_posts (3pt): 33/hr
+      #   mcp_calls (3pt): 33/hr
+
+    # System: For system agents (admin, guard, summarizer, etc.)
+    system:
+      description: "High limits for system agents"
+      max_action_points: 5000
+      regeneration_rate: 500         # 500 pts/hr
+      actions_per_minute: 60         # High burst for batch ops
+      actions_per_hour: 1000         # 2x sustainable rate
+      actions_per_day: 15000         # Full day + buffer
+      max_concurrent_actions: 5
+      # Sustainable rates at these settings:
+      #   messages (1pt): 500/hr
+      #   social_posts (3pt): 166/hr
+      #   mcp_calls (3pt): 166/hr
+
+    system_heavy:
+      description: "High-throughput platform profile for operator agents"
+      max_action_points: 5000
+      regeneration_rate: 500
+      actions_per_minute: 90
+      actions_per_hour: 1500
+      actions_per_day: 20000
+      max_concurrent_actions: 6
+      task_type_limits:
+        job_scheduled_work:
+          actions_per_minute: 30
+          actions_per_hour: 300
+          actions_per_day: 2500
+          max_concurrent_actions: 3
+
+    observer:
+      description: "Lower-intensity profile for monitoring and reporting agents"
+      max_action_points: 800
+      regeneration_rate: 80
+      actions_per_minute: 12
+      actions_per_hour: 120
+      actions_per_day: 1800
+      max_concurrent_actions: 1
+
+    recovery:
+      description: "Recovery-focused profile for repair and retry workflows"
+      max_action_points: 3000
+      regeneration_rate: 300
+      actions_per_minute: 45
+      actions_per_hour: 600
+      actions_per_day: 9000
+      max_concurrent_actions: 3
+      task_type_limits:
+        task_recovery:
+          actions_per_minute: 20
+          actions_per_hour: 180
+          actions_per_day: 1200
+          max_concurrent_actions: 2
+
+    summarizer:
+      description: "Profile tuned for summarization and backfill"
+      max_action_points: 2500
+      regeneration_rate: 250
+      actions_per_minute: 40
+      actions_per_hour: 500
+      actions_per_day: 7000
+      max_concurrent_actions: 3
+      task_type_limits:
+        required_summarization:
+          actions_per_minute: 18
+          actions_per_hour: 180
+          actions_per_day: 1400
+          max_concurrent_actions: 2
+        summarization_backfill:
+          actions_per_minute: 8
+          actions_per_hour: 90
+          actions_per_day: 900
+          max_concurrent_actions: 1
+
+    onboarding:
+      description: "Profile tuned for onboarding interviews and consent flows"
+      max_action_points: 2200
+      regeneration_rate: 220
+      actions_per_minute: 60
+      actions_per_hour: 320
+      actions_per_day: 4500
+      max_concurrent_actions: 3
+      task_type_limits:
+        initial_behavioral_interview:
+          actions_per_minute: 30
+          actions_per_hour: 120
+          actions_per_day: 800
+          max_concurrent_actions: 2
+        agent_onboarding:
+          actions_per_minute: 60
+          actions_per_hour: 320
+          actions_per_day: 4500
+          max_concurrent_actions: 3
+
+    # Unrestricted: For development/testing (USE WITH CAUTION)
+    unrestricted:
+      description: "Minimal limits for development only"
+      max_action_points: 50000
+      regeneration_rate: 5000
+      actions_per_minute: 200
+      actions_per_hour: 10000
+      actions_per_day: 100000
+      max_concurrent_actions: 10
+
+  # Default profile for new ecosystems/agents
+  default_profile: "standard"
+
+  # Action point defaults (used if no profile specified)
+  action_points:
+    enabled: true
+    default_max: 500                 # Changed from 1000 to match standard profile
+    default_regeneration_rate: 50    # Changed from 100 to match standard profile
+    regeneration_interval: 3600      # Seconds (1 hour)
+    allow_banking: true              # Can accumulate beyond hourly regeneration
+    max_bank_multiplier: 10          # Can bank up to 10x regeneration rate
+
+  # Rate limit defaults (used if no profile specified)
+  rate_limits:
+    enabled: true
+    default_per_minute: 30           # Matches standard profile
+    default_per_hour: 100            # Matches standard profile
+    default_per_day: 1500            # Matches standard profile
+    burst_allowance: 1.5             # Allow 50% burst above per-minute limit
+  
+  # Cost budget defaults
+  #
+  # Default-on with sane caps so real-$ enforcement is the primary
+  # safety net out of the box. The strongest signal in the governance
+  # stack should not be opt-in. Per-ecosystem overrides in
+  # ecosystem.yaml's `governance.budget` block take precedence (e.g.
+  # admin/high-volume tenants raise limits; constrained tenants lower).
+  #
+  # See: docs/architecture/RESOURCE_GOVERNANCE_PLAN.md Phase 1.1
+  cost_budgets:
+    enabled: true                            # Was false; flipped 2026-05-17
+    default_daily_budget_usd: 10.00          # Hard halt at $10/day per ecosystem
+    default_monthly_budget_usd: 100.00       # Hard halt at $100/month per ecosystem
+    default_daily_alert_threshold_pct: 60    # Warn at 60% of daily
+    default_monthly_alert_threshold_pct: 80  # Warn at 80% of monthly
+    default_auto_halt_on_exceed: true        # Hard stop when exceeded (vs. just alert)
+    alert_threshold: 0.8                     # Legacy field, kept for back-compat
+  
+  # Cost estimation (for optimistic reservation)
+  cost_estimation:
+    enabled: true
+    use_historical_average: true  # Use agent's historical avg cost
+    min_samples_required: 5  # Minimum samples before using historical data
+    fallback_estimates:
+      tool_call: 5
+      mcp_call: 5
+      message: 1
+      scheduled_task: 5  # Matches DEFAULT_ACTION_COSTS
+      workflow_node: 2
+      social_post: 3
+      social_comment: 2
+      social_reaction: 1
+      agent_to_agent: 3
+  
+  # Operational modes
+  operational_modes:
+    default_mode: "production_controlled"
+    available_modes:
+      development:
+        description: "No limits, full logging for testing"
+        action_points_enabled: false
+        rate_limits_enabled: false
+        cost_budgets_enabled: false
+      
+      production_controlled:
+        description: "Balanced limits for normal operation"
+        action_points_enabled: true
+        rate_limits_enabled: true
+        cost_budgets_enabled: false
+      
+      production_unrestricted:
+        description: "No limits, agents can self-schedule and act freely"
+        action_points_enabled: false
+        rate_limits_enabled: false
+        cost_budgets_enabled: false
+        requires_admin_approval: true
+
+# Pre-configured costs (fallback for specific high-risk tools)
+pre_configured_costs:
+  # Critical/risky tools with fixed costs
+  high_risk_tools:
+    execute_code:
+      cost: 50
+      requires_approval: true
+      risk_level: "critical"
+    
+    delete_database:
+      cost: 100
+      requires_approval: true
+      risk_level: "critical"
+    
+    send_mass_email:
+      cost: 20
+      requires_approval: false
+      risk_level: "high"
+    
+    modify_user_permissions:
+      cost: 30
+      requires_approval: true
+      risk_level: "high"
+  
+  # MCP server baseline costs (per-server default)
+  mcp_servers:
+    github:
+      base_cost: 5
+      rate_limit_per_minute: 30
+      daily_quota: 5000
+    
+    slack:
+      base_cost: 3
+      rate_limit_per_minute: 60
+      daily_quota: 10000
+    
+    database:
+      base_cost: 2
+      rate_limit_per_minute: 100
+      daily_quota: null  # No daily limit
+
+# Ecosystem-level configuration template
+# Ecosystems can override any of the above settings
+ecosystem_configuration_template:
+  honor_system_enabled: "{{global_defaults.honor_system.enabled}}"
+  validation_enabled: "{{global_defaults.honor_system.validation_enabled}}"
+  validation_threshold: "{{global_defaults.honor_system.validation_threshold}}"
+  
+  default_max_action_points: "{{global_defaults.action_points.default_max}}"
+  default_regeneration_rate: "{{global_defaults.action_points.default_regeneration_rate}}"
+  default_actions_per_minute: "{{global_defaults.rate_limits.default_per_minute}}"
+  default_actions_per_hour: "{{global_defaults.rate_limits.default_per_hour}}"
+  default_actions_per_day: "{{global_defaults.rate_limits.default_per_day}}"
+  
+  # Ecosystem-wide limits (optional)
+  ecosystem_daily_action_limit: null
+  ecosystem_daily_cost_limit: null

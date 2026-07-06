@@ -1,0 +1,46 @@
+# Binaries
+build/
+dist/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test binary, built with `go test -c`
+*.test
+
+# Output of the go coverage tool
+coverage.out
+coverage.html
+
+# Dependency directories
+vendor/
+
+# Go workspace file
+go.work
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Debug
+debug
+__debug_bin
+
+# Local config (may contain API keys)
+laborforge.yaml
+laborforge.yml
+.laborforge/
+
+# Release artifacts
+*.tar.gz
+*.zip
+checksums.txt

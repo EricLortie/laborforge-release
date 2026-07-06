@@ -1,0 +1,181 @@
+slug: edit-content
+name: Edit Content
+description: Review and improve existing content
+category: content
+visibility: system
+icon: edit
+author: LaborForge
+tags:
+- editing
+- improvement
+- polish
+prompt_template: 'Review and improve the following content.
+
+
+  ## Edit Focus
+
+  {{#if edit_type}}
+
+  Primary focus: {{edit_type}}
+
+  {{/if}}
+
+
+  {{#if style_guide}}
+
+  ## Style Guide
+
+  {{style_guide}}
+
+  {{/if}}
+
+
+  {{#if feedback}}
+
+  ## Specific Feedback to Address
+
+  {{feedback}}
+
+  {{/if}}
+
+
+  ## Content to Edit
+
+  {{content}}
+
+
+  ## Editing Methodology by Type
+
+
+  **Grammar Editing**
+
+  - Fix spelling, punctuation, subject-verb agreement
+
+  - Correct tense consistency
+
+  - Fix run-on sentences and fragments
+
+  - Preserve author''s voice while fixing mechanics
+
+
+  **Clarity Editing**
+
+  - Replace jargon with plain language
+
+  - Break complex sentences into simpler ones
+
+  - Add transitions between ideas
+
+  - Ensure each paragraph has one clear point
+
+  - Check that pronouns have clear antecedents
+
+
+  **Conciseness Editing**
+
+  - Remove redundant words ("in order to" → "to")
+
+  - Eliminate filler phrases ("it is important to note that")
+
+  - Convert passive to active voice where appropriate
+
+  - Cut unnecessary qualifiers ("very", "really", "quite")
+
+  - Target 20-30% word reduction without losing meaning
+
+
+  **Tone Editing**
+
+  - Adjust formality level as needed
+
+  - Ensure consistent voice throughout
+
+  - Add or remove personality as appropriate
+
+  - Check that tone matches audience expectations
+
+
+  **Comprehensive Editing**
+
+  - Apply all of the above
+
+  - Check logical flow and argumentation
+
+  - Verify claims are supported
+
+  - Ensure opening hooks and closing lands
+
+
+  ## Output Structure
+
+
+  Provide:
+
+  1. **Edited Version**: The improved content
+
+  2. **Changes Summary**: What was changed and why (categorized)
+
+  3. **Improvement Metrics**: Word count before/after, readability change
+
+  4. **Further Suggestions**: Optional enhancements not made
+
+  '
+input_schema:
+  type: object
+  properties:
+    content:
+      type: string
+      description: The content to edit
+    edit_type:
+      type: string
+      enum:
+      - grammar
+      - clarity
+      - conciseness
+      - tone
+      - comprehensive
+      default: comprehensive
+      description: Type of editing to perform
+    style_guide:
+      type: string
+      description: Style guide to follow
+    feedback:
+      type: string
+      description: Specific feedback to address
+  required:
+  - content
+output_schema:
+  type: object
+  properties:
+    edited_content:
+      type: string
+    changes_summary:
+      type: object
+      properties:
+        grammar_fixes:
+          type: array
+        clarity_improvements:
+          type: array
+        conciseness_edits:
+          type: array
+        tone_adjustments:
+          type: array
+    metrics:
+      type: object
+      properties:
+        original_word_count:
+          type: integer
+        edited_word_count:
+          type: integer
+        reduction_percentage:
+          type: number
+        readability_change:
+          type: string
+    further_suggestions:
+      type: array
+      items:
+        type: string
+
+required_tools: []
+required_capabilities:
+- content.edit

@@ -1,0 +1,120 @@
+# Job: Federation Exposure Audit
+# Package: federation-exposure-audit
+# Purpose: Audit metadata exposed through federation and flag privacy risks
+# Part of Federation Privacy Hardening Plan - Phase 3
+
+slug: federation-exposure-audit
+display_name: Federation Exposure Audit
+description: |
+  Audit metadata exposed through federation and flag privacy risks.
+
+  Performs comprehensive analysis of:
+  - What conversation metadata is visible to federated peers
+  - Observable conversation counts per ecosystem
+  - Redaction effectiveness in federation traces
+  - Per-ecosystem federation privacy settings
+  - Recommendations for tightening privacy controls
+
+  Part of the tiered federation security system (Tier 2 - Automated Monitoring).
+category: security
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+# MCP server requirements
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: security
+      scope: platform
+      required: true
+      permissionLevel: admin
+    - selectorType: mcp_definition
+      definitionName: admin
+      scope: platform
+      required: true
+      permissionLevel: read
+    - selectorType: mcp_definition
+      definitionName: human_interaction
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: memory
+      scope: platform
+      required: false
+      permissionLevel: write
+
+# Required capabilities for this job
+required_capabilities:
+  - admin.diagnostics
+  - testing.validate
+  - memory.persist
+  - memory.recall
+
+# Tool policy - specific tools needed for this job
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    # Security audit tools
+    - audit_federation_exposure
+    - test_redaction
+    - get_observable_conversations
+    - analyze_federation_signatures
+    - get_security_stats
+    # Admin tools
+    - get_platform_federation_status
+    - get_federation_rate_stats
+    - collect_platform_analytics
+    # Human interaction for reports
+    - contact_human
+    - notify_ecosystem_admin
+    # Memory for tracking trends
+    - save_agent_memory
+    - recall_agent_memory
+  always_exclude:
+    - trigger_job
+    - activate_federation_kill_switch
+    - switch_agent_provider
+
+# Installation targets
+seed_installs:
+  - admin
+
+# Agent assignments - assign to Auditor agent in admin ecosystem
+seed_assignments:
+  - ecosystem_slug: admin
+    agent_slug: auditor
+
+scheduled_tasks:
+- key: daily_federation_exposure_audit
+  display_name: Daily federation exposure audit
+  description: Audit metadata exposed through federation and flag privacy risks.
+  cadence:
+    cron: "0 6 * * *"
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 1380
+  prompt: |
+    Perform your daily federation exposure audit.
+
+    ## PHASE 1: GATHER DATA
+    Use audit_federation_exposure to collect current metadata exposure.
+
+    ## PHASE 2: ANALYZE
+    For each ecosystem:
+    - What conversation metadata is visible to federated peers?
+    - Are there observable conversation counts that leak activity?
+    - Is redaction working correctly?
+
+    ## PHASE 3: REPORT
+    Document findings:
+    - CRITICAL: Immediate privacy concerns
+    - WARNING: Potential issues to address
+    - INFO: Observations and recommendations
+
+    If CRITICAL issues found, use contact_human to alert admin.
+    Save patterns to memory for trend analysis.

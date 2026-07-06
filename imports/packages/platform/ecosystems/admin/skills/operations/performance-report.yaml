@@ -1,0 +1,88 @@
+slug: performance-report
+name: Performance Report
+description: Generate a performance report for the platform or specific ecosystem
+category: operations
+visibility: ecosystem
+icon: chart-bar
+author: LaborForge
+tags:
+- performance
+- metrics
+- reporting
+prompt_template: 'Generate a performance report for the platform.
+
+
+  {{#if ecosystem_id}}
+
+  ## Scope
+
+  Focus on ecosystem: {{ecosystem_id}}
+
+  {{/if}}
+
+
+  {{#if time_range}}
+
+  ## Time Range
+
+  {{time_range}}
+
+  {{/if}}
+
+
+  ## Metrics to Include
+
+  1. Response times and latency
+
+  2. Token usage and costs
+
+  3. Error rates
+
+  4. Agent utilization
+
+  5. Conversation volumes
+
+
+  {{#if compare_to}}
+
+  ## Comparison
+
+  Compare to: {{compare_to}}
+
+  {{/if}}
+
+
+  Provide:
+
+  - Key performance indicators
+
+  - Trends and patterns
+
+  - Performance issues identified
+
+  - Optimization recommendations
+
+  '
+input_schema:
+  type: object
+  properties:
+    ecosystem_id:
+      type: integer
+      description: Ecosystem to report on (omit for platform-wide)
+    time_range:
+      type: string
+      enum:
+      - last_24_hours
+      - last_7_days
+      - last_30_days
+      - last_90_days
+      default: last_7_days
+      description: Time range for the report
+    compare_to:
+      type: string
+      description: Previous period to compare against
+  required: []
+required_tools:
+- get_system_stats
+required_capabilities:
+- admin.reporting

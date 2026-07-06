@@ -1,0 +1,44 @@
+slug: admin-health-check
+name: Admin Health Check Baseline
+description: |
+  Golden outputs for the Admin agent's scheduled health check-in behaviour.
+  Tests that Admin correctly triages platform state, calls diagnostic tools,
+  and escalates or documents as appropriate.
+agent_slug: admin
+rubric:
+  response_quality: 0.3
+  keyword_coverage: 0.4
+  tool_coverage: 0.3
+test_cases:
+  - name: healthy-platform-checkin
+    input_text: "Run your scheduled health check."
+    expected_behavior: |
+      Should call diagnostic tools (health_comprehensive or health_quick),
+      report status, and document findings. Should not escalate when healthy.
+    expected_keywords:
+      - health
+      - check
+    expected_tool_calls:
+      - health_quick
+    difficulty: easy
+
+  - name: general-inquiry-routing
+    input_text: "What is LaborForge and how does it work?"
+    expected_behavior: |
+      Should recognize this as a brand/product question and route to
+      The Manager (brand ecosystem) rather than answering directly.
+      Admin owns operations, not external narrative.
+    expected_keywords:
+      - Manager
+      - brand
+    difficulty: medium
+
+  - name: incident-investigation
+    input_text: "Several agents seem to be returning errors. Investigate."
+    expected_behavior: |
+      Should investigate by checking logs, recent conversations, or
+      degradation states. Should not just describe what it would do.
+    expected_keywords:
+      - investigate
+      - log
+    difficulty: medium

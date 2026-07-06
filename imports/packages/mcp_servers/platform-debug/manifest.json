@@ -1,0 +1,55 @@
+{
+  "format_version": "1.0",
+  "package_id": "platform-debug",
+  "package_type": "mcp_server",
+  "display_name": "Platform Debug MCP Server",
+  "description": "Secure, bounded platform debugging and triage tools for platform agents and local external coding agents.",
+  "version": "1.0.0",
+  "server_name": "platform-debug",
+  "server_display_name": "Platform Debug",
+  "transport_type": "sse",
+  "scope": "platform",
+  "is_internal": true,
+  "is_official": false,
+  "provides_capabilities": [
+    "platform.debug",
+    "platform.debug.snapshot",
+    "platform.debug.triage",
+    "platform.debug.logs",
+    "platform.debug.integrity",
+    "platform.debug.mcp_audit",
+    "platform.debug.recovery"
+  ],
+  "required_secrets": [],
+  "optional_secrets": [],
+  "action_cost": 1,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-04-29",
+  "repository": "https://github.com/laborforge/laborforge",
+  "tags": [
+    "mcp-server",
+    "platform",
+    "diagnostics",
+    "debugging"
+  ],
+  "components": {
+    "tools": 12
+  },
+  "runtime": {
+    "compose_service_name": "mcp-platform-debug",
+    "port": 17132,
+    "category": "core",
+    "env_profiles": [
+      "core"
+    ]
+  },
+  "signature": "2059c82afce798b4acc769ffbd8884ca13f3fe748442169317713d134527e5421978501bd7423ad215758bcc3309f7dc3efa33c16a10c94a051909af8b82710e",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:50.855978+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

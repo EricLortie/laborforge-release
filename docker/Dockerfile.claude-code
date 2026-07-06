@@ -1,0 +1,138 @@
+# docker/Dockerfile.claude-code
+#
+# Claude Code External Agent Container
+# Provides a containerized Claude Code environment for autonomous development tasks.
+#
+# Features:
+# - Claude Code CLI with full toolset
+# - Git with SSH support
+# - Multi-environment workspace support
+# - Network access for package installation
+# - Secure credential handling
+#
+################################################################################
+
+FROM node:22-slim AS base
+
+# Set environment
+ENV DEBIAN_FRONTEND=noninteractive \
+    LANG=C.UTF-8 \
+    LC_ALL=C.UTF-8 \
+    HOME=/home/claude \
+    NODE_ENV=production
+
+################################################################################
+# System dependencies
+################################################################################
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    # Core tools
+    curl \
+    wget \
+    ca-certificates \
+    gnupg \
+    # Git and SSH
+    git \
+    openssh-client \
+    # Build tools for native deps
+    build-essential \
+    python3 \
+    python3-pip \
+    python3-venv \
+    # Network tools
+    netcat-openbsd \
+    dnsutils \
+    # Process management
+    procps \
+    # Editors (for git commit)
+    nano \
+    vim-tiny \
+    # JSON processing
+    jq \
+    # Archive tools
+    zip \
+    unzip \
+    && rm -rf /var/lib/apt/lists/*
+
+################################################################################
+# Create claude user
+################################################################################
+RUN groupadd -r claude && useradd -r -g claude -m -s /bin/bash claude \
+    && mkdir -p /home/claude/.claude /home/claude/.ssh /workspace \
+    && chown -R claude:claude /home/claude /workspace
+
+################################################################################
+# Install Claude Code CLI
+################################################################################
+RUN npm install -g @anthropic-ai/claude-code@latest
+
+################################################################################
+# Install common development tools
+################################################################################
+# Python tools
+RUN pip3 install --no-cache-dir --break-system-packages \
+    pytest \
+    black \
+    ruff \
+    mypy \
+    poetry
+
+# Node.js tools
+RUN npm install -g \
+    typescript \
+    ts-node \
+    eslint \
+    prettier
+
+################################################################################
+# Configure Git
+################################################################################
+RUN git config --system init.defaultBranch main \
+    && git config --system core.editor "nano" \
+    && git config --system pull.rebase false \
+    && git config --system credential.helper 'cache --timeout=3600'
+
+################################################################################
+# Setup SSH
+#
+# At runtime, docker-compose bind-mounts the host ~/.ssh over /home/claude/.ssh,
+# so this baked-in known_hosts is only consulted in the unusual case where the
+# container runs without that mount. Keep it best-effort: don't restrict to RSA
+# (the chain breaks if any one host doesn't return that key type) and don't fail
+# the build if a host is unreachable from the build network.
+################################################################################
+RUN mkdir -p /home/claude/.ssh \
+    && chmod 700 /home/claude/.ssh \
+    && (ssh-keyscan github.com gitlab.com bitbucket.org 2>/dev/null >> /home/claude/.ssh/known_hosts || true) \
+    && chown -R claude:claude /home/claude/.ssh
+
+################################################################################
+# Copy entrypoint and health check scripts
+################################################################################
+COPY docker/scripts/claude-code-entrypoint.sh /usr/local/bin/entrypoint.sh
+COPY docker/scripts/claude-code-health.sh /usr/local/bin/health-check.sh
+RUN chmod +x /usr/local/bin/entrypoint.sh /usr/local/bin/health-check.sh
+
+################################################################################
+# Configure working directory
+################################################################################
+WORKDIR /workspace
+
+# Switch to claude user
+USER claude
+
+# Default environment variables
+ENV CLAUDE_CODE_MODE=server \
+    CLAUDE_CODE_MAX_TURNS=25 \
+    CLAUDE_CODE_TIMEOUT=600 \
+    GIT_USER_NAME="Claude Code Agent" \
+    GIT_USER_EMAIL="claude-agent@laborforge.io"
+
+# Expose MCP server port
+EXPOSE 8090
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
+    CMD /usr/local/bin/health-check.sh
+
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
+CMD ["serve"]

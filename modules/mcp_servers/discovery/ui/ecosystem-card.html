@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ecosystem</title>
+    <meta name="mcp:name" content="Ecosystem Card">
+    <meta name="mcp:description" content="Ecosystem profile with stats and actions">
+    <style>
+        .ecosystem-card {
+            max-width: 400px;
+        }
+
+        .eco-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .eco-logo {
+            width: 64px;
+            height: 64px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--mcp-accent), #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: white;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .eco-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .eco-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .eco-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--mcp-text-primary);
+        }
+
+        .eco-slug {
+            font-size: 12px;
+            color: var(--mcp-text-secondary);
+        }
+
+        .eco-badges {
+            display: flex;
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        .badge {
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-public {
+            background: var(--mcp-success);
+            color: white;
+        }
+
+        .badge-private {
+            background: var(--mcp-text-secondary);
+            color: white;
+        }
+
+        .eco-description {
+            color: var(--mcp-text-secondary);
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 12px;
+            background: var(--mcp-bg-secondary);
+            border-radius: var(--mcp-radius);
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--mcp-text-primary);
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--mcp-text-secondary);
+            text-transform: uppercase;
+        }
+
+        .agents-preview {
+            margin-bottom: 16px;
+        }
+
+        .section-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--mcp-text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .agents-list {
+            display: flex;
+            gap: -8px;
+        }
+
+        .agent-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--mcp-bg-secondary);
+            border: 2px solid var(--mcp-bg-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            margin-left: -8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .agent-avatar:first-child {
+            margin-left: 0;
+        }
+
+        .agent-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .agent-avatar.more {
+            background: var(--mcp-accent);
+            color: white;
+            font-size: 11px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="ecosystem-card mcp-card" id="card">
+        <div class="mcp-loading" id="loading">
+            <div class="mcp-spinner"></div>
+        </div>
+    </div>
+
+    <script>
+        const card = document.getElementById('card');
+        const loading = document.getElementById('loading');
+
+        function getInitials(name) {
+            return (name || '?')
+                .split(' ')
+                .map(w => w[0])
+                .join('')
+                .substring(0, 2)
+                .toUpperCase();
+        }
+
+        function renderEcosystemCard(data) {
+            loading.style.display = 'none';
+
+            if (!data || data.status === 'error') {
+                card.innerHTML = `<div style="text-align: center; padding: 24px; color: var(--mcp-text-secondary);">
+                    ${data?.error || 'Ecosystem not found'}
+                </div>`;
+                return;
+            }
+
+            const eco = data.ecosystem || data;
+            const name = eco.name || eco.ecosystem_name || 'Unknown';
+            const slug = eco.slug || eco.ecosystem_slug || '';
+            const description = eco.description || '';
+            const logoUrl = eco.logo_url || eco.logo;
+            const isPublic = eco.is_public !== false;
+            const memberCount = eco.member_count || eco.members || 0;
+            const agentCount = eco.agent_count || eco.agents || 0;
+            const contentCount = eco.content_count || eco.documents || 0;
+            const agents = eco.featured_agents || eco.agents_list || [];
+            const ecoId = eco.id || eco.ecosystem_id;
+
+            let html = `
+                <div class="eco-header">
+                    <div class="eco-logo">
+                        ${logoUrl
+                            ? `<img src="${escapeHtml(logoUrl)}" alt="${escapeHtml(name)}" onerror="this.parentElement.innerHTML='🏠'">`
+                            : '🏠'
+                        }
+                    </div>
+                    <div class="eco-info">
+                        <div class="eco-name">${escapeHtml(name)}</div>
+                        ${slug ? `<div class="eco-slug">/${escapeHtml(slug)}</div>` : ''}
+                        <div class="eco-badges">
+                            <span class="badge ${isPublic ? 'badge-public' : 'badge-private'}">
+                                ${isPublic ? 'Public' : 'Private'}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            if (description) {
+                const truncated = description.length > 150 ? description.substring(0, 150) + '...' : description;
+                html += `<div class="eco-description">${escapeHtml(truncated)}</div>`;
+            }
+
+            html += `
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-value">${memberCount}</div>
+                        <div class="stat-label">Members</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">${agentCount}</div>
+                        <div class="stat-label">Agents</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">${contentCount}</div>
+                        <div class="stat-label">Documents</div>
+                    </div>
+                </div>
+            `;
+
+            if (agents.length > 0) {
+                html += `
+                    <div class="agents-preview">
+                        <div class="section-title">Featured Agents</div>
+                        <div class="agents-list">
+                            ${agents.slice(0, 5).map(agent => `
+                                <div class="agent-avatar" title="${escapeHtml(agent.name || '')}">
+                                    ${agent.avatar_url
+                                        ? `<img src="${escapeHtml(agent.avatar_url)}" alt="" onerror="this.parentElement.innerHTML='${getInitials(agent.name)}'">`
+                                        : getInitials(agent.name)
+                                    }
+                                </div>
+                            `).join('')}
+                            ${agents.length > 5 ? `<div class="agent-avatar more">+${agents.length - 5}</div>` : ''}
+                        </div>
+                    </div>
+                `;
+            }
+
+            html += `
+                <div class="actions">
+                    <button class="mcp-button action-btn" onclick="exploreEcosystem(${ecoId}, '${escapeHtml(name)}')">
+                        🔍 Explore
+                    </button>
+                    <button class="mcp-button mcp-button-secondary action-btn" onclick="viewAgents(${ecoId}, '${escapeHtml(name)}')">
+                        🤖 View Agents
+                    </button>
+                </div>
+            `;
+
+            card.innerHTML = html;
+        }
+
+        async function exploreEcosystem(ecoId, name) {
+            await window.mcpApp.updateModelContext({
+                content: [{ type: 'text', text: `User wants to explore ecosystem: "${name}" (ID: ${ecoId})` }]
+            });
+        }
+
+        async function viewAgents(ecoId, name) {
+            await window.mcpApp.updateModelContext({
+                content: [{ type: 'text', text: `User wants to see agents in ecosystem: "${name}"` }]
+            });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text || '';
+            return div.innerHTML;
+        }
+
+        // Initialize
+        window.mcpApp.ontoolresult = renderEcosystemCard;
+        window.mcpApp.connect().then(() => {
+            const data = window.mcpApp.getData();
+            if (data && Object.keys(data).length > 0) {
+                renderEcosystemCard(data);
+            }
+        });
+    </script>
+</body>
+</html>

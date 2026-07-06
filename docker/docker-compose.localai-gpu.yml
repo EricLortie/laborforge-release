@@ -1,0 +1,40 @@
+# GPU overlay for the LocalAI image engine — layer ON TOP of
+# docker-compose.localai.yml to run image generation on an NVIDIA GPU instead of
+# CPU.
+#
+# Why: CPU SD1.5 is ~4-5 min/image (often exceeding the engine's request
+# timeout → generations hang and surface as connection errors). A discrete GPU
+# (e.g. RTX 4070) drops that to seconds. The base overlay documents this; this
+# file is the concrete, opt-in GPU realization.
+#
+# Dockerized GPU only — there is NO host-native engine. The GPU is passed THROUGH
+# to the container via the standard Compose device reservation.
+#
+# Prerequisites (host):
+#   - NVIDIA GPU + driver (verify: nvidia-smi)
+#   - NVIDIA Container Toolkit available to Docker. On Windows this is Docker
+#     Desktop's WSL2 backend with GPU support. Verify passthrough works:
+#       docker run --rm --gpus all nvidia/cuda:12.4.0-base-ubuntu22.04 nvidia-smi
+#
+# Activated automatically by the CLI when a GPU is detected (it appends this
+# overlay in StartLocalImageEngine). To run it by hand:
+#   docker compose -f docker/docker-compose.dev.yml \
+#     -f docker/docker-compose.localai.yml \
+#     -f docker/docker-compose.localai-gpu.yml up -d localai
+#
+# On GPU, a heavier model is worth it — point LF_LOCAL_MODELS_IMAGE_MODEL at a
+# quantized FLUX/turbo tag for the quality/speed sweet spot.
+
+services:
+  localai:
+    # CUDA build of LocalAI (the base overlay uses the CPU image).
+    image: localai/localai:latest-gpu-nvidia-cuda-12
+    # CPU caps from the base overlay don't constrain GPU diffusion; the GPU does
+    # the work. Reserve the NVIDIA GPU for the container.
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

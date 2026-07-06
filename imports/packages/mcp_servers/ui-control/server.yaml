@@ -1,0 +1,120 @@
+name: ui_control
+display_name: UI Control Server
+description: Agent-driven UI control for voice conversations. Enables agents to navigate pages, highlight
+  elements, and guide users through the platform in real-time during voice/video conversations.
+transport_type: sse
+scope: platform
+is_internal: true
+is_official: false
+action_cost: 2
+config_schema:
+  type: object
+  properties: {}
+  required: []
+default_permissions:
+  permission_level: read_write
+  rate_limit_per_minute: 30
+capability_metadata:
+  type: ui_control
+  capabilities:
+    navigation: true
+    highlighting: true
+    scroll_control: true
+    modal_control: true
+    page_state_awareness: true
+    toast_notifications: true
+    screenshot_capture: true
+    accessibility_tree: true
+  ui_integration:
+    enabled: true
+    conditional: true
+  cost_tracking: null
+  mcp_connection:
+    url: http://mcp-ui-control:8080/mcp/
+    transport: sse
+    timeout: 10
+  mcp_tools:
+  - name: navigate_to_page
+    description: Navigate the user's browser to a specific page
+    required_params:
+    - path
+    optional_params:
+    - reason
+    returns: navigation_result
+  - name: scroll_to_section
+    description: Scroll the page to a specific section
+    required_params: []
+    optional_params:
+    - section_id
+    - section_name
+    returns: scroll_result
+  - name: highlight_element
+    description: Highlight a UI element to draw attention
+    required_params: []
+    optional_params:
+    - selector
+    - element_type
+    - element_id
+    - duration_ms
+    returns: highlight_result
+  - name: open_modal
+    description: Open a modal dialog for entity details
+    required_params:
+    - modal_type
+    optional_params:
+    - entity_id
+    - entity_slug
+    returns: modal_result
+  - name: close_modal
+    description: Close any open modal dialogs
+    required_params: []
+    optional_params: []
+    returns: close_result
+  - name: get_current_page_state
+    description: Get information about the current page
+    required_params: []
+    optional_params: []
+    returns: page_state
+  - name: execute_page_action
+    description: Execute an action available on the current page
+    required_params:
+    - action
+    optional_params:
+    - parameters
+    returns: action_result
+  - name: show_toast
+    description: Show a brief toast notification
+    required_params:
+    - message
+    optional_params:
+    - severity
+    - duration_ms
+    returns: toast_result
+  - name: toggle_sidebar
+    description: Toggle the sidebar open or closed
+    required_params: []
+    optional_params:
+    - open
+    returns: sidebar_result
+  - name: capture_screenshot
+    description: Capture a screenshot of the current page the user is viewing
+    required_params: []
+    optional_params:
+    - full_page
+    - selector
+    returns: screenshot_base64
+  - name: get_page_accessibility_tree
+    description: Get the accessibility tree of the current page for AI understanding
+    required_params: []
+    optional_params:
+    - include_hidden
+    returns: accessibility_tree
+  - name: health_check
+    description: Check the health status of the UI Control Server
+    required_params: []
+    optional_params: []
+    returns: health_status
+default_capability_tags:
+- ui.navigation
+- ui.control
+- ui.highlight

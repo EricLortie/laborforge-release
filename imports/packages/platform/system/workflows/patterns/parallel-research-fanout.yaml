@@ -1,0 +1,137 @@
+name: Parallel Research Fanout
+slug: parallel-research-fanout
+description: |
+  Canonical fan-out/fan-in research pattern with optional human approval.
+
+  Parallelizes web, memory, and content retrieval, then consolidates findings
+  into a single synthesis artifact that can be reviewed before downstream use.
+is_active: true
+is_public: true
+is_system: true
+can_be_called_as_subworkflow: true
+timeout_seconds: 1200
+max_retries: 2
+version: 1
+workflow_category: patterns
+
+input_schema:
+  type: object
+  properties:
+    research_question:
+      type: string
+    require_approval:
+      type: boolean
+      default: false
+  required:
+    - research_question
+
+output_schema:
+  type: object
+  properties:
+    research_bundle:
+      type: object
+    synthesis:
+      type: string
+    approval:
+      type: object
+
+reactflow_definition:
+  nodes:
+    - id: trigger_1
+      type: manual_trigger
+      position: { x: 80, y: 260 }
+      data:
+        label: Start
+        config:
+          input_schema:
+            research_question: string
+            require_approval: boolean
+
+    - id: fanout
+      type: parallel
+      position: { x: 340, y: 260 }
+      data:
+        label: Research Fan-Out
+        config:
+          branches:
+            - name: web
+              node_type: mcp_tool_call
+              config:
+                server: content
+                tool: web_search
+                arguments:
+                  query: '{{input.research_question}}'
+                output_key: web_findings
+            - name: memory
+              node_type: mcp_tool_call
+              config:
+                server: memory
+                tool: recall_memories
+                arguments:
+                  query: '{{input.research_question}}'
+                  limit: 10
+                output_key: memory_findings
+            - name: content
+              node_type: mcp_tool_call
+              config:
+                server: content
+                tool: rag_search_content
+                arguments:
+                  query: '{{input.research_question}}'
+                  top_k: 10
+                output_key: content_findings
+          output_key: research_bundle
+
+    - id: synthesize
+      type: agent_call
+      position: { x: 700, y: 260 }
+      data:
+        label: Synthesize Research
+        config:
+          agent_slug: admin
+          message: |
+            Synthesize these research findings into a concise but rigorous answer.
+
+            Question: {{input.research_question}}
+            Research bundle: {{research_bundle}}
+          output_key: synthesis
+
+    - id: approval_gate
+      type: approval_gate
+      position: { x: 1020, y: 260 }
+      data:
+        label: Optional Approval
+        config:
+          message: Review the synthesized research before release
+          approvers:
+            - role:admin
+          output_key: approval
+
+    - id: complete
+      type: log
+      position: { x: 1300, y: 260 }
+      data:
+        label: Complete
+        config:
+          message_template: Parallel research fan-out completed for {{input.research_question}}
+          log_level: info
+
+  edges:
+    - id: e_start
+      source: start
+      target: trigger_1
+    - id: e1
+      source: trigger_1
+      target: fanout
+    - id: e2
+      source: fanout
+      target: synthesize
+    - id: e3
+      source: synthesize
+      target: approval_gate
+    - id: e4
+      source: approval_gate
+      target: complete
+    - id: e_end
+      source: complete
+      target: end

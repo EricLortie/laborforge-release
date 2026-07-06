@@ -1,0 +1,154 @@
+# Job: Brand Team Coordination
+# Package: brand-team-coordination
+# Standalone job package - migrated from jobs.yaml
+# Source ecosystem: laborforge
+
+slug: brand-team-coordination
+display_name: Brand Team Coordination
+description: 'Team coordination for the LaborForge brand team. Weekly syncs, strategic
+
+  alignment, and cross-functional coordination.
+
+  '
+category: coordination
+version: 1.1.0
+owner_scope: ecosystem
+visibility: ecosystem_only
+assignability: any_agent
+is_published: true
+
+# Required Capabilities (capability-based tool matching)
+# See: imports/packages/platform/system/capability_taxonomy.yaml
+required_capabilities:
+  - workflow.trigger
+  - social.message
+  - content.analyze
+  - memory.persist
+
+mcp_requirements:
+  requirements:
+  - selectorType: mcp_definition
+    definitionName: content
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: memory
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: workflow
+    scope: platform
+    required: false
+    permissionLevel: write
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  - author_document_workflow
+  - list_my_authored_documents
+  - get_authored_document_content
+  - save_report
+  - save_agent_memory
+  - recall_agent_memory
+  - list_agent_memories
+  - create_agent_task
+  - list_agent_tasks
+  - start_agent_conversation
+  - get_agent_details
+  - create_summary
+  - get_summary
+  always_exclude: []
+workflow_policy:
+  fallback_to_all: false
+  categories_allowed:
+  - orchestration
+  - content_creation
+  - multi_agent
+  - agent_collaboration
+  always_include:
+  - agent-task-delegation-workflow
+  - supervised-agent-team
+  always_exclude: []
+scheduled_tasks:
+- key: weekly_team_sync
+  display_name: Weekly team sync
+  description: Prepare and distribute weekly team sync notes for the LaborForge team.
+  cadence:
+    cron: 0 10 * * 1
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 10080
+  prompt: 'Prepare the weekly team sync for the LaborForge brand team.
+
+
+    ## PHASE 1: GATHER CONTEXT
+
+    START by reviewing the past week:
+
+    1. Recall your own memories for strategic items and decisions
+
+    2. Check recent summaries and reports from team members
+
+    3. Review any outstanding tasks
+
+
+    ## PHASE 2: PREPARE SYNC DOCUMENT
+
+    Create a team sync document with:
+
+
+    WEEK IN REVIEW:
+
+    - Key accomplishments from each team member
+
+    - Content published
+
+    - Metrics highlights (coordinate with Analyst)
+
+    - Partnership updates (if any)
+
+
+    THIS WEEK''S PRIORITIES:
+
+    - Strategic priorities for the week
+
+    - Deadlines and commitments
+
+    - Cross-team dependencies
+
+
+    DECISIONS NEEDED:
+
+    - Items requiring team input
+
+    - Escalations from last week
+
+
+    LOOKING AHEAD:
+
+    - Upcoming milestones
+
+    - Events or announcements
+
+
+    ## PHASE 3: DISTRIBUTE
+
+    FINISH by calling save_report with:
+
+    - title: "Weekly Team Sync - Week of [date]"
+
+    - report_type: "team_sync"
+
+    - content: The sync document
+
+
+    Create tasks for team members if action items identified.
+
+    '
+seed_installs:
+- brand
+seed_assignments:
+- ecosystem_slug: brand
+  agent_slug: the-manager

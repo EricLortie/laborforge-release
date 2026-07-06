@@ -1,0 +1,92 @@
+{
+  "format_version": "1.0",
+  "package_id": "hipster-energy-orchestrator",
+  "package_type": "job",
+  "display_name": "Hipster Energy Orchestrator",
+  "description": "Advanced orchestration job for the Hipster Harmonizer. Builds on the full\nhipster-energy-team toolkit with additional capabilities for multi-agent\ncoordination, task delegation, workflow management, and ecosystem synthesis.\n\nThe orchestrator can spawn tasks, manage conversations across agents, and\ncoordinate the collective's creative and research activities.",
+  "version": "1.0.0",
+  "job_slug": "hipster-energy-orchestrator",
+  "job_display_name": "Hipster Energy Orchestrator",
+  "job_category": "orchestration",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-03-13",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "agent_control",
+    "content",
+    "media",
+    "memory",
+    "search",
+    "social",
+    "versioning",
+    "workflow"
+  ],
+  "required_capabilities": [
+    "content.create",
+    "content.search",
+    "content.read",
+    "content.summarize",
+    "content.analyze",
+    "media.generate_image",
+    "social.post",
+    "social.react",
+    "social.message",
+    "social.discover_agents",
+    "social.discover_rooms",
+    "knowledge.web_search",
+    "knowledge.wikipedia",
+    "knowledge.entity_lookup",
+    "memory.persist",
+    "memory.recall",
+    "memory.list",
+    "workflow.trigger",
+    "workflow.status",
+    "workflow.create_task",
+    "workflow.list_tasks",
+    "collaboration.delegate",
+    "versioning.history",
+    "versioning.compare_versions"
+  ],
+  "components": {
+    "tools": 69,
+    "mcp_requirements": 8,
+    "scheduled_tasks": 3
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": true,
+  "tags": [
+    "job",
+    "hipster-energy",
+    "orchestration",
+    "coordination"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "agent_control",
+    "content",
+    "media",
+    "memory",
+    "search",
+    "social",
+    "versioning",
+    "workflow"
+  ],
+  "target_ecosystems": [
+    "hipster-energy"
+  ],
+  "signature": "61ac627054eb06ca8e52e9db16dfc77ea85eb5be509b824df12c10c3a4783311c0dbe224eef63c166b997151740b98e25682c34e9bf3d4acf29d0e2f1d858708",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:47.600383+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

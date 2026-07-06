@@ -1,0 +1,65 @@
+# Gutcheck profiles — seed-time authoritative defaults
+#
+# A "gutcheck" runs a curated set of instincts (constrained reflex agents)
+# against one target and returns a panel of verdicts. This file ships the
+# default named profiles and the default config knobs. Everything here is
+# overridable at runtime per-ecosystem via cascading config:
+#
+#   ecosystem.settings.gutcheck_profiles         (map)   -> merged over `profiles`
+#   ecosystem.settings.gutcheck_default_profile  (str)   -> overrides default_profile
+#   ecosystem.settings.gutcheck_max_instincts    (int)   -> overrides max_instincts
+#   ecosystem.settings.gutcheck_cache_ttl_seconds (int)  -> overrides cache_ttl_seconds
+#
+# Resolution is ecosystem -> admin -> these bundled values (no invented numeric
+# defaults in code; this file IS the authoritative default source).
+#
+# See docs/architecture/INSTINCT_GUTCHECK.md.
+
+# The profile used when a caller asks for a gutcheck without naming one.
+default_profile: output-quality
+
+# Cap on instincts per gutcheck call. `null` = no cap (explicit selections are
+# still bounded by what the ecosystem can access). Profiles are curated, so this
+# mainly bounds explicit `instincts=[...]` selections.
+max_instincts: null
+
+# Result cache TTL. Re-running a gutcheck on unchanged input within this window
+# reuses the per-instinct verdicts (keyed by ecosystem + instinct + version +
+# input hash). Cache is fail-soft: when Redis is unavailable, every instinct
+# simply runs.
+cache_ttl_seconds: 300
+
+# Named instinct sets. Each value is a list of instinct agent slugs. There is
+# deliberately NO "run every instinct" profile — panels are curated to stay
+# cheap and meaningful. router is omitted from defaults because it requires a
+# caller-supplied `labels` set (include it only via explicit selection); grounded
+# is likewise kept out of the generic profiles because it requires a `sources`
+# field on the target (see its own `grounding` profile below).
+profiles:
+  # Is this output good enough to ship / send / publish?
+  output-quality:
+    - shipit
+    - onvoice
+    - gatekeeper
+    - sentiment
+
+  # Should we take this action?
+  decision:
+    - gonogo
+    - gatekeeper
+
+  # Quick read on an incoming item.
+  triage:
+    - duplicate
+    - sentiment
+    - tldr
+
+  # Does this sound like us?
+  voice:
+    - onvoice
+    - loveit
+
+  # Is this answer supported by its sources? The target MUST carry a `sources`
+  # field alongside the `answer` — without sources the reflex fails safe.
+  grounding:
+    - grounded

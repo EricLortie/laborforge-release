@@ -1,0 +1,123 @@
+# Job: Security Monitor
+# Package: security-monitor
+# Standalone job package - migrated from jobs.yaml
+# Source ecosystem: admin
+
+slug: security-monitor
+display_name: Security Monitor
+description: 'Monitor platform security, analyze threats, investigate incidents, and protect
+
+  public chat from abuse. Part of the tiered public chat security system (Tier 4).
+
+  '
+category: operations
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+# Required Capabilities (capability-based tool matching)
+# See: imports/packages/platform/system/capability_taxonomy.yaml
+required_capabilities:
+  - admin.logs
+  - admin.diagnostics
+  - security.analyze_threat
+  - security.create_incident
+  - security.apply_restriction
+  - security.risk_profile
+  - communication.notify
+  - memory.persist
+
+mcp_requirements:
+  requirements:
+  - selectorType: mcp_definition
+    definitionName: security
+    scope: platform
+    required: true
+    permissionLevel: admin
+  - selectorType: mcp_definition
+    definitionName: admin
+    scope: platform
+    required: true
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: human_interaction
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: memory
+    scope: platform
+    required: false
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: versioning
+    scope: platform
+    required: false
+    permissionLevel: read
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  - analyze_conversation_security
+  - get_user_risk_profile
+  - check_threat_patterns
+  - create_security_incident
+  - apply_user_restriction
+  - get_security_stats
+  - review_flagged_messages
+  - diagnose_logs
+  - get_recent_logs
+  - health_comprehensive
+  - contact_human
+  - notify_ecosystem_admin
+  - save_agent_memory
+  - recall_agent_memory
+  - get_version_history
+  - get_version_details
+  - compare_versions
+  - get_settings_history
+  - get_deployment_history
+  - get_active_versions
+  always_exclude:
+  - trigger_job
+  - switch_agent_provider
+seed_installs:
+- admin
+seed_assignments:
+- ecosystem_slug: admin
+  agent_slug: guard
+
+scheduled_tasks:
+- key: security_patrol
+  display_name: Security patrol
+  description: Review flagged content, check threat patterns, and monitor platform security.
+  cadence:
+    cron: "0 */6 * * *"
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 330
+  prompt: |
+    Perform security patrol.
+
+    ## PHASE 1: REVIEW FLAGS
+    Use review_flagged_messages to check content flagged for review.
+    For each flag, assess severity and take appropriate action.
+
+    ## PHASE 2: CHECK PATTERNS
+    Use check_threat_patterns to identify emerging threats.
+    Use get_security_stats for overview.
+
+    ## PHASE 3: RESPOND
+    For HIGH severity issues:
+    - Apply restrictions if needed (apply_user_restriction)
+    - Create incidents (create_security_incident)
+    - Alert human (contact_human)
+
+    For MEDIUM severity:
+    - Document in memory
+    - Monitor for escalation
+
+    ## PHASE 4: REPORT
+    Save patrol summary to memory for trend tracking.

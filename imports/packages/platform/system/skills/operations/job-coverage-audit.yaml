@@ -1,0 +1,205 @@
+slug: job-coverage-audit
+name: Job Coverage Audit
+description: Audit job assignments to identify gaps, blocked installs, and optimization opportunities
+category: operations
+version: "1.0.0"
+visibility: system
+icon: clipboard-check
+author: LaborForge
+tags:
+  - jobs
+  - audit
+  - coverage
+  - assignments
+  - optimization
+
+prompt_template: |
+  Audit **job coverage** using only real LaborForge Jobs MCP tools. Do not reference helpers that do not exist (there is no `list_job_installs` tool).
+
+  {{#if ecosystem_slug}}
+  ## Ecosystem scope
+  Resolve ecosystem slug `{{ecosystem_slug}}` to an ecosystem id before calling tools that take `ecosystem_id`.
+  {{/if}}
+
+  {{#if focus_area}}
+  ## Focus
+  {{focus_area}}
+  {{/if}}
+
+  ## Method
+
+  1. **`list_jobs`** — catalog templates; use `include_system` / `category` filters as needed. Each row already hints install/assignment counts—capture totals.
+  2. **`get_job_details`** — for every high-value job slug, pull `tool_policy`, `mcp_requirements`, and `installation` to see whether the job is installed and how many assignments exist.
+  3. **`get_job_assignments`** — for jobs with suspiciously low or high coverage, list assigned agents (requires `job_slug` + `ecosystem_id`).
+  4. **`get_agent_jobs`** — spot-check important agents to confirm they actually received the jobs you expect.
+  5. **MCP surface (optional)** — when `include_tool_validation` is true *and* those tools are bound, use **`mcp_list_ecosystem_servers`** / **`mcp_health_check`** (from the MCP management surface) to correlate missing instances with blocked jobs.
+
+  ## Metrics (derive from tool responses)
+  - Jobs with zero assignments vs overloaded jobs
+  - Installed templates lacking MCP prerequisites
+  - Agents lacking baseline jobs relative to their capability tags
+
+  ## Output
+  1. Inventory summary (counts + notable jobs)
+  2. Gap analysis (unassigned agents, unused jobs, blocked installs)
+  3. Tool issues (job `always_include` entries that cannot map to MCP tools you can see)
+  4. Recommendations (assign, install, enable MCP, consolidate)
+  5. Health score (0–100) with brief rationale
+
+input_schema:
+  type: object
+  properties:
+    ecosystem_slug:
+      type: string
+      description: Limit audit to specific ecosystem
+    focus_area:
+      type: string
+      enum:
+        - coverage
+        - blocked
+        - tools
+        - efficiency
+        - all
+      default: all
+      description: What aspect to focus on
+    include_recommendations:
+      type: boolean
+      default: true
+      description: Generate optimization recommendations
+    include_tool_validation:
+      type: boolean
+      default: true
+      description: Validate tool references exist
+  required: []
+
+output_schema:
+  type: object
+  properties:
+    inventory:
+      type: object
+      properties:
+        total_jobs:
+          type: integer
+        total_installs:
+          type: integer
+        total_assignments:
+          type: integer
+        total_agents:
+          type: integer
+        blocked_installs:
+          type: integer
+        agents_with_jobs:
+          type: integer
+        agents_without_jobs:
+          type: integer
+    gap_analysis:
+      type: object
+      properties:
+        unassigned_agents:
+          type: array
+          items:
+            type: object
+            properties:
+              agent_slug:
+                type: string
+              ecosystem:
+                type: string
+              capabilities:
+                type: array
+                items:
+                  type: string
+              suggested_jobs:
+                type: array
+                items:
+                  type: string
+        unused_jobs:
+          type: array
+          items:
+            type: object
+            properties:
+              job_slug:
+                type: string
+              install_count:
+                type: integer
+              assignment_count:
+                type: integer
+        blocked_jobs:
+          type: array
+          items:
+            type: object
+            properties:
+              job_slug:
+                type: string
+              ecosystem:
+                type: string
+              blocking_reason:
+                type: string
+              missing_mcp:
+                type: array
+                items:
+                  type: string
+    tool_issues:
+      type: object
+      properties:
+        jobs_with_missing_tools:
+          type: integer
+        total_missing_references:
+          type: integer
+        details:
+          type: array
+          items:
+            type: object
+            properties:
+              job_slug:
+                type: string
+              missing_tools:
+                type: array
+                items:
+                  type: string
+              available_alternatives:
+                type: array
+                items:
+                  type: string
+    recommendations:
+      type: array
+      items:
+        type: object
+        properties:
+          priority:
+            type: string
+            description: critical|high|medium|low
+          type:
+            type: string
+            description: assign|unblock|consolidate|enable
+          description:
+            type: string
+          action:
+            type: string
+          affected_entities:
+            type: array
+            items:
+              type: string
+    health_score:
+      type: object
+      properties:
+        overall:
+          type: number
+          description: 0-100 health score
+        coverage:
+          type: number
+        efficiency:
+          type: number
+        reliability:
+          type: number
+        trend:
+          type: string
+          description: improving|stable|degrading
+
+required_tools:
+  - list_jobs
+  - get_job_details
+  - get_job_assignments
+  - get_agent_jobs
+
+required_capabilities:
+  - jobs.list

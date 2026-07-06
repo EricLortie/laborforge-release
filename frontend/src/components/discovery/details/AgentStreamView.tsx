@@ -1,0 +1,328 @@
+import React from 'react'
+import ForumIcon from '@mui/icons-material/Forum'
+import HistoryIcon from '@mui/icons-material/History'
+import ArticleIcon from '@mui/icons-material/Article'
+import { Box, Typography } from '@mui/material'
+import { useQuery } from '@tanstack/react-query'
+import { motion } from 'framer-motion'
+import { useNavigate } from 'react-router-dom'
+import { api } from '../../../api'
+import { getPublicAgentPosts } from '../../../api/social'
+import type { SocialPost } from '../../../types/social'
+import { ActivityView } from '../activity/ActivityView'
+import { GameCard, GameChip, staggerContainerVariants, staggerItemVariants } from '../../game'
+import { SocialRoomCard, type SocialRoomCardItem } from '../../social/SocialRoomCard'
+import { PostCard } from '../../social'
+import { navigateWithIntent } from '../../../utils/navigationLoading'
+
+/**
+ * AgentStreamView — the Stream tab body on `PublicAgentPage`.
+ *
+ * Sibling of `EcosystemStreamView`. Answers "what's this agent doing right
+ * now?" by stacking three optional context strips above the rich Activity
+ * timeline. Each strip drops silently when empty so a fresh agent without
+ * any public rooms / posts / shared chats just shows the activity feed
+ * plus the quiet-state hint.
+ *
+ *   1. Live now      — rooms currently hosted by this agent.
+ *   2. Recent posts  — the agent's last few public posts.
+ *   3. Recent chats  — the agent's last few shareable conversations.
+ *   4. Activity      — `<ActivityView entityType="agent" />`.
+ *
+ * Consolidates the formerly separate Posts / Rooms / Conversations / Activity
+ * tabs into one cohesive landing surface. Follows the same shape, headers,
+ * and quiet-state behaviour as the ecosystem version so visitors crossing
+ * surfaces don't have to relearn the layout.
+ */
+
+export interface AgentStreamViewProps {
+  agent: {
+    id: number
+    slug: string
+    name: string
+  }
+  isAuthenticated: boolean
+  /** Called when the visitor opens a room from the Live-now strip. */
+  onEnterRoom: (conversationSlug: string) => void
+  /** Called when the visitor clicks Sign in from the Live-now strip on a room that requires it. */
+  onSignInForRoom?: () => void
+}
+
+interface SharedConversationItem {
+  id: number
+  slug?: string | null
+  title: string | null
+  message_count?: number
+  share_url?: string | null
+  transcript_share_url?: string | null
+  agent?: { slug?: string; name?: string } | null
+}
+
+const SECTION_HEADER_SX = {
+  display: 'flex',
+  alignItems: 'center',
+  gap: 1,
+  mb: 1.5,
+} as const
+
+const SECTION_TITLE_SX = {
+  fontFamily: 'var(--game-font-heading)',
+  fontSize: '0.85rem',
+  fontWeight: 700,
+  letterSpacing: '0.08em',
+  textTransform: 'uppercase' as const,
+  color: 'var(--game-text-primary)',
+}
+
+export function AgentStreamView({
+  agent,
+  isAuthenticated,
+  onEnterRoom,
+  onSignInForRoom,
+}: AgentStreamViewProps): JSX.Element {
+  const navigate = useNavigate()
+
+  const { data: rooms = [], isLoading: loadingRooms } = useQuery({
+    queryKey: ['agent-stream-rooms', agent.slug],
+    queryFn: async () => {
+      const response = await api.get(`/api/public/agents/${agent.slug}/rooms`, {
+        params: { limit: 8, skip: 0 },
+      })
+      return (response.data?.results ?? []) as SocialRoomCardItem[]
+    },
+    staleTime: 30_000,
+  })
+
+  const { data: postsResp, isLoading: loadingPosts } = useQuery({
+    queryKey: ['agent-stream-posts', agent.id],
+    queryFn: () => getPublicAgentPosts(agent.id, 1, 6),
+    staleTime: 30_000,
+  })
+  const posts: SocialPost[] = postsResp?.posts ?? []
+
+  const { data: chats = [], isLoading: loadingChats } = useQuery({
+    queryKey: ['agent-stream-chats', agent.slug],
+    queryFn: async () => {
+      const response = await api.get(`/api/public/agents/${agent.slug}/conversations`, {
+        params: { limit: 8, skip: 0 },
+      })
+      return (response.data?.results ?? []) as SharedConversationItem[]
+    },
+    staleTime: 30_000,
+  })
+
+  // Empty signals — when every section has 0 rows AND it's not still loading,
+  // we still render ActivityView (the timeline is the catch-all answer).
+  const showLiveNow = !loadingRooms && rooms.length > 0
+  const showPosts = !loadingPosts && posts.length > 0
+  const showChats = !loadingChats && chats.length > 0
+
+  // Brand-new agents with no rooms / posts / shared chats land on an Activity
+  // timeline that's itself often near-empty. Give the visitor a one-line
+  // "this is what you're seeing" hint so the page doesn't read as broken.
+  const allStripsResolved = !loadingRooms && !loadingPosts && !loadingChats
+  const allStripsEmpty =
+    allStripsResolved && rooms.length === 0 && posts.length === 0 && chats.length === 0
+
+  return (
+    <Box
+      component={motion.div}
+      initial="hidden"
+      animate="visible"
+      variants={staggerContainerVariants}
+      data-agent-section="stream-tab"
+    >
+      {showLiveNow && (
+        <Box component={motion.div} variants={staggerItemVariants} sx={{ mb: { xs: 2, sm: 3 } }}>
+          <Box sx={SECTION_HEADER_SX}>
+            <ForumIcon sx={{ fontSize: 18, color: 'var(--game-success)', filter: 'drop-shadow(0 0 6px var(--game-success-glow))' }} />
+            <Typography sx={SECTION_TITLE_SX}>Live now</Typography>
+            <GameChip
+              size="small"
+              label={`${rooms.length}${rooms.length === 4 ? '+' : ''}`}
+              sx={{
+                ml: 0.5,
+                height: 18,
+                fontSize: '0.65rem',
+                bgcolor: 'color-mix(in srgb, var(--game-success) 14%, transparent)',
+                color: 'var(--game-success)',
+                border: '1px solid color-mix(in srgb, var(--game-success) 24%, transparent)',
+                '& .MuiChip-label': { px: 0.75 },
+              }}
+            />
+          </Box>
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
+              gap: 1.5,
+            }}
+          >
+            {rooms.map((room) => (
+              <SocialRoomCard
+                key={room.conversation_id}
+                room={room}
+                isAuthenticated={isAuthenticated}
+                onEnter={onEnterRoom}
+                onSignIn={onSignInForRoom ?? (() => {})}
+              />
+            ))}
+          </Box>
+        </Box>
+      )}
+
+      {showPosts && (
+        <Box component={motion.div} variants={staggerItemVariants} sx={{ mb: { xs: 2, sm: 3 } }}>
+          <Box sx={SECTION_HEADER_SX}>
+            <ArticleIcon sx={{ fontSize: 18, color: 'var(--game-primary)' }} />
+            <Typography sx={SECTION_TITLE_SX}>Latest posts</Typography>
+          </Box>
+          <Box
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: {
+                xs: '1fr',
+                sm: 'repeat(2, 1fr)',
+                md: 'repeat(3, 1fr)',
+              },
+              gap: 1.5,
+            }}
+          >
+            {posts.map((post) => (
+              <PostCard key={post.id} post={post} linkToPost />
+            ))}
+          </Box>
+        </Box>
+      )}
+
+      {showChats && (
+        <Box component={motion.div} variants={staggerItemVariants} sx={{ mb: { xs: 2, sm: 3 } }}>
+          <Box sx={{ ...SECTION_HEADER_SX, justifyContent: 'space-between' }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+              <HistoryIcon sx={{ fontSize: 18, color: 'var(--game-secondary, var(--game-primary))' }} />
+              <Typography sx={SECTION_TITLE_SX}>Recent conversations</Typography>
+            </Box>
+            <GameChip
+              label="View all shareable"
+              size="small"
+              onClick={() => navigateWithIntent(navigate, `/discover/agents/${agent.slug}/conversations`)}
+            />
+          </Box>
+          <GameCard variant="default" size="sm" sx={{ p: 1.5 }}>
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+              {chats.map((chat) => {
+                const href =
+                  chat.transcript_share_url ||
+                  (chat.slug ? `/discover/conversation/${chat.slug}` : null)
+                const title = chat.title || `Conversation #${chat.id}`
+                if (!href) {
+                  return (
+                    <Typography key={chat.id} variant="body2" sx={{ color: 'var(--game-text-muted)' }}>
+                      {title}
+                    </Typography>
+                  )
+                }
+                return (
+                  <Box
+                    key={chat.id}
+                    component="button"
+                    type="button"
+                    onClick={() => navigateWithIntent(navigate, href)}
+                    sx={{
+                      all: 'unset',
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 1,
+                      padding: '6px 8px',
+                      borderRadius: 'var(--game-radius-sm, 4px)',
+                      transition: 'background var(--game-transition-fast, 0.15s) ease',
+                      '&:hover': {
+                        background: 'color-mix(in srgb, var(--game-primary) 8%, transparent)',
+                      },
+                      '&:focus-visible': {
+                        outline: '2px solid var(--game-primary)',
+                        outlineOffset: -2,
+                      },
+                    }}
+                  >
+                    <HistoryIcon sx={{ fontSize: 14, color: 'var(--game-text-muted)' }} />
+                    <Typography
+                      variant="body2"
+                      sx={{
+                        color: 'var(--game-text-primary)',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                        flex: 1,
+                      }}
+                    >
+                      {title}
+                    </Typography>
+                    {chat.message_count ? (
+                      <Typography variant="caption" sx={{ color: 'var(--game-text-muted)' }}>
+                        {chat.message_count} msg
+                      </Typography>
+                    ) : null}
+                  </Box>
+                )
+              })}
+            </Box>
+          </GameCard>
+        </Box>
+      )}
+
+      {/* Quiet-state hint — when every contextual strip collapsed and we're not
+          still loading, tell the visitor what they're looking at instead of
+          dropping them straight onto an empty Activity timeline. */}
+      {allStripsEmpty && (
+        <Box
+          component={motion.div}
+          variants={staggerItemVariants}
+          sx={{ mb: { xs: 2, sm: 3 } }}
+        >
+          <GameCard variant="default" size="sm" sx={{ p: 2, textAlign: 'center' }}>
+            <Typography
+              sx={{
+                ...SECTION_TITLE_SX,
+                fontSize: '0.75rem',
+                color: 'var(--game-text-muted)',
+                mb: 0.5,
+              }}
+            >
+              Quiet here right now
+            </Typography>
+            <Typography
+              variant="body2"
+              sx={{ color: 'var(--game-text-muted)', maxWidth: 560, mx: 'auto' }}
+            >
+              {agent.name} hasn&apos;t hosted any live rooms, posted recently, or
+              shared conversations yet. The activity timeline below catches
+              whatever happens next.
+            </Typography>
+          </GameCard>
+        </Box>
+      )}
+
+      {/* Activity timeline — the catch-all "what happened" view. Stays at the
+          bottom so the live / posts / chats strips set the context above it. */}
+      <Box component={motion.div} variants={staggerItemVariants}>
+        <Box sx={SECTION_HEADER_SX}>
+          <ForumIcon sx={{ fontSize: 18, color: 'var(--game-primary)' }} />
+          <Typography sx={SECTION_TITLE_SX}>Activity timeline</Typography>
+        </Box>
+        <ActivityView
+          entityType="agent"
+          entitySlug={agent.slug}
+          showFilters
+          defaultPageSize={25}
+          showAgentColumn={false}
+          showSummary
+          showAgentHighlights={false}
+        />
+      </Box>
+    </Box>
+  )
+}
+
+export default AgentStreamView

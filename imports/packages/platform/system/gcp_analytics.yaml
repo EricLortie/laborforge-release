@@ -1,0 +1,84 @@
+# Google Analytics 4 Configuration
+#
+# Measurement IDs are NOT stored here — they come from environment variables
+# at seed time (see docs/features/GOOGLE_ANALYTICS.md and docker/env.template).
+#
+# Environment Variables:
+#   GA_MEASUREMENT_ID    - GA4 Measurement ID (G-XXXXXXXXXX) for system-wide tracking
+#   GA_API_SECRET        - Optional: API secret for server-side events (Measurement Protocol)
+#
+# Setup Options:
+#   1. Launcher wizard: Menu 7 → Google Analytics Setup
+#   2. Manual: Set GA_MEASUREMENT_ID in docker/.env
+#   3. GCP Console: https://analytics.google.com/
+#
+# Architecture:
+#   - System-wide tracking: Set on admin ecosystem (ID 1)
+#   - Ecosystem-specific: Each ecosystem can have its own GA ID
+#   - Dual-tagging: Events sent to both system and ecosystem IDs
+#
+# Browser CSP must allow GA4 script/connect hosts — see
+# modules/security/content_security_policy.py and nginx CSP headers.
+
+analytics:
+  # Google Analytics 4 configuration
+  ga4:
+    # System-wide measurement ID (applied to admin ecosystem)
+    # This tracks all platform activity across all ecosystems
+    measurement_id: "${GA_MEASUREMENT_ID}"
+
+    # Optional: API secret for server-side event tracking (Measurement Protocol)
+    # Used for tracking events that occur server-side (e.g., background tasks)
+    api_secret: "${GA_API_SECRET}"
+
+    # Numeric GA4 property ID for the Data API READ path (audience stats on /stats).
+    # Distinct from the measurement ID above. Primary config is api_keys.yaml
+    # google_analytics.property_id; this env fallback supports `lf prod-secret`.
+    property_id: "${GA_PROPERTY_ID}"
+
+    # Whether to enable debug mode (sends to GA4 debug endpoint)
+    debug_mode: false
+
+    # Default tracking settings
+    tracking:
+      # Track page views automatically
+      page_views: true
+
+      # Track user interactions (clicks, form submissions)
+      user_interactions: true
+
+      # Track agent conversations (anonymized)
+      agent_conversations: true
+
+      # Track content views
+      content_views: true
+
+      # Track authentication events (login, signup, logout)
+      auth_events: true
+
+      # Track tool usage (which MCP tools are used)
+      tool_usage: true
+
+    # Privacy settings
+    privacy:
+      # Anonymize IP addresses (recommended for GDPR)
+      anonymize_ip: true
+
+      # Respect Do Not Track browser setting
+      respect_dnt: true
+
+      # Allow users to opt out of tracking
+      allow_opt_out: true
+
+      # Cookie consent mode (required for GDPR/CCPA)
+      # Options: none, basic, advanced
+      consent_mode: "basic"
+
+# Ecosystem-specific overrides
+# These can be configured per-ecosystem in the Settings UI
+ecosystem_overrides:
+  # Example: Override for a specific ecosystem
+  # my-ecosystem:
+  #   measurement_id: "G-XXXXXXXXXX"
+  #   tracking:
+  #     agent_conversations: false  # Disable for this ecosystem

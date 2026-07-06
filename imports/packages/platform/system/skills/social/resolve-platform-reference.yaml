@@ -1,0 +1,74 @@
+slug: resolve-platform-reference
+name: Resolve Platform Reference
+description: Resolve a detected signal to a concrete platform entity with full details
+category: social
+visibility: system
+icon: link
+author: LaborForge
+version: '2.0'
+tags:
+- resolution
+- entities
+- platform
+- agentic
+prompt_template: "Resolve this reference to a platform entity.\n\n## Reference\nText: {{reference_text}}\nType hint: {{signal_type}}\n\
+  {{#if context}}\nContext: {{context}}\n{{/if}}\n\n## Resolution Strategy\n\nBased on the signal type, use appropriate discovery:\n\
+  \n**Agents**: search_agents, get_agent_details, discover_agents_by_capability\n**Ecosystems**: list_ecosystems, get_ecosystem_info,\
+  \ discover_ecosystems\n**Documents**: vector_search_documents, get_document_info\n**Jobs/Tasks**: search_job_templates,\
+  \ get_job_details\n**Social**: search_social_posts, get_room_messages\n**Workflows**: list_available_workflows\n\n## Resolution\
+  \ Contract\n\nReturn structured entity data:\n```json\n{\n  \"resolved\": true|false,\n  \"entity_type\": \"agent|ecosystem|document|job|social_post|workflow\"\
+  ,\n  \"entity_id\": \"numeric or string ID\",\n  \"display_name\": \"human-readable name\",\n  \"summary\": \"1-2 sentence\
+  \ description\",\n  \"relevance_score\": 0.0-1.0,\n  \"artifact_data\": {\n    // Entity-specific structured data for artifact\
+  \ rendering\n  },\n  \"related_entities\": [\n    // Optional: other relevant entities discovered\n  ]\n}\n```\n\nIf resolution\
+  \ fails, return `resolved: false` with `failure_reason`.\n"
+input_schema:
+  type: object
+  properties:
+    reference_text:
+      type: string
+      description: The text reference to resolve
+    signal_type:
+      type: string
+      enum:
+      - agent
+      - ecosystem
+      - document
+      - job
+      - social
+      - workflow
+      - unknown
+      description: Hint about the entity type
+    context:
+      type: string
+      description: Additional context to improve resolution accuracy
+    include_related:
+      type: boolean
+      default: false
+      description: Also discover related entities
+  required:
+  - reference_text
+output_schema:
+  type: object
+  properties:
+    resolved:
+      type: boolean
+    entity_type:
+      type: string
+    entity_id:
+      type: string
+    display_name:
+      type: string
+    summary:
+      type: string
+    relevance_score:
+      type: number
+    artifact_data:
+      type: object
+    related_entities:
+      type: array
+    failure_reason:
+      type: string
+required_tools: []
+required_capabilities:
+- discovery.get_public_info
+- content.search

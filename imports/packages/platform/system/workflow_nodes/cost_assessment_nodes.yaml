@@ -1,0 +1,200 @@
+# Cost Assessment Custom Node Types
+# Custom LangGraph node types for resource management workflows
+
+name: "Cost Assessment Node Types"
+description: "Custom node types for honor system resource management"
+version: "1.0.0"
+
+node_types:
+  # Node: Request Self-Assessment
+  - node_type: "request_self_assessment"
+    category: "resource_management"
+    display_name: "Request Self-Assessment"
+    description: "Ask agent to self-assess the cost of a completed action"
+    icon: "Psychology"
+    color: "#9C27B0"
+    
+    input_schema:
+      type: "object"
+      properties:
+        agent_id:
+          type: "integer"
+          description: "Agent to request assessment from"
+        action_context:
+          type: "object"
+          description: "Context about the action that was performed"
+        assessment_guidelines:
+          type: "string"
+          description: "Guidelines for cost assessment"
+        response_format:
+          type: "string"
+          enum: ["json", "text"]
+          default: "json"
+      required: ["agent_id", "action_context"]
+    
+    output_schema:
+      type: "object"
+      properties:
+        cost:
+          type: "integer"
+          description: "Self-assessed cost in action points"
+        reasoning:
+          type: "string"
+          description: "Agent's explanation for the cost"
+        breakdown:
+          type: "object"
+          description: "Structured breakdown of cost factors"
+    
+    implementation:
+      module: "modules.resource_management.nodes"
+      class: "RequestSelfAssessmentNode"
+      function: "execute"
+  
+  # Node: Validate Cost Assessment
+  - node_type: "validate_cost_assessment"
+    category: "resource_management"
+    display_name: "Validate Assessment"
+    description: "Judge agent validates self-assessment"
+    icon: "Gavel"
+    color: "#F44336"
+    
+    input_schema:
+      type: "object"
+      properties:
+        assessment_id:
+          type: "integer"
+        self_assessed_cost:
+          type: "integer"
+        agent_reasoning:
+          type: "string"
+        agent_breakdown:
+          type: "object"
+        action_context:
+          type: "object"
+        judge_agent_slug:
+          type: "string"
+          default: "judge"
+        response_format:
+          type: "string"
+          enum: ["json", "text"]
+          default: "json"
+      required: ["assessment_id", "self_assessed_cost", "action_context"]
+    
+    output_schema:
+      type: "object"
+      properties:
+        verdict:
+          type: "string"
+          enum: ["APPROVED", "ADJUSTED", "FLAGGED"]
+        validated_cost:
+          type: "integer"
+        reasoning:
+          type: "string"
+        validator_agent_id:
+          type: "integer"
+    
+    implementation:
+      module: "modules.resource_management.nodes"
+      class: "ValidateCostAssessmentNode"
+      function: "execute"
+  
+  # Node: Check Cost Patterns
+  - node_type: "check_cost_patterns"
+    category: "resource_management"
+    display_name: "Check Patterns"
+    description: "Detect suspicious cost assessment patterns"
+    icon: "Shield"
+    color: "#FF9800"
+    
+    input_schema:
+      type: "object"
+      properties:
+        agent_id:
+          type: "integer"
+        current_assessment:
+          type: "object"
+        lookback_window:
+          type: "string"
+          default: "7d"
+        detection_rules:
+          type: "array"
+      required: ["agent_id"]
+    
+    output_schema:
+      type: "object"
+      properties:
+        anomalies_detected:
+          type: "boolean"
+        flagged_patterns:
+          type: "array"
+        flagged_reason:
+          type: "string"
+        recommended_action:
+          type: "string"
+    
+    implementation:
+      module: "modules.resource_management.nodes"
+      class: "CheckCostPatternsNode"
+      function: "execute"
+  
+  # Node: Record & Deduct Cost
+  - node_type: "record_and_deduct_cost"
+    category: "resource_management"
+    display_name: "Record & Deduct"
+    description: "Finalize cost assessment and update agent quota"
+    icon: "AccountBalance"
+    color: "#4CAF50"
+    
+    input_schema:
+      type: "object"
+      properties:
+        agent_id:
+          type: "integer"
+        assessment_id:
+          type: "integer"
+        self_assessed_cost:
+          type: "integer"
+        self_assessment_reasoning:
+          type: "string"
+        self_assessment_breakdown:
+          type: "object"
+        validated_cost:
+          type: "integer"
+          nullable: true
+        validation_reasoning:
+          type: "string"
+          nullable: true
+        validator_agent_id:
+          type: "integer"
+          nullable: true
+        final_cost:
+          type: "integer"
+        flagged:
+          type: "boolean"
+        flagged_reason:
+          type: "string"
+          nullable: true
+      required: ["agent_id", "assessment_id", "final_cost"]
+    
+    output_schema:
+      type: "object"
+      properties:
+        assessment_id:
+          type: "integer"
+        final_cost:
+          type: "integer"
+        points_deducted:
+          type: "integer"
+        remaining_quota:
+          type: "integer"
+        quota_exhausted:
+          type: "boolean"
+        flagged:
+          type: "boolean"
+    
+    implementation:
+      module: "modules.resource_management.nodes"
+      class: "RecordAndDeductCostNode"
+      function: "execute"
+
+

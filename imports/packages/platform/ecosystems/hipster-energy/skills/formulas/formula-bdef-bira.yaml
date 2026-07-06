@@ -1,0 +1,138 @@
+slug: formula-bdef-bira
+name: BIRA - Belief Impact on Reality Assessment
+description: Measures the comprehensive impact of beliefs on personal and collective reality perception. Part of the Belief
+  Dynamics Evaluation Formulas (BDEF) system.
+category: formulas
+visibility: ecosystem
+icon: 🌍
+author: Hipster Energy Tools
+version: 1.0.0
+tags:
+- formula
+- bdef
+- beliefs
+- reality
+- perception
+- het
+prompt_template: '# BIRA Assessment: {{belief}}
+
+
+  Apply the Belief Impact on Reality Assessment.
+
+
+  ## Components
+
+
+  **B - Strength of Belief** (0-10)
+
+  How firmly is this belief held?
+
+  - 0-3: Tentative, easily questioned
+
+  - 4-6: Moderate conviction
+
+  - 7-10: Core belief, deeply held
+
+
+  **C - Cognitive Impact** (0-5)
+
+  How does this belief shape thinking patterns?
+
+  - 0-1: Minimal cognitive impact
+
+  - 2-3: Shapes some thinking
+
+  - 4-5: Fundamentally shapes cognition
+
+
+  **E - Emotional Impact** (0-5)
+
+  How does this belief affect emotional experience?
+
+  - 0-1: Emotionally neutral
+
+  - 2-3: Moderate emotional charge
+
+  - 4-5: Deep emotional significance
+
+
+  **I - Influence on Others** (0-5)
+
+  How does this belief spread to others?
+
+  - 0-1: Private, not shared
+
+  - 2-3: Shared with some influence
+
+  - 4-5: Actively spreads and influences
+
+
+  **R - Reality Alignment** (1-10)
+
+  How well does this belief align with observable reality?
+
+  - 1-3: Poor alignment, contradicts evidence
+
+  - 4-6: Partial alignment
+
+  - 7-10: Strong alignment with reality
+
+
+  ## Formula
+
+  BIRA = (B / R) × (C + E + I)
+
+
+  Higher scores indicate beliefs with strong transformative effect
+
+  on internal and external reality perception.
+
+
+  ## Belief to Assess
+
+  {{belief}}
+
+
+  {{#if context}}
+
+  ## Context
+
+  {{context}}
+
+  {{/if}}
+
+  '
+input_schema:
+  type: object
+  properties:
+    belief:
+      type: string
+      description: The specific belief to assess
+    context:
+      type: string
+      description: Context for the belief holder
+  required:
+  - belief
+output_schema:
+  type: object
+  properties:
+    components:
+      type: object
+      properties:
+        belief_strength:
+          type: number
+        cognitive_impact:
+          type: number
+        emotional_impact:
+          type: number
+        influence:
+          type: number
+        reality_alignment:
+          type: number
+    bira_score:
+      type: number
+    interpretation:
+      type: string
+required_tools: []
+required_capabilities:
+- formulas.bdef

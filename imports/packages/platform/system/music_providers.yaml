@@ -1,0 +1,86 @@
+# Music Provider Definitions
+# Configures available real-time music generation providers
+
+providers:
+  lyria:
+    display_name: "Google Lyria (Gemini)"
+    description: "Real-time streaming music via Gemini API with bidirectional WebSocket"
+    provider_type: cloud
+    client_class: "modules.providers.music.providers.lyria:GoogleLyriaProvider"
+    # Uses gemini credentials from UnifiedCredentialService (gemini_api_key in api_keys.yaml)
+    credential_provider: gemini
+    is_active: true
+    is_default: true
+    priority: 1
+    capabilities:
+      streaming: true
+      real_time_updates: true
+      shared_sessions: true
+      mood_control: true
+      tempo_control: true
+    config:
+      base_url: "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent"
+      model: "models/lyria-realtime-exp"
+      supported_moods:
+        - ambient_calm
+        - ambient_dark
+        - ambient_hopeful
+        - energetic
+        - tense
+        - triumphant
+        - minimal
+        - glitch
+
+  mubert:
+    display_name: "Mubert"
+    description: "Infinite streaming music with 150+ moods via Mubert API"
+    provider_type: cloud
+    client_class: "modules.providers.music.providers.mubert:MubertProvider"
+    api_key_env: "MUBERT_API_KEY"
+    is_active: false  # Enable when API key configured
+    is_default: false
+    priority: 2
+    capabilities:
+      streaming: true
+      real_time_updates: false
+      shared_sessions: true
+      mood_control: true
+      tempo_control: true
+      track_generation: true
+    config:
+      base_url: "https://api-b2b.mubert.com/v2"
+      supported_genres:
+        - ambient
+        - electronic
+        - lofi
+        - cinematic
+        - focus
+        - meditation
+
+# Default session parameters by scope
+defaults:
+  platform:
+    mood: ambient_calm
+    energy: 0.3
+    tempo_bpm: 85
+    intensity: 0.4
+
+  ecosystem:
+    mood: ambient_hopeful
+    energy: 0.4
+    tempo_bpm: 90
+    intensity: 0.5
+
+  agent:
+    mood: minimal
+    energy: 0.5
+    tempo_bpm: 95
+    intensity: 0.5
+
+# Telemetry-to-music mapping thresholds
+telemetry_mapping:
+  cpu_high_threshold: 0.7
+  cpu_medium_threshold: 0.4
+  error_rate_high: 0.1
+  error_rate_medium: 0.05
+  smoothing_factor: 0.3

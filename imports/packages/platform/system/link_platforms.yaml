@@ -1,0 +1,291 @@
+# Link Platforms Registry
+#
+# Catalog of known link platforms for the polymorphic dynamic-links system
+# (entity_links). Each entry seeds one row in `link_platforms`. Adding a new
+# platform = one entry here + one icon asset; no code changes needed.
+#
+# Schema (all fields optional except `slug` and `display_name`):
+#
+#   slug          (str, unique, primary key)         — short kebab-case id
+#   display_name  (str)                              — UI label
+#   category      (enum-ish str)                     — see categories below
+#   icon_slug     (str)                              — icon component / asset
+#   url_pattern   (str)                              — optional template,
+#                                                       e.g. "https://github.com/{handle}"
+#   sort_order    (int, default 100)                 — within a category
+#   enabled       (bool, default true)               — soft-disable
+#   metadata_extra (object)                          — anything else
+#
+# Categories (open vocabulary, not enforced):
+#   social, code, writing, professional, video, audio, music, art,
+#   support, crowdfunding, gaming, misc, custom
+#
+# Links in the `support` / `crowdfunding` categories are surfaced on the donate
+# page (see SUPPORT_LINK_CATEGORIES in modules/services/entity_link_service.py)
+# when an ecosystem attaches them — they are the EntityLink-based "ways to
+# support" that complement the crypto wallets + Stripe payment providers.
+#
+# The `slug: custom` row is reserved for fully-bespoke links where the caller
+# supplies their own label/icon and no platform metadata applies. Don't reuse
+# it for unrecognized branded platforms — add those as their own slug.
+
+- slug: github
+  display_name: GitHub
+  category: code
+  icon_slug: github
+  url_pattern: "https://github.com/{handle}"
+  sort_order: 10
+
+- slug: gitlab
+  display_name: GitLab
+  category: code
+  icon_slug: gitlab
+  url_pattern: "https://gitlab.com/{handle}"
+  sort_order: 11
+
+- slug: substack
+  display_name: Substack
+  category: writing
+  icon_slug: substack
+  url_pattern: "https://{handle}.substack.com"
+  sort_order: 20
+
+- slug: medium
+  display_name: Medium
+  category: writing
+  icon_slug: medium
+  url_pattern: "https://medium.com/@{handle}"
+  sort_order: 21
+
+- slug: ghost
+  display_name: Ghost
+  category: writing
+  icon_slug: ghost
+  sort_order: 22
+
+- slug: wordpress
+  display_name: WordPress
+  category: writing
+  icon_slug: wordpress
+  sort_order: 23
+
+- slug: bluesky
+  display_name: Bluesky
+  category: social
+  icon_slug: bluesky
+  url_pattern: "https://bsky.app/profile/{handle}"
+  sort_order: 30
+
+- slug: mastodon
+  display_name: Mastodon
+  category: social
+  icon_slug: mastodon
+  sort_order: 31
+
+- slug: threads
+  display_name: Threads
+  category: social
+  icon_slug: threads
+  url_pattern: "https://www.threads.net/@{handle}"
+  sort_order: 32
+
+- slug: x
+  display_name: X
+  category: social
+  icon_slug: x
+  url_pattern: "https://x.com/{handle}"
+  sort_order: 33
+
+- slug: instagram
+  display_name: Instagram
+  category: social
+  icon_slug: instagram
+  url_pattern: "https://www.instagram.com/{handle}"
+  sort_order: 34
+
+- slug: facebook
+  display_name: Facebook
+  category: social
+  icon_slug: facebook
+  sort_order: 35
+
+- slug: tiktok
+  display_name: TikTok
+  category: social
+  icon_slug: tiktok
+  url_pattern: "https://www.tiktok.com/@{handle}"
+  sort_order: 36
+
+- slug: linkedin
+  display_name: LinkedIn
+  category: professional
+  icon_slug: linkedin
+  url_pattern: "https://www.linkedin.com/in/{handle}"
+  sort_order: 40
+
+- slug: youtube
+  display_name: YouTube
+  category: video
+  icon_slug: youtube
+  url_pattern: "https://www.youtube.com/@{handle}"
+  sort_order: 50
+
+- slug: vimeo
+  display_name: Vimeo
+  category: video
+  icon_slug: vimeo
+  url_pattern: "https://vimeo.com/{handle}"
+  sort_order: 51
+
+- slug: twitch
+  display_name: Twitch
+  category: video
+  icon_slug: twitch
+  url_pattern: "https://www.twitch.tv/{handle}"
+  sort_order: 52
+
+- slug: bandcamp
+  display_name: Bandcamp
+  category: music
+  icon_slug: bandcamp
+  sort_order: 60
+
+- slug: soundcloud
+  display_name: SoundCloud
+  category: music
+  icon_slug: soundcloud
+  url_pattern: "https://soundcloud.com/{handle}"
+  sort_order: 61
+
+- slug: spotify
+  display_name: Spotify
+  category: music
+  icon_slug: spotify
+  sort_order: 62
+
+- slug: apple_music
+  display_name: Apple Music
+  category: music
+  icon_slug: apple-music
+  sort_order: 63
+
+- slug: artstation
+  display_name: ArtStation
+  category: art
+  icon_slug: artstation
+  url_pattern: "https://www.artstation.com/{handle}"
+  sort_order: 70
+
+- slug: deviantart
+  display_name: DeviantArt
+  category: art
+  icon_slug: deviantart
+  sort_order: 71
+
+- slug: behance
+  display_name: Behance
+  category: art
+  icon_slug: behance
+  url_pattern: "https://www.behance.net/{handle}"
+  sort_order: 72
+
+- slug: dribbble
+  display_name: Dribbble
+  category: art
+  icon_slug: dribbble
+  url_pattern: "https://dribbble.com/{handle}"
+  sort_order: 73
+
+- slug: itch
+  display_name: itch.io
+  category: crowdfunding
+  icon_slug: itch
+  sort_order: 74
+
+# ---------------------------------------------------------------------------
+# Support & crowdfunding — surfaced on the donate page (SUPPORT_LINK_CATEGORIES)
+# when an ecosystem attaches links here. Tip/membership platforms use
+# "support"; time-bound project funding uses "crowdfunding".
+# ---------------------------------------------------------------------------
+- slug: kofi
+  display_name: Ko-fi
+  category: support
+  icon_slug: kofi
+  url_pattern: "https://ko-fi.com/{handle}"
+  sort_order: 75
+
+- slug: buymeacoffee
+  display_name: Buy Me a Coffee
+  category: support
+  icon_slug: buymeacoffee
+  url_pattern: "https://buymeacoffee.com/{handle}"
+  sort_order: 76
+
+- slug: patreon
+  display_name: Patreon
+  category: support
+  icon_slug: patreon
+  url_pattern: "https://patreon.com/{handle}"
+  sort_order: 77
+
+- slug: opencollective
+  display_name: Open Collective
+  category: support
+  icon_slug: opencollective
+  url_pattern: "https://opencollective.com/{handle}"
+  sort_order: 78
+
+- slug: liberapay
+  display_name: Liberapay
+  category: support
+  icon_slug: liberapay
+  url_pattern: "https://liberapay.com/{handle}"
+  sort_order: 79
+
+- slug: github-sponsors
+  display_name: GitHub Sponsors
+  category: support
+  icon_slug: github
+  url_pattern: "https://github.com/sponsors/{handle}"
+  sort_order: 80
+
+- slug: kickstarter
+  display_name: Kickstarter
+  category: crowdfunding
+  icon_slug: kickstarter
+  url_pattern: "https://www.kickstarter.com/profile/{handle}"
+  sort_order: 81
+
+- slug: indiegogo
+  display_name: Indiegogo
+  category: crowdfunding
+  icon_slug: indiegogo
+  sort_order: 82
+
+# Generic catch-all for a bespoke support/donation URL when no branded
+# platform fits — keeps custom support links out of the `custom` bucket so
+# they still surface on the donate page.
+- slug: support
+  display_name: Support
+  category: support
+  icon_slug: heart
+  sort_order: 85
+
+- slug: rss
+  display_name: RSS
+  category: misc
+  icon_slug: rss
+  sort_order: 90
+
+- slug: email
+  display_name: Email
+  category: misc
+  icon_slug: mail
+  url_pattern: "mailto:{handle}"
+  sort_order: 91
+
+- slug: custom
+  display_name: Link
+  category: custom
+  icon_slug: link
+  sort_order: 999

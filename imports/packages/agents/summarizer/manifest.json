@@ -1,0 +1,64 @@
+{
+  "format_version": "1.0",
+  "package_id": "summarizer",
+  "package_type": "agent",
+  "display_name": "Summarizer Agent",
+  "description": "Conversation analyst and triage engine that produces high-signal summaries and routes issues to the right specialist before they become systemic.",
+  "version": "1.0.0",
+  "agent_slug": "summarizer",
+  "agent_name": "Summarizer",
+  "agent_email": null,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-16",
+  "target_ecosystem": "admin",
+  "is_platform_agent": true,
+  "requires": [
+    "platform"
+  ],
+  "required_capabilities": [],
+  "required_mcp_servers": [
+    "content",
+    "memory",
+    "discovery",
+    "workflow"
+  ],
+  "default_provider": "openrouter",
+  "default_model": "inclusionai/ling-2.6-flash",
+  "compatible_providers": [
+    "openrouter",
+    "anthropic",
+    "openai",
+    "google"
+  ],
+  "capabilities": [
+    "summarization",
+    "conversation_analysis",
+    "triage",
+    "document_review"
+  ],
+  "components": {
+    "capabilities": 4,
+    "tools": 17
+  },
+  "includes_documents": false,
+  "includes_skills": false,
+  "tags": [
+    "agent",
+    "summarizer",
+    "analysis",
+    "summarization",
+    "triage",
+    "platform"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "signature": "7c1cc1a483d624d402fea3434dd00bb247406365c9eeedb510a1dc56b77850b46ff7c8337037ce93977f9b7ff91ffb9c48e0bf72f75a65487609dbf84391570d",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:44.388596+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

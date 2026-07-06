@@ -1,0 +1,112 @@
+slug: author-document
+name: Author Document
+description: Create structured documents using intelligent routing between simple and outline-first approaches
+category: content
+visibility: system
+icon: file-plus
+author: LaborForge
+tags:
+- documents
+- authoring
+- content
+prompt_template: 'Create a document on: {{topic}}
+
+
+  ## Document Type
+
+  {{document_type}}
+
+
+  ## Approach Selection
+
+  The system will automatically select the best approach:
+
+  - **Simple**: For straightforward, short documents
+
+  - **Structured**: For complex, multi-section documents requiring an outline
+
+
+  {{#if requirements}}
+
+  ## Requirements
+
+  {{requirements}}
+
+  {{/if}}
+
+
+  {{#if audience}}
+
+  ## Target Audience
+
+  {{audience}}
+
+  {{/if}}
+
+
+  Use author_document_workflow to create the document with intelligent routing.
+
+  '
+input_schema:
+  type: object
+  properties:
+    topic:
+      type: string
+      description: Document topic or title
+    document_type:
+      type: string
+      enum:
+      - report
+      - proposal
+      - documentation
+      - guide
+      - analysis
+      - memo
+      default: document
+      description: Type of document
+    requirements:
+      type: string
+      description: Specific requirements or constraints
+    audience:
+      type: string
+      description: Who will read this document
+  required:
+  - topic
+output_schema:
+  type: object
+  properties:
+    document:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        content:
+          type: string
+        document_type:
+          type: string
+        word_count:
+          type: integer
+    creation:
+      type: object
+      properties:
+        approach_used:
+          type: string
+          description: "simple|structured"
+        outline_generated:
+          type: boolean
+        sections:
+          type: array
+    metadata:
+      type: object
+      properties:
+        audience:
+          type: string
+        requirements_met:
+          type: array
+
+required_tools:
+- author_document_workflow
+required_capabilities:
+- content.author

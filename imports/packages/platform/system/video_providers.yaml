@@ -1,0 +1,83 @@
+providers:
+  heygen:
+    display_name: "HeyGen"
+    description: "AI avatar video generation with text-to-speech, customizable avatars, and multiple voice options"
+    provider_type: "video"
+    is_active: true
+    is_default: true
+    is_public: true
+    connection_config:
+      api_key_source: "ecosystem_api_key"  # Use ecosystem API key
+      base_url: "https://api.heygen.com"
+      # Do not seed avatar/voice IDs. These are provider-account-specific and must be
+      # discovered/configured dynamically in the UI for the configured HeyGen account.
+      default_avatar_id: null
+      default_voice_id: null
+      timeout: 300  # 5 minutes for video generation
+    video_settings:
+      default_quality: "720p"
+      default_format: "mp4"
+      default_background:
+        type: "color"
+        value: "#FFFFFF"
+      max_video_length: 300  # 5 minutes
+    capabilities:
+      avatar_video_generation: true
+      text_to_video: true
+      avatar_generation: true
+      photo_avatars: true
+      voice_to_avatar: true
+      supports_emotions: true
+      supports_multiple_voices: true
+      supports_custom_backgrounds: true
+      supports_streaming: false
+      supports_embeddings: false
+      supports_vision: false
+      supports_function_calling: false
+      supports_tool_calling: false
+    processing_capabilities:
+      - multi_language_support
+      - avatar_customization
+      - voice_selection
+      - emotion_control
+      - instant_photo_avatars
+    rate_limits:
+      video_requests_per_minute: 10
+      video_requests_per_hour: 100
+      photo_avatar_requests_per_day: 5
+    supported_resolutions:
+      - "360p"
+      - "720p"
+      - "1080p"
+    supported_formats:
+      - "mp4"
+      - "webm"
+    supported_languages:
+      - "en"
+      - "es"
+      - "fr"
+      - "de"
+      - "it"
+      - "pt"
+      - "pl"
+      - "tr"
+      - "ru"
+      - "nl"
+      - "cs"
+      - "ar"
+      - "zh"
+      - "ja"
+      - "hu"
+      - "ko"
+      - "hi"
+      - "id"
+      - "th"
+      - "vi"
+    # Do not seed avatar catalogs or voice catalogs here.
+    # These are provider-account-specific and should be discovered dynamically.
+
+    # Pricing is intentionally not seeded with numeric defaults.
+    # Configure cost in the UI/settings for the active provider, or treat it as unknown.
+    cost_tracking: null
+
+

@@ -1,0 +1,187 @@
+name: Admin System Health Check
+slug: admin-system-health-check
+description: 'Comprehensive platform health assessment workflow. Runs integrity checks,
+  syncs model catalogs from providers, collects system statistics, and has the Admin
+  agent analyze everything and produce a detailed report. Can be triggered manually
+  or scheduled for periodic system maintenance.
+
+  '
+is_active: true
+is_public: false
+is_system: true
+schedule_cron: null
+timeout_seconds: 1800
+max_retries: 2
+version: 1
+workflow_category: automation
+can_be_called_as_subworkflow: true
+input_schema:
+  type: object
+  properties:
+    ecosystem_id:
+      type: integer
+      description: Ecosystem context for the health check (default 1 for admin)
+    sync_providers:
+      type: array
+      description: List of providers to sync models from
+      items:
+        type: string
+    run_deep_checks:
+      type: boolean
+      description: Whether to run deep integrity checks (includes network calls)
+    generate_report:
+      type: boolean
+      description: Whether to generate a detailed report document
+  required: []
+output_schema:
+  type: object
+  properties:
+    integrity_status:
+      type: string
+    integrity_results:
+      type: object
+    model_sync_results:
+      type: object
+    platform_stats:
+      type: object
+    report_id:
+      type: string
+    analysis_summary:
+      type: string
+reactflow_definition:
+  nodes:
+  - id: trigger_1
+    type: manual_trigger
+    position:
+      x: 100
+      y: 300
+    data:
+      label: Start Health Check
+      config:
+        input_schema:
+          ecosystem_id: integer
+          sync_providers: array
+          run_deep_checks: boolean
+          generate_report: boolean
+  - id: integrity_check
+    type: function_call
+    position:
+      x: 400
+      y: 200
+    data:
+      label: Run Integrity Checks
+      description: Execute platform integrity checks to detect platform issues
+      config:
+        function: modules.services.platform_integrity_service.workflow_run_integrity_checks
+        arguments:
+          scope: platform
+          mode: '{{input.run_deep_checks | default(false) | ternary("deep", "light")}}'
+          ecosystem_id: '{{input.ecosystem_id | default(1)}}'
+        output_key: integrity_results
+  - id: model_sync
+    type: function_call
+    position:
+      x: 400
+      y: 400
+    data:
+      label: Sync Provider Models
+      description: Fetch and update model catalogs from LLM providers
+      config:
+        function: modules.providers.model_metadata.workflow_sync_all_providers
+        arguments:
+          ecosystem_id: '{{input.ecosystem_id | default(1)}}'
+          providers: '{{input.sync_providers | default(["openrouter"])}}'
+        output_key: model_sync_results
+  - id: collect_stats
+    type: function_call
+    position:
+      x: 700
+      y: 300
+    data:
+      label: Collect Platform Stats
+      description: Gather platform statistics and metrics
+      config:
+        function: modules.services.platform_integrity_service.workflow_get_platform_stats
+        arguments:
+          ecosystem_id: '{{input.ecosystem_id | default(1)}}'
+        output_key: platform_stats
+  - id: admin_analysis
+    type: agent_call
+    position:
+      x: 1000
+      y: 300
+    data:
+      label: Admin Analysis & Report
+      description: Admin agent analyzes health data and generates comprehensive report
+      config:
+        agent_slug: admin
+        # Resolved at execution time from workflow input (defaults to admin ecosystem id 1 when omitted)
+        ecosystem_id: '{{input.ecosystem_id | default(1)}}'
+        tools:
+        - save_report
+        - create_file
+        tool_choice: required
+        message: "You are performing a system health check analysis. Review the following\
+          \ data and generate a comprehensive health report.\nYou MUST call the `save_report`\
+          \ tool to persist your analysis.\n\n## INTEGRITY CHECK RESULTS\n{{state.integrity_results\
+          \ | tojson(indent=2)}}\n\n## MODEL SYNC RESULTS\n{{state.model_sync_results\
+          \ | tojson(indent=2)}}\n\n## PLATFORM STATISTICS\n{{state.platform_stats\
+          \ | tojson(indent=2)}}\n\n## YOUR TASK\n\n1. **Analyze the Data**: Review\
+          \ all results for issues, warnings, and notable findings.\n\n2. **Health\
+          \ Assessment**: Provide an overall health score (0-100) and status (healthy/degraded/critical).\n\
+          \n3. **Key Findings**: List the most important observations:\n   - Critical\
+          \ issues requiring immediate attention\n   - Warnings to monitor\n   - Positive\
+          \ indicators\n\n4. **Recommendations**: Provide actionable recommendations:\n\
+          \   - Immediate actions needed\n   - Preventive measures\n   - Optimization\
+          \ opportunities\n\n5. **Model Catalog Status**: Report on provider model\
+          \ sync:\n   - New models discovered\n   - Deprecated models\n   - Pricing\
+          \ changes detected\n\n6. **Generate Report**: Use your `save_report` tool\
+          \ to create a durable health report document with:\n   - Title: \"Platform\
+          \ Health Report - [current date]\"\n   - Report type: \"platform_health\"\
+          \n   - Include all findings, metrics, and recommendations\n   - Format it\
+          \ professionally with clear sections\n\nAfter generating the report, provide\
+          \ a brief executive summary of the platform health status.\n"
+        temperature: 0.3
+        max_tokens: 4000
+        output_key: admin_analysis
+  - id: log_complete
+    type: log
+    position:
+      x: 1300
+      y: 300
+    data:
+      label: Log Completion
+      config:
+        message_template: 'System health check completed.
+
+          Integrity: {{integrity_results.status | default("unknown")}}
+
+          Models synced: {{model_sync_results.total_synced | default(0)}}
+
+          Report generated: {{admin_analysis.report_generated | default(false)}}
+
+          '
+        log_level: info
+        log_to_database: true
+  edges:
+  - id: e_start
+    source: start
+    target: trigger_1
+  - id: e1
+    source: trigger_1
+    target: integrity_check
+  - id: e2
+    source: trigger_1
+    target: model_sync
+  - id: e3
+    source: integrity_check
+    target: collect_stats
+  - id: e4
+    source: model_sync
+    target: collect_stats
+  - id: e5
+    source: collect_stats
+    target: admin_analysis
+  - id: e6
+    source: admin_analysis
+    target: log_complete

@@ -1,0 +1,49 @@
+# Git Sources Configuration
+# -------------------------
+# Git sources allow ecosystems to sync agent configurations from git repositories.
+# This enables GitOps workflows where agent definitions are versioned in git.
+#
+# IMPORTANT: Git sources require GitHub credentials configured in the ecosystem.
+# Use the unified credential service to set up GitHub access tokens.
+#
+# Supported features:
+# - Automatic agent sync on schedule (hourly, daily) or manual
+# - PR review by designated agents
+# - Path-based filtering for targeted changes
+#
+# Example configurations below are commented out since no external repos are configured yet.
+
+git_sources: []
+
+# Example git source configurations:
+#
+# - slug: "my-agents-repo"
+#   ecosystem_slug: "admin"
+#   repo_url: "https://github.com/organization/agent-configs"
+#   branch: "main"
+#   path_pattern: "agents/**/*.yaml"
+#   sync_policy: "hourly"  # Options: manual, hourly, daily
+#   install_mode: "upsert"  # Options: create_only, upsert
+#   is_active: true
+#
+#   # PR Review Configuration (optional)
+#   enable_pr_review: true
+#   pr_review_agent_slug: "researcher"  # Agent to review PRs
+#   pr_auto_approve: false  # If true, agent can auto-approve PRs
+#   pr_review_paths:  # Only review PRs with changes in these paths
+#     - "agents/**/*.yaml"
+#     - "skills/**/*.yaml"
+#
+# - slug: "partner-ecosystem-agents"
+#   ecosystem_slug: "laborforge"
+#   repo_url: "https://github.com/partner/ecosystem-agents"
+#   branch: "production"
+#   path_pattern: "laborforge/**/*.yaml"
+#   sync_policy: "daily"
+#   install_mode: "create_only"  # Never overwrite existing agents
+#   is_active: true
+#   enable_pr_review: true
+#   pr_review_agent_slug: "code-reviewer"
+#   pr_auto_approve: false
+#   pr_review_paths:
+#     - "laborforge/*.yaml"

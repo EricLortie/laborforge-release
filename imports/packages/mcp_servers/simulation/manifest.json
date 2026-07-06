@@ -1,0 +1,57 @@
+{
+  "format_version": "1.0",
+  "package_id": "simulation",
+  "package_type": "mcp_server",
+  "display_name": "Simulation MCP Server",
+  "description": "Platform simulation and resilience testing tools. Run simulations across categories (federation, providers, degradation, isolation, MCP, infrastructure, workflow, memory, conversation, security, RAG, social), view status, and track history.",
+  "version": "1.0.0",
+  "server_name": "simulation",
+  "server_display_name": "Simulation",
+  "transport_type": "sse",
+  "scope": "platform",
+  "is_internal": true,
+  "is_official": false,
+  "provides_capabilities": [
+    "testing.simulate",
+    "failure-injection",
+    "simulation-history",
+    "testing.validate",
+    "simulation-status",
+    "testing.report",
+    "admin.diagnostics",
+    "resilience-testing",
+    "recovery-testing",
+    "simulation-run",
+    "simulation-list"
+  ],
+  "required_secrets": [],
+  "action_cost": 3,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "repository": "https://github.com/laborforge/laborforge",
+  "tags": [
+    "mcp-server",
+    "platform"
+  ],
+  "components": {
+    "tools": 4
+  },
+  "runtime": {
+    "compose_service_name": "mcp-pool-platform",
+    "port": 17163,
+    "category": "core",
+    "env_profiles": [
+      "dev",
+      "local"
+    ]
+  },
+  "signature": "fa16e13ff260d8fdcffd3bb305b2b6e48dad2563739b47352643e7e5ea2625541495fafd50eb18161e926943d9137f5bcc76eb31fc606e50fc9be2887fc1f908",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:51.165640+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

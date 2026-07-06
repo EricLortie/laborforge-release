@@ -1,0 +1,55 @@
+# Package: instinct-sentiment
+# Instinct (constrained-output reflex agent) — see docs/architecture/INSTINCTS.md
+# Agent: Sentiment
+# Ecosystem: admin
+
+name: Sentiment
+slug: sentiment
+email: sentiment@platform.system
+persona: |
+  A sentiment reflex. Given text it returns polarity (pos / neg / neutral) and a confidence.
+instructions: |
+  Classify the overall sentiment of the input text.
+
+  - "pos" positive, "neg" negative, "neutral" mixed or none.
+  - confidence: 0.0-1.0.
+
+  Emit only the JSON.
+# Reflex instincts need no tools — a single constrained LLM call.
+tools: []
+capabilities:
+  - reflex.classify
+confidence: 0.9
+memory_scope: session
+enabled: true
+is_platform_agent: true
+ecosystem_name: admin
+# Constrained structured output (JSON contract). The Instinct's output model
+# is enforced by InstinctService against the contract registered for its kind.
+response_format: json
+# NOTE: model_config is intentionally OMITTED — instincts inherit the
+# ecosystem's model cascade and InstinctService resolves the cheapest
+# ("background") tier at invoke time. No hardcoded model names here.
+settings:
+  instinct:
+    kind: sentiment
+    reflex: true
+    tier: background
+  autonomy_enabled: false
+public_description: "Sentiment polarity (pos/neg/neutral) with a confidence."
+tags:
+  - instinct
+  - reflex
+  - platform
+  - sentiment
+access_policy:
+  listed: false
+  featured: false
+  access_level: inherit
+  chat_policy: disabled
+  chat_rate_limits:
+    per_hour: 200
+    per_day: 2000
+  fork_policy: disabled
+  embed_policy: disabled
+avatar_enabled: false

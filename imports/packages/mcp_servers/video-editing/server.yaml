@@ -1,0 +1,205 @@
+name: video_editing
+display_name: Video Editing MCP Server
+description: |
+  Professional video editing capabilities via DaVinci Resolve and other NLEs.
+  Provides provider-agnostic tools for project management, timeline editing,
+  color correction, workflow automation, and rendering.
+
+  Currently supports DaVinci Resolve Studio via external MCP server.
+  Future: Premiere Pro, Final Cut Pro, cloud editors.
+
+transport_type: sse
+scope: platform
+is_internal: true
+is_official: false
+action_cost: 10
+
+config_schema:
+  type: object
+  properties:
+    default_provider:
+      type: string
+      description: "Default video editing provider (davinci_resolve)"
+  required: []
+
+default_permissions:
+  permission_level: read_write
+  rate_limit_per_minute: 60
+
+capability_metadata:
+  type: video_editing
+  capabilities:
+    project_management: true
+    timeline_editing: true
+    color_correction: true
+    color_grading_advanced: true
+    markers: true
+    rendering: true
+    workflow_automation: true
+    provider_agnostic: true
+    per_ecosystem_isolation: true
+
+  ui_integration:
+    enabled: false
+    conditional: false
+
+  cost_tracking: null
+
+  mcp_connection:
+    url: http://mcp-video-editing:8080/mcp/
+    transport: sse
+    timeout: 120
+
+  mcp_tools:
+    # Connection & Status
+    - name: video_editing_status
+      description: Check if video editing software is connected and get capabilities
+      required_params: []
+      optional_params: []
+      returns: connection_status_and_capabilities
+
+    - name: video_editing_features
+      description: Get available video editing features based on current provider
+      required_params: []
+      optional_params: []
+      returns: feature_availability_map
+
+    # Project Management
+    - name: list_video_projects
+      description: List all available video editing projects
+      required_params: []
+      optional_params: []
+      returns: project_list
+
+    - name: open_video_project
+      description: Open a video editing project by name
+      required_params:
+        - project_name
+      optional_params: []
+      returns: project_info
+
+    - name: get_current_project
+      description: Get information about the currently open project
+      required_params: []
+      optional_params: []
+      returns: current_project_info
+
+    - name: save_video_project
+      description: Save the current video editing project
+      required_params: []
+      optional_params: []
+      returns: save_status
+
+    # Timeline Operations
+    - name: list_timelines
+      description: List all timelines in the current project
+      required_params: []
+      optional_params: []
+      returns: timeline_list
+
+    - name: create_timeline
+      description: Create a new timeline in the current project
+      required_params:
+        - name
+      optional_params:
+        - video_tracks
+        - audio_tracks
+      returns: new_timeline_info
+
+    - name: duplicate_timeline
+      description: Duplicate an existing timeline with a new name
+      required_params:
+        - timeline_id
+        - new_name
+      optional_params: []
+      returns: duplicated_timeline_info
+
+    # Color Correction
+    - name: apply_color_correction
+      description: Apply color correction to clips (exposure, contrast, saturation, etc.)
+      required_params:
+        - clip_ids
+      optional_params:
+        - exposure
+        - contrast
+        - saturation
+        - temperature
+        - tint
+        - shadows
+        - highlights
+      returns: correction_result
+
+    - name: copy_color_grade
+      description: Copy color grade from reference clip to target clips
+      required_params:
+        - reference_clip_id
+        - target_clip_ids
+      optional_params: []
+      returns: copy_result
+
+    # Workflow Automation
+    - name: run_editing_workflow
+      description: Execute predefined editing workflows (social_reformat, color_match, rough_cut, export_variants)
+      required_params:
+        - workflow_type
+      optional_params:
+        - timeline
+        - aspect_ratio
+        - reference_clip
+        - target_clips
+        - marker_color
+        - timeline_name
+        - variants
+        - output_dir
+      returns: workflow_result
+
+    # Rendering
+    - name: start_video_render
+      description: Start rendering the current timeline
+      required_params: []
+      optional_params:
+        - preset
+        - output_path
+      returns: render_job_info
+
+    - name: get_render_progress
+      description: Check the progress of the current render job
+      required_params: []
+      optional_params: []
+      returns: render_progress
+
+    # Markers
+    - name: add_timeline_marker
+      description: Add a marker to the timeline at a specific timecode
+      required_params:
+        - timecode
+        - name
+      optional_params:
+        - color
+        - note
+      returns: marker_info
+
+    - name: get_timeline_markers
+      description: Get all markers from the current timeline
+      required_params: []
+      optional_params: []
+      returns: marker_list
+
+default_capability_tags:
+  - video_editing.status
+  - video_editing.features
+  - video_editing.manage_projects
+  - video_editing.edit_timeline
+  - video_editing.color_grade
+  - video_editing.render
+  - video_editing.markers
+  - video_editing.workflow
+
+tags:
+  - video
+  - editing
+  - davinci
+  - resolve
+  - color-grading
+  - rendering
+  - post-production

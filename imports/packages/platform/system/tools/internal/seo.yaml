@@ -1,0 +1,61 @@
+display_name: SEO MCP Server
+description: SEO metadata management for public pages. Enables agents to create and
+  update standardized SEO metadata for public /discover/* pages.
+transport_type: sse
+scope: ecosystem
+is_official: false
+is_internal: true
+action_cost: 1
+required_secrets: []
+default_capability_tags:
+- seo.write
+- seo.read
+config_schema:
+  type: object
+  properties: {}
+  required: []
+default_permissions:
+  permission_level: read_write
+  rate_limit_per_minute: 30
+capability_metadata:
+  type: seo_management
+  capabilities:
+    metadata_upsert: true
+    metadata_retrieval: true
+    multi_tenant: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking: null
+  mcp_connection:
+    url: http://mcp-seo:8080/mcp/
+    transport: sse
+    timeout: 30
+  mcp_tools:
+  - name: upsert_seo_metadata
+    description: Upsert generated SEO metadata for a subject (Summarizer-driven).
+      Writes generated_* fields.
+    required_params:
+    - subject_type
+    - subject_id
+    optional_params:
+    - title
+    - description
+    - image_url
+    - page_type
+    - canonical_path
+    - source_summary_id
+    returns: upsert_status
+  - name: get_seo_metadata
+    description: Fetch the stored SEO metadata row for debugging/validation
+    required_params:
+    - subject_type
+    - subject_id
+    optional_params: []
+    returns: seo_metadata
+  - name: health_check
+    description: Check the health status of the SEO MCP Server
+    required_params: []
+    optional_params: []
+    returns: health_status
+slug: seo

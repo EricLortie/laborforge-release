@@ -1,0 +1,65 @@
+{
+  "format_version": "1.0",
+  "package_id": "strategist",
+  "package_type": "job",
+  "display_name": "Strategist Job",
+  "description": "Plan and advise - analyze situations, forecast outcomes, recommend approaches. The thinking partner for big decisions.",
+  "version": "1.1.0",
+  "job_slug": "strategist",
+  "job_display_name": "Strategist",
+  "job_category": "analysis",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "analytics",
+    "content",
+    "memory",
+    "search",
+    "vector"
+  ],
+  "required_capabilities": [
+    "content.analyze",
+    "content.summarize",
+    "knowledge.web_search",
+    "memory.persist"
+  ],
+  "components": {
+    "tools": 11,
+    "mcp_requirements": 5,
+    "scheduled_tasks": 0
+  },
+  "has_scheduled_tasks": false,
+  "has_workflow_policy": true,
+  "tags": [
+    "job",
+    "analysis"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "analytics",
+    "content",
+    "memory",
+    "search",
+    "vector"
+  ],
+  "target_ecosystems": [
+    "admin",
+    "brand"
+  ],
+  "signature": "159b6221d94e725b1acdc71716eb91026feb649a99bc2d6d6fea94ef20f2e5f8322beb582a260ea93656f7572ab228e11f5ad416040caa025bb9c28ebc5c7e06",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:49.463343+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

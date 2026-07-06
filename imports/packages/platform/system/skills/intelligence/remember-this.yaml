@@ -1,0 +1,100 @@
+slug: remember-this
+name: Remember This
+description: Save important information to long-term memory with categorization and importance scoring
+category: intelligence
+visibility: system
+icon: brain
+author: LaborForge
+tags:
+- memory
+- knowledge
+- learning
+prompt_template: 'Analyze this information and save it to long-term memory appropriately.
+
+
+  ## Information
+
+  {{content}}
+
+
+  ## Categorization Guide
+
+  - **preferences**: User likes, dislikes, communication style, working patterns
+
+  - **facts**: Important information about people, systems, domains
+
+  - **context**: Ongoing projects, tech stacks, team structures
+
+  - **goals**: Stated objectives, priorities, targets
+
+
+  ## Quality Check
+
+  Before saving, verify this information:
+
+  - Will still be relevant in weeks or months
+
+  - Would change how you approach future interactions
+
+  - Contains concrete details, not vague generalizations
+
+  - Is novel information not from common knowledge
+
+
+  {{#if related_entity}}
+
+  ## Related To
+
+  {{related_entity}}
+
+  {{/if}}
+
+
+  Determine the appropriate category and importance score (0.0-1.0), then save using save_agent_memory.
+
+  '
+input_schema:
+  type: object
+  properties:
+    content:
+      type: string
+      description: The information to remember
+    related_entity:
+      type: string
+      description: Person, project, or entity this relates to
+  required:
+  - content
+output_schema:
+  type: object
+  properties:
+    memory_saved:
+      type: object
+      properties:
+        memory_id:
+          type: string
+        content:
+          type: string
+        category:
+          type: string
+        importance:
+          type: number
+        related_entity:
+          type: string
+    analysis:
+      type: object
+      properties:
+        relevance_score:
+          type: number
+        durability_assessment:
+          type: string
+        novelty_check:
+          type: boolean
+    suggestions:
+      type: array
+      items:
+        type: string
+
+required_tools:
+- save_agent_memory
+required_capabilities:
+- memory.persist

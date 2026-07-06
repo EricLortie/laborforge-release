@@ -1,0 +1,68 @@
+{
+  "format_version": "1.0",
+  "package_id": "security-monitor",
+  "package_type": "job",
+  "display_name": "Security Monitor Job",
+  "description": "Monitor platform security, analyze threats, investigate incidents, and protect\npublic chat from abuse. Part of the tiered public chat security system (Tier 4).",
+  "version": "1.0.0",
+  "job_slug": "security-monitor",
+  "job_display_name": "Security Monitor",
+  "job_category": "operations",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "admin",
+    "human_interaction",
+    "memory",
+    "security",
+    "versioning"
+  ],
+  "required_capabilities": [
+    "admin.logs",
+    "admin.diagnostics",
+    "security.analyze_threat",
+    "security.create_incident",
+    "security.apply_restriction",
+    "security.risk_profile",
+    "communication.notify",
+    "memory.persist"
+  ],
+  "components": {
+    "tools": 20,
+    "mcp_requirements": 5,
+    "scheduled_tasks": 1
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": false,
+  "tags": [
+    "job",
+    "operations"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "admin",
+    "human_interaction",
+    "memory",
+    "security",
+    "versioning"
+  ],
+  "target_ecosystems": [
+    "admin"
+  ],
+  "signature": "c3e44ede972677b58b3ab698500b1a64fbc4a0abe6fd12f2d2c84a1ba5dd5d277d8892bcbe2079cd8d4bb4f9cd499351e5048b73a1addcf37b63900034b71704",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:49.251141+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

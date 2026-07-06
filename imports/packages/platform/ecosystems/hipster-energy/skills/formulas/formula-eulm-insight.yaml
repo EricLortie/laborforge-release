@@ -1,0 +1,139 @@
+slug: formula-eulm-insight
+name: E-ULM INSIGHT - Cognitive & Emotional Intelligence
+description: Evolutionary ULM for assessing cognitive and emotional intelligence in individuals. INSIGHT evaluates intuition,
+  narrative capacity, sensitivity, intellect, grit, and humility.
+category: formulas
+visibility: ecosystem
+icon: 🧠
+author: Hipster Energy Tools
+version: 1.0.0
+tags:
+- formula
+- eulm
+- intelligence
+- individual
+- emotional
+- het
+prompt_template: '# E-ULM INSIGHT Assessment: {{individual}}
+
+
+  Apply the INSIGHT framework to assess cognitive and emotional intelligence.
+
+
+  ## Components (Score each 0-5)
+
+
+  **I - Intuition**
+
+  Access to non-linear knowing
+
+  - 0-1: Disconnected from intuition
+
+  - 2-3: Occasional intuitive access
+
+  - 4-5: Strong intuitive capacity
+
+
+  **N - Narrative**
+
+  Ability to construct and communicate meaning
+
+  - 0-1: Poor narrative capacity
+
+  - 2-3: Functional storytelling
+
+  - 4-5: Masterful narrative ability
+
+
+  **S - Sensitivity**
+
+  Attunement to subtle signals and emotions
+
+  - 0-1: Insensitive, misses signals
+
+  - 2-3: Moderate sensitivity
+
+  - 4-5: Highly attuned
+
+
+  **I - Intellect**
+
+  Analytical and reasoning capacity
+
+  - 0-1: Limited reasoning
+
+  - 2-3: Adequate intellect
+
+  - 4-5: Sharp, powerful intellect
+
+
+  **G - Grit**
+
+  Perseverance and passion for long-term goals
+
+  - 0-1: Gives up easily
+
+  - 2-3: Moderate persistence
+
+  - 4-5: Exceptional grit
+
+
+  **H - Humility**
+
+  Accurate self-assessment and openness to learning
+
+  - 0-1: Arrogant, closed
+
+  - 2-3: Some humility
+
+  - 4-5: Deep humility
+
+
+  ## Formula
+
+  INSIGHT Score = (I + N + S + I + G + H) / 6
+
+
+  ## Individual to Assess
+
+  {{individual}}
+
+
+  {{#if observations}}
+
+  ## Observations
+
+  {{observations}}
+
+  {{/if}}
+
+  '
+input_schema:
+  type: object
+  properties:
+    individual:
+      type: string
+      description: The individual to assess
+    observations:
+      type: string
+      description: Specific observations or behaviors to consider
+  required:
+  - individual
+output_schema:
+  type: object
+  properties:
+    components:
+      type: object
+    insight_score:
+      type: number
+    strengths:
+      type: array
+      items:
+        type: string
+    growth_areas:
+      type: array
+      items:
+        type: string
+required_tools: []
+required_capabilities:
+- formulas.eulm

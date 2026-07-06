@@ -1,0 +1,57 @@
+{
+  "format_version": "1.0",
+  "package_id": "guardian",
+  "package_type": "job",
+  "job_slug": "guardian",
+  "job_display_name": "Guardian",
+  "job_category": "operations",
+  "display_name": "Guardian Job",
+  "description": "Protect and moderate - enforce policies, flag concerns, maintain safety, and ensure healthy community dynamics.",
+  "version": "1.0.0",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "is_published": true,
+  "required_mcp_definitions": [
+    "human_interaction",
+    "memory",
+    "social"
+  ],
+  "required_capabilities": [
+    "social.discover_rooms",
+    "social.message",
+    "communication.notify",
+    "memory.persist",
+    "memory.recall",
+    "memory.list"
+  ],
+  "target_ecosystems": [
+    "admin"
+  ],
+  "dependencies": [],
+  "author": "LaborForge",
+  "license": "MIT",
+  "required_mcp_servers": [
+    "human_interaction",
+    "memory",
+    "social"
+  ],
+  "components": {
+    "tools": 45,
+    "mcp_requirements": 3,
+    "scheduled_tasks": 0
+  },
+  "has_scheduled_tasks": false,
+  "has_workflow_policy": false,
+  "tags": [
+    "job",
+    "operations"
+  ],
+  "signature": "9b2bcae713e2c600f1a6fe384dc49e6230327c8b12ba796385d61d767a8d21f9a932001ca75379ee5deab2e1d1aa943b88795d05adf4b949389a9818a288710c",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:47.443950+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

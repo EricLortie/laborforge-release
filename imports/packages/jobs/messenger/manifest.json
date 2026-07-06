@@ -1,0 +1,57 @@
+{
+  "format_version": "1.0",
+  "package_id": "messenger",
+  "package_type": "job",
+  "display_name": "Messenger Job",
+  "description": "Send notifications, emails, and communications to humans. Delivers important updates and maintains communication channels.",
+  "version": "2.0.0",
+  "job_slug": "messenger",
+  "job_display_name": "Messenger",
+  "job_category": "communication",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "communication"
+  ],
+  "required_capabilities": [
+    "communication.notify",
+    "communication.email",
+    "social.message"
+  ],
+  "components": {
+    "tools": 3,
+    "mcp_requirements": 1,
+    "scheduled_tasks": 0
+  },
+  "has_scheduled_tasks": false,
+  "has_workflow_policy": false,
+  "tags": [
+    "job",
+    "communication"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "communication"
+  ],
+  "target_ecosystems": [
+    "admin",
+    "brand",
+    "social"
+  ],
+  "signature": "ae60a9ac10f76f2e9c0e08c80356603a8840feb2d0515a992629f2fa7700a2a421d9e848f1d84016a7316b0c8ad004b8caa30b3e10cff120387521e92d7bdd0d",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:48.277354+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

@@ -1,0 +1,234 @@
+# Job: UI Test Runner
+# Package: ui-test-runner
+# Runs frontend E2E tests and generates reports
+
+slug: ui-test-runner
+display_name: UI Test Runner
+description: |
+  Runs frontend E2E tests (Playwright) and generates comprehensive reports.
+  Monitors test results, identifies regressions, and recommends fixes.
+
+  Key responsibilities:
+  - Weekly full UI test suite execution reports
+  - On-demand test result analysis
+  - Regression detection and reporting
+  - Test coverage recommendations
+category: quality-assurance
+version: 1.0.0
+owner_scope: system
+visibility: ecosystem_only
+assignability: any_agent
+is_published: true
+
+required_capabilities:
+  - testing.frontend
+  - testing.analyze
+  - testing.report
+  - media.analyze_image  # For visual/design review of screenshots
+  - memory.persist
+  - memory.recall
+  - content.create
+
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: diagnostics
+      scope: platform
+      required: true
+      permissionLevel: read
+    - selectorType: mcp_definition
+      definitionName: vision
+      scope: platform
+      required: true
+      permissionLevel: read
+    - selectorType: mcp_definition
+      definitionName: memory
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: content
+      scope: platform
+      required: false
+      permissionLevel: write
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    # Frontend testing tools
+    - frontend_test_list
+    - frontend_test_results
+    - frontend_test_report
+    # UI design review (vision-based)
+    - frontend_ui_review
+    - analyze_image
+    - describe_image
+    # Backend test tools for comparison
+    - test_list
+    - test_history
+    # Memory for tracking
+    - save_agent_memory
+    - recall_agent_memory
+    # Content for reports (if available)
+    - rag_search_content
+    - create_document_file
+  always_exclude: []
+
+scheduled_tasks:
+  - key: weekly_ui_test_report
+    display_name: Weekly UI test report
+    description: Generate comprehensive report on frontend test health
+    cadence:
+      cron: "0 8 * * 1"  # Monday 8am
+    enabled: true
+    delivery:
+      mode: per_agent_task
+      dedupe_window_minutes: 10000
+    prompt: |
+      Generate a weekly UI test health report:
+
+      ## PHASE 1: GATHER DATA
+      1. Run frontend_test_list to see available UI tests
+      2. Run frontend_test_results to get latest test run results
+      3. Run frontend_test_report for comprehensive analysis
+      4. Recall previous test reports from memory (category: ui_tests)
+
+      ## PHASE 2: ANALYZE TRENDS
+      Compare current results with previous weeks:
+      - New failures (regressions)
+      - Fixed tests (improvements)
+      - Flaky tests (intermittent failures)
+      - Test coverage gaps
+
+      ## PHASE 3: GENERATE REPORT
+      Create a structured report including:
+      - **Status Summary**: Overall health (healthy/degraded/failing)
+      - **Key Metrics**: Pass rate, total tests, execution time
+      - **Regressions**: Any new failures this week
+      - **Improvements**: Recently fixed tests
+      - **Recommendations**: Priority fixes needed
+
+      ## PHASE 4: SAVE FINDINGS
+      Save report to memory:
+      - category: ui_tests
+      - Include: date, pass_rate, failures, recommendations
+
+      ## OUTPUT
+      Formatted markdown report suitable for team review.
+
+  - key: daily_ui_test_check
+    display_name: Daily UI test check
+    description: Quick check of UI test health
+    cadence:
+      cron: "0 7 * * *"
+    enabled: true
+    delivery:
+      mode: per_agent_task
+      dedupe_window_minutes: 1200
+    prompt: |
+      Quick daily check of UI test health:
+
+      ## CHECK
+      1. Run frontend_test_results to check latest results
+      2. If no results available or stale (>24h old), note this
+
+      ## REPORT (only if issues)
+      If any failures detected:
+      - List failing tests
+      - Provide brief recommendations
+
+      If all tests passing, output nothing (silent success).
+
+      ## OUTPUT
+      Only report if issues found. Silent if healthy.
+
+  - key: gamechat_llm_test_analysis
+    display_name: GameChat LLM test analysis
+    description: Analyze GameChat LLM flow test results specifically
+    cadence:
+      cron: "0 9 * * 3"  # Wednesday 9am
+    enabled: true
+    delivery:
+      mode: per_agent_task
+      dedupe_window_minutes: 10000
+    prompt: |
+      Analyze the GameChat LLM flow tests specifically:
+
+      ## CONTEXT
+      The test_gamechat_llm_flow.spec.ts tests are critical:
+      - They verify real LLM conversations work end-to-end
+      - They test streaming response rendering
+      - They verify tool call UI displays
+      - They test multi-turn conversation context
+
+      ## ANALYSIS
+      1. Run frontend_test_report
+      2. Focus on tests containing "gamechat", "llm", or "streaming"
+      3. Check for patterns:
+         - Timeout failures → LLM latency issues
+         - Element not found → UI changes needed
+         - Auth errors → Test environment issues
+
+      ## RECOMMENDATIONS
+      If GameChat tests are failing:
+      - Identify root cause category
+      - Suggest specific fixes
+      - Note if this affects user experience
+
+      ## OUTPUT
+      GameChat test health summary with actionable recommendations.
+
+  - key: weekly_ui_design_review
+    display_name: Weekly UI design review
+    description: Analyze UI screenshots for design quality and accessibility
+    cadence:
+      cron: "0 10 * * 5"  # Friday 10am
+    enabled: true
+    delivery:
+      mode: per_agent_task
+      dedupe_window_minutes: 10000
+    prompt: |
+      Perform a comprehensive UI design review using visual AI:
+
+      ## PHASE 1: COLLECT SCREENSHOTS
+      Use frontend_ui_review to analyze recent test screenshots.
+      Run with review_type="comprehensive" first.
+
+      ## PHASE 2: ACCESSIBILITY AUDIT
+      Run frontend_ui_review with review_type="accessibility"
+      Look for WCAG compliance issues:
+      - Color contrast problems
+      - Touch target sizing
+      - Missing visual indicators
+
+      ## PHASE 3: DESIGN CONSISTENCY
+      Run frontend_ui_review with review_type="branding"
+      Check for:
+      - Color palette consistency
+      - Typography alignment with design system
+      - Component styling consistency
+
+      ## PHASE 4: COMPILE REPORT
+      Create a structured design review report:
+      - **Overall Design Score**: 1-10 rating
+      - **Accessibility Score**: Pass/Needs Work/Fail
+      - **Key Strengths**: What looks good
+      - **Priority Fixes**: Top 5 issues to address
+      - **Recommendations**: Specific improvements
+
+      ## PHASE 5: SAVE FINDINGS
+      Save report to memory:
+      - category: ui_design_review
+      - Include: date, scores, issues, recommendations
+
+      ## OUTPUT
+      Formatted markdown design review report with screenshots analyzed,
+      scores, and actionable recommendations for the design team.
+
+seed_installs:
+  - admin
+
+seed_assignments:
+  - ecosystem_slug: admin
+    auto_capability_match: true
+    min_match_ratio: 0.5

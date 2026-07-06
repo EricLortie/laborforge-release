@@ -1,0 +1,161 @@
+slug: report-security-incident
+name: Report Security Incident
+description: |
+  File a structured security incident with severity classification,
+  evidence, ownership routing, and a follow-up task. Routes operator
+  notification automatically when severity warrants. Pairs with
+  `apply-user-restriction` and `check-user-risk` for the full incident
+  lifecycle.
+category: operations
+visibility: ecosystem
+icon: alert-octagon
+author: LaborForge
+version: 1.1.0
+tags:
+  - security
+  - incidents
+  - reporting
+  - escalation
+prompt_template: |
+  # Report security incident
+
+  Goal: file a security incident in the structured way the platform's
+  incident system expects. The output of this skill is a real
+  SecurityIncident record, follow-up task, and (if severity warrants) an
+  operator notification.
+
+  ## Inputs
+  - Type: **{{incident_type}}**
+  - Severity: **{{severity}}**
+  - Description: {{description}}
+  - Subject (if applicable): {{subject}}
+  - Evidence: {{evidence}}
+
+  ## PHASE 1 — Severity classification (verify before filing)
+
+  Map the report to platform severity tiers; refuse to over-or-under-classify:
+
+  - **info** — informational signal, no action required (e.g., "rate
+    limit hit by unauthenticated client, blocked normally")
+  - **low** — single-event, contained, no user harm (e.g., "one user
+    hit content-publish rate limit; legitimate over-eager use")
+  - **medium** — pattern of misuse or single high-risk event with no
+    confirmed harm (e.g., "user repeatedly attempting rooms outside
+    their access tier")
+  - **high** — confirmed harm or active abuse requiring intervention
+    (e.g., "user successfully published content violating platform
+    policy; restriction needed")
+  - **critical** — platform integrity, data protection, federation
+    trust, or active attack (e.g., "credential compromise suspected,
+    OAuth grant tokens leaked in logs")
+
+  If the supplied severity doesn't match the evidence, push back:
+  return `{status: "severity_mismatch", suggested_severity: <X>, reason:
+  "...", refile_with: "..."}` and stop. Don't file a misclassified
+  incident.
+
+  ## PHASE 2 — Identity resolution (if subject present)
+  - `get_user_details(identifier="{{subject}}")` if subject is a user.
+  - `get_agent_details(slug="{{subject}}")` if subject is an agent.
+  - `get_ecosystem_context(slug="{{subject}}")` if subject is an ecosystem.
+  - Capture the resolved internal IDs for the incident record.
+
+  ## PHASE 3 — File incident
+  - `create_security_incident(incident_type="{{incident_type}}", severity=<classified>, description=<structured>, evidence=<list with timestamps + sources>, subject_user_id=<if user>, subject_agent_id=<if agent>, subject_ecosystem_id=<if ecosystem>, reported_by_agent_id=<self>)`.
+  - Capture incident_id.
+
+  ## PHASE 4 — Route + follow up
+
+  Per severity:
+
+  - **info / low** — no operator notification. File and forget; the
+    digest will surface.
+  - **medium** — `create_agent_task(target_agent_slug="<ecosystem PM>", priority="medium", scheduled_for="next business day", description="Review security incident <id>: {{incident_type}}")`.
+  - **high** — both the medium follow-up AND `contact_human(user_identifier="superadmin", subject="HIGH security incident: {{incident_type}}", message=<incident summary + link>, priority="high", requires_response=true)`.
+  - **critical** — `contact_human` immediately with priority=urgent. Then
+    create the follow-up task. Critical incidents may need restriction
+    applied immediately; if you have evidence supporting that,
+    explicitly recommend `apply-user-restriction` invocation in your
+    contact_human message.
+
+  ## PHASE 5 — Cross-link related artifacts
+  - If a recent `user_risk_assessment` exists for the subject user
+    (recall by category + entity), link its memory_id in the incident
+    record.
+  - If a similar incident_type was filed in the last 7 days for the same
+    subject, link them — repeat patterns matter.
+
+  ## PHASE 6 — Record
+  - Save memory (`category="security_incident_log"`, is_institutional=true,
+    importance=<scaled from severity: info=0.4, low=0.5, medium=0.7,
+    high=0.9, critical=1.0>): summary, incident_id, follow-up task_id,
+    operator notification status.
+  - Return all IDs for traceability.
+
+  ## Don't
+  - Don't file an incident without evidence. Empty incidents pollute the
+    queue and dilute real signal.
+  - Don't soften severity to avoid waking the operator. Critical means
+    critical.
+  - Don't apply restrictions in this skill. Use `apply-user-restriction`
+    if action is needed; this skill is intake + routing.
+input_schema:
+  type: object
+  properties:
+    incident_type:
+      type: string
+      description: Category — e.g., "policy_violation", "credential_compromise", "abuse", "rate_limit_evasion", "federation_anomaly", "data_exposure"
+    severity:
+      type: string
+      enum: [info, low, medium, high, critical]
+      description: Operator-asserted severity; the skill verifies against evidence and may push back
+    description:
+      type: string
+      description: Concrete description of what happened
+    subject:
+      type: string
+      description: Optional — user identifier, agent slug, or ecosystem slug if the incident has a subject
+    evidence:
+      type: string
+      description: Citations, log excerpts, conversation IDs, timestamps — anything that grounds the report
+  required:
+    - incident_type
+    - severity
+    - description
+    - evidence
+output_schema:
+  type: object
+  properties:
+    status:
+      type: string
+      enum: [filed, severity_mismatch, refused]
+    incident_id:
+      type: string
+    classified_severity:
+      type: string
+    follow_up_task_id:
+      type: string
+    operator_notified:
+      type: boolean
+    related_incidents:
+      type: array
+      items:
+        type: string
+    memory_id:
+      type: string
+    suggested_severity:
+      type: string
+      description: Only present if status=severity_mismatch
+required_tools:
+  - get_user_details
+  - get_agent_details
+  - get_ecosystem_context
+  - create_security_incident
+  - create_agent_task
+  - contact_human
+  - recall_agent_memory
+  - save_agent_memory
+required_capabilities:
+  - admin.diagnostics
+  - workflow.create_task
+  - memory.persist

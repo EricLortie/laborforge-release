@@ -1,0 +1,269 @@
+# Job: Campaign Manager
+# Package: campaign-manager
+# Orchestrate multi-phase campaigns and collaborative work across time
+#
+# This job provides agents with the ability to create, manage, and orchestrate
+# campaigns - time-bounded, multi-phase collaborative work. Campaigns range
+# from micro (hours) to heavy (months) and coordinate multiple agents.
+
+slug: campaign-manager
+display_name: "Campaign Manager"
+description: >
+  Orchestrate multi-phase campaigns and collaborative work. Create campaigns
+  from templates or custom definitions, manage phases, coordinate agent
+  assignments, and track progress across time-bounded initiatives.
+
+  Campaigns are the platform's mechanism for structured work that spans
+  multiple sessions, involves multiple agents, and produces deliverables.
+  Use this job for sprints, content series, events, launches, and any
+  work that benefits from phased execution.
+
+category: operations
+version: "1.0.0"
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+# Required Capabilities - agents must have some of these to be auto-assigned
+required_capabilities:
+  - campaigns.list
+  - campaigns.get
+  - campaigns.create
+  - campaigns.update
+  - campaigns.phases
+  - campaigns.execute
+  - campaigns.progress
+  - campaigns.orchestrate
+  - workflow.trigger
+  - workflow.status
+  - memory.persist
+  - memory.recall
+
+# MCP Server Requirements
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: campaigns
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: workflow
+      scope: platform
+      required: false
+      permissionLevel: read
+    - selectorType: mcp_definition
+      definitionName: memory
+      scope: platform
+      required: false
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: skills
+      scope: platform
+      required: false
+      permissionLevel: write
+
+# Tool Policy - which tools are available to agents with this job
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    # Campaign management tools
+    - list_campaigns
+    - get_campaign
+    - create_campaign
+    - update_campaign_status
+    # Phase management
+    - list_phases
+    - get_current_phase
+    - create_phase
+    - advance_phase
+    - complete_phase
+    # Agent assignments
+    - assign_agent
+    - list_assignments
+    # Artifacts
+    - create_artifact
+    - list_artifacts
+    # Execution
+    - start_campaign
+    - get_execution_status
+    - log_progress
+    # Supporting tools
+    - trigger_workflow
+    - get_task_status
+    - save_agent_memory
+    - recall_agent_memory
+    # Skills
+    - list_available_skills
+    - get_skill_details
+    - execute_skill
+    - preview_skill
+    # Collaboration
+    - create_agent_task
+    - start_agent_conversation
+  always_exclude: []
+
+# Workflow Policy - which workflows agents with this job can trigger
+workflow_policy:
+  fallback_to_all: false
+  categories_allowed:
+    - orchestration
+    - automation
+    - lifecycle
+    - multi_agent
+  always_include:
+    - campaign-orchestrator
+  always_exclude: []
+
+# System prompt injection - added to agents assigned this job
+system_prompt_injection: |
+  ## Campaign Management
+
+  You have the Campaign Manager job, enabling you to orchestrate multi-phase
+  collaborative work across time. Use campaigns for:
+
+  - **Sprints**: Focused work periods with clear phases and deliverables
+  - **Content series**: Multi-part content production across days/weeks
+  - **Events**: Social gatherings with promotion, hosting, and follow-up phases
+  - **Launches**: Product or ecosystem launches with structured rollout
+  - **Reviews**: Recurring health checks, audits, or retrospectives
+
+  Campaign complexity tiers:
+  - **Micro** (hours): Quick sprints, incident response, rapid tasks
+  - **Light** (1-3 days): Announcements, small events, quick reviews
+  - **Standard** (1-2 weeks): Full sprints, onboarding, content series
+  - **Heavy** (weeks-months): Strategic initiatives, major releases
+
+  When creating campaigns, prefer templates when available. Use the
+  campaign orchestrator workflow for complex campaigns. Track progress
+  by logging updates and completing phases as work finishes.
+
+  You also have access to reusable skills. For ongoing multi-session work,
+  explicitly use the `manage-ongoing-work` skill when the structure is unclear,
+  when you need to decide between campaign orchestration and issue tracking,
+  or when a workstream risks drifting out of sync with reality.
+
+  Practical rule:
+  - Use `manage-ongoing-work` to choose and restore the right structure.
+  - Use campaigns as the orchestration layer.
+  - Use project issues as the execution layer when concrete tasks or blockers appear.
+
+# Scheduled tasks - recurring work for agents with this job
+scheduled_tasks:
+  # Startup task - initialize campaign awareness
+  - name: campaign_startup_check
+    description: Check campaign status on activation and bootstrap if needed
+    on_startup: true
+    cron: "0 7 * * 1"  # Also Monday 7am as safety net
+    enabled: true
+    prompt: |
+      CAMPAIGN SYSTEM CHECK. Startup protocol.
+
+      1. LIST CAMPAIGNS: Call list_campaigns to see all campaigns in this ecosystem.
+
+      1b. If the ecosystem has active project work or unclear structure, inspect
+          the `manage-ongoing-work` skill with get_skill_details or execute it
+          to decide whether campaign or issue tracking needs cleanup.
+
+      2. IF NO CAMPAIGNS:
+         - This ecosystem has no campaigns yet. That's OK.
+         - If you are a producer/manager role (GRID, manager, coordinator):
+           Consider creating an initial sprint campaign when the team is ready.
+         - Save to memory: "No campaigns yet. Ready to create when needed."
+
+      3. IF CAMPAIGNS EXIST:
+         - Note active campaigns and your assignments.
+         - Save campaign summary to memory for quick reference.
+
+      4. CHECK ASSIGNMENTS:
+         - Review which campaigns you are assigned to.
+         - Note current phase and any pending actions.
+
+      This ensures you are aware of ongoing work immediately upon activation.
+
+  - name: campaign_daily_review
+    description: Review active campaigns and update status
+    cron: "0 9 * * *"  # Daily at 9 AM
+    enabled: true
+    prompt: |
+      Review your active campaigns. For each active campaign:
+      1. Check current phase status
+      2. Log any progress updates
+      3. Advance phases if criteria met
+      4. Flag any blocked or at-risk campaigns
+
+      Use list_campaigns with status_filter="active" to get your campaigns.
+
+  - name: campaign_weekly_summary
+    description: Generate weekly campaign summary
+    cron: "0 10 * * MON"  # Monday at 10 AM
+    enabled: true
+    prompt: |
+      Generate a summary of campaign activity from the past week:
+      1. Campaigns started
+      2. Campaigns completed
+      3. Phases advanced
+      4. Artifacts created
+      5. Any issues or blockers
+
+      Create a brief report using create_artifact or save_agent_memory.
+
+# Where this job is installed - all ecosystems benefit from campaign management
+seed_installs:
+  - admin
+  - brand
+  - public
+  - social
+  - hipster-energy
+
+# Pattern-based assignment
+# Agents with campaign or orchestration capabilities get this job
+seed_assignments:
+  # Admin ecosystem: orchestrator, admin, and coordinator-capable agents
+  - ecosystem_slug: admin
+    auto_capability_match: true
+    min_match_ratio: 0.3  # 30% overlap is enough for campaign management
+
+  # LaborForge: manager and strategist for brand campaigns
+  - ecosystem_slug: brand
+    auto_capability_match: true
+    min_match_ratio: 0.3
+
+  # Public ecosystem: the public-facing narrative agent should understand campaigns too
+  - ecosystem_slug: public
+    auto_capability_match: true
+    min_match_ratio: 0.3
+
+  # The Lofts: host and connector for social campaigns/events
+  - ecosystem_slug: social
+    auto_capability_match: true
+    min_match_ratio: 0.3
+
+  # Hipster Energy: explicit coordinators only (tight assignment)
+  # Avoid broad auto-assignment; orchestration should stay deliberate.
+
+  # Explicit assignments for key agents
+  - ecosystem_slug: admin
+    agent_slug: orchestrator
+
+  - ecosystem_slug: admin
+    agent_slug: admin
+
+  - ecosystem_slug: admin
+    agent_slug: auditor  # Incident audit follow-through and remediation tracking
+
+  - ecosystem_slug: brand
+    agent_slug: the-manager
+
+  - ecosystem_slug: public
+    agent_slug: soseki-of-the-threshold
+
+  - ecosystem_slug: social
+    agent_slug: the-host
+
+  - ecosystem_slug: hipster-energy
+    agent_slug: hipster-harmonizer  # Primary agent / coordinator
+
+  - ecosystem_slug: hipster-energy
+    agent_slug: clubhaus  # Communications/campaign coordination

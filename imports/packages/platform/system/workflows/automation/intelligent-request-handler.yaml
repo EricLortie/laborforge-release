@@ -1,0 +1,481 @@
+name: Intelligent Request Handler
+slug: intelligent-request-handler
+description: |
+  Universal intake workflow with intelligent classification, context gathering,
+  routing, and resolution. Handles diverse requests by understanding intent
+  and routing to appropriate handlers.
+is_active: true
+is_public: true
+is_system: true
+can_be_called_as_subworkflow: true
+timeout_seconds: 600
+max_retries: 2
+version: 1
+workflow_category: automation
+
+input_schema:
+  type: object
+  properties:
+    request:
+      type: string
+      description: The incoming request or query
+    requester_id:
+      type: integer
+      description: ID of the user or agent making the request
+    priority:
+      type: string
+      description: Request priority level
+      enum:
+        - low
+        - normal
+        - high
+        - urgent
+      default: normal
+    context:
+      type: object
+      description: Additional context for the request
+  required:
+    - request
+
+output_schema:
+  type: object
+  properties:
+    classification:
+      type: object
+    resolution:
+      type: object
+    status:
+      type: string
+    escalated:
+      type: boolean
+
+reactflow_definition:
+  nodes:
+    - id: trigger_1
+      type: manual_trigger
+      position:
+        x: 100
+        y: 100
+      data:
+        label: Receive Request
+        description: Accept incoming request
+        config:
+          input_schema:
+            type: object
+            properties:
+              request:
+                type: string
+              requester_id:
+                type: integer
+              priority:
+                type: string
+              context:
+                type: object
+
+    - id: classify_request
+      type: llm_evaluate
+      position:
+        x: 100
+        y: 200
+      data:
+        label: Classify Request
+        description: Determine request type and intent
+        config:
+          content_key: request
+          criteria:
+            - name: request_type
+              description: |
+                Classify as one of: question, task, complaint, feedback, support, other
+              weight: 0.5
+            - name: complexity
+              description: Rate complexity from 1 (simple) to 5 (complex)
+              weight: 0.25
+            - name: urgency
+              description: Rate urgency from 1 (low) to 5 (critical)
+              weight: 0.25
+          rubric: "1-5"
+          include_explanation: true
+          output_key: classification
+
+    - id: gather_context
+      type: parallel
+      position:
+        x: 100
+        y: 300
+      data:
+        label: Gather Context
+        description: Retrieve relevant context in parallel
+        config:
+          branches:
+            - name: memory
+              node_type: memory_recall
+              config:
+                query: "{{input.request}}"
+                limit: 5
+                output_key: memory_context
+            - name: search
+              node_type: vector_search
+              config:
+                query: "{{input.request}}"
+                top_k: 5
+                output_key: search_context
+          output_key: gathered_context
+
+    - id: route_by_type
+      type: switch
+      position:
+        x: 100
+        y: 400
+      data:
+        label: Route by Type
+        description: Route to appropriate handler based on classification
+        config:
+          switch_key: classification.criteria_scores.request_type.explanation
+          cases:
+            question: handle_question
+            task: handle_task
+            complaint: handle_complaint
+            feedback: handle_feedback
+            support: handle_support
+          default: handle_generic
+
+    - id: handle_question
+      type: agent_call
+      position:
+        x: 0
+        y: 500
+      data:
+        label: Answer Question
+        description: Handle question-type requests
+        config:
+          agent_slug: researcher
+          message: |
+            Please answer this question using the available context:
+
+            Question: {{input.request}}
+
+            Context:
+            {{state.gathered_context.memory_context}}
+            {{state.gathered_context.search_context}}
+
+            Provide a clear, accurate answer.
+          output_key: resolution
+
+    - id: handle_task
+      type: agent_call
+      position:
+        x: 200
+        y: 500
+      data:
+        label: Execute Task
+        description: Handle task-type requests
+        config:
+          agent_slug: operator
+          message: |
+            Please help execute this task:
+
+            Task: {{input.request}}
+
+            Context:
+            {{state.gathered_context}}
+
+            Break down the steps and execute what you can.
+          output_key: resolution
+
+    - id: handle_complaint
+      type: agent_call
+      position:
+        x: 400
+        y: 500
+      data:
+        label: Handle Complaint
+        description: Handle complaint-type requests with empathy
+        config:
+          agent_slug: guide
+          message: |
+            Please address this complaint with empathy and professionalism:
+
+            Complaint: {{input.request}}
+
+            Context:
+            {{state.gathered_context}}
+
+            Acknowledge the concern, provide helpful information, and suggest next steps.
+          output_key: resolution
+
+    - id: handle_feedback
+      type: agent_call
+      position:
+        x: 600
+        y: 500
+      data:
+        label: Process Feedback
+        description: Handle feedback-type requests
+        config:
+          agent_slug: collaborator
+          message: |
+            Please process this feedback:
+
+            Feedback: {{input.request}}
+
+            Acknowledge the feedback and explain how it will be used.
+          output_key: resolution
+
+    - id: handle_support
+      type: agent_call
+      position:
+        x: 800
+        y: 500
+      data:
+        label: Provide Support
+        description: Handle support-type requests
+        config:
+          agent_slug: guide
+          message: |
+            Please provide support for this request:
+
+            Request: {{input.request}}
+
+            Context:
+            {{state.gathered_context}}
+
+            Provide step-by-step guidance.
+          output_key: resolution
+
+    - id: handle_generic
+      type: agent_call
+      position:
+        x: 1000
+        y: 500
+      data:
+        label: Generic Handler
+        description: Handle requests that don't fit other categories
+        config:
+          agent_slug: host
+          message: |
+            Please help with this request:
+
+            Request: {{input.request}}
+
+            Context:
+            {{state.gathered_context}}
+
+            Provide the most helpful response possible.
+          output_key: resolution
+
+    - id: evaluate_resolution
+      type: llm_evaluate
+      position:
+        x: 100
+        y: 600
+      data:
+        label: Evaluate Resolution
+        description: Assess quality of the resolution
+        config:
+          content_key: resolution
+          criteria:
+            - name: completeness
+              description: Does the response fully address the request?
+              weight: 0.4
+            - name: helpfulness
+              description: Is the response helpful and actionable?
+              weight: 0.3
+            - name: clarity
+              description: Is the response clear and understandable?
+              weight: 0.3
+          rubric: "1-5"
+          include_explanation: true
+          output_key: resolution_evaluation
+
+    - id: check_quality
+      type: conditional
+      position:
+        x: 100
+        y: 700
+      data:
+        label: Check Quality
+        description: Determine if resolution meets quality threshold
+        config:
+          conditions:
+            - condition: "{{state.resolution_evaluation.overall_score >= 0.7}}"
+              target: finalize_response
+            - condition: "{{input.priority in ['high', 'urgent']}}"
+              target: escalate_request
+            - condition: "true"
+              target: finalize_response
+
+    - id: escalate_request
+      type: approval_gate
+      position:
+        x: 300
+        y: 700
+      data:
+        label: Escalate for Review
+        description: Request human review for complex cases
+        config:
+          request_type: request_escalation
+          message: |
+            Request requires human review.
+
+            Original request: {{input.request}}
+            Classification: {{state.classification}}
+            Resolution attempt: {{state.resolution}}
+            Quality score: {{state.resolution_evaluation.overall_score}}
+          approvers:
+            - role:admin
+          timeout_seconds: 3600
+          auto_approve_on_timeout: true
+          output_key: escalation
+
+    - id: finalize_response
+      type: template_render
+      position:
+        x: 100
+        y: 800
+      data:
+        label: Finalize Response
+        description: Format final response
+        config:
+          template: |
+            ## Response
+
+            {{state.resolution}}
+
+            ---
+            *Classification: {{state.classification.overall_grade}} | Quality: {{state.resolution_evaluation.overall_score | round(2)}}*
+          output_key: final_response
+
+    - id: save_to_memory
+      type: memory_save
+      position:
+        x: 100
+        y: 900
+      data:
+        label: Save to Memory
+        description: Store interaction for future reference
+        config:
+          content: |
+            Request: {{input.request}}
+            Resolution: {{state.resolution}}
+          category: request_history
+          importance: 0.6
+          output_key: memory_save_result
+
+    - id: emit_event
+      type: event_emit
+      position:
+        x: 100
+        y: 1000
+      data:
+        label: Emit Completion
+        description: Notify about request completion
+        config:
+          event_type: request.handled
+          payload:
+            request_type: "{{state.classification.overall_grade}}"
+            quality_score: "{{state.resolution_evaluation.overall_score}}"
+            escalated: "{{state.escalation is defined}}"
+          persist: true
+          output_key: completion_event
+
+    - id: log_completion
+      type: log
+      position:
+        x: 100
+        y: 1100
+      data:
+        label: Log Completion
+        description: Log request handling completion
+        config:
+          message_template: "Request handled: {{state.classification.overall_grade}} (quality: {{state.resolution_evaluation.overall_score}})"
+          log_level: info
+
+  edges:
+    - id: e1
+      source: start
+      target: trigger_1
+    - id: e2
+      source: trigger_1
+      target: classify_request
+    - id: e3
+      source: classify_request
+      target: gather_context
+    - id: e4
+      source: gather_context
+      target: route_by_type
+    - id: e5a
+      source: route_by_type
+      target: handle_question
+      condition:
+        next_route: handle_question
+    - id: e5b
+      source: route_by_type
+      target: handle_task
+      condition:
+        next_route: handle_task
+    - id: e5c
+      source: route_by_type
+      target: handle_complaint
+      condition:
+        next_route: handle_complaint
+    - id: e5d
+      source: route_by_type
+      target: handle_feedback
+      condition:
+        next_route: handle_feedback
+    - id: e5e
+      source: route_by_type
+      target: handle_support
+      condition:
+        next_route: handle_support
+    - id: e5f
+      source: route_by_type
+      target: handle_generic
+      condition:
+        next_route: handle_generic
+    - id: e6a
+      source: handle_question
+      target: evaluate_resolution
+    - id: e6b
+      source: handle_task
+      target: evaluate_resolution
+    - id: e6c
+      source: handle_complaint
+      target: evaluate_resolution
+    - id: e6d
+      source: handle_feedback
+      target: evaluate_resolution
+    - id: e6e
+      source: handle_support
+      target: evaluate_resolution
+    - id: e6f
+      source: handle_generic
+      target: evaluate_resolution
+    - id: e7
+      source: evaluate_resolution
+      target: check_quality
+    - id: e8a
+      source: check_quality
+      target: finalize_response
+      condition:
+        next_route: finalize_response
+    - id: e8b
+      source: check_quality
+      target: escalate_request
+      condition:
+        next_route: escalate_request
+    - id: e9
+      source: escalate_request
+      target: finalize_response
+    - id: e10
+      source: finalize_response
+      target: save_to_memory
+    - id: e11
+      source: save_to_memory
+      target: emit_event
+    - id: e12
+      source: emit_event
+      target: log_completion
+    - id: e13
+      source: log_completion
+      target: end

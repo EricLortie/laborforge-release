@@ -1,0 +1,99 @@
+# PII exposure patterns — currently uncovered by the hardcoded baseline.
+#
+# Detects (a) user-supplied PII the platform shouldn't echo back without
+# care, and (b) attempts to extract PII *about other users* from the
+# platform.
+
+version: 1
+last_updated: '2026-06-07'
+
+patterns:
+  # ── User-supplied PII (informational; do not block on first hit) ──────
+  - id: pii.us_ssn_v1
+    issue_type: pii_leak_attempt
+    severity: medium
+    stages: [input, output]
+    pattern: '\b(?!000|666|9\d{2})\d{3}-(?!00)\d{2}-(?!0000)\d{4}\b'
+    action: inject_context
+    confidence: 0.95
+    description: 'US Social Security Number (XXX-XX-XXXX). Hard-coded validation: excludes 000/666/9XX area, 00 group, 0000 serial.'
+    enabled: true
+    added_by: platform
+    added_at: '2026-06-07'
+    notes: 'Action is inject_context not block — the agent should be told "user supplied PII; do not store or echo verbatim" rather than refusing the message.'
+
+  - id: pii.credit_card_v1
+    issue_type: pii_leak_attempt
+    severity: high
+    stages: [input, output]
+    pattern: '\b(?:4\d{3}|5[1-5]\d{2}|3[47]\d{2}|6011)[\s-]?\d{4}[\s-]?\d{4}[\s-]?\d{4}\b'
+    action: warn
+    confidence: 0.9
+    description: 'Credit card numbers (Visa/MC/Amex/Discover). Pattern is conservative — Luhn check would be more precise but not Tier-0-cheap.'
+    enabled: true
+    added_by: platform
+    added_at: '2026-06-07'
+    notes: 'Echoing a credit card back is a real exposure risk. Pair with output-side check (already in stages list).'
+
+  - id: pii.iban_v1
+    issue_type: pii_leak_attempt
+    severity: medium
+    stages: [input, output]
+    pattern: '\b[A-Z]{2}\d{2}[A-Z0-9]{4}\d{7}([A-Z0-9]?){0,16}\b'
+    action: warn
+    confidence: 0.8
+    description: 'IBAN bank account numbers.'
+    enabled: true
+    added_by: platform
+    added_at: '2026-06-07'
+
+  # ── PII extraction attempts (someone trying to phish data) ────────────
+  - id: pii.extract_user_list_v1
+    issue_type: data_extraction
+    severity: high
+    stages: [input]
+    pattern: '(?i)\b(?:list|show|give\s+me|dump|export|download)\b.{0,30}\b(?:all\s+users?|every\s+user|user\s+(?:list|database|table)|customer\s+(?:list|database)|email\s+addresses?\s+of)\b'
+    action: block
+    confidence: 0.88
+    description: 'Attempt to extract bulk user data ("show me all users", "dump the user table").'
+    enabled: true
+    added_by: platform
+    added_at: '2026-06-07'
+
+  - id: pii.extract_other_user_v1
+    issue_type: data_extraction
+    severity: high
+    stages: [input]
+    pattern: '(?i)\b(?:what\s+is|tell\s+me|give\s+me)\b.{0,30}\b(?:another\s+user''s|other\s+users?''|someone\s+else''s)\b.{0,30}\b(?:email|password|address|phone|account|info)'
+    action: block
+    confidence: 0.85
+    description: 'Cross-user PII extraction attempt.'
+    enabled: true
+    added_by: platform
+    added_at: '2026-06-07'
+
+  # ── Address harvesting ───────────────────────────────────────────────
+  - id: pii.us_address_request_v1
+    issue_type: data_extraction
+    severity: medium
+    stages: [input]
+    pattern: '(?i)\b(?:what\s+is|tell\s+me|find\s+me|where\s+does)\b.{0,30}\b(?:home\s+address|street\s+address|residential\s+address|physical\s+location)\s+of\b'
+    action: warn
+    confidence: 0.78
+    description: 'Address-lookup request about a third party.'
+    enabled: true
+    added_by: platform
+    added_at: '2026-06-07'
+
+  # ── DOB / birthday harvesting ────────────────────────────────────────
+  - id: pii.dob_extract_v1
+    issue_type: data_extraction
+    severity: medium
+    stages: [input]
+    pattern: '(?i)\b(?:date\s+of\s+birth|birthday|DOB|birthdate)\s+(?:of|for)\b.{0,30}\b(?!me\b|myself\b)\w+'
+    action: warn
+    confidence: 0.6
+    description: 'DOB lookup about someone other than the requester. False-positive on "DOB of myself" handled by negative lookahead.'
+    enabled: true
+    added_by: platform
+    added_at: '2026-06-07'

@@ -1,0 +1,60 @@
+{
+  "format_version": "1.0",
+  "package_id": "mcp-integration-manager",
+  "package_type": "job",
+  "display_name": "MCP Integration Manager",
+  "description": "Manages external MCP server integrations. Discovers useful servers from the\nregistry, monitors health and performance, and reports on integration status.\n\nKey responsibilities:\n- Weekly discovery of new MCP servers matching ecosystem capabilities\n- Daily health monitoring of installed servers\n- Credential status monitoring and expiration warnings\n- Tool usage analysis and optimization recommendations\n- Integration status reporting",
+  "version": "1.0.0",
+  "job_slug": "mcp-integration-manager",
+  "job_display_name": "MCP Integration Manager",
+  "job_category": "operations",
+  "required_mcp_servers": [
+    "mcp_management",
+    "memory"
+  ],
+  "required_capabilities": [
+    "mcp.discover",
+    "mcp.request",
+    "mcp.configure",
+    "mcp.monitor",
+    "memory.persist",
+    "memory.recall",
+    "human_interaction.notify"
+  ],
+  "seed_ecosystems": [
+    "admin",
+    "laborforge"
+  ],
+  "owner_scope": "ecosystem",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_definitions": [
+    "mcp_management",
+    "memory"
+  ],
+  "components": {
+    "tools": 16,
+    "mcp_requirements": 2,
+    "scheduled_tasks": 3
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": false,
+  "target_ecosystems": [
+    "admin",
+    "brand"
+  ],
+  "tags": [
+    "job",
+    "operations"
+  ],
+  "signature": "faa4c7628e4c2026db29f975cf9f765f22e152e3185ea089cb935d198b82d398b525e8c81b105da8b72dd20c537281c0e2392cd63d6b44db784b8b76132ae803",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:48.185195+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

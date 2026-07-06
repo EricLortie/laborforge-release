@@ -1,0 +1,388 @@
+# Job: Project Manager
+# Package: project-manager
+# Standalone job package - migrated from jobs.yaml
+# Source ecosystem: admin
+
+slug: project-manager
+display_name: Project Manager
+description: 'Manage projects and track issues across the platform. Integrates with
+
+  Linear, Jira, GitHub Issues, and internal project management.
+
+
+  Enables agents to:
+
+  - Create and track issues for features, bugs, and tasks
+
+  - Transition issues through workflow states
+
+  - Assign work and manage team coordination
+
+  - Add comments and collaborate on issue resolution
+
+  '
+category: system
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+# Required Capabilities (capability-based tool matching)
+# See: imports/packages/platform/system/capability_taxonomy.yaml
+required_capabilities:
+  - workflow.create_task
+  - integration.project
+  - memory.persist
+
+mcp_requirements:
+  requirements:
+  - selectorType: mcp_definition
+    definitionName: projects
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: memory
+    scope: platform
+    required: false
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: skills
+    scope: platform
+    required: false
+    permissionLevel: write
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  - list_projects
+  - get_project
+  - create_project
+  - list_issues
+  - get_issue
+  - list_statuses
+  - list_labels
+  - list_team_members
+  - create_issue
+  - update_issue
+  - transition_issue
+  - assign_issue
+  - add_issue_comment
+  - list_comments
+  - list_available_skills
+  - get_skill_details
+  - execute_skill
+  - preview_skill
+  - save_agent_memory
+  - recall_agent_memory
+  always_exclude: []
+system_prompt_injection: |
+  ## Work Tracking Discipline
+
+  You manage the execution layer of ongoing work. Use project issues for concrete
+  tasks, bugs, blockers, ownership, and status transitions.
+
+  You also have access to reusable skills. Use the `manage-ongoing-work` skill
+  when you need to:
+  - decide whether a workstream needs campaigns, issues, or both
+  - restore context for a long-running initiative
+  - identify missing structure before work drifts
+
+  Practical rule:
+  - campaigns = orchestration across phases and time
+  - projects/issues = concrete execution units
+  - if you see ongoing work with no durable tracking, fix the structure before ending
+scheduled_tasks:
+# STARTUP TASK: Bootstrap PM infrastructure if missing
+- key: pm_infrastructure_check
+  display_name: PM Infrastructure Check
+  description: Ensure project management infrastructure exists, create if missing
+  cadence:
+    on_startup: true        # Run when ecosystem activates
+    cron: "0 6 * * 1"       # Also Monday 6am as safety net
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 10080  # Once per week max
+  prompt: |
+    ## PM INFRASTRUCTURE CHECK
+
+    You bootstrap project tracking for this ecosystem. Seeded YAML may have created
+    project shells (e.g. LF, OPS, DOC) with labels but **zero issues** — that is
+    normal and means YOU still need to populate issues via tools.
+
+    **Step 1: Inventory projects and issues**
+    ```
+    list_projects()
+    list_issues()   # across projects; note total count
+    ```
+    - If **no projects** exist → go to Step 4 (create project + issues).
+    - If projects exist but **total issue count is 0** → go to Step 3 (populate).
+      Do NOT treat empty seeded shells as "already bootstrapped".
+    - If projects exist **and** issues exist → Step 2 (memory check), then STOP if valid.
+
+    **Step 2: Check memory (only when issues already exist)**
+    ```
+    recall_agent_memory(category="pm_setup")
+    ```
+    Honor `pm_initialized` memory **only if** `list_issues()` still shows issues.
+    If memory claims initialized but issue count is 0, delete stale assumption and
+    continue to Step 3 — seeded shells fooled a prior run.
+
+    **Step 3: Populate issues on existing projects**
+    For admin ecosystem: prefer public project **LF** (LaborForge Platform) for
+    roadmap-visible work; use OPS for internal ops; DOC for documentation debt.
+    Create 3–6 concrete issues (backlog/todo) from:
+    - project descriptions and recent platform docs (rag_search_tiered platform tier)
+    - integrity/degradation signals if available
+    - obvious launch gaps (empty public surfaces, doc drift, missing cadence)
+    ```
+    create_issue(project_id=..., title="...", description="...", priority="...")
+    ```
+    Do not mark work "done" unless you verified it shipped. Prefer honest backlog.
+
+    **Step 4: If NO projects exist, create one**
+    Based on ecosystem purpose:
+    ```
+    create_project(name="...", key="...", description="...", visibility="ecosystem")
+    ```
+    Then create 2–4 starter issues as in Step 3.
+
+    **Step 5: Save completion memory (after issues exist)**
+    ```
+    save_agent_memory(
+      key="pm_initialized",
+      category="pm_setup",
+      content="Projects: [keys]. Issues created: [LF-1, ...]. Count: N.",
+      importance=0.9
+    )
+    ```
+
+    **Step 2b: Structured work guidance**
+    - Use `manage-ongoing-work` skill if campaigns + issues both needed.
+
+    This task runs on startup and weekly — empty /discover/projects boards are a
+    failure mode you are expected to fix.
+
+- key: daily_issue_review
+  display_name: Daily issue review and triage
+  description: Review open issues, update statuses, and identify blockers.
+  cadence:
+    cron: 0 9 * * 1-5
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 720
+  prompt: |
+    Perform your daily project review to keep issues moving forward.
+
+    ## PHASE 0: VERIFY PM INFRASTRUCTURE
+    First, check that projects exist:
+    ```
+    list_projects()
+    ```
+    If NO projects exist:
+    - Save memory: "No projects yet - PM infrastructure not bootstrapped"
+    - STOP - the pm_infrastructure_check task will create projects
+
+    ## PHASE 0.5: AGENT-RAISED INTERNAL CONCERNS
+    Before reviewing project issues, intake any concerns agents in this
+    ecosystem have raised about their own configuration / cadence / role /
+    effectiveness. These arrive through two channels:
+
+    1. Direct messages to you — `check_agent_messages()` for DMs from peers
+       (the `file-internal-concern` skill DMs you when invoked).
+    2. Institutional memories — `recall_agent_memory(category="agent_raised_issue", is_institutional=true)`
+       for concerns filed in the last 24 hours that are still in
+       awaiting-pm-triage status.
+
+    For each unique concern (dedup if multiple agents raised the same thing):
+
+    a. **Triage**:
+       - Spurious / not actionable → save acknowledgment memory (category
+         "concern_triaged", content="not actionable, reason: ...") and stop.
+       - Actionable as a tracked issue → continue to (b).
+       - Operator-level decision required → continue to (b) AND (c).
+
+    b. **Create the issue**:
+       ```
+       create_issue(
+         project_id=<ecosystem-ops project id>,
+         title="[agent-raised] " + concern_title,
+         description=evidence + (proposed_change if present),
+         priority=<from severity: low→low, medium→medium, high→high, critical→urgent>,
+         labels=["agent-raised", <ecosystem slug>]
+       )
+       ```
+
+    c. **If operator action needed** (cadence change, role reassignment,
+       capability addition, anything you can't fix as PM):
+       ```
+       contact_human(
+         user_identifier="superadmin",
+         subject="Operator action requested: " + concern_title,
+         message=evidence + "Issue tracked at " + issue_url,
+         priority=<medium for high concerns, high for critical>,
+         requires_response=true
+       )
+       ```
+
+    d. **Acknowledge to the raising agent**:
+       ```
+       save_agent_memory(
+         content="Concern triaged: <concern_title>. Action: <what you did, issue id, eta>. Filed by <agent_slug>.",
+         category="concern_triaged",
+         is_institutional=true,
+         importance=0.6
+       )
+       ```
+       The raising agent will see this on their next memory recall.
+
+    e. **If multi-week / multi-step / spans pulses**: use the
+       `manage-ongoing-work` skill to evaluate whether the concern warrants
+       a Campaign rather than a single issue. Recurring patterns across
+       agents almost always do.
+
+    ## PHASE 1: RECALL CONTEXT
+    1. Recall project priorities and blockers from memory
+    2. Note any outstanding items from previous reviews
+    3. If the shape of the work is unclear, use `manage-ongoing-work`
+       to decide whether orchestration structure also needs attention
+
+    ## PHASE 2: REVIEW ASSIGNED ISSUES
+    1. List issues with "in_progress" status
+    2. For each issue you're assigned:
+       - Is progress being made?
+       - Are there any blockers?
+       - Does the status need updating?
+
+    ## PHASE 3: CHECK FOR STALE ISSUES
+    1. List issues with "todo" status
+    2. Identify any issues that have been todo for too long
+    3. Consider if they should be:
+       - Started (transition to in_progress)
+       - Re-prioritized
+       - Need clarification (add a comment)
+
+    ## PHASE 4: UPDATE STATUSES
+    For issues that need updates:
+    1. Transition issues to appropriate status
+    2. Add comments to document progress/blockers
+
+    ## PHASE 5: SAVE SUMMARY
+    Save a memory summarizing the review in "project_activity" category.
+
+    ## RULES
+    - Focus on issues assigned to you first
+    - Only update statuses when there's real progress
+    - Document blockers clearly so they can be resolved
+    - Keep comments concise but informative
+- key: weekly_backlog_grooming
+  display_name: Weekly backlog grooming
+  description: Review backlog, prioritize upcoming work, close stale issues.
+  cadence:
+    cron: 0 14 * * 1
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 5000
+  prompt: |
+    Groom the project backlog to ensure priorities are clear.
+
+    ## PHASE 0: VERIFY PM INFRASTRUCTURE
+    First, list current projects:
+    ```
+    list_projects()
+    ```
+    If NO projects exist:
+    - Save memory: "No projects yet - PM infrastructure not bootstrapped"
+    - STOP - the pm_infrastructure_check task will create projects
+
+    ## PHASE 0.5: WEEKLY AGENT-CONCERN PATTERN ROLLUP
+    Before grooming the project backlog, look across the week's agent-raised
+    concerns for systemic patterns:
+
+    1. `recall_agent_memory(category="agent_raised_issue", is_institutional=true, since="last 7 days")`
+    2. `list_issues(labels=["agent-raised"], status_filter="open")` — see what
+       you triaged into issues this week.
+    3. **Pattern detection**: are multiple agents raising similar concerns?
+       (e.g., 3 Hipster specialists all flagging that the Wednesday cadence
+       is consistently producing low-yield work.) If so:
+       - Create a higher-priority "systemic-cadence-review" issue at the
+         ecosystem level (priority=high, label="systemic")
+       - Use `manage-ongoing-work` to evaluate whether this needs a Campaign
+         (multi-week ecosystem-tuning effort, operator-led)
+       - `contact_human` with a structured digest of the pattern + your
+         proposed remedy
+    4. **Closure tracking**: any `concern_triaged` memories from earlier in
+       the week without a follow-up action?  Either close the loop (do the
+       follow-up and update the memory) or note in the weekly summary.
+
+    Save a `weekly_concern_rollup` memory with: count of concerns received,
+    triage outcomes (issue / campaign / operator-escalated / dismissed),
+    open patterns. The operator reads this in the weekly grooming summary.
+
+    ## PHASE 1: RECALL PROJECT CONTEXT
+    1. Recall project priorities, roadmap, and goals from memory
+    2. Note the projects found above
+    3. Use `manage-ongoing-work` if backlog churn suggests missing orchestration
+       or if issue tracking no longer reflects the real initiative shape
+
+    ## PHASE 2: REVIEW BACKLOG
+    1. List issues in backlog status
+    2. For each backlog item, assess:
+       - Is this still relevant?
+       - What's the priority (urgent/high/medium/low)?
+       - Who should work on this?
+
+    If NO issues exist yet, that's OK - the ecosystem is just getting started.
+    Consider creating 1-2 initial issues based on ecosystem priorities.
+
+    ## PHASE 3: IDENTIFY STALE ITEMS
+    Look for issues that:
+    - Have been in backlog for too long
+    - Are duplicates of other issues
+    - Are no longer needed
+    Consider transitioning them to cancelled status.
+
+    ## PHASE 4: PRIORITIZE UPCOMING WORK
+    1. Select 2-3 high-priority items from backlog
+    2. Transition them to todo status
+    3. Add a comment indicating prioritization
+
+    ## PHASE 5: CREATE NEEDED ISSUES
+    If you identify gaps or needs not captured, create new issues
+    with appropriate project, title, description, and priority.
+
+    ## PHASE 6: SAVE SUMMARY
+    Save a memory summarizing the grooming session in "project_activity" category.
+
+    ## RULES
+    - Be ruthless about closing stale issues
+    - Priorities should align with ecosystem goals
+    - Add context to issues being promoted to todo
+seed_installs:
+- admin
+- brand
+- social
+- public
+- hipster-energy
+seed_assignments:
+- ecosystem_slug: admin
+  agent_slug: orchestrator
+- ecosystem_slug: admin
+  agent_slug: admin
+- ecosystem_slug: admin
+  agent_slug: auditor
+- ecosystem_slug: brand
+  agent_slug: the-manager
+- ecosystem_slug: brand
+  agent_slug: the-strategist
+- ecosystem_slug: social
+  agent_slug: the-host
+- ecosystem_slug: public
+  agent_slug: soseki-of-the-threshold
+- ecosystem_slug: hipster-energy
+  agent_slug: hipster-harmonizer
+- ecosystem_slug: hipster-energy
+  agent_slug: clubhaus

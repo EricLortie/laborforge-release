@@ -1,0 +1,67 @@
+# Docker Commands and Container Management
+
+## Quick Docker Commands
+
+### Start Development Environment
+```bash
+# Start all services
+docker-compose -f docker/docker-compose.yml up -d
+
+# View logs
+docker-compose -f docker/docker-compose.yml logs -f api
+
+# Restart specific service
+docker-compose -f docker/docker-compose.yml restart api
+```
+
+### Database Operations
+```bash
+# Run migrations
+docker-compose -f docker/docker-compose.yml exec api alembic upgrade head
+
+# Seed database
+docker-compose -f docker/docker-compose.yml exec api python -m modules.seed_complete_database
+
+# Access database
+docker-compose -f docker/docker-compose.yml exec postgres psql -U user -d laborforge
+```
+
+### Debugging Commands
+```bash
+# Execute Python in API container
+docker-compose -f docker/docker-compose.yml exec api python -c "from modules.models import Agent; print(Agent.query.all())"
+
+# Check container status
+docker-compose -f docker/docker-compose.yml ps
+
+# View container logs
+docker-compose -f docker/docker-compose.yml logs api
+```
+
+### Build and Deploy
+```bash
+# Rebuild without cache
+docker-compose -f docker/docker-compose.yml build --no-cache
+
+# Clean up
+docker-compose -f docker/docker-compose.yml down -v
+docker volume prune
+```
+
+## Container Architecture
+
+The application uses 4 main containers:
+- **api**: FastAPI backend (port 8000 internal, 8080 external)
+- **frontend**: React/TypeScript frontend (port 3000 internal, 80 external)
+- **postgres**: PostgreSQL database (port 5432 internal)
+- **nginx**: Reverse proxy (port 80 external)
+
+## Key Files
+- [docker/docker-compose.yml](mdc:docker/docker-compose.yml) - Main compose configuration
+- [docker/Dockerfile](mdc:docker/Dockerfile) - API container definition
+- [docker/Dockerfile.frontend](mdc:docker/Dockerfile.frontend) - Frontend container definition
+- [docker/nginx.conf](mdc:docker/nginx.conf) - Nginx configuration
+description:
+globs:
+alwaysApply: false
+---

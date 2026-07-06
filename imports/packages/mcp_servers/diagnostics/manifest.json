@@ -1,0 +1,56 @@
+{
+  "format_version": "1.0",
+  "package_id": "diagnostics",
+  "package_type": "mcp_server",
+  "display_name": "Diagnostics MCP Server",
+  "description": "Unified diagnostics, testing, and health checking for the LaborForge platform. Consolidates launcher, API, and script functionality into MCP tools for chat-based interaction.",
+  "version": "1.0.0",
+  "server_name": "diagnostics",
+  "server_display_name": "Diagnostics",
+  "transport_type": "sse",
+  "scope": "platform",
+  "is_internal": true,
+  "is_official": false,
+  "provides_capabilities": [
+    "health-checks",
+    "diagnostics.triage",
+    "integrity-checks",
+    "preflight-validation",
+    "diagnostics.integrity",
+    "log-analysis",
+    "workflow-diagnostics",
+    "diagnostics.health",
+    "diagnostics.testing",
+    "diagnostics.remediation",
+    "resource-monitoring"
+  ],
+  "required_secrets": [],
+  "action_cost": 1,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "repository": "https://github.com/laborforge/laborforge",
+  "tags": [
+    "mcp-server",
+    "platform"
+  ],
+  "components": {
+    "tools": 20
+  },
+  "runtime": {
+    "compose_service_name": "mcp-diagnostics",
+    "port": 17126,
+    "category": "core",
+    "env_profiles": [
+      "core"
+    ]
+  },
+  "signature": "89aadaad76031dd083e2564108958e7811442b92b4d45817454a7fef6f24d3f0518b542cea4b6cde51f0ec6cc2dbe73847b0c6d1b32ab56282b7ece782074f0a",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:50.189827+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

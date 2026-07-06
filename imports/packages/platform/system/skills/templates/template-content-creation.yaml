@@ -1,0 +1,172 @@
+slug: template-content-creation
+name: '[Template] Content Creation'
+description: Starter template for content creation skills. Fork this to create skills for writing articles, documentation,
+  emails, or any structured content.
+category: templates
+visibility: system
+icon: file-text
+author: LaborForge
+version: 1.0.0
+tags:
+- template
+- content
+- writing
+- starter
+- forkable
+prompt_template: '# Create: {{content_type}}
+
+
+  ## Topic/Subject
+
+  {{topic}}
+
+
+  {{#if brief}}
+
+  ## Creative Brief
+
+  {{brief}}
+
+  {{/if}}
+
+
+  ## Content Creation Process
+
+
+  **Step 1: Understand the Ask**
+
+  - What is the purpose of this content?
+
+  - Who is the audience?
+
+  - What action should readers take?
+
+
+  **Step 2: Research & Gather**
+
+  - Pull relevant context from memory
+
+  - Search knowledge base for supporting info
+
+  - Note key points that must be included
+
+
+  **Step 3: Structure**
+
+  - Create outline appropriate to content type
+
+  - Ensure logical flow
+
+  - Plan hooks and transitions
+
+
+  **Step 4: Draft**
+
+  - Write with audience in mind
+
+  - Use appropriate tone: {{tone}}
+
+  - Target length: {{#if length}}{{length}}{{else}}appropriate to type{{/if}}
+
+
+  **Step 5: Polish**
+
+  - Check for clarity and conciseness
+
+  - Verify key points are covered
+
+  - Ensure call-to-action is clear (if applicable)
+
+
+  ## Tone Guidelines
+
+  {{#if tone}}
+
+  Target tone: **{{tone}}**
+
+  {{else}}
+
+  Match tone to content type and audience.
+
+  {{/if}}
+
+
+  ## Content Type Specifics
+
+  {{#if content_type}}
+
+  Creating: **{{content_type}}**
+
+
+  Type-specific considerations:
+
+  - Blog post: Hook in first line, scannable, personal voice
+
+  - Documentation: Clear, structured, examples included
+
+  - Email: Brief, action-oriented, clear next steps
+
+  - Report: Professional, data-driven, executive summary first
+
+  - Social: Punchy, engaging, platform-appropriate
+
+  {{/if}}
+
+  '
+input_schema:
+  type: object
+  properties:
+    topic:
+      type: string
+      description: What to write about
+    content_type:
+      type: string
+      enum:
+      - blog_post
+      - documentation
+      - email
+      - report
+      - social_post
+      - newsletter
+      - guide
+      default: blog_post
+      description: Type of content to create
+    tone:
+      type: string
+      enum:
+      - formal
+      - professional
+      - friendly
+      - casual
+      - authoritative
+      - conversational
+      default: professional
+      description: Desired writing tone
+    brief:
+      type: string
+      description: Additional context or requirements
+    length:
+      type: string
+      description: Target length (e.g., '500 words', 'short', '3 paragraphs')
+    audience:
+      type: string
+      description: Target audience description
+  required:
+  - topic
+output_schema:
+  type: object
+  properties:
+    content:
+      type: string
+      description: The created content
+    title:
+      type: string
+      description: Suggested title/subject line
+    word_count:
+      type: integer
+    suggested_cta:
+      type: string
+      description: Suggested call-to-action
+required_tools: []
+required_capabilities:
+- content.create

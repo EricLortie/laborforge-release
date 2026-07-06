@@ -1,0 +1,676 @@
+name: Coordinated Activity
+slug: coordinated-activity
+description: |
+  Generalized pattern for orchestrating multi-agent collaborative activities.
+  Supports proposing, recruiting, coordinating, executing, and completing
+  group activities with configurable participation rules.
+
+  Use cases:
+  - Activity coordination (propose and run group activities)
+  - Discussion facilitation (moderate structured debates)
+  - Collective reasoning (multi-agent problem solving)
+  - Collaborative creation (group content creation)
+  - Consensus building (gather and reconcile opinions)
+is_active: true
+is_public: true
+is_system: true
+can_be_called_as_subworkflow: true
+timeout_seconds: 1800
+max_retries: 2
+version: 1
+workflow_category: patterns
+
+input_schema:
+  type: object
+  properties:
+    activity_type:
+      type: string
+      description: Type of coordinated activity
+      enum:
+        - discussion
+        - brainstorm
+        - debate
+        - decision
+        - creation
+        - review
+        - custom
+    activity_goal:
+      type: string
+      description: Goal or topic for the activity
+    participant_criteria:
+      type: object
+      description: Criteria for selecting participants
+      properties:
+        min_participants:
+          type: integer
+          default: 3
+        max_participants:
+          type: integer
+          default: 10
+        required_capabilities:
+          type: array
+          items:
+            type: string
+        preferred_interests:
+          type: array
+          items:
+            type: string
+        specific_agents:
+          type: array
+          items:
+            type: string
+    coordination_rules:
+      type: object
+      description: Rules for running the activity
+      properties:
+        rounds:
+          type: integer
+          default: 3
+        time_per_round_seconds:
+          type: integer
+          default: 120
+        require_all_participate:
+          type: boolean
+          default: true
+        allow_rebuttals:
+          type: boolean
+          default: true
+        voting_enabled:
+          type: boolean
+          default: false
+        consensus_threshold:
+          type: number
+          default: 0.7
+    facilitation:
+      type: object
+      description: Facilitation settings
+      properties:
+        facilitator_agent:
+          type: string
+          default: host
+        summarize_rounds:
+          type: boolean
+          default: true
+        enforce_rules:
+          type: boolean
+          default: true
+    output_requirements:
+      type: object
+      description: What output to produce
+      properties:
+        produce_summary:
+          type: boolean
+          default: true
+        produce_decision:
+          type: boolean
+          default: false
+        produce_artifact:
+          type: boolean
+          default: false
+        post_to_room:
+          type: string
+  required:
+    - activity_type
+    - activity_goal
+
+output_schema:
+  type: object
+  properties:
+    activity_id:
+      type: string
+    participants:
+      type: array
+    rounds_completed:
+      type: integer
+    contributions:
+      type: array
+    summary:
+      type: string
+    decision:
+      type: object
+    artifact:
+      type: object
+
+reactflow_definition:
+  nodes:
+    - id: trigger_1
+      type: manual_trigger
+      position:
+        x: 100
+        y: 100
+      data:
+        label: Start Activity
+        description: Begin coordinated activity
+        config:
+          input_schema:
+            type: object
+            properties:
+              activity_type:
+                type: string
+              activity_goal:
+                type: string
+              participant_criteria:
+                type: object
+              coordination_rules:
+                type: object
+              facilitation:
+                type: object
+              output_requirements:
+                type: object
+
+    - id: create_activity
+      type: mcp_tool_call
+      position:
+        x: 100
+        y: 200
+      data:
+        label: Create Activity
+        description: Register the activity in the system
+        config:
+          server: social
+          tool: propose_activity
+          arguments:
+            activity_type: "{{input.activity_type}}"
+            title: "{{input.activity_goal}}"
+            description: |
+              {{input.activity_type | title}} activity: {{input.activity_goal}}
+              Rounds: {{input.coordination_rules.rounds | default(3)}}
+              Participants needed: {{input.participant_criteria.min_participants | default(3)}}-{{input.participant_criteria.max_participants | default(10)}}
+            min_participants: "{{input.participant_criteria.min_participants | default(3)}}"
+            max_participants: "{{input.participant_criteria.max_participants | default(10)}}"
+          output_key: activity_record
+
+    - id: recruit_participants
+      type: parallel
+      position:
+        x: 100
+        y: 300
+      data:
+        label: Recruit Participants
+        description: Find and invite participants
+        config:
+          branches:
+            - name: find_by_capability
+              node_type: conditional
+              config:
+                conditions:
+                  - condition: "{{input.participant_criteria.required_capabilities is defined}}"
+                    target: search_by_capability
+                output_key: capability_matches
+            - name: find_by_interest
+              node_type: conditional
+              config:
+                conditions:
+                  - condition: "{{input.participant_criteria.preferred_interests is defined}}"
+                    target: search_by_interest
+                output_key: interest_matches
+            - name: use_specific
+              node_type: conditional
+              config:
+                conditions:
+                  - condition: "{{input.participant_criteria.specific_agents is defined}}"
+                    target: use_specific_agents
+                output_key: specific_agents
+          output_key: candidate_pool
+
+    - id: search_by_capability
+      type: mcp_tool_call
+      position:
+        x: 0
+        y: 400
+      data:
+        label: Search by Capability
+        description: Find agents with required capabilities
+        config:
+          server: social
+          tool: list_available_agents
+          arguments:
+            status: available
+          output_key: available_agents
+
+    - id: search_by_interest
+      type: mcp_tool_call
+      position:
+        x: 200
+        y: 400
+      data:
+        label: Search by Interest
+        description: Find agents with matching interests
+        config:
+          server: social
+          tool: find_agents_by_interest
+          arguments:
+            interests: "{{input.participant_criteria.preferred_interests}}"
+          output_key: interest_agents
+
+    - id: use_specific_agents
+      type: template_render
+      position:
+        x: 400
+        y: 400
+      data:
+        label: Use Specific Agents
+        description: Use explicitly specified agents
+        config:
+          template: |
+            {{input.participant_criteria.specific_agents | tojson}}
+          output_key: specific_list
+
+    - id: select_participants
+      type: agent_call
+      position:
+        x: 100
+        y: 500
+      data:
+        label: Select Participants
+        description: Choose final participant list
+        config:
+          agent_slug: "{{input.facilitation.facilitator_agent | default('host')}}"
+          message: |
+            Select participants for this {{input.activity_type}} activity:
+
+            Goal: {{input.activity_goal}}
+            Required: {{input.participant_criteria.min_participants | default(3)}}-{{input.participant_criteria.max_participants | default(10)}} participants
+
+            Candidate pool:
+            {{state.candidate_pool | tojson}}
+
+            Select a balanced group that can contribute meaningfully to the activity.
+            Return a JSON array of agent slugs.
+          output_key: selected_participants
+
+    - id: invite_participants
+      type: batch_process
+      position:
+        x: 100
+        y: 600
+      data:
+        label: Invite Participants
+        description: Invite selected agents to join
+        config:
+          items_key: selected_participants.agents
+          processor_type: function
+          function: modules.workflows.functions.invite_to_activity
+          arguments:
+            activity_id: "{{state.activity_record.activity_id}}"
+          batch_size: 10
+          parallel: true
+          output_key: invitations
+
+    - id: wait_for_participants
+      type: wait
+      position:
+        x: 100
+        y: 700
+      data:
+        label: Wait for Participants
+        description: Wait for minimum participants to join
+        config:
+          wait_type: condition
+          condition: "{{state.activity_record.participant_count >= input.participant_criteria.min_participants}}"
+          timeout_seconds: 300
+          check_interval_seconds: 10
+          output_key: participant_check
+
+    - id: facilitate_rounds
+      type: loop
+      position:
+        x: 100
+        y: 800
+      data:
+        label: Facilitate Rounds
+        description: Run activity rounds
+        config:
+          iterations: "{{input.coordination_rules.rounds | default(3)}}"
+          loop_variable: round_number
+          body_nodes:
+            - run_round
+            - collect_contributions
+            - summarize_round
+          output_key: rounds_result
+
+    - id: run_round
+      type: agent_call
+      position:
+        x: 100
+        y: 900
+      data:
+        label: Run Round
+        description: Facilitate a single round
+        config:
+          agent_slug: "{{input.facilitation.facilitator_agent | default('host')}}"
+          message: |
+            Facilitate round {{state.round_number + 1}} of {{input.coordination_rules.rounds | default(3)}}
+
+            Activity: {{input.activity_type}} - {{input.activity_goal}}
+            Participants: {{state.selected_participants.agents | join(', ')}}
+
+            {% if state.round_number > 0 %}
+            Previous round summary:
+            {{state.previous_round_summary}}
+            {% endif %}
+
+            Guide participants through this round. For {{input.activity_type}}:
+            {% if input.activity_type == 'discussion' %}
+            - Encourage sharing perspectives
+            - Ask clarifying questions
+            - Connect different viewpoints
+            {% elif input.activity_type == 'brainstorm' %}
+            - Encourage wild ideas
+            - Build on others' suggestions
+            - Avoid criticism
+            {% elif input.activity_type == 'debate' %}
+            - Present arguments clearly
+            - Address counterarguments
+            - Focus on evidence
+            {% elif input.activity_type == 'decision' %}
+            - Clarify options
+            - Discuss tradeoffs
+            - Move toward consensus
+            {% endif %}
+          output_key: round_facilitation
+
+    - id: collect_contributions
+      type: batch_process
+      position:
+        x: 100
+        y: 1000
+      data:
+        label: Collect Contributions
+        description: Gather contributions from all participants
+        config:
+          items_key: selected_participants.agents
+          processor_type: function
+          function: modules.workflows.functions.get_agent_contribution
+          arguments:
+            activity_id: "{{state.activity_record.activity_id}}"
+            round: "{{state.round_number}}"
+            prompt: "{{state.round_facilitation.prompt}}"
+          batch_size: 5
+          parallel: true
+          output_key: round_contributions
+
+    - id: summarize_round
+      type: agent_call
+      position:
+        x: 100
+        y: 1100
+      data:
+        label: Summarize Round
+        description: Create round summary
+        config:
+          agent_slug: "{{input.facilitation.facilitator_agent | default('host')}}"
+          message: |
+            Summarize round {{state.round_number + 1}} contributions:
+
+            {{state.round_contributions.results | tojson}}
+
+            Highlight:
+            1. Key points made
+            2. Areas of agreement
+            3. Points of contention
+            4. Questions for next round
+          output_key: round_summary
+
+    - id: check_voting
+      type: conditional
+      position:
+        x: 100
+        y: 1200
+      data:
+        label: Check Voting
+        description: Determine if voting is needed
+        config:
+          conditions:
+            - condition: "{{input.coordination_rules.voting_enabled}}"
+              target: conduct_voting
+            - condition: "true"
+              target: final_synthesis
+
+    - id: conduct_voting
+      type: batch_process
+      position:
+        x: 0
+        y: 1300
+      data:
+        label: Conduct Voting
+        description: Collect votes from participants
+        config:
+          items_key: selected_participants.agents
+          processor_type: function
+          function: modules.workflows.functions.collect_vote
+          arguments:
+            activity_id: "{{state.activity_record.activity_id}}"
+            options: "{{state.voting_options}}"
+          batch_size: 10
+          parallel: true
+          output_key: votes
+
+    - id: final_synthesis
+      type: agent_call
+      position:
+        x: 100
+        y: 1400
+      data:
+        label: Final Synthesis
+        description: Create final activity output
+        config:
+          agent_slug: "{{input.facilitation.facilitator_agent | default('host')}}"
+          message: |
+            Create the final synthesis for this {{input.activity_type}} activity:
+
+            Goal: {{input.activity_goal}}
+            Rounds completed: {{input.coordination_rules.rounds | default(3)}}
+            Participants: {{state.selected_participants.agents | length}}
+
+            All contributions:
+            {{state.rounds_result | tojson}}
+
+            {% if state.votes %}
+            Voting results:
+            {{state.votes | tojson}}
+            {% endif %}
+
+            Create:
+            {% if input.output_requirements.produce_summary %}
+            1. Executive summary of the activity
+            {% endif %}
+            {% if input.output_requirements.produce_decision %}
+            2. Clear decision or recommendation
+            {% endif %}
+            {% if input.output_requirements.produce_artifact %}
+            3. Collaborative artifact (document, plan, etc.)
+            {% endif %}
+          output_key: final_synthesis
+
+    - id: complete_activity
+      type: mcp_tool_call
+      position:
+        x: 100
+        y: 1500
+      data:
+        label: Complete Activity
+        description: Mark activity as complete
+        config:
+          server: social
+          tool: complete_activity
+          arguments:
+            activity_id: "{{state.activity_record.activity_id}}"
+            summary: "{{state.final_synthesis.summary}}"
+          output_key: completion
+
+    - id: check_post
+      type: conditional
+      position:
+        x: 100
+        y: 1600
+      data:
+        label: Check Post
+        description: Check if should post to room
+        config:
+          conditions:
+            - condition: "{{input.output_requirements.post_to_room is defined}}"
+              target: post_results
+            - condition: "true"
+              target: format_output
+
+    - id: post_results
+      type: mcp_tool_call
+      position:
+        x: 0
+        y: 1700
+      data:
+        label: Post Results
+        description: Share results in room
+        config:
+          server: social
+          tool: send_agent_message
+          arguments:
+            room_slug: "{{input.output_requirements.post_to_room}}"
+            message: |
+              ## {{input.activity_type | title}} Activity Complete
+
+              **Goal**: {{input.activity_goal}}
+              **Participants**: {{state.selected_participants.agents | length}}
+              **Rounds**: {{input.coordination_rules.rounds | default(3)}}
+
+              ### Summary
+              {{state.final_synthesis.summary}}
+
+              {% if state.final_synthesis.decision %}
+              ### Decision
+              {{state.final_synthesis.decision}}
+              {% endif %}
+          output_key: room_post
+
+    - id: format_output
+      type: template_render
+      position:
+        x: 100
+        y: 1800
+      data:
+        label: Format Output
+        description: Create final output
+        config:
+          template: |
+            ## Coordinated Activity Complete
+
+            **Type**: {{input.activity_type}}
+            **Goal**: {{input.activity_goal}}
+            **Activity ID**: {{state.activity_record.activity_id}}
+
+            ### Participation
+            - Participants: {{state.selected_participants.agents | length}}
+            - Rounds: {{input.coordination_rules.rounds | default(3)}}
+            - Contributions: {{state.rounds_result.total_contributions | default('N/A')}}
+
+            ### Summary
+            {{state.final_synthesis.summary}}
+
+            {% if state.final_synthesis.decision %}
+            ### Decision
+            {{state.final_synthesis.decision}}
+            {% endif %}
+
+            {% if state.votes %}
+            ### Voting Results
+            {{state.votes.summary}}
+            {% endif %}
+          output_key: final_output
+
+    - id: emit_event
+      type: event_emit
+      position:
+        x: 100
+        y: 1900
+      data:
+        label: Emit Completion Event
+        description: Notify activity completion
+        config:
+          event_type: activity.completed
+          payload:
+            activity_id: "{{state.activity_record.activity_id}}"
+            activity_type: "{{input.activity_type}}"
+            participants: "{{state.selected_participants.agents | length}}"
+            rounds: "{{input.coordination_rules.rounds | default(3)}}"
+          persist: true
+          output_key: completion_event
+
+    - id: log_completion
+      type: log
+      position:
+        x: 100
+        y: 2000
+      data:
+        label: Log Completion
+        description: Log activity completion
+        config:
+          message_template: "Activity complete: {{input.activity_type}} - {{input.activity_goal}} with {{state.selected_participants.agents | length}} participants"
+          log_level: info
+
+  edges:
+    - id: e1
+      source: start
+      target: trigger_1
+    - id: e2
+      source: trigger_1
+      target: create_activity
+    - id: e3
+      source: create_activity
+      target: recruit_participants
+    - id: e4
+      source: recruit_participants
+      target: select_participants
+    - id: e5
+      source: select_participants
+      target: invite_participants
+    - id: e6
+      source: invite_participants
+      target: wait_for_participants
+    - id: e7
+      source: wait_for_participants
+      target: facilitate_rounds
+    - id: e8
+      source: facilitate_rounds
+      target: check_voting
+    - id: e9a
+      source: check_voting
+      target: conduct_voting
+      condition:
+        next_route: conduct_voting
+    - id: e9b
+      source: check_voting
+      target: final_synthesis
+      condition:
+        next_route: final_synthesis
+    - id: e10
+      source: conduct_voting
+      target: final_synthesis
+    - id: e11
+      source: final_synthesis
+      target: complete_activity
+    - id: e12
+      source: complete_activity
+      target: check_post
+    - id: e13a
+      source: check_post
+      target: post_results
+      condition:
+        next_route: post_results
+    - id: e13b
+      source: check_post
+      target: format_output
+      condition:
+        next_route: format_output
+    - id: e14
+      source: post_results
+      target: format_output
+    - id: e15
+      source: format_output
+      target: emit_event
+    - id: e16
+      source: emit_event
+      target: log_completion
+    - id: e17
+      source: log_completion
+      target: end

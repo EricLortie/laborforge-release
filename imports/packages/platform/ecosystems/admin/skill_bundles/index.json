@@ -1,0 +1,10 @@
+{
+  "description": "Skill bundles seeded into the admin ecosystem (system visibility cascades to all tenants)",
+  "default_visibility": "system",
+  "bundles": [
+    {
+      "slug": "research-report",
+      "config_file": "research-report.yaml"
+    }
+  ]
+}

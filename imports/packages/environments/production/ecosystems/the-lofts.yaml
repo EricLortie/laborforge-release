@@ -1,0 +1,8 @@
+# Production override for The Lofts ecosystem
+# This file is merged with the base ecosystem.yaml during GCP deployment
+# Only include fields that differ from the base
+
+slug: the-lofts  # Must match base to enable merge
+
+access_policy:
+  is_platform: true  # Platform ecosystem in production (cascades credentials from admin)

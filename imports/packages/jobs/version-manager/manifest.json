@@ -1,0 +1,60 @@
+{
+  "format_version": "1.0",
+  "package_id": "version-manager",
+  "package_type": "job",
+  "display_name": "Version Manager Job",
+  "description": "Universal entity versioning and deployment management for agents, ecosystems,\nskills, and workflows. Provides version history, comparison, workspace-based\ndeployment, rollback, and fork capabilities.\n\nKey capabilities:\n- View version history and compare changes between versions\n- Create manual version snapshots with change summaries\n- Deploy versions to workspaces (development, staging, production)\n- Rollback to previous versions with reason tracking\n- Fork entities with lineage tracking\n- Track settings changes with fine-grained audit logs\n- Monitor active versions across workspaces\n\nUse cases:\n- Investigate what changed when an agent starts misbehaving\n- Roll back a problematic change quickly\n- Compare staging vs production configurations\n- Fork a working agent configuration for experimentation\n- Audit who changed what settings and when",
+  "version": "1.0.0",
+  "job_slug": "version-manager",
+  "job_display_name": "Version Manager",
+  "job_category": "operations",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "platform_agents_only",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "admin",
+    "memory",
+    "versioning"
+  ],
+  "required_capabilities": [
+    "versioning.create_version",
+    "versioning.deploy_version",
+    "versioning.rollback",
+    "versioning.list_versions"
+  ],
+  "components": {
+    "tools": 15,
+    "mcp_requirements": 3,
+    "scheduled_tasks": 0
+  },
+  "has_scheduled_tasks": false,
+  "has_workflow_policy": false,
+  "tags": [
+    "job",
+    "operations"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "admin",
+    "memory",
+    "versioning"
+  ],
+  "target_ecosystems": [
+    "admin"
+  ],
+  "signature": "eb173c4bf86f7643a6827574afbe140b668857a0cff3566f834157b4ba1547337561cb7c6e39c6b4d7a37f93e175c55014429c4e93ae33192a38a26075442504",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:49.643831+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

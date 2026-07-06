@@ -1,0 +1,219 @@
+name: Content Quality Assurance
+slug: content-qa-workflow
+description: 'Performs multi-check quality assurance on content including basic quality,
+  guideline compliance, and optional agent review. Returns approve/reject verdict.
+
+  '
+is_active: true
+is_public: true
+is_system: true
+can_be_called_as_subworkflow: true
+timeout_seconds: 600
+max_retries: 2
+version: 1
+workflow_category: content_processing
+input_schema:
+  type: object
+  properties:
+    content:
+      type: string
+    content_type:
+      type: string
+      default: document
+    guidelines:
+      type: array
+      description: Custom guidelines to check against
+    require_agent_review:
+      type: boolean
+      default: false
+    ecosystem_id:
+      type: integer
+    agent_id:
+      type: integer
+  required:
+  - content
+  - ecosystem_id
+output_schema:
+  type: object
+  properties:
+    verdict:
+      type: string
+      enum:
+      - approve
+      - approve_with_notes
+      - review
+      - reject
+    issues:
+      type: array
+    pass_count:
+      type: integer
+reactflow_definition:
+  nodes:
+  - id: trigger_1
+    type: manual_trigger
+    position:
+      x: 100
+      y: 200
+    data:
+      label: Start QA
+      config:
+        input_schema:
+          content: string
+          content_type: string
+          ecosystem_id: integer
+  - id: basic_checks
+    type: function_call
+    position:
+      x: 400
+      y: 200
+    data:
+      label: Basic Quality Checks
+      config:
+        function: modules.workflows.helpers.quality_assurance.workflow_basic_qa
+        arguments:
+          content: '{{input.content}}'
+          content_type: '{{input.content_type | default("document")}}'
+        output_key: basic_results
+  - id: check_guidelines
+    type: conditional
+    position:
+      x: 700
+      y: 200
+    data:
+      label: Has Guidelines?
+      config:
+        conditions:
+        - condition: input.guidelines is defined and input.guidelines | length > 0
+          target: guideline_checks
+          label: true
+        - condition: 'true'
+          target: check_agent_review
+          label: false
+  - id: guideline_checks
+    type: function_call
+    position:
+      x: 700
+      y: 50
+    data:
+      label: Guideline Checks
+      config:
+        function: modules.workflows.helpers.quality_assurance.workflow_guideline_qa
+        arguments:
+          content: '{{input.content}}'
+          guidelines: '{{input.guidelines}}'
+        output_key: guideline_results
+  - id: check_agent_review
+    type: conditional
+    position:
+      x: 1000
+      y: 200
+    data:
+      label: Agent Review?
+      config:
+        conditions:
+        - condition: input.require_agent_review | default(false)
+          target: agent_review
+          label: true
+        - condition: 'true'
+          target: aggregate_results
+          label: false
+  - id: agent_review
+    type: agent_call
+    position:
+      x: 1000
+      y: 50
+    data:
+      label: Agent Review
+      config:
+        agent_slug: summarizer
+        ecosystem_id: '{{input.ecosystem_id}}'
+        message: 'Review this content for quality:
+
+
+          CONTENT:
+
+          {{input.content[:2000]}}...
+
+
+          Check for:
+
+          1. Clarity and coherence
+
+          2. Factual accuracy (flag uncertain claims)
+
+          3. Appropriate tone
+
+          4. Completeness
+
+
+          Respond with: APPROVED or NEEDS_REVISION
+
+          If needs revision, list specific issues.
+
+          '
+        output_key: agent_review_result
+  - id: aggregate_results
+    type: function_call
+    position:
+      x: 1300
+      y: 200
+    data:
+      label: Aggregate Results
+      config:
+        function: modules.workflows.helpers.quality_assurance.workflow_aggregate_qa
+        arguments:
+          basic_checks: '{{basic_results}}'
+          guideline_checks: '{{guideline_results | default(none)}}'
+          agent_review: '{{agent_review_result | default(none)}}'
+        output_key: qa_verdict
+  - id: log_complete
+    type: log
+    position:
+      x: 1600
+      y: 200
+    data:
+      label: Log Completion
+      config:
+        message_template: 'QA complete. Verdict: {{qa_verdict.verdict}} Passed: {{qa_verdict.passed}}/{{qa_verdict.total_checks}}
+
+          '
+        log_level: info
+  edges:
+  - id: e1
+    source: start
+    target: trigger_1
+  - id: e2
+    source: trigger_1
+    target: basic_checks
+  - id: e3
+    source: basic_checks
+    target: check_guidelines
+  - id: e4a
+    source: check_guidelines
+    target: guideline_checks
+    condition:
+      next_route: guideline_checks
+  - id: e4b
+    source: check_guidelines
+    target: check_agent_review
+    condition:
+      next_route: check_agent_review
+  - id: e5
+    source: guideline_checks
+    target: check_agent_review
+  - id: e6a
+    source: check_agent_review
+    target: agent_review
+    condition:
+      next_route: agent_review
+  - id: e6b
+    source: check_agent_review
+    target: aggregate_results
+    condition:
+      next_route: aggregate_results
+  - id: e7
+    source: agent_review
+    target: aggregate_results
+  - id: e8
+    source: aggregate_results
+    target: log_complete

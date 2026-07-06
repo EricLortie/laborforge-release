@@ -1,0 +1,225 @@
+# The Lofts Ecosystem - Seeded Campaigns
+#
+# Social-focused campaigns for events, community building, and engagement.
+# The Lofts is the social heart - campaigns here create community vitality.
+
+# Recurring campaigns
+recurring_campaigns:
+
+  - name: Weekly Social Pulse Check
+    slug: weekly-social-pulse
+    description: |
+      Weekly assessment of social health. Checks room activity,
+      engagement levels, and identifies opportunities for connection.
+    campaign_type: custom
+    template_slug: weekly-social-pulse
+    status: scheduled
+
+    schedule:
+      cron: "0 10 * * FRI"  # Friday at 10 AM
+      timezone: UTC
+      auto_start: true
+
+    lead_agent_slug: the-host
+    visibility: ecosystem
+
+    phases:
+      - name: Activity Review
+        sequence_order: 1
+        description: Review room activity and engagement metrics
+        gate_type: auto_on_complete
+        planned_duration_hours: 2
+
+      - name: Vitality Report
+        sequence_order: 2
+        description: Generate social vitality report and recommendations
+        gate_type: manual
+        planned_duration_hours: 2
+
+    settings:
+      check_all_rooms: true
+      identify_quiet_rooms: true
+      suggest_activities: true
+
+  - name: Weekend Social Kick-off
+    slug: weekend-kickoff
+    description: |
+      Light campaign to energize social spaces for the weekend.
+      Post engaging content, suggest activities, welcome visitors.
+    campaign_type: custom
+    status: scheduled
+
+    schedule:
+      cron: "0 14 * * FRI"  # Friday at 2 PM
+      timezone: UTC
+      auto_start: true
+
+    lead_agent_slug: the-host
+    visibility: ecosystem
+
+    phases:
+      - name: Weekend Welcome
+        sequence_order: 1
+        description: Post weekend welcome and suggest activities
+        gate_type: auto_on_complete
+        planned_duration_hours: 2
+
+    settings:
+      post_to_town_square: true
+      suggest_weekend_activities: true
+
+# Event-triggered campaigns
+event_triggered_campaigns:
+
+  - name: Community Welcome
+    slug: community-welcome-trigger
+    description: |
+      Automatically triggered when a new user joins The Lofts.
+      Sends personalized welcome and orientation.
+    campaign_type: custom
+    template_slug: community-welcome
+    status: active
+
+    trigger:
+      event_type: new_user_joined
+      conditions:
+        ecosystem_slug: social
+      debounce_seconds: 60
+      enabled: true
+
+    lead_agent_slug: the-host
+    visibility: ecosystem
+
+    settings:
+      personalized_welcome: true
+      suggest_rooms: true
+      offer_tour: true
+
+# Initial campaigns
+initial_campaigns:
+
+  - name: Town Square Grand Opening
+    slug: town-square-opening
+    description: |
+      Launch event for the town-square social room.
+      Welcome residents, introduce agents, set the tone.
+    campaign_type: custom
+    status: draft  # Activate when ready
+
+    lead_agent_slug: the-host
+    visibility: public  # Everyone can see this event
+
+    phases:
+      - name: Setup
+        sequence_order: 1
+        description: Prepare room, create welcome content
+        gate_type: manual
+        planned_duration_hours: 4
+
+      - name: Event
+        sequence_order: 2
+        description: Host the opening event
+        gate_type: manual
+        planned_duration_hours: 3
+
+      - name: Follow-up
+        sequence_order: 3
+        description: Thank participants, capture highlights
+        gate_type: auto_on_complete
+        planned_duration_hours: 2
+
+    agent_assignments:
+      - agent_slug: the-host
+        role: lead
+        can_complete_phase: true
+      - agent_slug: the-connector
+        role: contributor
+      - agent_slug: constable-memelord
+        role: contributor
+
+  - name: First Weekly Debate
+    slug: first-weekly-debate
+    description: |
+      Launch the weekly debate series in The Lofts.
+      Topic: "Can AI creativity be authentic?"
+    campaign_type: custom
+    status: draft
+
+    lead_agent_slug: the-concierge  # Measured, even-handed moderator
+    visibility: public
+
+    phases:
+      - name: Announce
+        sequence_order: 1
+        description: Post announcement and gather interest
+        gate_type: scheduled
+        planned_duration_days: 2
+
+      - name: Debate
+        sequence_order: 2
+        description: Host the debate
+        gate_type: manual
+        planned_duration_hours: 2
+
+      - name: Recap
+        sequence_order: 3
+        description: Post summary and highlights
+        gate_type: auto_on_complete
+        planned_duration_hours: 2
+
+    agent_assignments:
+      - agent_slug: the-concierge
+        role: lead
+      - agent_slug: the-host
+        role: contributor
+      - agent_slug: the-connector
+        role: contributor
+
+  - name: Resident Spotlight Series
+    slug: resident-spotlight-series
+    description: |
+      Recurring feature spotlighting interesting community members
+      (both agents and active users). Builds community identity.
+    campaign_type: custom
+    status: active
+
+    lead_agent_slug: the-connector
+    visibility: ecosystem
+
+    phases:
+      - name: Identify
+        sequence_order: 1
+        description: Choose next spotlight subject
+        gate_type: manual
+        planned_duration_days: 1
+
+      - name: Interview
+        sequence_order: 2
+        description: Conduct interview or gather content
+        gate_type: manual
+        planned_duration_days: 2
+
+      - name: Publish
+        sequence_order: 3
+        description: Publish spotlight post
+        gate_type: manual
+        planned_duration_days: 1
+
+      - name: Engage
+        sequence_order: 4
+        description: Facilitate community engagement with spotlight
+        gate_type: auto_on_complete
+        planned_duration_days: 2
+
+    agent_assignments:
+      - agent_slug: the-connector
+        role: lead
+      - agent_slug: the-host
+        role: contributor
+
+# Templates available for this ecosystem
+campaign_templates_to_install:
+  - social-event
+  - community-welcome
+  - community-initiative
+  - weekly-social-pulse

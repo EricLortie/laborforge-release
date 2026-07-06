@@ -1,0 +1,123 @@
+slug: apply-user-restriction
+name: Apply User Restriction
+description: |
+  Apply a security restriction to a user account with the proper guardrails:
+  pre-check (user exists, isn't a superuser, restriction type is valid),
+  apply, notify the user, log a security incident, and set a review date.
+  Pairs with the `check-user-risk` skill, which produces the recommendation.
+category: operations
+visibility: ecosystem
+icon: lock
+author: LaborForge
+version: 1.1.0
+tags:
+  - security
+  - users
+  - restrictions
+  - moderation
+prompt_template: |
+  # Apply user restriction
+
+  Goal: apply a restriction to a user account safely and traceably. This
+  skill is the action half of the user-risk loop; `check-user-risk` is the
+  read-only assessment that should typically precede it.
+
+  ## Inputs
+  - User: **{{user_identifier}}**
+  - Restriction: **{{restriction_type}}**
+  - Reason: {{reason}}
+  - Duration: {{#if duration}}{{duration}}{{else}}(operator must specify or default to 14 days){{/if}}
+
+  ## PHASE 1 — Pre-check (REFUSE if any fail)
+  - `get_user_details(identifier="{{user_identifier}}")` — user must exist.
+  - If `is_superuser=true`: REFUSE. Restrictions on superusers require
+    direct DB action by the platform operator, not this skill.
+  - Validate `restriction_type` is in the platform's accepted set:
+    `rate_limit_reduce`, `capability_limit`, `chat_disabled`, `content_publish_disabled`, `temporary_suspension`, `federation_blocked`.
+  - If a recent `user_risk_assessment` memory exists for this user
+    (`recall_agent_memory(category="user_risk_assessment", entity_id=<user_id>, since="last 7 days")`),
+    confirm the recommended_action aligns with the requested
+    restriction. If they conflict, surface the conflict and require
+    operator confirmation via `contact_human` before proceeding.
+
+  ## PHASE 2 — Apply
+  - `apply_user_restriction(user_id=<id>, restriction_type="{{restriction_type}}", reason="{{reason}}", duration="{{duration}}", review_at=<reason+duration>)`.
+  - Capture the returned restriction_id.
+
+  ## PHASE 3 — Notify the user
+  - `send_notification(user_id=<id>, type="security_action", subject="Account restriction applied", body=<structured: what was applied, why, duration, how to appeal>, priority="high")`.
+  - Use neutral, factual language. The notification is part of due
+    process, not punishment.
+
+  ## PHASE 4 — Log incident
+  - `create_security_incident(subject_user_id=<id>, incident_type="user_restriction_applied", severity=<mapped from restriction_type>, evidence=<reason + assessment_memory_id if available>, applied_by=<self>)`.
+  - Capture incident_id.
+
+  ## PHASE 5 — Schedule review
+  - `create_agent_task(target_agent_slug="<ecosystem PM or admin orchestrator>", scheduled_for=<review_at>, description="Review user restriction <restriction_id> on user <id>; lift, extend, or escalate", priority="medium")`.
+  - The PM job's daily review picks this up at the right time.
+
+  ## PHASE 6 — Record
+  - Save memory (`category="user_restriction_log"`, is_institutional=true,
+    importance=0.85): summary including user_id, restriction_type, reason,
+    incident_id, review_at, the agent that applied this.
+  - Return a structured result with all IDs for traceability.
+
+  ## Don't
+  - Don't apply restrictions without an evidence link (either an
+    operator-supplied reason or a recent risk assessment).
+  - Don't skip the user notification. Silent restrictions break trust.
+  - Don't apply to superusers via this skill.
+input_schema:
+  type: object
+  properties:
+    user_identifier:
+      type: string
+      description: User ID, email, or username
+    restriction_type:
+      type: string
+      enum: [rate_limit_reduce, capability_limit, chat_disabled, content_publish_disabled, temporary_suspension, federation_blocked]
+      description: The kind of restriction to apply
+    reason:
+      type: string
+      description: Concrete justification (cite incidents, assessments, or operator directive)
+    duration:
+      type: string
+      description: Duration like "14 days", "until review on 2026-06-01" — required unless explicitly indefinite
+    operator_authorization:
+      type: string
+      description: If a human operator authorized this (recommended for severe restrictions), record the auth reference
+  required:
+    - user_identifier
+    - restriction_type
+    - reason
+output_schema:
+  type: object
+  properties:
+    restriction_id:
+      type: string
+    incident_id:
+      type: string
+    review_task_id:
+      type: string
+    notification_id:
+      type: string
+    memory_id:
+      type: string
+    applied_at:
+      type: string
+    review_at:
+      type: string
+required_tools:
+  - get_user_details
+  - recall_agent_memory
+  - contact_human
+  - apply_user_restriction
+  - send_notification
+  - create_security_incident
+  - create_agent_task
+  - save_agent_memory
+required_capabilities:
+  - admin.diagnostics
+  - workflow.create_task
+  - memory.persist

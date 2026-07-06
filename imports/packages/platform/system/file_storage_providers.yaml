@@ -1,0 +1,145 @@
+# Enhanced File Storage Provider Configuration
+# Provides detailed configuration for file storage providers
+#
+# Docker-oriented paths: `storage_path` values such as `/app/data/uploads` match the
+# default API container layout (see docker-compose). Running the API on the host or a
+# custom layout requires overriding this provider's `connection_config.storage_path` in
+# ecosystem settings or seed data — do not assume `/app/...` exists outside Linux containers.
+
+providers:
+  local:
+    display_name: "Local Storage"
+    description: "Local file system storage for development and testing"
+    provider_type: "local"
+    is_active: true
+    is_default: true
+    is_public: true
+    connection_config:
+      storage_path: "/app/data/uploads"
+      max_file_size_mb: 50
+      allowed_extensions: [".pdf", ".docx", ".txt", ".md", ".csv", ".json", ".xml", ".html"]
+      cleanup_old_files: true
+      max_files_per_ecosystem: 10000
+    capabilities:
+      - file_upload
+      - file_download
+      - file_delete
+      - file_metadata
+      - file_search
+      - directory_listing
+    processing_capabilities:
+      - batch_upload
+      - file_validation
+      - virus_scanning
+      - metadata_extraction
+  
+  minio:
+    display_name: "MinIO Object Storage"
+    description: "S3-compatible object storage for production deployments"
+    provider_type: "s3_compatible"
+    is_active: true
+    is_default: false
+    is_public: true
+    connection_config:
+      endpoint: "http://minio:9000"
+      access_key: "${MINIO_ROOT_USER}"
+      secret_key: "${MINIO_ROOT_PASSWORD}"
+      bucket_name: "laborforge"
+      region: "us-east-1"
+      secure: false
+      max_file_size_mb: 100
+    capabilities:
+      - file_upload
+      - file_download
+      - file_delete
+      - file_metadata
+      - versioning
+      - lifecycle_policies
+      - encryption
+    processing_capabilities:
+      - high_availability
+      - auto_scaling
+      - backup_recovery
+      - cross_region_replication
+  
+  aws_s3:
+    display_name: "Amazon S3"
+    description: "Cloud object storage with enterprise-grade reliability"
+    provider_type: "cloud"
+    is_active: true
+    is_default: false
+    is_public: true
+    connection_config:
+      bucket_name: "${AWS_S3_BUCKET}"
+      region: "${AWS_REGION}"
+      access_key_id: "${AWS_ACCESS_KEY_ID}"
+      secret_access_key: "${AWS_SECRET_ACCESS_KEY}"
+      max_file_size_mb: 5000
+    capabilities:
+      - file_upload
+      - file_download
+      - file_delete
+      - file_metadata
+      - versioning
+      - lifecycle_policies
+      - encryption
+      - intelligent_tiering
+    processing_capabilities:
+      - global_distribution
+      - high_durability
+      - compliance_features
+      - analytics_integration
+  
+  azure_blob:
+    display_name: "Azure Blob Storage"
+    description: "Microsoft cloud storage with enterprise integration"
+    provider_type: "cloud"
+    is_active: true
+    is_default: false
+    is_public: true
+    connection_config:
+      account_name: "${AZURE_STORAGE_ACCOUNT}"
+      account_key: "${AZURE_STORAGE_KEY}"
+      container_name: "${AZURE_CONTAINER_NAME}"
+      max_file_size_mb: 5000
+    capabilities:
+      - file_upload
+      - file_download
+      - file_delete
+      - file_metadata
+      - versioning
+      - lifecycle_policies
+      - encryption
+      - blob_analytics
+    processing_capabilities:
+      - azure_integration
+      - hybrid_connectivity
+      - compliance_features
+      - ai_services_integration
+  
+  google_cloud:
+    display_name: "Google Cloud Storage"
+    description: "Google's cloud storage with AI/ML integration"
+    provider_type: "cloud"
+    is_active: true
+    is_default: false
+    is_public: true
+    connection_config:
+      bucket_name: "${GCS_BUCKET_NAME}"
+      project_id: "${GCS_PROJECT_ID}"
+      credentials_path: "${GOOGLE_APPLICATION_CREDENTIALS}"
+      max_file_size_mb: 5000
+    capabilities:
+      - file_upload
+      - file_download
+      - file_delete
+      - file_metadata
+      - versioning
+      - lifecycle_policies
+      - encryption
+      - object_retention
+    processing_capabilities:
+      - gcp_integration
+      - ai_ml_services
+      - data_analytics
+      - global_cdn 

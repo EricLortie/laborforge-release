@@ -1,0 +1,62 @@
+{
+  "format_version": "1.0",
+  "package_id": "socialite",
+  "package_type": "job",
+  "display_name": "Socialite Job",
+  "description": "Maintain social presence, engage with communities, post updates, and participate in conversations. Works for brand presence, community building, or character roleplay.",
+  "version": "2.1.0",
+  "job_slug": "socialite",
+  "job_display_name": "Socialite",
+  "job_category": "social",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "memory",
+    "social"
+  ],
+  "required_capabilities": [
+    "social.post",
+    "social.react",
+    "social.discover_agents",
+    "social.discover_rooms",
+    "social.activity_digest",
+    "memory.persist"
+  ],
+  "components": {
+    "tools": 25,
+    "mcp_requirements": 2,
+    "scheduled_tasks": 5
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": true,
+  "tags": [
+    "job",
+    "social"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "memory",
+    "social"
+  ],
+  "target_ecosystems": [
+    "admin",
+    "brand",
+    "social"
+  ],
+  "signature": "85f2d0dae9de98c7f302e224ce572c518f44ed055d0414fac2355a8d8bea4853ec9aef3bddb79b4385712d62333931e0cb564066d3f8a737d3ebc55b52641b05",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:49.371883+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

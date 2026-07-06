@@ -1,0 +1,42 @@
+# Job: Caller
+# Package: caller
+# Standalone job package - migrated from jobs.yaml
+# Source ecosystem: admin
+
+slug: caller
+display_name: Caller
+description: Make phone calls and send SMS messages for outreach, check-ins, alerts, or interviews.
+category: communication
+version: 2.0.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+# Required Capabilities (capability-based tool matching)
+# See: imports/packages/platform/system/capability_taxonomy.yaml
+required_capabilities:
+  - communication.call
+  - communication.sms
+  - communication.notify
+  - memory.persist
+  - memory.recall
+
+mcp_requirements:
+  requirements:
+  - selectorType: mcp_definition
+    definitionName: communication
+    scope: platform
+    required: false
+    permissionLevel: write
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  - send_bulk_notifications
+  - send_sms
+  - make_phone_call
+  always_exclude: []
+seed_installs:
+  - admin
+  - brand
+seed_assignments: []

@@ -1,0 +1,412 @@
+name: Conversation Analysis
+slug: conversation-analysis
+description: 'Post-conversation workflow that analyzes conversation quality, sentiment,
+  and outcomes.
+
+  Generates human-readable summaries and triggers escalation workflows when needed.
+
+
+  This workflow is automatically triggered after significant conversation milestones:
+
+  - After agent''s first reply (initial assessment)
+
+  - After conversation completion/timeout
+
+  - On-demand via manual trigger
+
+
+  The workflow uses the Summarizer agent to analyze conversation content and
+
+  creates structured Summary records for the /summaries page.
+
+  '
+workflow_category: content_analysis
+is_active: true
+is_public: false
+is_system: true
+can_be_called_as_subworkflow: true
+# 600s assumed cloud-speed inference; on the local qwen3 profile real runs
+# take 1000-1800s and the timeout-driven failures trip the ecosystem-pause
+# integrity check (observed 2026-07-02).
+timeout_seconds: 1800
+max_retries: 2
+input_schema:
+  type: object
+  properties:
+    conversation_id:
+      type: integer
+      description: ID of the conversation to analyze
+    ecosystem_id:
+      type: integer
+      description: Ecosystem this conversation belongs to
+    trigger_reason:
+      type: string
+      description: Why this analysis was triggered
+      enum:
+      - first_reply
+      - conversation_complete
+      - manual
+      - retroactive
+      - scheduled
+      default: first_reply
+    analyze_full_history:
+      type: boolean
+      description: Whether to analyze entire conversation history (true) or just recent
+        messages (false)
+      default: true
+    min_message_count:
+      type: integer
+      description: Minimum messages required to analyze (skip if below threshold)
+      default: 2
+  required:
+  - conversation_id
+  - ecosystem_id
+output_schema:
+  type: object
+  properties:
+    success:
+      type: boolean
+      description: Whether analysis completed successfully
+    summary_id:
+      type: integer
+      description: ID of created Summary record (null if skipped/failed)
+    conversation_id:
+      type: integer
+      description: ID of analyzed conversation
+    analysis_performed:
+      type: boolean
+      description: Whether analysis actually ran (false if skipped due to thresholds)
+    skip_reason:
+      type: string
+      description: Reason analysis was skipped (if applicable)
+    quality_score:
+      type: number
+      description: Assessed conversation quality (0-100)
+    sentiment:
+      type: string
+      description: Overall conversation sentiment
+    escalation_triggered:
+      type: boolean
+      description: Whether escalation workflow was triggered
+    escalation_reason:
+      type: string
+      description: Reason for escalation (if triggered)
+reactflow_definition:
+  nodes:
+  - id: fetch_conversation
+    type: function_call
+    position:
+      x: 350
+      y: 400
+    data:
+      label: Fetch Conversation Data
+      description: Load conversation, messages, participants, and metadata from database
+      config:
+        function: modules.conversations.conversation_loader.fetch_conversation_for_analysis
+        arguments:
+          conversation_id: '{{input.conversation_id}}'
+          ecosystem_id: '{{input.ecosystem_id}}'
+          include_messages: true
+          include_participants: true
+          include_agent_details: true
+        output_key: conversation_data
+  - id: check_eligibility
+    type: conditional
+    position:
+      x: 650
+      y: 400
+    data:
+      label: Eligible for Analysis?
+      description: Check if conversation meets minimum requirements
+      config:
+        conditions:
+        - condition: '{{conversation_data.message_count < input.min_message_count}}'
+          target: skip_analysis
+          label: Too few messages
+        # NOTE: We intentionally DO NOT skip system-only (agent-to-agent) conversations
+        # These are valuable and should be summarized for platform intelligence
+        - condition: '{{conversation_data.analysis_status == ''analyzed''}}'
+          target: skip_analysis
+          label: Already analyzed
+        - condition: 'true'
+          target: prepare_context
+          label: Eligible
+  - id: skip_analysis
+    type: function_call
+    position:
+      x: 950
+      y: 650
+    data:
+      label: Skip Analysis
+      description: Return early without analysis
+      config:
+        function: modules.workflows.helpers.create_skip_result
+        arguments:
+          conversation_id: '{{input.conversation_id}}'
+          skip_reason: Does not meet minimum requirements for analysis
+          message_count: '{{conversation_data.message_count}}'
+        output_key: skip_result
+        next_node: end
+  - id: prepare_context
+    type: function_call
+    position:
+      x: 950
+      y: 400
+    data:
+      label: Prepare Analysis Context
+      description: Format conversation data for Summarizer agent
+      config:
+        function: modules.conversations.analysis_context.prepare_analysis_context
+        arguments:
+          conversation_data: '{{conversation_data}}'
+          analyze_full_history: '{{input.analyze_full_history}}'
+          trigger_reason: '{{input.trigger_reason}}'
+        output_key: analysis_context
+  # NOTE: A `get_session` node that fed `reuse_conversation_id` to the
+  # Summarizer was removed here for the same reason as in
+  # `document-summarization.yaml` — reusing a per-ecosystem conversation
+  # across analysis runs caused unbounded system-prompt accumulation,
+  # which broke the LLM payload (orphan tool_call_ids,
+  # `AllProvidersFailedError` on every turn). Per-analysis conversations
+  # are the right model for this stateless task; see
+  # SummarizationSessionService docstring for re-instate criteria.
+  - id: call_summarizer
+    type: agent_call
+    position:
+      x: 1300
+      y: 400
+    data:
+      label: Summarizer Agent Analysis
+      description: Call Summarizer agent to analyze conversation quality and generate
+        summary
+      config:
+        agent_slug: summarizer
+        ecosystem_id: '{{input.ecosystem_id}}'
+        # Per-analysis conversation (not a reused session) — see
+        # explanatory block above `call_summarizer`.
+        # Focused allowlist: removed get_summary/list_summaries (spin traps a weak
+        # model loops on, re-checking "does a summary exist?"). The conversation
+        # content is already in the prompt below, so the agent just writes the
+        # summary + the post-summary status/artifact updates.
+        tools:
+          - create_summary                                  # Load-bearing: persist the summary
+          - upsert_conversation_summarization_status        # Update conversation status
+          - get_conversation_audit_status                   # Read audit state
+          - upsert_conversation_audit_status                # Update audit state
+          - upsert_conversation_summary_update_artifact     # Emit summary update artifact
+          - notify_ecosystem_admin                          # Error escalation
+        # tool_choice=auto (NOT required). `required` forces a tool call every turn,
+        # but should_continue only routes to END on a no-tool response — so `required`
+        # loops to max_iterations and usually never terminates. `auto` lets the model
+        # write the summary + status updates, then stop. Strong instruction below +
+        # the create_summary safety-net keep it acting. (See document-summarization.yaml.)
+        tool_choice: auto
+        message: |-
+          Analyze this conversation and generate a comprehensive summary.
+
+          IMPORTANT:
+          - You MUST call the `create_summary` tool to persist your analysis. Do not explain what you would summarize - actually call the tool.
+          - After a successful summary write, update the conversation summarization status and emit/update the summary update artifact.
+          - You should evaluate whether audit monitoring should remain active and update conversation audit status when needed.
+
+          Conversation ID: {{analysis_context.conversation_id}}
+          Participants: {{analysis_context.participants}}
+          Message Count: {{analysis_context.message_count}}
+          Duration: {{analysis_context.duration_minutes}} minutes
+          Trigger Reason: {{analysis_context.trigger_reason}}
+
+          Conversation History:
+          {{analysis_context.messages_formatted}}
+
+          REQUIRED SUMMARY FIELDS:
+          - subject_type: 'conversation'
+          - subject_id: {{analysis_context.conversation_id}}
+          - title: A concise, scannable title (10-100 chars) describing what happened in one line
+          - summary: A comprehensive summary (50+ words) capturing the user's intent, agent's response, and outcomes
+          - tags: REQUIRED. A list of 3-10 relevant keywords/tags for search and filtering
+
+          OPTIONAL FIELDS (use defaults if not relevant):
+          - key_points: Provide 3-7 key takeaways when possible (or [] if not applicable)
+          - sentiment: 'neutral' (default, or 'positive', 'negative', 'mixed', 'escalation_needed' if significant)
+          - status: 'ongoing' if conversation is active, 'completed' if resolved (default: 'completed')
+          - category: Classification like 'support', 'feature_request', 'bug_report', 'research' (optional)
+
+          POST-SUMMARY REQUIREMENTS:
+          1) Call upsert_conversation_summarization_status(conversation_id={{analysis_context.conversation_id}}, status='up_to_date', reason={{analysis_context.trigger_reason}}, message_count_at_summary={{analysis_context.message_count}})
+          2) If you believe the summary should be revised, set revision_suggested=true and provide short revision_instructions.
+          3) Call upsert_conversation_summary_update_artifact(conversation_id={{analysis_context.conversation_id}}) so the UI can surface the latest summary update.
+          4) Call get_conversation_audit_status(conversation_id={{analysis_context.conversation_id}}). If the conversation contains concerning or policy-sensitive behavior, call upsert_conversation_audit_status(conversation_id={{analysis_context.conversation_id}}, enabled=true, status='monitoring', trigger_source='summarizer').
+
+          FAILURE REPORTING (IMPORTANT):
+          - If summary persistence fails or is unavailable, notify the ecosystem admin using whatever notification/escalation tool is available, including: conversation_id and the error message/tool failure receipt.
+        timeout_seconds: 600
+        output_key: summarizer_result
+  - id: extract_summary_data
+    type: function_call
+    position:
+      x: 1650
+      y: 400
+    data:
+      label: Extract Summary Data
+      description: Parse Summarizer's response and extract key metrics
+      config:
+        function: modules.workflows.helpers.extract_summary_data
+        arguments:
+          agent_response: '{{summarizer_result.response}}'
+          tool_calls: '{{summarizer_result.tool_calls}}'
+          conversation_id: '{{input.conversation_id}}'
+        output_key: summary_data
+  - id: check_escalation
+    type: conditional
+    position:
+      x: 2000
+      y: 400
+    data:
+      label: Escalation Needed?
+      description: Check if escalation workflow should be triggered
+      config:
+        conditions:
+        - condition: '{{summary_data.get("skipped", false)}}'
+          target: end
+          label: Summarizer skipped (no summary row)
+        - condition: '{{summary_data.summary_id is none}}'
+          target: end
+          label: No summary id (cannot mark analyzed)
+        - condition: '{{summary_data.sentiment == ''escalation_needed''}}'
+          target: trigger_escalation
+          label: Escalation required
+        - condition: '{{summary_data.quality_score is not none and summary_data.quality_score < 40}}'
+          target: trigger_escalation
+          label: Low quality score
+        - condition: 'true'
+          target: update_conversation_status
+          label: No escalation
+  - id: trigger_escalation
+    type: function_call
+    position:
+      x: 2350
+      y: 550
+    data:
+      label: Trigger Escalation Workflow
+      description: Queue escalation task for Admin Agent review
+      config:
+        function: modules.conversations.workflow_trigger.trigger_escalation
+        arguments:
+          conversation_id: '{{input.conversation_id}}'
+          ecosystem_id: '{{input.ecosystem_id}}'
+          summary_id: '{{summary_data.summary_id}}'
+          quality_score: '{{summary_data.quality_score}}'
+          sentiment: '{{summary_data.sentiment}}'
+          escalation_reason: '{{summary_data.escalation_reason}}'
+          priority: high
+        output_key: escalation_result
+  - id: update_conversation_status
+    type: function_call
+    position:
+      x: 2350
+      y: 400
+    data:
+      label: Update Conversation Status
+      description: Mark conversation as analyzed in database
+      config:
+        function: modules.conversations.conversation_updater.mark_analyzed
+        arguments:
+          conversation_id: '{{input.conversation_id}}'
+          summary_id: '{{summary_data.summary_id}}'
+          quality_score: '{{summary_data.quality_score}}'
+          sentiment: '{{summary_data.sentiment}}'
+          analysis_timestamp: '{{now()}}'
+        output_key: update_result
+  edges:
+  - id: e1
+    source: start
+    target: fetch_conversation
+  - id: e2
+    source: fetch_conversation
+    target: check_eligibility
+  - id: e3
+    source: check_eligibility
+    target: skip_analysis
+    condition: skip
+  - id: e4
+    source: check_eligibility
+    target: prepare_context
+    condition: analyze
+  - id: e5
+    source: skip_analysis
+    target: end
+  - id: e6
+    source: prepare_context
+    target: call_summarizer
+  - id: e7
+    source: call_summarizer
+    target: extract_summary_data
+  - id: e8
+    source: extract_summary_data
+    target: check_escalation
+  - id: e8a
+    source: check_escalation
+    target: end
+    condition: skip_summary
+  - id: e9
+    source: check_escalation
+    target: trigger_escalation
+    condition: escalate
+  - id: e10
+    source: check_escalation
+    target: update_conversation_status
+    condition: no_escalation
+  - id: e11
+    source: trigger_escalation
+    target: update_conversation_status
+  - id: e12
+    source: update_conversation_status
+    target: end
+langgraph_definition:
+  entry_point: start
+  nodes:
+  - start
+  - fetch_conversation
+  - check_eligibility
+  - skip_analysis
+  - prepare_context
+  - call_summarizer
+  - extract_summary_data
+  - check_escalation
+  - trigger_escalation
+  - update_conversation_status
+  - end
+  edges:
+  - - start
+    - fetch_conversation
+  - - fetch_conversation
+    - check_eligibility
+  - - check_eligibility
+    - skip_analysis
+    - skip
+  - - check_eligibility
+    - prepare_context
+    - analyze
+  - - skip_analysis
+    - end
+  - - prepare_context
+    - call_summarizer
+  - - call_summarizer
+    - extract_summary_data
+  - - extract_summary_data
+    - check_escalation
+  - - check_escalation
+    - end
+    - skip_summary
+  - - check_escalation
+    - trigger_escalation
+    - escalate
+  - - check_escalation
+    - update_conversation_status
+    - no_escalation
+  - - trigger_escalation
+    - update_conversation_status
+  - - update_conversation_status
+    - end
+created_by_user_id: null
+version: 14

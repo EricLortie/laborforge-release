@@ -1,0 +1,12 @@
+{
+  "skills": [
+    {
+      "id": "laborforge",
+      "name": "LaborForge Integration",
+      "description": "Interact with LaborForge AI platform via MCP tools. Access ecosystem content, memories, agents, and platform data.",
+      "source": "laborforge/SKILL.md",
+      "enabled": true,
+      "install_path": "~/.openclaw/skills/laborforge"
+    }
+  ]
+}

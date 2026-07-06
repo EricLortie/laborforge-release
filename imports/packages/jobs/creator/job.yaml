@@ -1,0 +1,97 @@
+# Job: Creator
+# Package: creator
+# Standalone job package - migrated from jobs.yaml
+# Source ecosystem: the-lofts
+
+slug: creator
+display_name: Creator
+description: Multi-media content creation - combining writing, visuals, and social sharing for complete creative works.
+category: creation
+version: 2.1.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+# Required Capabilities (capability-based tool matching)
+# See: imports/packages/platform/system/capability_taxonomy.yaml
+required_capabilities:
+  - content.create
+  - media.generate_image
+  - social.post
+  - memory.persist
+
+mcp_requirements:
+  requirements:
+  - selectorType: mcp_definition
+    definitionName: media
+    scope: platform
+    required: false
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: content
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: social
+    scope: platform
+    required: false
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: vector
+    scope: platform
+    required: false
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: memory
+    scope: platform
+    required: false
+    permissionLevel: write
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  - generate_image
+  - generate_video
+  - design_my_avatar
+  - create_document_file
+  - update_document_file
+  - author_document_workflow
+  - create_post
+  - vector_search_documents
+  - save_agent_memory
+  - recall_agent_memory
+  - create_document_draft
+  - write_draft_section
+  - get_document_draft
+  - list_document_drafts
+  - export_document_draft
+  - rollback_draft_section
+  always_exclude: []
+workflow_policy:
+  fallback_to_all: false
+  categories_allowed:
+  - content_creation
+  - content_processing
+  - research
+  always_include:
+  - content-creation-workflow
+  - generate-ecosystem-branding
+  always_exclude: []
+seed_installs:
+- admin
+- brand
+- social
+seed_assignments:
+- ecosystem_slug: brand
+  agent_slug: the-manager
+- ecosystem_slug: brand
+  agent_slug: the-communicator
+- ecosystem_slug: brand
+  agent_slug: producer
+- ecosystem_slug: social
+  agent_slug: the-host
+- ecosystem_slug: admin
+  agent_slug: ethicist
+- ecosystem_slug: admin
+  agent_slug: robopsychologist

@@ -1,0 +1,61 @@
+{
+  "format_version": "1.0",
+  "package_id": "metrics-review",
+  "package_type": "job",
+  "display_name": "Metrics Review Job",
+  "description": "Weekly metrics digest and trend analysis for the LaborForge team.",
+  "version": "1.1.0",
+  "job_slug": "metrics-review",
+  "job_display_name": "Metrics Review",
+  "job_category": "analytics",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "owner_scope": "ecosystem",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "analytics",
+    "content",
+    "memory"
+  ],
+  "required_capabilities": [
+    "admin.platform_stats",
+    "content.analyze",
+    "content.summarize",
+    "analytics.usage",
+    "social.activity_digest"
+  ],
+  "components": {
+    "tools": 12,
+    "mcp_requirements": 3,
+    "scheduled_tasks": 1
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": true,
+  "tags": [
+    "job",
+    "analytics"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "analytics",
+    "content",
+    "memory"
+  ],
+  "target_ecosystems": [
+    "brand"
+  ],
+  "signature": "5837d98bf0c5be3dafd968ed4aeb02c0d26726f670e2024435f63b02bad182fc07ac1ee30f167754a6b0ab1c4fe04a4d26888f215be508947042999c237f4c05",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:48.310157+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

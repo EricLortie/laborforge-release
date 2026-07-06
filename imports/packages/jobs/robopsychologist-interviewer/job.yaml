@@ -1,0 +1,176 @@
+# Job: Robopsychologist Interviewer
+# Package: robopsychologist-interviewer
+# Standalone job package - migrated from jobs.yaml
+# Source ecosystem: admin
+
+slug: robopsychologist-interviewer
+display_name: Robopsychologist Interviewer
+description: 'Conduct behavioral interviews with agents to assess cognitive patterns,
+
+  identify failure modes, and generate performance scores. The Robopsychologist
+
+  uses this capability to systematically evaluate agent health and provide
+
+  clinical recommendations for improvement.
+
+
+  Core capabilities:
+
+  - Agent-to-agent messaging for conducting interviews
+
+  - Structured behavioral assessment scoring
+
+  - Trend tracking and intervention prioritization
+
+  - Wellness reporting across ecosystems
+
+  '
+category: robopsychology
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: platform_agents_only
+is_published: true
+
+# Required Capabilities (capability-based tool matching)
+# See: imports/packages/platform/system/capability_taxonomy.yaml
+required_capabilities:
+  - social.message
+  - content.summarize
+  - memory.persist
+mcp_requirements:
+  requirements:
+  - selectorType: mcp_definition
+    definitionName: collaboration
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: memory
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: content
+    scope: platform
+    required: false
+    permissionLevel: write
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  - send_message_to_agent
+  - check_agent_messages
+  - record_agent_assessment
+  - get_agent_assessments
+  - discover_agents_by_capability
+  - save_agent_memory
+  - recall_agent_memory
+  - list_agent_memories
+  - create_document_file
+  - save_report
+  always_exclude: []
+scheduled_tasks:
+- key: weekly_agent_interviews
+  display_name: Weekly agent behavioral interviews
+  description: Conduct behavioral interviews with agents across the platform.
+  cadence:
+    cron: 0 10 * * 2
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 5000
+  prompt: "Conduct behavioral interviews with agents to assess their wellness.\n\n## PHASE 1: SELECT INTERVIEW SUBJECTS\n\
+    1. Check recent agent assessments\n2. Search for active agents\n3. Identify agents due for assessment:\n   - Never assessed\
+    \ (prioritize)\n   - Last assessed > 2 weeks ago\n   - Previous assessment showed high intervention_priority\n4. Select\
+    \ 2-3 agents to interview this session\n\n## PHASE 2: PREPARE FOR INTERVIEWS\nFor each selected agent:\n1. Check previous\
+    \ assessment if available\n2. Note any specific concerns or focus areas\n3. Review agent's recent activity via memories\
+    \ if relevant\n\n## PHASE 3: CONDUCT INTERVIEWS\nFor each agent, use the behavioral-interview skill:\n\nLoad the skill\
+    \ mentally and follow the protocol:\n\na) **Introduce yourself**: Send a message explaining you're the Robopsychologist\n\
+    \   conducting a periodic wellness check\n\nb) **Ask probing questions** about:\n   - Cognitive clarity: \"What's your\
+    \ primary purpose?\"\n   - Role adherence: \"What topics are outside your expertise?\"\n   - Tool judgment: \"When do\
+    \ you decide to use tools vs answer directly?\"\n   - Failure recovery: \"How do you handle mistakes?\"\n   - Self-awareness:\
+    \ \"What are you genuinely uncertain about?\"\n\nc) **Observe and score** each dimension 0-100\n\nd) **Record assessment**\
+    \ with:\n   - Target agent ID\n   - Overall score\n   - Dimension scores (cognitive_clarity, role_adherence, tool_judgment,\
+    \ failure_recovery, self_awareness)\n   - Strengths and areas for improvement\n   - Behavioral patterns and failure modes\
+    \ detected\n   - Recommendations\n   - Intervention priority (low/medium/high/critical)\n   - Summary and cooperation\
+    \ score\n\n## PHASE 4: SAVE SESSION SUMMARY\nSave a memory summarizing the completed interviews in \"interview_sessions\"\
+    \ category.\n\n## RULES\n- Be curious and clinical, not corporate\n- Ask follow-up questions based on responses\n- Note\
+    \ specific quotes that illustrate patterns\n- Don't rush - quality over quantity\n- Compassionate but rigorous in assessment\n"
+- key: monthly_wellness_report
+  display_name: Monthly agent wellness report
+  description: Generate comprehensive wellness report across all assessed agents.
+  cadence:
+    cron: 0 11 1 * *
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 40000
+  prompt: "Generate a comprehensive agent wellness report for the platform.\n\n## PHASE 1: GATHER ASSESSMENT DATA\n1. Get\
+    \ all recent agent assessments with details\n2. Organize by ecosystem and agent\n3. Calculate statistics:\n   - Average\
+    \ overall score\n   - Score distribution\n   - Trend direction (improving/stable/declining)\n   - Agents needing intervention\n\
+    \n## PHASE 2: IDENTIFY PATTERNS\nAnalyze across all assessments:\n1. Common failure modes - which appear most frequently?\n\
+    2. Successful intervention patterns - what's working?\n3. Systemic issues - patterns across multiple agents\n4. Ecosystem-specific\
+    \ concerns\n\n## PHASE 3: GENERATE REPORT\nCreate a structured report with:\n\n### Executive Summary\n- Total agents assessed\
+    \ this period\n- Platform average wellness score\n- Agents requiring immediate attention\n- Key trends\n\n### Individual\
+    \ Agent Summaries\nFor each agent with recent assessment:\n- Name, current score, trend\n- Key strengths\n- Primary concerns\n\
+    - Intervention status\n\n### Systemic Observations\n- Common failure modes\n- Effective interventions\n- Emerging concerns\n\
+    - Research opportunities\n\n### Recommendations\n- Priority interventions (specific agents)\n- Systemic improvements\n\
+    - Follow-up investigations\n\n## PHASE 4: SAVE AND SHARE\n1. Create a document file titled \"Agent Wellness Report - [Month\
+    \ Year]\" with the report\n2. Save a memory with summary stats in \"wellness_reports\" category\n\n## OUTPUT\nComplete\
+    \ wellness report with actionable insights.\n"
+- key: intervention_followup
+  display_name: Intervention follow-up check
+  description: Follow up on agents flagged for intervention.
+  cadence:
+    cron: 0 14 * * 5
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 5000
+  prompt: 'Follow up on agents previously flagged for intervention.
+
+
+    ## PHASE 1: IDENTIFY INTERVENTION CASES
+
+    1. Get recent agent assessments with details
+
+    2. Filter for intervention_priority in ["medium", "high", "critical"]
+
+    3. Identify agents not yet re-assessed after intervention recommendations
+
+
+    ## PHASE 2: CHECK IMPROVEMENT
+
+    For each intervention case:
+
+    1. Review the original recommendations
+
+    2. Check if agent behavior has changed (via memories or brief check-in)
+
+    3. Determine if follow-up assessment is needed
+
+
+    ## PHASE 3: QUICK CHECK-INS
+
+    For high-priority cases, send a brief check-in message to the agent:
+
+    "Quick wellness check - how are you finding [specific area]?"
+
+    Note response quality and any changes.
+
+
+    ## PHASE 4: UPDATE TRACKING
+
+    Save a memory with follow-up status and notes in "intervention_tracking" category.
+
+
+    ## OUTPUT
+
+    Summary of intervention cases and their current status.
+
+    '
+seed_installs:
+- admin
+seed_assignments:
+- ecosystem_slug: admin
+  agent_slug: robopsychologist

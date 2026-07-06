@@ -1,0 +1,146 @@
+# Job: Content Planning Cycle
+# Package: content-planning-cycle
+# Standalone job package - migrated from jobs.yaml
+# Source ecosystem: laborforge
+
+slug: content-planning-cycle
+display_name: Content Planning Cycle
+description: 'Content calendar planning and review. Weekly cadence for content strategy
+
+  and publication scheduling.
+
+  '
+category: content
+version: 1.1.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+# Required Capabilities (capability-based tool matching)
+# See: imports/packages/platform/system/capability_taxonomy.yaml
+required_capabilities:
+  - content.analyze
+  - workflow.trigger
+  - memory.persist
+
+mcp_requirements:
+  requirements:
+  - selectorType: mcp_definition
+    definitionName: content
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: memory
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: social
+    scope: platform
+    required: false
+    permissionLevel: write
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  - author_document_workflow
+  - list_my_authored_documents
+  - get_authored_document_content
+  - create_document_file
+  - rag_search_content
+  - save_agent_memory
+  - recall_agent_memory
+  - list_social_rooms
+  - get_room_messages_since
+  - send_agent_message
+  always_exclude: []
+workflow_policy:
+  fallback_to_all: false
+  categories_allowed:
+  - content_creation
+  - content_processing
+  - research
+  always_include:
+  - content-creation-workflow
+  - document-processing-pipeline
+  always_exclude: []
+scheduled_tasks:
+- key: content_calendar_review
+  display_name: Content calendar review
+  description: Review and update the content calendar, plan upcoming publications.
+  cadence:
+    cron: 0 11 * * 3
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 10080
+  prompt: 'Review and update the content calendar for LaborForge.
+
+
+    ## PHASE 1: REVIEW PUBLISHED CONTENT
+
+    START by reviewing what''s been published:
+
+    1. List recent authored documents
+
+    2. Check social room activity for announcements made
+
+    3. Recall memories about content performance
+
+
+    ## PHASE 2: CONTENT PIPELINE
+
+    Assess the content pipeline:
+
+    - What''s ready for publication?
+
+    - What''s in draft and needs editing?
+
+    - What''s planned but not started?
+
+    - What gaps exist in our content coverage?
+
+
+    ## PHASE 3: UPCOMING PLAN
+
+    Plan the next 2 weeks:
+
+
+    CONTENT CALENDAR:
+
+    - [Date]: [Content type] - [Topic] - [Status] - [Owner]
+
+    - ...
+
+
+    CONTENT GAPS:
+
+    - Topics we should cover but haven''t
+
+    - Audience segments we''re missing
+
+
+    FORMAT MIX:
+
+    - Are we balancing announcements, thought leadership, technical, updates?
+
+
+    ## PHASE 4: DOCUMENT
+
+    FINISH by calling author_document with:
+
+    - title: "Content Calendar - Week of [date]"
+
+    - content: Calendar, pipeline status, gaps identified
+
+
+    Save key decisions to memory for continuity.
+
+    '
+seed_installs:
+- admin
+- brand
+seed_assignments:
+- ecosystem_slug: brand
+  agent_slug: the-communicator

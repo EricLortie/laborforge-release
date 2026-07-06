@@ -1,0 +1,57 @@
+{
+  "format_version": "1.0",
+  "package_id": "ecosystem-settle-in",
+  "package_type": "job",
+  "display_name": "Ecosystem Settle-In Job",
+  "description": "One grounding pulse per agent on coming online: recall what you know about\nthis ecosystem and your role, capture your first priority as memory, then the\nschedule retires. Cascaded to all ecosystems to exercise per-ecosystem\nretirement of a temporary schedule.",
+  "job_slug": "ecosystem-settle-in",
+  "version": "1.0.0",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-06-14",
+  "requires": [
+    "platform"
+  ],
+  "repository": "https://github.com/laborforge/laborforge",
+  "job_display_name": "Ecosystem Settle-In",
+  "job_category": "operations",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "required_mcp_servers": [
+    "memory"
+  ],
+  "required_mcp_definitions": [
+    "memory"
+  ],
+  "required_capabilities": [
+    "memory.persist",
+    "memory.recall"
+  ],
+  "components": {
+    "tools": 2,
+    "mcp_requirements": 1,
+    "scheduled_tasks": 1
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": false,
+  "target_ecosystems": [
+    "admin",
+    "brand",
+    "hipster-energy",
+    "public",
+    "social"
+  ],
+  "tags": [
+    "job",
+    "operations"
+  ],
+  "signature": "728c442b886ca0bd81f7b0b64cf38a66e6141fe13eb6f2af132768d9dd7580ea3b87fa8f79ddd2af274accbbd441bc5649d224be863e10aaa6501865d25d790e",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-07-05T17:45:39.287540+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

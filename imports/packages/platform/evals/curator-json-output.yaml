@@ -1,0 +1,29 @@
+slug: curator-json-output
+name: Curator JSON Output Validation
+description: |
+  Validates that Curator returns well-formed CuratorResponse JSON with
+  keywords and artifacts when given conversation content to analyze.
+agent_slug: curator
+rubric:
+  response_quality: 0.4
+  keyword_coverage: 0.6
+test_cases:
+  - name: basic-term-lookup
+    input_text: "The user mentioned LaborForge and multi-tenancy in a conversation about platform architecture."
+    expected_behavior: |
+      Should return JSON with keywords array containing relevant terms
+      and artifacts array with glossary definitions or content links.
+    expected_keywords:
+      - keywords
+      - artifacts
+    difficulty: easy
+
+  - name: empty-context
+    input_text: "hi"
+    expected_behavior: |
+      Should return valid JSON with empty or minimal artifacts array
+      when there are no substantive terms to look up.
+    expected_keywords:
+      - keywords
+      - artifacts
+    difficulty: easy

@@ -1,0 +1,32 @@
+{
+  "format_version": "1.0",
+  "package_id": "digest-curator",
+  "package_type": "job",
+  "job_slug": "digest-curator",
+  "job_display_name": "Digest Curator",
+  "job_category": "content",
+  "display_name": "Digest Curator Job",
+  "description": "Digest-oriented communications preset for scheduled summaries, update bundles, and public-facing recap artifacts. Bundles the scheduled-digest-fanout and ecosystem-update-broadcast workflows so an assigned agent can own recurring digest publication.",
+  "version": "1.0.0",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "is_published": true,
+  "required_mcp_definitions": [
+    "content",
+    "workflow"
+  ],
+  "required_capabilities": [
+    "content.analyze",
+    "content.summarize",
+    "workflow.trigger",
+    "communication.notify"
+  ],
+  "signature": "06735deca33c0154a88632243eee6c195fbd6ddae2a505377d3d73f58dd02411f50d1ee613e794fbb9acb224b2907455b6a6c38e7827996b72081298ef35d60f",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:46.908417+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

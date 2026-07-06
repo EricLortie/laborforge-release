@@ -1,0 +1,61 @@
+# Production API image.
+#
+# This intentionally mirrors docker/Dockerfile for runtime dependencies, then
+# removes dev-only modules before startup so runtime/api.py production guards can
+# fail closed if the image shape regresses.
+
+FROM python:3.11-slim
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    LC_ALL=C.UTF-8 \
+    LANG=C.UTF-8 \
+    PYTHONPATH=/app \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+WORKDIR /app
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      build-essential \
+      curl \
+      tzdata \
+      graphviz \
+      libgraphviz-dev \
+      pkg-config \
+      ca-certificates \
+      gnupg \
+      tesseract-ocr \
+      tesseract-ocr-eng \
+ && rm -rf /var/lib/apt/lists/*
+
+RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
+ && apt-get install -y --no-install-recommends nodejs \
+ && rm -rf /var/lib/apt/lists/* \
+ && node --version && npm --version && npx --version
+
+RUN npx -y playwright-core install-deps chromium \
+ && npx -y playwright-core install --no-shell chromium \
+ && rm -rf /var/lib/apt/lists/*
+
+COPY docker/requirements.txt /app/requirements.txt
+RUN pip install --upgrade pip \
+ && pip install --no-cache-dir --prefer-binary -r /app/requirements.txt
+
+RUN pip install --no-cache-dir --no-deps cisco-ai-skill-scanner==1.0.2 \
+ && pip install --no-cache-dir yara-python python-frontmatter tabulate
+
+COPY . /app
+
+# Production defense-in-depth: local dev auth bypass code must not be shipped.
+RUN rm -rf /app/modules/dev
+
+# uvicorn workers: one process serialized ALL HTTP + SSE through a single core
+# and gave no crash resilience. The count is now ENV-DRIVEN (UVICORN_WORKERS) so
+# it can be tuned per deployment and under load WITHOUT a rebuild — the prod
+# compose sets it to 6 on the 8-core VM (balanced against the celery fleet),
+# dev/lowmem set 1, and this image falls back to 4 if the env is unset. Each
+# worker runs the full startup (telemetry, boot assertion) independently, so
+# memory scales ~linearly with the count. `exec` keeps uvicorn as PID 1 for
+# correct signal handling.
+CMD ["sh", "-c", "exec uvicorn runtime.api:app --host 0.0.0.0 --port 8000 --workers ${UVICORN_WORKERS:-4}"]

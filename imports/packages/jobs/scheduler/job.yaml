@@ -1,0 +1,101 @@
+# Job: Scheduler
+# Package: scheduler
+# Standalone job package - migrated from jobs.yaml
+# Source ecosystem: admin
+
+slug: scheduler
+display_name: Scheduler
+description: 'Calendar integration for scheduling, event management, and time coordination.
+
+  Connects to Google Calendar, Microsoft Outlook, and other calendar providers.
+
+  '
+category: integration
+version: 2.0.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+# Required Capabilities (capability-based tool matching)
+# See: imports/packages/platform/system/capability_taxonomy.yaml
+required_capabilities:
+  - workflow.trigger
+  - workflow.status
+  - integration.calendar
+  - communication.schedule
+
+mcp_requirements:
+  requirements:
+  - selectorType: mcp_definition
+    definitionName: calendar
+    scope: platform
+    required: true
+    permissionLevel: write
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  - list_calendars
+  - list_events
+  - get_event
+  - create_event
+  - update_event
+  - delete_event
+  - check_free_busy
+  - find_available_slots
+  always_exclude: []
+scheduled_tasks:
+- key: daily_calendar_review
+  model_tier: background
+  display_name: Daily calendar review
+  description: Review today's and tomorrow's events.
+  cadence:
+    cron: 0 7 * * *
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 720
+  prompt: 'Review your calendar for today and tomorrow.
+
+
+    1. `list_calendars` - Available calendars
+
+    2. `list_events` - Today and tomorrow''s events
+
+    3. Identify conflicts or double-bookings
+
+    4. Note events requiring preparation
+
+
+    Output: Brief summary, conflicts, preparation reminders.
+
+    '
+- key: weekly_calendar_planning
+  model_tier: background
+  display_name: Weekly calendar planning
+  description: Review the upcoming week.
+  cadence:
+    cron: 0 8 * * 1
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 1440
+  prompt: 'Review your calendar for the upcoming week.
+
+
+    1. `list_events` - Next 7 days
+
+    2. Identify busy periods and available time
+
+    3. Note recurring meetings to optimize
+
+    4. Check for conflicts
+
+
+    Output: Week overview, busiest days, focus time blocks, conflicts.
+
+    '
+seed_installs:
+- admin
+- brand
+seed_assignments: []

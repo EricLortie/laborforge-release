@@ -1,0 +1,59 @@
+# Federation Integration Component
+#
+# Cross-platform federation for multi-instance deployments.
+
+component_id: integration-federation
+component_type: integration
+display_name: "Federation Integration"
+description: |
+  Federation enables communication between multiple LaborForge instances.
+  This allows agents and content to be shared across different deployments
+  while maintaining security through trust policies.
+
+version: "1.0.0"
+category: platform_extension
+
+# Source data location
+source: "packages/integrations/federation"
+
+# Requirements
+requirements:
+  network: true  # Requires network access to peers
+  ssl: recommended  # HTTPS recommended for production
+
+# What this component provides
+provides:
+  capabilities:
+    - cross_instance_communication
+    - content_federation
+    - agent_delegation
+    - trust_verification
+
+  configuration:
+    - trust_policies
+    - peer_definitions
+    - routing_rules
+
+# Settings
+settings:
+  inbound:
+    enabled: false  # Disabled by default
+    require_verification: true
+  outbound:
+    enabled: false
+    require_trust: true
+  trust:
+    min_level: 50
+    auto_accept: false
+
+# Dependencies
+requires:
+  - ecosystem-admin
+
+# Installation instructions
+install:
+  order: 95
+  steps:
+    - seed_federation_settings
+    - seed_trust_policies
+    - seed_peer_definitions  # Empty by default

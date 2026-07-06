@@ -1,0 +1,97 @@
+# Subagent Specs — named, curated spawn blueprints.
+#
+# Each spec is a named, parameterized blueprint for spawning a sub-agent.
+# The executor uses it to pre-fill summon_bot arguments (tool allowlist,
+# model preferences, iteration budget, prompt prefix), so parent agents
+# can invoke a specialist with a single short call instead of twelve
+# config knobs.
+#
+# Specs become available at runtime via SubagentSpecRegistry.get(slug).
+# When wired through the Tasks primitive, each spec can also be exposed
+# as a virtual MCP server in its own right (see plan phase 3).
+#
+# Fields per spec:
+#   slug: stable identifier (kebab-case). Used in code to look up the spec.
+#   name: human-readable display name.
+#   description: one-line summary of what this subagent does best.
+#   agent_slug: (optional) concrete agent to spawn. When None, the executor
+#       resolves an agent whose capabilities satisfy `required_capabilities`.
+#   required_capabilities: list of capability tags the spawned agent must
+#       carry. Used for resolution when agent_slug is None.
+#   tools_allowed: allowlist of tool names. If set, the subagent only sees
+#       these tools. Leave null for "all tools the agent normally sees."
+#   tools_disallowed: denylist. Applied after tools_allowed.
+#   max_iterations: tool-invocation iteration cap. Defaults to 10.
+#   priority: "high" | "normal" | "low" — execution priority hint.
+#   execution_mode: "foreground" | "background"
+#   default_task_prefix: (optional) string prepended to the task message
+#       so the subagent always receives consistent framing. Useful for
+#       enforcing "output JSON" or "cite sources" behaviors.
+
+version: 1
+
+specs:
+  - slug: web-researcher
+    name: Web Researcher
+    description: >-
+      Focused research subagent. Does a few rounds of search,
+      follows a link or two, and returns a cited summary.
+    required_capabilities:
+      - knowledge.web_search
+      - content.summarize
+    tools_allowed:
+      - web_search
+      - browse_url
+      - fetch_url
+      - summarize_content
+    tools_disallowed: []
+    max_iterations: 8
+    priority: normal
+    execution_mode: foreground
+    default_task_prefix: >-
+      You are a web researcher. Use search and page-read tools only.
+      Cite each claim with the source URL. Return a structured summary
+      (JSON) with fields: findings[], sources[], confidence.
+
+  - slug: code-reviewer
+    name: Code Reviewer
+    description: >-
+      Reviews a diff or file list and returns structured review notes.
+    required_capabilities:
+      - code.review
+      - code.static_analysis
+    tools_allowed:
+      - read_file
+      - grep
+      - run_tests
+      - list_symbols
+    tools_disallowed: []
+    max_iterations: 12
+    priority: normal
+    execution_mode: foreground
+    default_task_prefix: >-
+      You are a code reviewer. Focus on correctness, security, and
+      maintainability. Return JSON with findings[] (severity, file,
+      line, description, suggested_fix).
+
+  - slug: memory-curator
+    name: Memory Curator
+    description: >-
+      Audits and consolidates agent memory entries for duplicates,
+      staleness, and contradictions.
+    required_capabilities:
+      - memory.read
+      - memory.write
+    tools_allowed:
+      - list_memories
+      - get_memory
+      - update_memory
+      - delete_memory
+      - search_memories
+    tools_disallowed: []
+    max_iterations: 15
+    priority: low
+    execution_mode: background
+    default_task_prefix: >-
+      You are a memory curator. Merge duplicates, flag contradictions,
+      prune stale entries. Return JSON summary of actions taken.

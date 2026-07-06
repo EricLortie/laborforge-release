@@ -1,0 +1,56 @@
+{
+  "format_version": "1.0",
+  "package_id": "skills",
+  "package_type": "mcp_server",
+  "display_name": "Skills MCP Server",
+  "description": "Discover and execute reusable skills (parameterized prompt templates). Skills encapsulate procedural knowledge - 'how to accomplish specific tasks' - in a discoverable, executable format.",
+  "version": "1.0.0",
+  "server_name": "skills",
+  "server_display_name": "Skills",
+  "transport_type": "sse",
+  "scope": "ecosystem",
+  "is_internal": true,
+  "is_official": false,
+  "provides_capabilities": [
+    "execution-tracking",
+    "rate-limiting",
+    "skill.execute",
+    "cascading-resolution",
+    "parameter-validation",
+    "skill.preview",
+    "skill.discover",
+    "template-resolution",
+    "skill-discovery",
+    "multi-tenant",
+    "skill-execution"
+  ],
+  "required_secrets": [],
+  "action_cost": 2,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "repository": "https://github.com/laborforge/laborforge",
+  "tags": [
+    "mcp-server",
+    "ecosystem"
+  ],
+  "components": {
+    "tools": 11
+  },
+  "runtime": {
+    "compose_service_name": "mcp-skills",
+    "port": 17127,
+    "category": "core",
+    "env_profiles": [
+      "core"
+    ]
+  },
+  "signature": "6ee2191e667c846061cd245fae4fdba3254bda82a5ee2f30ef7cb94c534f1c7aa1ee8e14c5d8cf0115a47b7b6520484cc565d99cb98152c2f5848fe7d0ec0401",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:51.194153+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

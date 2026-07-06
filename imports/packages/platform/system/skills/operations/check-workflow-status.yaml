@@ -1,0 +1,69 @@
+slug: check-workflow-status
+name: Check Workflow Status
+description: Monitor the status of a running workflow
+category: operations
+visibility: system
+icon: activity
+author: LaborForge
+tags:
+- workflows
+- monitoring
+- status
+prompt_template: 'Check the status of a workflow execution.
+
+
+  ## Execution ID
+
+  {{execution_id}}
+
+
+  Use get_workflow_execution_status to retrieve current status and progress.
+
+  '
+input_schema:
+  type: object
+  properties:
+    execution_id:
+      type: string
+      description: ID of the workflow execution to check
+  required:
+  - execution_id
+output_schema:
+  type: object
+  properties:
+    execution_status:
+      type: object
+      properties:
+        execution_id:
+          type: string
+        workflow_slug:
+          type: string
+        status:
+          type: string
+          description: "pending|running|completed|failed|cancelled"
+        progress:
+          type: number
+          description: "0.0-1.0"
+        current_node:
+          type: string
+    timing:
+      type: object
+      properties:
+        started_at:
+          type: string
+        elapsed_seconds:
+          type: number
+        estimated_remaining:
+          type: string
+    output:
+      type: object
+      properties:
+        partial_results:
+          type: object
+        error:
+          type: string
+
+required_tools:
+- get_workflow_execution_status
+required_capabilities:
+- workflow.status

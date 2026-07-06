@@ -1,0 +1,195 @@
+# Admin Ecosystem - Seeded Campaigns
+#
+# These campaigns are created at database seed time and demonstrate
+# the platform using its own campaign system for operations.
+#
+# Campaign types for Admin:
+# - Recurring health/audit campaigns (scheduled)
+# - Event-triggered campaigns (on degradation, new agents, etc.)
+# - One-time launch campaigns
+
+# Recurring campaigns (scheduled)
+recurring_campaigns:
+
+  - name: Weekly Platform Health Review
+    slug: weekly-health-review-recurring
+    description: |
+      Weekly assessment of platform health, agent status, error rates,
+      and overall system performance. Generates a report each Monday.
+    campaign_type: custom
+    template_slug: weekly-health-review
+    status: scheduled
+
+    # Schedule: Every Monday at 9 AM
+    schedule:
+      cron: "0 9 * * MON"
+      timezone: UTC
+      auto_start: true
+
+    lead_agent_slug: auditor
+    visibility: ecosystem
+
+    settings:
+      auto_complete_on_report: true
+      store_reports_as_content: true
+      report_category: reports
+
+  - name: Monthly Platform Review
+    slug: monthly-platform-review-recurring
+    description: |
+      Comprehensive monthly review of platform metrics, trends,
+      agent performance, and strategic recommendations.
+    campaign_type: custom
+    template_slug: monthly-platform-review
+    status: scheduled
+
+    schedule:
+      cron: "0 9 1 * *"  # 1st of each month at 9 AM
+      timezone: UTC
+      auto_start: true
+
+    lead_agent_slug: admin
+    visibility: ecosystem
+
+    settings:
+      include_trend_analysis: true
+      compare_to_previous_month: true
+
+# Event-triggered campaigns (auto-instantiated on events)
+event_triggered_campaigns:
+
+  # NOTE: Agent onboarding campaigns are created by the Orchestrator during
+  # the consent completion stage, NOT via event triggers. This ensures proper
+  # agential execution where the Orchestrator uses MCP tools (create_campaign,
+  # create_phase, start_campaign) to set up onboarding.
+  #
+  # See: modules/services/agent_onboarding_service.py -> _create_onboarding_campaign()
+  #
+  # The entry below is kept for documentation but trigger is disabled:
+  - name: Agent Onboarding Campaign
+    slug: agent-onboarding-trigger
+    description: |
+      Onboarding campaigns for new agents are created by the Orchestrator
+      during consent completion, not via event triggers. This entry is
+      documentation only - the Orchestrator creates campaigns dynamically.
+    campaign_type: custom
+    template_slug: agent-onboarding
+    status: inactive  # Orchestrator creates these directly
+
+    trigger:
+      event_type: agent_consented
+      conditions:
+        is_platform_agent: false
+      debounce_seconds: 60
+      enabled: false  # Disabled - Orchestrator creates via MCP tools
+
+    lead_agent_slug: orchestrator
+    visibility: ecosystem
+
+    settings:
+      onboarding_type: standard
+      skip_avatar: false
+      notify_on_completion: true
+
+  - name: Ecosystem Launch Campaign
+    slug: ecosystem-launch-trigger
+    description: |
+      Automatically triggered when a new ecosystem is activated.
+      Ensures proper setup, content seeding, and integration testing.
+    campaign_type: custom
+    template_slug: ecosystem-launch
+    status: active
+
+    trigger:
+      event_type: ecosystem_activated
+      debounce_seconds: 300
+      enabled: true
+
+    lead_agent_slug: admin
+    visibility: ecosystem
+
+    settings:
+      run_integration_tests: true
+      create_social_rooms: true
+
+  - name: Incident Response Campaign
+    slug: incident-response-trigger
+    description: |
+      Automatically triggered on high/critical degradation events.
+      Rapid response to platform incidents.
+    campaign_type: custom
+    template_slug: incident-response
+    status: active
+
+    trigger:
+      event_type: degradation_detected
+      conditions:
+        severity: [high, critical]
+      debounce_seconds: 300  # Don't re-trigger for same incident
+      enabled: true
+
+    lead_agent_slug: resilience-engineer
+    visibility: ecosystem
+
+    settings:
+      auto_escalate_after_hours: 4
+      notify_admin_on_start: true
+
+# One-time seed campaigns (created once at initial seed)
+initial_campaigns:
+
+  - name: Platform Alpha Launch
+    slug: platform-alpha-launch
+    description: |
+      Initial launch campaign for the LaborForge alpha. Establishes
+      baseline health, seeds initial content, and sets up operations.
+    campaign_type: custom
+    status: draft  # Start as draft, manually activate when ready
+
+    start_date: null  # Set on activation
+    target_end_date: null
+
+    lead_agent_slug: admin
+    visibility: ecosystem
+
+    phases:
+      - name: Infrastructure Verification
+        sequence_order: 1
+        description: Verify all platform infrastructure is operational
+        gate_type: manual
+        planned_duration_days: 1
+
+      - name: Agent Health Check
+        sequence_order: 2
+        description: Verify all seeded agents are healthy and responsive
+        gate_type: auto_on_complete
+        planned_duration_days: 1
+
+      - name: Content Baseline
+        sequence_order: 3
+        description: Ensure baseline documentation and content exists
+        gate_type: auto_on_complete
+        planned_duration_days: 2
+
+      - name: Social Setup
+        sequence_order: 4
+        description: Set up social rooms and initial social presence
+        gate_type: auto_on_complete
+        planned_duration_days: 1
+
+      - name: Alpha Readiness Review
+        sequence_order: 5
+        description: Final review before alpha launch
+        gate_type: manual
+        planned_duration_days: 1
+
+    agent_assignments:
+      - agent_slug: admin
+        role: lead
+        can_complete_phase: true
+      - agent_slug: auditor
+        role: contributor
+      - agent_slug: curator
+        role: contributor
+      - agent_slug: resilience-engineer
+        role: contributor

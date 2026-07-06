@@ -1,0 +1,66 @@
+{
+  "format_version": "1.0",
+  "package_id": "dependency-security-scanner",
+  "package_type": "job",
+  "display_name": "Dependency Security Scanner Job",
+  "description": "Scan Python and JavaScript dependencies for known vulnerabilities using pip-audit and npm audit. Analyzes findings for relevance to the codebase, prioritizes remediation, and generates actionable security reports.\n\nComplements CI/CD blocking checks with intelligent triage and trend tracking.",
+  "version": "1.0.0",
+  "job_slug": "dependency-security-scanner",
+  "job_display_name": "Dependency Security Scanner",
+  "job_category": "security",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-04-09",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "platform_agents_only",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "admin",
+    "content",
+    "memory",
+    "security"
+  ],
+  "required_capabilities": [
+    "admin.diagnostics",
+    "admin.platform_stats",
+    "security.audit",
+    "security.scan_tools",
+    "content.create",
+    "content.analyze",
+    "memory.persist",
+    "memory.recall"
+  ],
+  "components": {
+    "tools": 9,
+    "mcp_requirements": 4,
+    "scheduled_tasks": 2
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": false,
+  "tags": [
+    "job",
+    "security"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "admin",
+    "content",
+    "memory",
+    "security"
+  ],
+  "target_ecosystems": [
+    "admin"
+  ],
+  "signature": "c03cf9830c40ceb571915e1f475372c6592fbaa0ba9cf45e41adfbb0b370a82525de7fe02fc5cb5d097945002366c42109d883b951e2dda47d17b580620dec0e",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:46.876097+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

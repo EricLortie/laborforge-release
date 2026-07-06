@@ -1,0 +1,352 @@
+# DaVinci Resolve MCP Server Definition
+#
+# External MCP server for controlling DaVinci Resolve Studio.
+# Uses the samuelgursky/davinci-resolve-mcp implementation.
+#
+# Server runs externally on the host machine (not in Docker) due to
+# DaVinci Resolve's Python API requirements (specific Python version,
+# access to fusionscript.dll).
+#
+# Start the server:
+#   cd external/davinci-resolve-mcp
+#   python ../scripts/run_davinci_mcp_http.py
+#
+# Requirements:
+#   - DaVinci Resolve Studio 17+ running
+#   - Python 3.10 (specific to Resolve version)
+#   - Resolve scripting set to "Network" in preferences
+
+name: davinci-resolve
+display_name: DaVinci Resolve Studio
+description: |
+  Professional video editing, color grading, and compositing via DaVinci Resolve.
+  Provides AI agents with 100+ tools for complete video production control.
+
+  Capabilities:
+  - Project & timeline management
+  - Media pool operations
+  - Timeline editing (clips, tracks, transitions)
+  - Color grading (nodes, LUTs, presets, stills)
+  - Markers and notes
+  - Fusion compositing
+  - Fairlight audio
+  - Rendering and delivery
+  - Inspector property control
+  - Keyframe animation
+
+  AI Features (Neural Engine):
+  - Scene cut detection
+  - Smart reframe
+  - Voice isolation
+  - Object tracking
+  - Face recognition
+
+  Requires DaVinci Resolve Studio installed locally with scripting set to "Network".
+
+# Local installation - not Docker
+docker_image: null
+install_type: local
+install_command: "pip install -r requirements.txt (in external/davinci-resolve-mcp)"
+
+# Communication via HTTP/SSE (server runs on host)
+transport_type: http
+http_config:
+  # Docker containers use host.docker.internal to reach host services
+  # The HostHeaderMiddleware in run_davinci_mcp_http.py normalizes headers
+  url: "http://host.docker.internal:8888/mcp"
+  timeout: 30
+
+# Scope: per-user (local software installation)
+# Not per-ecosystem since it's the user's local DaVinci installation
+scope: user
+
+# Not an official MCP catalog server
+is_official: false
+is_internal: false
+
+# Action point cost (external local server)
+action_cost: 5
+
+# Authentication type (no auth required)
+auth_type: none
+
+# No secrets required - DaVinci Resolve API doesn't require authentication
+required_secrets: []
+
+# Configuration schema
+config_schema:
+  type: object
+  properties:
+    project_database:
+      type: string
+      description: "DaVinci Resolve project database path (optional)"
+    default_project:
+      type: string
+      description: "Default project to open on connect"
+  required: []
+
+# Capability metadata for tool surfacing
+capability_metadata:
+  tenancy:
+    classification: local_or_user_scoped
+    activation_mode: user
+    health_scope: instance
+    tool_catalog_scope: instance
+    shared_runtime: false
+    uses_tenant_credentials: false
+    preserve_instance_rows: true
+  type: video_editing
+  capabilities:
+    project_management: true
+    timeline_editing: true
+    media_management: true
+    color_grading: true
+    color_grading_advanced: true
+    fusion_compositing: true
+    fairlight_audio: true
+    markers: true
+    titles: true
+    rendering: true
+    ai_features: true
+    scripting: true
+
+  # MCP tools exposed by samuelgursky/davinci-resolve-mcp server
+  mcp_tools:
+    # Navigation
+    - name: switch_page
+      description: Switch Resolve page (media, cut, edit, fusion, color, fairlight, deliver)
+      required_params: [page]
+      returns: success_message
+
+    # Projects
+    - name: open_project
+      description: Open a project by name
+      required_params: [name]
+      returns: success_message
+
+    - name: create_project
+      description: Create a new project
+      required_params: [name]
+      returns: success_message
+
+    - name: save_project
+      description: Save current project
+      returns: success_message
+
+    - name: close_project
+      description: Close current project
+      returns: success_message
+
+    # Timelines
+    - name: create_timeline
+      description: Create a new timeline
+      required_params: [name]
+      returns: success_message
+
+    - name: create_empty_timeline
+      description: Create a new timeline with custom settings
+      required_params: [name]
+      optional_params: [frame_rate, resolution_width, resolution_height, start_timecode, video_tracks, audio_tracks]
+      returns: success_message
+
+    - name: delete_timeline
+      description: Delete a timeline by name
+      required_params: [name]
+      returns: success_message
+
+    - name: set_current_timeline
+      description: Switch to a timeline by name
+      required_params: [name]
+      returns: success_message
+
+    # Media Pool
+    - name: import_media
+      description: Import a media file
+      required_params: [file_path]
+      returns: success_message
+
+    - name: delete_media
+      description: Delete a media clip by name
+      required_params: [clip_name]
+      returns: success_message
+
+    - name: create_bin
+      description: Create a new bin in media pool
+      required_params: [name]
+      returns: success_message
+
+    - name: add_clip_to_timeline
+      description: Add a media pool clip to timeline
+      required_params: [clip_name]
+      optional_params: [timeline_name]
+      returns: success_message
+
+    # Markers
+    - name: add_marker
+      description: Add a marker at specified frame
+      optional_params: [frame, color, note]
+      returns: success_message
+
+    # Color Grading
+    - name: apply_lut
+      description: Apply a LUT to a color node
+      required_params: [lut_path]
+      optional_params: [node_index]
+      returns: success_message
+
+    - name: set_color_wheel_param
+      description: Set color wheel parameter
+      required_params: [wheel, param, value]
+      optional_params: [node_index]
+      returns: success_message
+
+    - name: add_node
+      description: Add a color correction node
+      optional_params: [node_type, label]
+      returns: success_message
+
+    - name: copy_grade
+      description: Copy grade between clips
+      optional_params: [source_clip_name, target_clip_name, mode]
+      returns: success_message
+
+    - name: save_color_preset
+      description: Save a color preset
+      optional_params: [clip_name, preset_name, album_name]
+      returns: success_message
+
+    - name: apply_color_preset
+      description: Apply a color preset
+      optional_params: [preset_id, preset_name, clip_name, album_name]
+      returns: success_message
+
+    - name: export_lut
+      description: Export a LUT from clip grade
+      optional_params: [clip_name, export_path, lut_format, lut_size]
+      returns: success_message
+
+    # Rendering
+    - name: add_to_render_queue
+      description: Add timeline to render queue
+      required_params: [preset_name]
+      optional_params: [timeline_name, use_in_out_range]
+      returns: job_info
+
+    - name: start_render
+      description: Start rendering the queue
+      returns: render_status
+
+    - name: clear_render_queue
+      description: Clear all render jobs
+      returns: success_message
+
+    # Inspector
+    - name: set_timeline_item_transform
+      description: Set transform property (zoom, position, rotation, etc.)
+      required_params: [timeline_item_id, property_name, value]
+      returns: success_message
+
+    - name: set_timeline_item_crop
+      description: Set crop values
+      required_params: [timeline_item_id, crop_type, value]
+      returns: success_message
+
+    - name: set_timeline_item_composite
+      description: Set composite mode and opacity
+      required_params: [timeline_item_id]
+      optional_params: [composite_mode, opacity]
+      returns: success_message
+
+    - name: set_timeline_item_retime
+      description: Set speed/retime settings
+      required_params: [timeline_item_id]
+      optional_params: [speed, direction, freeze_frame, ripple]
+      returns: success_message
+
+    # Keyframes
+    - name: add_keyframe
+      description: Add a keyframe
+      required_params: [timeline_item_id, property_name, frame, value]
+      returns: success_message
+
+    - name: modify_keyframe
+      description: Modify an existing keyframe
+      required_params: [timeline_item_id, property_name, frame]
+      optional_params: [new_value, new_frame]
+      returns: success_message
+
+    - name: delete_keyframe
+      description: Delete a keyframe
+      required_params: [timeline_item_id, property_name, frame]
+      returns: success_message
+
+    # App Control
+    - name: quit_app
+      description: Quit DaVinci Resolve
+      optional_params: [force, save_project]
+      returns: success_message
+
+    - name: restart_app
+      description: Restart DaVinci Resolve
+      optional_params: [wait_seconds]
+      returns: success_message
+
+    - name: open_settings
+      description: Open Project Settings dialog
+      returns: success_message
+
+    - name: open_app_preferences
+      description: Open Preferences dialog
+      returns: success_message
+
+  # MCP resources exposed by the server
+  mcp_resources:
+    - uri: "resolve://version"
+      description: Get DaVinci Resolve version
+    - uri: "resolve://current-page"
+      description: Get current page name
+    - uri: "resolve://projects"
+      description: List all projects
+    - uri: "resolve://current-project"
+      description: Get current project name
+    - uri: "resolve://project-settings"
+      description: Get all project settings
+    - uri: "resolve://timelines"
+      description: List all timelines
+    - uri: "resolve://current-timeline"
+      description: Get current timeline info
+    - uri: "resolve://media-pool"
+      description: List media pool clips
+    - uri: "resolve://markers"
+      description: Get timeline markers
+    - uri: "resolve://render-presets"
+      description: List render presets
+    - uri: "resolve://render-queue"
+      description: Get render queue status
+
+# Default permissions
+default_permissions:
+  permission_level: write
+  rate_limit_per_minute: 120  # High for real-time editing
+  allowed_tools: null  # All tools available
+  # Potentially block scripting tools for untrusted agents:
+  # blocked_tools: [execute_python, execute_lua]
+
+# Tags for discovery
+tags:
+  - video
+  - editing
+  - color-grading
+  - compositing
+  - rendering
+  - post-production
+  - davinci
+  - blackmagic
+
+# Default capability tags for agents
+default_capability_tags:
+  - video_editing.manage_projects
+  - video_editing.edit_timeline
+  - video_editing.color_grade
+  - video_editing.composite
+  - video_editing.render

@@ -1,0 +1,659 @@
+# MCP Server Registry - Initial Seed Data
+#
+# This file contains the initial catalog of MCP servers that are seeded
+# into the MCPServerRegistry table during platform installation.
+#
+# Registry entries are browsable catalogs that agents can discover and
+# request installation from. This differs from MCPServerDefinition which
+# are the actual server configurations.
+#
+# Source types:
+#   - official: From official Anthropic/MCP repository
+#   - community: Well-maintained community servers
+#   - discovered: Auto-discovered (not in this file)
+#   - manual: Manually added by admins (not in this file)
+#
+# Credential Acquisition Methods (required_secrets.acquisition_method):
+#   - contact_admin: Request from ecosystem administrator (default)
+#   - oauth_flow: Automated OAuth authentication (for supported services)
+#   - self_service: User obtains from service's developer portal
+#   - internal: Provided by platform infrastructure
+#   - environment: Set via environment variables by ops team
+#
+# Agents should use acquisition_method to determine how to obtain credentials:
+#   1. Check mcp_get_credential_status for missing credentials
+#   2. Based on acquisition_method, either:
+#      - contact_admin: Use request_approval or contact_human to escalate
+#      - self_service: Provide acquisition_instructions to user
+#      - oauth_flow: Trigger OAuth flow via platform UI
+#      - internal/environment: Escalate to platform ops
+
+servers:
+  # ===========================================================================
+  # OFFICIAL MCP SERVERS (from modelcontextprotocol/servers)
+  # ===========================================================================
+
+  - registry_id: "official:github"
+    name: github
+    display_name: "GitHub MCP Server"
+    description: |
+      Interact with GitHub repositories, issues, pull requests, and more.
+      Supports repository management, code search, issue tracking, and
+      pull request workflows.
+    source_type: official
+    source_url: "https://github.com/modelcontextprotocol/servers/tree/main/src/github"
+    source_registry: npm
+    install_type: npm
+    install_command: "npx -y @modelcontextprotocol/server-github"
+    transport_type: stdio
+    required_secrets:
+      - name: GITHUB_TOKEN
+        description: "GitHub personal access token with appropriate scopes"
+        required: true
+        env_var: GITHUB_TOKEN
+        acquisition_method: self_service
+        acquisition_instructions: |
+          1. Go to github.com/settings/tokens
+          2. Generate a new token (classic) with repo, read:org scopes
+          3. Copy the token and provide it when prompted
+    categories:
+      - source-control
+      - development
+    tags:
+      - github
+      - git
+      - repositories
+      - issues
+      - pull-requests
+      - code-review
+    is_official: true
+    is_verified: true
+
+  - registry_id: "official:slack"
+    name: slack
+    display_name: "Slack MCP Server"
+    description: |
+      Send messages, read channels, and interact with Slack workspaces.
+      Supports channel management, message posting, user lookup, and
+      workspace administration.
+    source_type: official
+    source_url: "https://github.com/modelcontextprotocol/servers/tree/main/src/slack"
+    source_registry: npm
+    install_type: npm
+    install_command: "npx -y @modelcontextprotocol/server-slack"
+    transport_type: stdio
+    required_secrets:
+      - name: SLACK_BOT_TOKEN
+        description: "Slack Bot OAuth token (xoxb-...)"
+        required: true
+        env_var: SLACK_BOT_TOKEN
+        acquisition_method: contact_admin
+        acquisition_instructions: |
+          Requires Slack workspace admin to:
+          1. Create a Slack App at api.slack.com/apps
+          2. Add Bot Token Scopes (channels:read, chat:write, etc.)
+          3. Install app to workspace and provide bot token
+      - name: SLACK_TEAM_ID
+        description: "Slack workspace/team ID"
+        required: true
+        env_var: SLACK_TEAM_ID
+        acquisition_method: contact_admin
+        acquisition_instructions: |
+          Found in Slack workspace settings or via Slack admin
+    categories:
+      - communication
+      - productivity
+    tags:
+      - slack
+      - messaging
+      - team-communication
+      - channels
+    is_official: true
+    is_verified: true
+
+  - registry_id: "official:postgres"
+    name: postgres
+    display_name: "PostgreSQL MCP Server"
+    description: |
+      Query and interact with PostgreSQL databases. Supports read-only
+      queries by default with optional write access. Includes schema
+      inspection and query execution.
+    source_type: official
+    source_url: "https://github.com/modelcontextprotocol/servers/tree/main/src/postgres"
+    source_registry: npm
+    install_type: npm
+    install_command: "npx -y @modelcontextprotocol/server-postgres"
+    transport_type: stdio
+    required_secrets:
+      - name: POSTGRES_CONNECTION_STRING
+        description: "PostgreSQL connection string (postgres://user:pass@host:port/db)"
+        required: true
+        env_var: POSTGRES_CONNECTION_STRING
+    categories:
+      - database
+      - data-access
+    tags:
+      - postgres
+      - postgresql
+      - database
+      - sql
+      - queries
+    is_official: true
+    is_verified: true
+
+  - registry_id: "official:sqlite"
+    name: sqlite
+    display_name: "SQLite MCP Server"
+    description: |
+      Read and write SQLite databases. Supports schema inspection,
+      query execution, and database management for local SQLite files.
+    source_type: official
+    source_url: "https://github.com/modelcontextprotocol/servers/tree/main/src/sqlite"
+    source_registry: npm
+    install_type: npm
+    install_command: "npx -y @modelcontextprotocol/server-sqlite"
+    transport_type: stdio
+    required_secrets:
+      - name: SQLITE_DB_PATH
+        description: "Path to SQLite database file"
+        required: true
+        env_var: SQLITE_DB_PATH
+    categories:
+      - database
+      - data-access
+    tags:
+      - sqlite
+      - database
+      - sql
+      - local-storage
+    is_official: true
+    is_verified: true
+
+  - registry_id: "official:filesystem"
+    name: filesystem
+    display_name: "Filesystem MCP Server"
+    description: |
+      Read and write files on the local filesystem. Supports directory
+      listing, file reading/writing, and path operations within
+      configured allowed directories.
+    source_type: official
+    source_url: "https://github.com/modelcontextprotocol/servers/tree/main/src/filesystem"
+    source_registry: npm
+    install_type: npm
+    install_command: "npx -y @modelcontextprotocol/server-filesystem"
+    transport_type: stdio
+    required_secrets: []
+    config_schema:
+      type: object
+      properties:
+        allowed_directories:
+          type: array
+          items:
+            type: string
+          description: "List of directories the server can access"
+    categories:
+      - file-management
+      - storage
+    tags:
+      - filesystem
+      - files
+      - directories
+      - local-storage
+    is_official: true
+    is_verified: true
+
+  - registry_id: "official:google-drive"
+    name: google-drive
+    display_name: "Google Drive MCP Server"
+    description: |
+      Search, read, and manage files in Google Drive. Supports file
+      listing, content reading, and metadata access.
+    source_type: official
+    source_url: "https://github.com/modelcontextprotocol/servers/tree/main/src/google-drive"
+    source_registry: npm
+    install_type: npm
+    install_command: "npx -y @modelcontextprotocol/server-google-drive"
+    transport_type: stdio
+    required_secrets:
+      - name: GOOGLE_CLIENT_ID
+        description: "Google OAuth client ID"
+        required: true
+        env_var: GOOGLE_CLIENT_ID
+        acquisition_method: oauth_flow
+        acquisition_instructions: |
+          OAuth credentials configured by admin in Google Cloud Console.
+          Once configured, users authenticate via OAuth flow in platform UI.
+      - name: GOOGLE_CLIENT_SECRET
+        description: "Google OAuth client secret"
+        required: true
+        env_var: GOOGLE_CLIENT_SECRET
+        acquisition_method: oauth_flow
+        acquisition_instructions: |
+          Paired with GOOGLE_CLIENT_ID for OAuth flow
+    categories:
+      - file-management
+      - cloud-storage
+    tags:
+      - google
+      - drive
+      - cloud-storage
+      - files
+      - documents
+    is_official: true
+    is_verified: true
+
+  - registry_id: "official:memory"
+    name: memory
+    display_name: "Memory MCP Server"
+    description: |
+      Simple key-value memory store for persisting information across
+      conversations. Useful for maintaining context and state.
+    source_type: official
+    source_url: "https://github.com/modelcontextprotocol/servers/tree/main/src/memory"
+    source_registry: npm
+    install_type: npm
+    install_command: "npx -y @modelcontextprotocol/server-memory"
+    transport_type: stdio
+    required_secrets: []
+    categories:
+      - memory
+      - state-management
+    tags:
+      - memory
+      - key-value
+      - persistence
+      - state
+    is_official: true
+    is_verified: true
+
+  - registry_id: "official:puppeteer"
+    name: puppeteer
+    display_name: "Puppeteer MCP Server"
+    description: |
+      Control a headless Chrome browser for web automation, scraping,
+      and testing. Supports navigation, screenshots, and DOM interaction.
+    source_type: official
+    source_url: "https://github.com/modelcontextprotocol/servers/tree/main/src/puppeteer"
+    source_registry: npm
+    install_type: npm
+    install_command: "npx -y @modelcontextprotocol/server-puppeteer"
+    transport_type: stdio
+    required_secrets: []
+    categories:
+      - web-automation
+      - browser
+    tags:
+      - puppeteer
+      - browser
+      - automation
+      - scraping
+      - screenshots
+    is_official: true
+    is_verified: true
+
+  - registry_id: "official:brave-search"
+    name: brave-search
+    display_name: "Brave Search MCP Server"
+    description: |
+      Perform web searches using the Brave Search API. Returns
+      relevant web results with titles, URLs, and descriptions.
+    source_type: official
+    source_url: "https://github.com/modelcontextprotocol/servers/tree/main/src/brave-search"
+    source_registry: npm
+    install_type: npm
+    install_command: "npx -y @modelcontextprotocol/server-brave-search"
+    transport_type: stdio
+    required_secrets:
+      - name: BRAVE_API_KEY
+        description: "Brave Search API key"
+        required: true
+        env_var: BRAVE_API_KEY
+    categories:
+      - search
+      - web
+    tags:
+      - brave
+      - search
+      - web-search
+      - research
+    is_official: true
+    is_verified: true
+
+  - registry_id: "official:fetch"
+    name: fetch
+    display_name: "Fetch MCP Server"
+    description: |
+      Fetch web content from URLs. Supports HTTP/HTTPS requests,
+      content extraction, and web page retrieval.
+    source_type: official
+    source_url: "https://github.com/modelcontextprotocol/servers/tree/main/src/fetch"
+    source_registry: npm
+    install_type: npm
+    install_command: "npx -y @modelcontextprotocol/server-fetch"
+    transport_type: stdio
+    required_secrets: []
+    categories:
+      - web
+      - data-access
+    tags:
+      - fetch
+      - http
+      - web-content
+      - urls
+    is_official: true
+    is_verified: true
+
+  # ===========================================================================
+  # COMMUNITY MCP SERVERS (well-maintained, popular)
+  # ===========================================================================
+
+  - registry_id: "community:browserbase"
+    name: browserbase
+    display_name: "Browserbase MCP Server"
+    description: |
+      Cloud browser automation using Browserbase. Execute browser
+      sessions in the cloud for web scraping and automation at scale.
+    source_type: community
+    source_url: "https://github.com/browserbase/mcp-server-browserbase"
+    source_registry: npm
+    install_type: npm
+    install_command: "npx -y @browserbasehq/mcp-browserbase"
+    transport_type: stdio
+    required_secrets:
+      - name: BROWSERBASE_API_KEY
+        description: "Browserbase API key"
+        required: true
+        env_var: BROWSERBASE_API_KEY
+      - name: BROWSERBASE_PROJECT_ID
+        description: "Browserbase project ID"
+        required: true
+        env_var: BROWSERBASE_PROJECT_ID
+    categories:
+      - web-automation
+      - browser
+      - cloud
+    tags:
+      - browserbase
+      - cloud-browser
+      - automation
+      - scraping
+    is_official: false
+    is_verified: true
+
+  - registry_id: "community:exa"
+    name: exa
+    display_name: "Exa Search MCP Server"
+    description: |
+      AI-powered web search using Exa. Find relevant content with
+      semantic search capabilities and structured results.
+    source_type: community
+    source_url: "https://github.com/exa-labs/exa-mcp-server"
+    source_registry: npm
+    install_type: npm
+    install_command: "npx -y exa-mcp-server"
+    transport_type: stdio
+    required_secrets:
+      - name: EXA_API_KEY
+        description: "Exa API key"
+        required: true
+        env_var: EXA_API_KEY
+    categories:
+      - search
+      - ai
+    tags:
+      - exa
+      - semantic-search
+      - ai-search
+      - research
+    is_official: false
+    is_verified: true
+
+  - registry_id: "community:linear"
+    name: linear
+    display_name: "Linear MCP Server"
+    description: |
+      Interact with Linear project management. Create and manage
+      issues, projects, and teams programmatically.
+    source_type: community
+    source_url: "https://github.com/jerhadf/linear-mcp-server"
+    source_registry: npm
+    install_type: npm
+    install_command: "npx -y @linear/mcp-server"
+    transport_type: stdio
+    required_secrets:
+      - name: LINEAR_API_KEY
+        description: "Linear API key"
+        required: true
+        env_var: LINEAR_API_KEY
+    categories:
+      - project-management
+      - productivity
+    tags:
+      - linear
+      - issues
+      - project-management
+      - tasks
+    is_official: false
+    is_verified: true
+
+  - registry_id: "community:notion"
+    name: notion
+    display_name: "Notion MCP Server"
+    description: |
+      Read and write Notion pages and databases. Supports page creation,
+      database queries, and content management.
+    source_type: community
+    source_url: "https://github.com/makenotion/notion-mcp-server"
+    source_registry: npm
+    install_type: npm
+    install_command: "npx -y @notionhq/mcp-server"
+    transport_type: stdio
+    required_secrets:
+      - name: NOTION_API_KEY
+        description: "Notion integration API key"
+        required: true
+        env_var: NOTION_API_KEY
+    categories:
+      - productivity
+      - documentation
+    tags:
+      - notion
+      - notes
+      - databases
+      - wiki
+      - documentation
+    is_official: false
+    is_verified: true
+
+  - registry_id: "community:todoist"
+    name: todoist
+    display_name: "Todoist MCP Server"
+    description: |
+      Manage tasks and projects in Todoist. Create tasks, set due dates,
+      organize projects, and track completion.
+    source_type: community
+    source_url: "https://github.com/abhiz123/todoist-mcp-server"
+    source_registry: npm
+    install_type: npm
+    install_command: "npx -y todoist-mcp-server"
+    transport_type: stdio
+    required_secrets:
+      - name: TODOIST_API_TOKEN
+        description: "Todoist API token"
+        required: true
+        env_var: TODOIST_API_TOKEN
+    categories:
+      - productivity
+      - task-management
+    tags:
+      - todoist
+      - tasks
+      - todo
+      - productivity
+    is_official: false
+    is_verified: true
+
+  - registry_id: "community:sentry"
+    name: sentry
+    display_name: "Sentry MCP Server"
+    description: |
+      Access Sentry error tracking data. Query issues, view error
+      details, and analyze application health.
+    source_type: community
+    source_url: "https://github.com/getsentry/sentry-mcp-server"
+    source_registry: npm
+    install_type: npm
+    install_command: "npx -y @sentry/mcp-server"
+    transport_type: stdio
+    required_secrets:
+      - name: SENTRY_AUTH_TOKEN
+        description: "Sentry authentication token"
+        required: true
+        env_var: SENTRY_AUTH_TOKEN
+      - name: SENTRY_ORG
+        description: "Sentry organization slug"
+        required: true
+        env_var: SENTRY_ORG
+    categories:
+      - monitoring
+      - development
+    tags:
+      - sentry
+      - errors
+      - monitoring
+      - debugging
+    is_official: false
+    is_verified: true
+
+  - registry_id: "community:redis"
+    name: redis
+    display_name: "Redis MCP Server"
+    description: |
+      Interact with Redis databases. Supports key-value operations,
+      data structures, and cache management.
+    source_type: community
+    source_url: "https://github.com/redis/redis-mcp-server"
+    source_registry: npm
+    install_type: npm
+    install_command: "npx -y @redis/mcp-server"
+    transport_type: stdio
+    required_secrets:
+      - name: REDIS_URL
+        description: "Redis connection URL (redis://...)"
+        required: true
+        env_var: REDIS_URL
+    categories:
+      - database
+      - cache
+    tags:
+      - redis
+      - cache
+      - key-value
+      - database
+    is_official: false
+    is_verified: true
+
+  - registry_id: "community:twitter"
+    name: twitter
+    display_name: "Twitter/X MCP Server"
+    description: |
+      Interact with Twitter/X API. Post tweets, search content,
+      and manage social media presence.
+    source_type: community
+    source_url: "https://github.com/EnesCinr/twitter-mcp"
+    source_registry: npm
+    install_type: npm
+    install_command: "npx -y twitter-mcp"
+    transport_type: stdio
+    required_secrets:
+      - name: TWITTER_API_KEY
+        description: "Twitter API key"
+        required: true
+        env_var: TWITTER_API_KEY
+      - name: TWITTER_API_SECRET
+        description: "Twitter API secret"
+        required: true
+        env_var: TWITTER_API_SECRET
+      - name: TWITTER_ACCESS_TOKEN
+        description: "Twitter access token"
+        required: true
+        env_var: TWITTER_ACCESS_TOKEN
+      - name: TWITTER_ACCESS_SECRET
+        description: "Twitter access token secret"
+        required: true
+        env_var: TWITTER_ACCESS_SECRET
+    categories:
+      - social-media
+      - communication
+    tags:
+      - twitter
+      - x
+      - social-media
+      - posting
+    is_official: false
+    is_verified: false
+
+  - registry_id: "community:airtable"
+    name: airtable
+    display_name: "Airtable MCP Server"
+    description: |
+      Read and write Airtable bases. Query records, create entries,
+      and manage structured data in Airtable.
+    source_type: community
+    source_url: "https://github.com/felores/airtable-mcp-server"
+    source_registry: npm
+    install_type: npm
+    install_command: "npx -y airtable-mcp-server"
+    transport_type: stdio
+    required_secrets:
+      - name: AIRTABLE_API_KEY
+        description: "Airtable API key or personal access token"
+        required: true
+        env_var: AIRTABLE_API_KEY
+    categories:
+      - database
+      - productivity
+    tags:
+      - airtable
+      - spreadsheet
+      - database
+      - no-code
+    is_official: false
+    is_verified: false
+
+  - registry_id: "community:aws"
+    name: aws
+    display_name: "AWS MCP Server"
+    description: |
+      Interact with AWS services. Supports S3, EC2, Lambda, and
+      other common AWS operations.
+    source_type: community
+    source_url: "https://github.com/rishikavikondala/mcp-server-aws"
+    source_registry: npm
+    install_type: npm
+    install_command: "npx -y mcp-server-aws"
+    transport_type: stdio
+    required_secrets:
+      - name: AWS_ACCESS_KEY_ID
+        description: "AWS access key ID"
+        required: true
+        env_var: AWS_ACCESS_KEY_ID
+      - name: AWS_SECRET_ACCESS_KEY
+        description: "AWS secret access key"
+        required: true
+        env_var: AWS_SECRET_ACCESS_KEY
+      - name: AWS_REGION
+        description: "AWS region (e.g., us-east-1)"
+        required: false
+        env_var: AWS_REGION
+    categories:
+      - cloud
+      - infrastructure
+    tags:
+      - aws
+      - cloud
+      - s3
+      - ec2
+      - lambda
+    is_official: false
+    is_verified: false

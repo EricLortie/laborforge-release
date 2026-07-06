@@ -1,0 +1,575 @@
+# Enhanced Database Provider Definitions
+# Supports external databases, SSL/TLS, connection strings, and cloud provider presets
+
+providers:
+  # ============================================================================
+  # PostgreSQL - Standard (Local/Self-Hosted)
+  # ============================================================================
+  - provider_name: postgresql
+    display_name: PostgreSQL
+    provider_type: relational
+    description: "PostgreSQL is a powerful, open-source relational database system. Supports local, self-hosted, and external databases."
+    connection_template:
+      # Connection method
+      connection_method:
+        type: string
+        required: true
+        default: individual_fields
+        label: Connection Method
+        help_text: Choose how to provide connection details
+        options: [individual_fields, connection_string]
+      
+      # Individual fields method
+      host:
+        type: string
+        required: true
+        default: localhost
+        label: Database Host
+        help_text: "Hostname, IP address, or external URL (e.g., db.example.com, 192.168.1.100)"
+        show_if: connection_method == individual_fields
+      port:
+        type: integer
+        required: true
+        default: 5432
+        label: Port
+        help_text: PostgreSQL server port number
+        show_if: connection_method == individual_fields
+      database:
+        type: string
+        required: true
+        label: Database Name
+        help_text: Name of the database to connect to
+        show_if: connection_method == individual_fields
+      username:
+        type: string
+        required: true
+        label: Username
+        help_text: Database user with appropriate permissions
+        show_if: connection_method == individual_fields
+      password:
+        type: string
+        required: true
+        encrypted: true
+        label: Password
+        input_type: password
+        help_text: Database user password (will be encrypted)
+        show_if: connection_method == individual_fields
+      
+      # Connection string method
+      connection_string:
+        type: string
+        required: false
+        label: Connection String
+        input_type: textarea
+        help_text: "Full PostgreSQL connection string (e.g., postgresql://user:pass@host:5432/dbname?sslmode=require)"
+        show_if: connection_method == connection_string
+      
+      # SSL/TLS Configuration
+      ssl_mode:
+        type: string
+        required: false
+        default: prefer
+        label: SSL Mode
+        help_text: "SSL connection mode for secure external connections"
+        options: [disable, allow, prefer, require, verify-ca, verify-full]
+      ssl_cert_path:
+        type: string
+        required: false
+        label: SSL Certificate Path
+        help_text: "Path to SSL certificate file (required for verify-ca/verify-full modes)"
+        show_if: ssl_mode in [verify-ca, verify-full]
+      ssl_key_path:
+        type: string
+        required: false
+        label: SSL Key Path
+        help_text: "Path to SSL private key file"
+        show_if: ssl_mode in [verify-ca, verify-full]
+      ssl_root_cert_path:
+        type: string
+        required: false
+        label: SSL Root Certificate Path
+        help_text: "Path to root CA certificate"
+        show_if: ssl_mode in [verify-ca, verify-full]
+      
+      # Connection Pooling (optimized for external DBs)
+      pool_size:
+        type: integer
+        required: false
+        default: 5
+        label: Connection Pool Size
+        help_text: "Number of connections to maintain (lower for external DBs to reduce load)"
+      max_overflow:
+        type: integer
+        required: false
+        default: 10
+        label: Max Overflow
+        help_text: "Maximum additional connections beyond pool_size"
+      pool_timeout:
+        type: integer
+        required: false
+        default: 60
+        label: Pool Timeout (seconds)
+        help_text: "How long to wait for a connection from the pool (higher for external DBs)"
+      pool_recycle:
+        type: integer
+        required: false
+        default: 3600
+        label: Pool Recycle (seconds)
+        help_text: "Recycle connections after this duration (prevents stale connections)"
+      
+      # Connection Testing
+      connect_timeout:
+        type: integer
+        required: false
+        default: 30
+        label: Connect Timeout (seconds)
+        help_text: "Maximum time to wait when establishing initial connection"
+    
+    is_system_provider: true
+    is_default: true
+    is_active: true
+    supports_migrations: true
+    supports_transactions: true
+    supports_json: true
+    supports_full_text_search: true
+
+  # ============================================================================
+  # PostgreSQL - AWS RDS
+  # ============================================================================
+  - provider_name: postgresql_aws_rds
+    display_name: PostgreSQL (AWS RDS)
+    provider_type: relational
+    description: "PostgreSQL on Amazon RDS - fully managed database service. Optimized for AWS RDS connectivity with SSL/TLS enabled by default."
+    connection_template:
+      aws_region:
+        type: string
+        required: true
+        label: AWS Region
+        help_text: "AWS region where your RDS instance is located"
+        options: [us-east-1, us-east-2, us-west-1, us-west-2, eu-west-1, eu-west-2, eu-central-1, ap-southeast-1, ap-southeast-2, ap-northeast-1]
+      rds_endpoint:
+        type: string
+        required: true
+        label: RDS Endpoint
+        help_text: "RDS endpoint URL (e.g., mydb.abc123.us-east-1.rds.amazonaws.com)"
+        placeholder: "mydb.abc123.us-east-1.rds.amazonaws.com"
+      port:
+        type: integer
+        required: true
+        default: 5432
+        label: Port
+      database:
+        type: string
+        required: true
+        label: Database Name
+      username:
+        type: string
+        required: true
+        label: Master Username
+      password:
+        type: string
+        required: true
+        encrypted: true
+        label: Master Password
+        input_type: password
+      
+      # AWS RDS specific
+      use_iam_auth:
+        type: boolean
+        required: false
+        default: false
+        label: Use IAM Authentication
+        help_text: "Use AWS IAM database authentication instead of password"
+      ssl_mode:
+        type: string
+        required: false
+        default: require
+        label: SSL Mode
+        options: [require, verify-ca, verify-full]
+      rds_ca_bundle_path:
+        type: string
+        required: false
+        label: RDS CA Bundle Path
+        help_text: "Path to AWS RDS CA certificate bundle"
+      
+      # Connection pooling (optimized for RDS)
+      pool_size:
+        type: integer
+        required: false
+        default: 5
+        label: Connection Pool Size
+      max_overflow:
+        type: integer
+        required: false
+        default: 10
+        label: Max Overflow
+      pool_recycle:
+        type: integer
+        required: false
+        default: 3600
+        label: Pool Recycle (seconds)
+    
+    is_system_provider: false
+    is_default: false
+    is_active: true
+    supports_migrations: true
+    supports_transactions: true
+    supports_json: true
+    supports_full_text_search: true
+
+  # ============================================================================
+  # PostgreSQL - Google Cloud SQL
+  # ============================================================================
+  - provider_name: postgresql_gcp_cloudsql
+    display_name: PostgreSQL (Google Cloud SQL)
+    provider_type: relational
+    description: "PostgreSQL on Google Cloud SQL - fully managed database service with automatic SSL."
+    connection_template:
+      connection_method:
+        type: string
+        required: true
+        default: public_ip
+        label: Connection Method
+        options: [public_ip, private_ip, cloud_sql_proxy]
+      
+      instance_connection_name:
+        type: string
+        required: true
+        label: Instance Connection Name
+        help_text: "Format: project:region:instance (e.g., my-project:us-central1:my-instance)"
+        placeholder: "my-project:us-central1:my-instance"
+      
+      host:
+        type: string
+        required: true
+        label: Public/Private IP
+        help_text: "Instance IP address"
+        show_if: connection_method in [public_ip, private_ip]
+      
+      port:
+        type: integer
+        required: true
+        default: 5432
+        label: Port
+      
+      database:
+        type: string
+        required: true
+        label: Database Name
+      
+      username:
+        type: string
+        required: true
+        label: Username
+      
+      password:
+        type: string
+        required: true
+        encrypted: true
+        label: Password
+        input_type: password
+      
+      use_cloud_sql_proxy:
+        type: boolean
+        required: false
+        default: false
+        label: Use Cloud SQL Proxy
+        help_text: "Connect via Cloud SQL Proxy for enhanced security"
+      
+      ssl_mode:
+        type: string
+        required: false
+        default: require
+        label: SSL Mode
+        options: [require, verify-ca, verify-full]
+      
+      pool_size:
+        type: integer
+        required: false
+        default: 5
+        label: Connection Pool Size
+    
+    is_system_provider: false
+    is_default: false
+    is_active: true
+    supports_migrations: true
+    supports_transactions: true
+    supports_json: true
+    supports_full_text_search: true
+
+  # ============================================================================
+  # MongoDB Atlas (Cloud)
+  # ============================================================================
+  - provider_name: mongodb_atlas
+    display_name: MongoDB Atlas
+    provider_type: document
+    description: "MongoDB Atlas - fully managed cloud database service with built-in security and automatic scaling."
+    connection_template:
+      connection_method:
+        type: string
+        required: true
+        default: connection_string
+        label: Connection Method
+        options: [connection_string, srv_record]
+      
+      connection_string:
+        type: string
+        required: false
+        label: MongoDB Atlas Connection String
+        input_type: textarea
+        help_text: "Full connection string from Atlas (e.g., mongodb+srv://user:pass@cluster0.abc123.mongodb.net/dbname)"
+        placeholder: "mongodb+srv://user:pass@cluster0.abc123.mongodb.net/dbname"
+        show_if: connection_method == connection_string
+      
+      cluster_url:
+        type: string
+        required: false
+        label: Cluster URL
+        help_text: "Atlas cluster URL (e.g., cluster0.abc123.mongodb.net)"
+        placeholder: "cluster0.abc123.mongodb.net"
+        show_if: connection_method == srv_record
+      
+      database:
+        type: string
+        required: true
+        label: Database Name
+      
+      username:
+        type: string
+        required: true
+        label: Database Username
+        show_if: connection_method == srv_record
+      
+      password:
+        type: string
+        required: true
+        encrypted: true
+        label: Password
+        input_type: password
+        show_if: connection_method == srv_record
+      
+      auth_source:
+        type: string
+        required: false
+        default: admin
+        label: Auth Source
+        help_text: "Database to authenticate against"
+      
+      replica_set:
+        type: string
+        required: false
+        label: Replica Set Name
+        help_text: "Atlas replica set name (usually auto-detected)"
+      
+      tls:
+        type: boolean
+        required: false
+        default: true
+        label: Enable TLS/SSL
+        help_text: "Atlas requires TLS for all connections"
+      
+      retry_writes:
+        type: boolean
+        required: false
+        default: true
+        label: Retry Writes
+        help_text: "Automatically retry failed write operations"
+      
+      max_pool_size:
+        type: integer
+        required: false
+        default: 10
+        label: Max Pool Size
+    
+    is_system_provider: false
+    is_default: false
+    is_active: true
+    supports_migrations: false
+    supports_transactions: true
+    supports_json: true
+    supports_full_text_search: true
+
+  # ============================================================================
+  # MySQL - Standard
+  # ============================================================================
+  - provider_name: mysql
+    display_name: MySQL
+    provider_type: relational
+    description: "MySQL - world's most popular open-source relational database. Supports local and external connections."
+    connection_template:
+      connection_method:
+        type: string
+        required: true
+        default: individual_fields
+        label: Connection Method
+        options: [individual_fields, connection_string]
+      
+      host:
+        type: string
+        required: true
+        default: localhost
+        label: Database Host
+        help_text: "Hostname, IP, or external URL"
+        show_if: connection_method == individual_fields
+      
+      port:
+        type: integer
+        required: true
+        default: 3306
+        label: Port
+        show_if: connection_method == individual_fields
+      
+      database:
+        type: string
+        required: true
+        label: Database Name
+        show_if: connection_method == individual_fields
+      
+      username:
+        type: string
+        required: true
+        label: Username
+        show_if: connection_method == individual_fields
+      
+      password:
+        type: string
+        required: true
+        encrypted: true
+        label: Password
+        input_type: password
+        show_if: connection_method == individual_fields
+      
+      connection_string:
+        type: string
+        required: false
+        label: Connection String
+        input_type: textarea
+        help_text: "Full MySQL connection string"
+        show_if: connection_method == connection_string
+      
+      ssl_mode:
+        type: string
+        required: false
+        default: PREFERRED
+        label: SSL Mode
+        options: [DISABLED, PREFERRED, REQUIRED, VERIFY_CA, VERIFY_IDENTITY]
+      
+      ssl_ca_path:
+        type: string
+        required: false
+        label: SSL CA Certificate Path
+        show_if: ssl_mode in [VERIFY_CA, VERIFY_IDENTITY]
+      
+      pool_size:
+        type: integer
+        required: false
+        default: 5
+        label: Connection Pool Size
+      
+      max_overflow:
+        type: integer
+        required: false
+        default: 10
+        label: Max Overflow
+    
+    is_system_provider: false
+    is_default: false
+    is_active: true
+    supports_migrations: true
+    supports_transactions: true
+    supports_json: true
+    supports_full_text_search: true
+
+  # ============================================================================
+  # SQLite - Local Only
+  # ============================================================================
+  - provider_name: sqlite
+    display_name: SQLite
+    provider_type: relational
+    description: "SQLite - serverless, self-contained SQL database. Perfect for development and small deployments. Local only."
+    connection_template:
+      database_path:
+        type: string
+        required: true
+        label: Database File Path
+        help_text: "Path to SQLite database file (will be created if it doesn't exist)"
+        placeholder: "/data/ecosystem_1.db"
+      
+      check_same_thread:
+        type: boolean
+        required: false
+        default: false
+        label: Check Same Thread
+        help_text: "Enable thread safety checks (disable for multi-threaded applications)"
+      
+      timeout:
+        type: integer
+        required: false
+        default: 5
+        label: Timeout (seconds)
+        help_text: "How long to wait for locks to be released"
+    
+    is_system_provider: false
+    is_default: false
+    is_active: true
+    supports_migrations: true
+    supports_transactions: true
+    supports_json: true
+    supports_full_text_search: false
+
+# Data Residency Policies (unchanged)
+policies:
+  - policy_name: initiator_storage
+    display_name: Initiator Storage
+    description: "Store data in the initiating ecosystem's database. Best for maintaining data sovereignty."
+    policy_type: conversation
+    default_strategy: initiator
+    strategy_config:
+      store_in: initiator
+      replicate_to: []
+      retention_policy:
+        days: 90
+        archive_after: 30
+      access_control:
+        read: [initiator, participants]
+        write: [initiator]
+      data_classification: internal
+    is_system_default: true
+    is_active: true
+  
+  - policy_name: shared_system_storage
+    display_name: Shared System Storage
+    description: "Store data in the shared system database. Best for public interactions and community features."
+    policy_type: conversation
+    default_strategy: shared_system
+    strategy_config:
+      store_in: shared_system
+      replicate_to: []
+      retention_policy:
+        days: 365
+        archive_after: 90
+      access_control:
+        read: [all]
+        write: [participants]
+      data_classification: public
+    is_system_default: false
+    is_active: true
+  
+  - policy_name: all_participants_replication
+    display_name: All Participants Replication
+    description: "Replicate data to all participating ecosystems. Best for collaborative work where each ecosystem needs a local copy."
+    policy_type: conversation
+    default_strategy: all_participants
+    strategy_config:
+      store_in: initiator
+      replicate_to: [all_participants]
+      retention_policy:
+        days: 90
+        archive_after: 30
+      access_control:
+        read: [participants]
+        write: [participants]
+      data_classification: confidential
+    is_system_default: false
+    is_active: true
+

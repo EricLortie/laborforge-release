@@ -1,0 +1,227 @@
+name: coding_agent
+display_name: AI Coding Agent
+description: >-
+  Generic AI coding agent integration supporting multiple backends (Claude Code,
+  Cursor, Aider, etc.). Provides autonomous coding capabilities including feature
+  implementation, bug fixes, refactoring, testing, git operations, and code analysis.
+transport_type: sse
+scope: platform
+is_internal: true
+is_official: false
+enabled: false  # Enable when a coding agent backend is configured
+action_cost: 10
+required_secrets:
+  - ANTHROPIC_API_KEY  # Required for Claude Code backend
+config_schema:
+  type: object
+  properties:
+    backend:
+      type: string
+      description: Which coding agent backend to use
+      default: claude_code
+      enum:
+        - claude_code
+        - aider
+        - cursor
+        - custom
+    gateway_url:
+      type: string
+      description: URL of the coding agent service (backend-specific)
+      default: http://claude-code:8090
+    max_turns:
+      type: integer
+      description: Maximum conversation turns per task
+      default: 25
+    timeout_seconds:
+      type: integer
+      description: Task timeout in seconds
+      default: 600
+  required: []
+default_permissions:
+  permission_level: user
+  rate_limit_per_minute: 10
+  rate_limit_per_hour: 100
+capability_metadata:
+  type: development_agent
+  capabilities:
+    code_generation: true
+    code_review: true
+    debugging: true
+    refactoring: true
+    testing: true
+    git_operations: true
+    devops: true
+    documentation: true
+    multi_turn_sessions: true
+  supported_backends:
+    - id: claude_code
+      name: Claude Code
+      description: Anthropic's autonomous coding CLI
+      default: true
+    - id: aider
+      name: Aider
+      description: AI pair programming in your terminal
+    - id: cursor
+      name: Cursor
+      description: AI-first code editor
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking:
+    enabled: true
+    cost_multiplier: 5.0
+  mcp_connection:
+    url: http://mcp-coding-agent:8080/mcp/
+    transport: sse
+    timeout: 600
+  mcp_tools:
+    # Core coding operations
+    - name: coding_execute
+      description: Execute a development task using the configured coding agent
+      required_params:
+        - task
+      optional_params:
+        - working_directory
+        - max_turns
+        - allowed_tools
+      returns: execution_result
+    - name: coding_implement_feature
+      description: Implement a new feature in the codebase
+      required_params:
+        - description
+      optional_params:
+        - files
+        - test_requirements
+        - working_directory
+      returns: implementation_result
+    - name: coding_fix_bug
+      description: Diagnose and fix a bug
+      required_params:
+        - description
+      optional_params:
+        - error_message
+        - stack_trace
+        - reproduction_steps
+        - working_directory
+      returns: fix_result
+    - name: coding_refactor
+      description: Refactor code to improve quality
+      required_params:
+        - description
+      optional_params:
+        - files
+        - preserve_behavior
+        - working_directory
+      returns: refactor_result
+    - name: coding_review
+      description: Review code for issues and improvements
+      required_params: []
+      optional_params:
+        - file_path
+        - focus
+        - include_suggestions
+        - working_directory
+      returns: review_result
+    # Testing
+    - name: coding_write_tests
+      description: Write tests for code
+      required_params:
+        - target
+      optional_params:
+        - test_type
+        - framework
+        - working_directory
+      returns: tests_result
+    - name: coding_run_tests
+      description: Run tests and report results
+      required_params: []
+      optional_params:
+        - test_path
+        - test_command
+        - fix_failures
+        - working_directory
+      returns: test_results
+    # Git operations
+    - name: coding_git_clone
+      description: Clone a git repository
+      required_params:
+        - repo_url
+      optional_params:
+        - target_dir
+        - branch
+        - working_directory
+      returns: clone_result
+    - name: coding_git_commit
+      description: Stage changes and create a commit
+      required_params: []
+      optional_params:
+        - message
+        - files
+        - all_changes
+        - working_directory
+      returns: commit_result
+    - name: coding_git_push
+      description: Push commits to remote repository
+      required_params: []
+      optional_params:
+        - remote
+        - branch
+        - force
+        - working_directory
+      returns: push_result
+    - name: coding_create_pr
+      description: Create a pull request
+      required_params:
+        - title
+      optional_params:
+        - description
+        - base_branch
+        - working_directory
+      returns: pr_result
+    # DevOps
+    - name: coding_docker_build
+      description: Build a Docker image
+      required_params: []
+      optional_params:
+        - dockerfile
+        - image_name
+        - tag
+        - build_args
+        - working_directory
+      returns: build_result
+    # Analysis
+    - name: coding_analyze_codebase
+      description: Analyze codebase structure and provide insights
+      required_params: []
+      optional_params:
+        - focus
+        - working_directory
+      returns: analysis_result
+    # Session management
+    - name: coding_create_session
+      description: Create a persistent development session
+      required_params: []
+      optional_params:
+        - workspace
+        - project_description
+      returns: session_info
+    - name: coding_continue_session
+      description: Continue an existing development session
+      required_params:
+        - session_id
+        - message
+      optional_params:
+        - max_turns
+      returns: session_response
+    # Health
+    - name: coding_health_check
+      description: Check the health status of the coding agent
+      required_params: []
+      optional_params: []
+      returns: health_status
+default_capability_tags:
+  - development.code_generation
+  - development.git_operations
+  - development.testing
+  - development.devops
+  - development.code_review

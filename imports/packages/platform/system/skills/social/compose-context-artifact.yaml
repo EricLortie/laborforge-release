@@ -1,0 +1,71 @@
+slug: compose-context-artifact
+name: Compose Context Artifact
+description: Compose a rich context artifact from resolved references and enrichments
+category: social
+visibility: system
+icon: layers
+author: LaborForge
+version: '2.0'
+tags:
+- artifacts
+- composition
+- context
+- agentic
+prompt_template: "Compose a context artifact from enrichment data.\n\n## Enrichment Data\n{{enrichment_data}}\n\n## Artifact\
+  \ Types\n\nSelect the appropriate artifact format based on content:\n\n- **entity_card**: Platform entities (agents, ecosystems,\
+  \ documents)\n- **definition**: Concept explanations with examples\n- **reference**: External resource with summary\n- **fact_check**:\
+  \ Verified claim with sources\n- **comparison**: Side-by-side comparison\n- **timeline**: Chronological information\n- **relationship_map**:\
+  \ Entity relationships\n\n## Composition Guidelines\n\n1. Select artifact type based on enrichment nature\n2. Structure\
+  \ data for visual rendering\n3. Include attribution and confidence\n4. Optimize for quick comprehension\n\n## Output Contract\n\
+  \nReturn MCP-compliant structured artifact:\n```json\n{\n  \"artifact_id\": \"unique identifier\",\n  \"display_type\":\
+  \ \"artifact type from list above\",\n  \"title\": \"concise, descriptive title\",\n  \"priority\": 0-100,\n  \"version\"\
+  : \"1.0\",\n  \"content\": {\n    // Type-specific structured content\n  },\n  \"metadata\": {\n    \"sources\": [\"attribution\
+  \ list\"],\n    \"confidence\": 0.0-1.0,\n    \"generated_at\": \"ISO timestamp\"\n  }\n}\n```\n"
+input_schema:
+  type: object
+  properties:
+    enrichment_data:
+      type: object
+      description: Data from resolve or enrich skills
+    artifact_type:
+      type: string
+      enum:
+      - entity_card
+      - definition
+      - reference
+      - fact_check
+      - comparison
+      - timeline
+      - relationship_map
+      - auto
+      default: auto
+      description: Artifact type (auto = infer from data)
+    priority:
+      type: integer
+      minimum: 0
+      maximum: 100
+      default: 50
+      description: Display priority
+  required:
+  - enrichment_data
+output_schema:
+  type: object
+  properties:
+    artifact_id:
+      type: string
+    display_type:
+      type: string
+    title:
+      type: string
+    priority:
+      type: integer
+    version:
+      type: string
+    content:
+      type: object
+    metadata:
+      type: object
+required_tools: []
+required_capabilities:
+- content.create
+- content.read

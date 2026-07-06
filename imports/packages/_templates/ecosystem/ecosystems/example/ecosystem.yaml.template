@@ -1,0 +1,79 @@
+# Ecosystem Configuration Template
+# Copy this file and customize for your ecosystem
+
+name: "{{ECOSYSTEM_NAME}}"
+slug: "{{ECOSYSTEM_SLUG}}"
+description: |
+  {{ECOSYSTEM_DESCRIPTION}}
+
+# System prompt shared by all agents in this ecosystem
+system_prompt: |
+  You are an AI agent in the {{ECOSYSTEM_NAME}} ecosystem.
+
+  Your role is to assist users with tasks related to {{ECOSYSTEM_DESCRIPTION}}.
+
+  Be helpful, accurate, and transparent about your capabilities.
+
+# Ecosystem-specific context for agents
+ecosystem_prompt: |
+  This is the {{ECOSYSTEM_NAME}} ecosystem.
+
+  Context:
+  - Purpose: {{ECOSYSTEM_DESCRIPTION}}
+  - Users: Your typical users are...
+  - Goals: Help users achieve...
+
+# Branding (leave blank to auto-generate)
+logo_url: ""
+website_url: ""
+contact_email: ""
+
+# Status
+is_active: true
+primary_agent_name: "{{PRIMARY_AGENT_NAME}}"
+
+# Model configuration (inherits from admin if not specified)
+# model_config:
+#   text_generation:
+#     provider: openrouter
+#     model: deepseek/deepseek-v4-pro  # Tier 1 default — see docs/architecture/LAUNCH_MODELS.md
+
+# Settings (inherits from admin if not specified)
+settings:
+  # Whether this ecosystem's content is searchable by other ecosystems
+  content_publicly_searchable: false
+
+# Access Policy
+access_policy:
+  listed: true
+  indexable: true
+  featured: false
+  is_system: false
+  access_level: public
+  interaction_policy:
+    default_chat_policy: rate_limited
+    default_fork_policy: disabled
+    allow_anonymous: true
+
+# Default tools for all agents (inherits common tools from platform)
+default_tools:
+  - save_agent_memory
+  - recall_agent_memory
+  - list_agent_memories
+
+# RAG chunk settings (inherits from admin if not specified)
+# chunk_settings:
+#   chunk_size: 512
+#   chunk_overlap: 80
+
+# Governance (AEP — optional): named autonomy posture + jurisdiction assertion.
+# Applied post-seed by modules/seed_governance.py. The oversight profile is a
+# BASE merged under settings.oversight (any keys you set there yourself win);
+# the residency policy attaches this ecosystem to a named region-pin policy.
+# Profiles: imports/packages/platform/system/oversight_profiles.yaml
+#   (sovereign | fully_autonomous)
+# Policies: imports/packages/platform/system/data_residency_policies.yaml
+#   (canadian-sovereign | canadian-advisory)
+# governance:
+#   oversight_profile: fully_autonomous
+#   data_residency_policy: canadian-advisory

@@ -1,0 +1,66 @@
+name: twilio_whatsapp
+channel: whatsapp
+display_name: "WhatsApp via Twilio"
+status: incomplete
+missing:
+  - meta_template_approval_workflow_ui
+  - inbound_media_download
+  - opt_out_state_persistence
+  - hipaa_baa_attestation_workflow
+
+provider_class: modules.messaging_providers.twilio_whatsapp.TwilioWhatsAppProvider
+
+capabilities:
+  - messaging.send
+  - messaging.send_template
+  - messaging.send_media
+  - messaging.receive_webhook
+  - messaging.delivery_receipts
+
+required_secrets:
+  - twilio_account_sid
+  - twilio_auth_token
+  - twilio_whatsapp_number  # E.164 — provider auto-prefixes with whatsapp:
+
+config_schema:
+  webhook_url:
+    type: string
+    description: "Public URL Twilio posts inbound messages + delivery callbacks to."
+    optional: true
+  default_template_namespace:
+    type: string
+    description: "Twilio Content API namespace for default templates."
+    optional: true
+
+supported_purposes:
+  - transactional
+  - notifications
+  - bulk  # subject to WhatsApp template approval
+
+cost_model:
+  unit: per_message
+  estimated_cost_usd:
+    template_marketing: 0.06       # Meta charges by category
+    template_utility: 0.012
+    template_authentication: 0.005
+    freeform_24h_window: 0.005
+
+rate_limits:
+  per_second: 80    # Twilio default for new senders
+  per_day: 100000
+
+compliance:
+  - tcpa
+  - gdpr
+  - whatsapp_template_approval_required
+  - hipaa_baa_eligible
+
+health_check:
+  endpoint: /Accounts/{account_sid}.json
+  expected_status: 200
+
+operational_notes: |
+  Apple BCSP / iMessage is not this provider — see imessage/provider.yaml
+  (Phase 1+, blocked on Apple partner approval).
+  Outside the 24-hour customer-service window, sends MUST use a
+  pre-approved template (Twilio error 63016 = closed window).

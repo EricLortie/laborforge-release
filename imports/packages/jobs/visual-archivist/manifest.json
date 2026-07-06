@@ -1,0 +1,67 @@
+{
+  "format_version": "1.0",
+  "package_id": "visual-archivist",
+  "package_type": "job",
+  "display_name": "Visual Archivist Job",
+  "description": "Visit web URLs in a real browser, capture screenshots, and persist them to ecosystem file storage with explicit per-file visibility. Composes the agent-self-discovery + browser + privacy-scoped save pipeline into one assignable role for editorial archival, visual baselines, and triage-with-evidence.",
+  "version": "1.0.0",
+  "job_slug": "visual-archivist",
+  "job_display_name": "Visual Archivist",
+  "job_category": "archival",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-05-25",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "admin",
+    "browser",
+    "media",
+    "memory"
+  ],
+  "required_capabilities": [
+    "discovery.self_info",
+    "web.browse",
+    "web.screenshot",
+    "media.save_image"
+  ],
+  "components": {
+    "tools": 12,
+    "mcp_requirements": 4,
+    "scheduled_tasks": 0
+  },
+  "has_scheduled_tasks": false,
+  "has_workflow_policy": false,
+  "tags": [
+    "job",
+    "archival",
+    "browser",
+    "screenshot",
+    "evidence"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "admin",
+    "browser",
+    "media",
+    "memory"
+  ],
+  "target_ecosystems": [
+    "admin",
+    "public",
+    "brand"
+  ],
+  "signature": "fe9f853bad103cccc548fe79db1bf965f6379059f14bf59a27c23225c87db583042c9d402a8523d143a8913c6956f42ef3f9520f5d9474a7282de1ddbb4f8d01",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-07-05T17:45:39.296301+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

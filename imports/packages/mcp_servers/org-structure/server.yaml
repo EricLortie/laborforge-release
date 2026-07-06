@@ -1,0 +1,129 @@
+name: org-structure
+display_name: Organizational Structure MCP Server
+description: Organizational role discovery, intelligent routing, and Contract Net Protocol delegation.
+  Enables agents to discover roles, route inquiries, delegate work, and manage their own role availability.
+transport_type: sse
+scope: platform
+is_internal: true
+is_official: false
+action_cost: 1
+config_schema:
+  type: object
+  properties: {}
+  required: []
+default_permissions:
+  permission_level: read_write
+  rate_limit_per_minute: 60
+capability_metadata:
+  type: organizational_coordination
+  capabilities:
+    role_discovery: true
+    intelligent_routing: true
+    delegation: true
+    escalation: true
+    self_service: true
+    coverage_reporting: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking: null
+  mcp_connection:
+    url: http://mcp-org-structure:8080/mcp/
+    transport: sse
+    timeout: 60
+  mcp_tools:
+  - name: list_org_roles
+    description: List available organizational roles with optional filtering by scope, category, or temporal
+      layer
+    required_params: []
+    optional_params:
+    - scope
+    - category
+    - temporal_layer
+    - include_system
+    returns: role_list
+  - name: get_role_agent
+    description: Get the agent(s) assigned to a specific role
+    required_params:
+    - role_slug
+    optional_params:
+    - include_backups
+    returns: role_agent_info
+  - name: get_org_chart
+    description: Get the organizational structure chart showing roles and assigned agents
+    required_params: []
+    optional_params:
+    - include_platform_roles
+    returns: org_chart
+  - name: route_inquiry
+    description: Route an inquiry to the appropriate agent based on inquiry type and routing rules
+    required_params:
+    - inquiry_type
+    optional_params:
+    - description
+    - urgency
+    - metadata
+    returns: routing_result
+  - name: get_routing_rules
+    description: Get active routing rules for the current ecosystem
+    required_params: []
+    optional_params: []
+    returns: routing_rules_list
+  - name: delegate_to_role
+    description: Delegate work to an agent with a specific role using Contract Net Protocol
+    required_params:
+    - target_role
+    - task_description
+    optional_params:
+    - context
+    - urgency
+    - expires_in_hours
+    returns: delegation_result
+  - name: escalate_issue
+    description: Escalate an issue to the appropriate higher authority following the escalation chain
+    required_params:
+    - reason
+    - context
+    optional_params:
+    - severity
+    - target_level
+    returns: escalation_result
+  - name: get_my_roles
+    description: Get roles assigned to the current agent
+    required_params: []
+    optional_params: []
+    returns: agent_roles_list
+  - name: get_my_delegations
+    description: Get delegations made to or from the current agent
+    required_params: []
+    optional_params:
+    - status
+    - direction
+    returns: delegations_list
+  - name: set_role_availability
+    description: Set availability for a role the agent holds
+    required_params:
+    - role_slug
+    - available
+    optional_params:
+    - reason
+    - until
+    returns: availability_update_result
+  - name: complete_delegation
+    description: Mark a delegation as completed with result summary
+    required_params:
+    - delegation_id
+    - result_summary
+    optional_params:
+    - result_data
+    returns: completion_result
+  - name: get_role_coverage
+    description: Check which roles are filled, understaffed, or vacant
+    required_params: []
+    optional_params: []
+    returns: coverage_report
+default_capability_tags:
+- org.role_discovery
+- org.routing
+- org.delegation
+- org.self_service

@@ -1,0 +1,6 @@
+{
+  "max_phantom_capabilities": 209,
+  "_comment": "Ratchet ceiling for the tool-awareness gate (scripts/maintenance/audit_tool_awareness.py --budget), wired into prod_deploy_no_seed.sh. The deploy fails-soft (warns) if the live post-deploy phantom-capability count exceeds this. 209 is the pre-reconciliation baseline. RATCHET THIS DOWN to the actual count once the taxonomy reconciliation (PR #1215 + the followups) is deployed and re-audited. Never raise it without a deliberate, documented reason.",
+  "baselined": "2026-06-25",
+  "baseline_source": "audit_tool_awareness.py full sweep — 56/62 agents with phantoms, pre-taxonomy-reconciliation"
+}

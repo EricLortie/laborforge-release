@@ -1,0 +1,55 @@
+{
+  "format_version": "1.0",
+  "package_id": "external-skills",
+  "package_type": "mcp_server",
+  "display_name": "External Skills MCP Server",
+  "description": "Search and import skills from external registries like ClawHub/OpenClaw and MCP Registry. Provides skill discovery, preview, import, and sync capabilities.",
+  "version": "1.0.0",
+  "server_name": "external-skills",
+  "server_display_name": "External Skills",
+  "transport_type": "sse",
+  "scope": "ecosystem",
+  "is_internal": true,
+  "is_official": false,
+  "provides_capabilities": [
+    "skill-preview",
+    "skill-import",
+    "skill-sync",
+    "registry-list",
+    "skill-diff",
+    "skills.import",
+    "skill-search",
+    "skills.search",
+    "skills.manage"
+  ],
+  "required_secrets": [],
+  "action_cost": 2,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "repository": "https://github.com/laborforge/laborforge",
+  "tags": [
+    "mcp-server",
+    "ecosystem"
+  ],
+  "components": {
+    "tools": 7
+  },
+  "runtime": {
+    "compose_service_name": "mcp-external-skills",
+    "port": 17122,
+    "category": "external",
+    "skip_flag": "SkipExternalSkills",
+    "env_profiles": [
+      "core"
+    ]
+  },
+  "signature": "952cb25ec013c800d4b3cadacb4c31f26dc464a309c2097011217b60a1e6f343939a5b8dec23df6fb69887f4af13e6a1b4002ad8da28d50f1674767b65947f07",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:50.374152+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

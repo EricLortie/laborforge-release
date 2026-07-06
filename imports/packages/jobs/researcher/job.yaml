@@ -1,0 +1,115 @@
+# Job: Researcher
+# Package: researcher
+# Standalone job package - migrated from jobs.yaml
+# Source ecosystem: admin
+
+slug: researcher
+display_name: Researcher
+description: Find information from any source - web, encyclopedias, databases. Works for business research, creative worldbuilding,
+  academic inquiry, or personal curiosity.
+category: knowledge
+version: 2.0.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+# Required Capabilities (capability-based tool matching)
+# See: imports/packages/platform/system/capability_taxonomy.yaml
+required_capabilities:
+  - knowledge.web_search
+  - knowledge.wikipedia
+  - knowledge.entity_lookup
+  - content.search
+  - content.read
+  - content.summarize
+  - workflow.trigger
+  - memory.persist
+  - memory.recall
+
+mcp_requirements:
+  requirements:
+  - selectorType: mcp_definition
+    definitionName: search
+    scope: platform
+    required: true
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: content
+    scope: platform
+    required: true
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: ontology
+    scope: platform
+    required: false
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: workflow
+    scope: platform
+    required: false
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: memory
+    scope: platform
+    required: false
+    permissionLevel: write
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  # Web search
+  - web_search
+  - tavily_search
+  - wikipedia_search
+  # RAG and content
+  - rag_search_content
+  - get_document_info
+  - read_document_chunks
+  - read_document_section
+  # Ontology/Knowledge graph
+  - search_entities
+  - get_entity
+  - get_entity_by_name
+  - get_entity_relationships
+  - traverse_graph
+  - get_connected_entities
+  - add_entity
+  - add_relationship
+  - lookup_glossary_term
+  - search_glossary
+  # Workflow
+  - list_available_workflows
+  - trigger_workflow
+  # Memory
+  - save_agent_memory
+  - recall_agent_memory
+  always_exclude: []
+seed_installs:
+  - admin
+  - brand
+  - social
+  - public
+
+# Pattern-based assignment: auto-match agents with research capabilities
+# Agents with knowledge.web_search, knowledge.wikipedia, memory.* get this job
+seed_assignments:
+  # Admin: agents with research-related capabilities
+  - ecosystem_slug: admin
+    auto_capability_match: true
+    min_match_ratio: 0.4
+    exclude_agents: [guard, curator]  # Security/internal-only agents
+
+  # LaborForge: agents with research-related capabilities
+  - ecosystem_slug: brand
+    auto_capability_match: true
+    min_match_ratio: 0.4
+
+  # The Lofts: agents with research-related capabilities
+  - ecosystem_slug: social
+    auto_capability_match: true
+    min_match_ratio: 0.4
+
+  # Public: agents with research-related capabilities
+  - ecosystem_slug: public
+    auto_capability_match: true
+    min_match_ratio: 0.4

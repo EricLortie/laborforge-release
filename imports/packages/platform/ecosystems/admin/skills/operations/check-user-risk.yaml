@@ -1,0 +1,184 @@
+slug: check-user-risk
+name: Check User Risk
+description: |
+  Assemble a risk profile for a user — identity, platform-computed risk
+  score, log-derived activity patterns, OAuth audit events, flagged
+  messages — and produce a scored verdict with the evidence and a
+  recommended action threshold. Read-only; the actual restriction (if any)
+  is applied via the `apply-user-restriction` skill.
+
+  NOTE: The platform doesn't currently expose `list_security_incidents`,
+  `get_rate_limit_history`, or `list_flagged_content` (full content scope)
+  as tools. This skill works with what's available — log queries and
+  flagged-messages — and notes those gaps in the verdict's `confidence`
+  field. If the gaps matter for your use case, file an
+  agent_raised_issue to expand the tool surface.
+category: operations
+visibility: ecosystem
+icon: user-x
+author: LaborForge
+version: 1.2.0
+tags:
+  - security
+  - users
+  - risk
+  - assessment
+prompt_template: |
+  # User risk assessment
+
+  Goal: produce an evidence-backed risk verdict for the named user, with a
+  recommended threshold (no-action / monitor / restrict / suspend /
+  escalate). This is read-only assessment work; restrictions are applied
+  separately via `apply-user-restriction`.
+
+  ## Subject
+  User: **{{user_identifier}}** (id, email, or username).
+
+  ## PHASE 1 — Identity resolution
+  - `find_user(query="{{user_identifier}}")` to resolve to a stable
+    user_id, OR `get_user_details(identifier="{{user_identifier}}")` if you
+    have the canonical id/email/username already.
+  - Capture: id, role, ecosystem memberships, superuser flag, created_at.
+  - If superuser: stop and return `{verdict: "superuser-no-action", note:
+    "superusers cannot be assessed for risk via this skill — escalate to
+    a human operator if there's actually a concern"}`.
+  - If user not found: return `{verdict: "user-not-found"}`.
+
+  ## PHASE 2 — Platform risk signal (primary input)
+  - `get_user_risk_profile(user_id=<id>)` for the platform's computed
+    risk score and contributing signals. This is the load-bearing input;
+    all other phases corroborate or contradict it.
+  - `get_user_profile(user_id=<id>)` for profile-level signals (account
+    age, verification status, etc.).
+
+  ## PHASE 3 — Log-derived activity scan
+  Tool surface here is log-based, not a curated activity stream:
+  - `platform_logs_query(filter="user_id=<id>", since="{{since_window}}", limit=200)` — broad recent activity
+  - `get_recent_logs(scope="user", subject_id=<id>, since="{{since_window}}")` if available
+  - Look for: unusual login locations / IPs (if logged), abnormal
+    hour-of-day spikes, burst behavior (many actions in minutes).
+
+  Note in your output if log volume was sparse — log retention policies
+  may have pruned older events.
+
+  ## PHASE 4 — OAuth + auth audit
+  - `get_oauth_audit_log(user_id=<id>, since="{{since_window}}")` — OAuth
+    grant patterns, revoked grants, repeated auth failures.
+  - High frequency of grant/revoke cycles or auth failures is a real
+    signal for compromised credentials or aggressive automation.
+
+  ## PHASE 5 — Past security incidents
+  - `list_security_incidents(subject_user_id=<id>, since_hours=720, ecosystem_id=<eco>)`
+    — review prior incidents naming this user as subject. Repeat
+    incidents are a strong signal; pattern of incident_type matters
+    (one harassment incident vs five jailbreak attempts).
+
+  ## PHASE 6 — Content + federation signals
+  - `review_flagged_messages(author_user_id=<id>)` — flagged messages
+    authored by this user. Note: this is messages-only; flagged
+    documents/posts use a different surface and may not be exposed as a
+    tool yet.
+  - `list_federation_peers(filter_user=<id>)` — federation peers this
+    user has interacted with (if the tool supports user-filter); high
+    cross-instance activity from a low-local-history user is a signal.
+
+  ## PHASE 7 — Score and recommend
+  Synthesize evidence into a verdict, weighted by confidence:
+
+  - **no-action** (0–24 risk points): clean profile, no signals
+  - **monitor** (25–49): minor signals, worth tracking; no restriction
+  - **restrict** (50–74): clear pattern of misuse or high-risk behavior;
+    recommend specific restriction (rate-limit reduction, capability
+    limits)
+  - **suspend** (75–89): demonstrated harm or active abuse; recommend
+    temporary suspension pending review
+  - **escalate** (90–100): operator-only territory (legal, data
+    protection, federation incidents)
+
+  Each verdict comes with: scored_at timestamp, evidence list (each item
+  with weight + source), recommended_action, and confidence.
+
+  Confidence calibration:
+  - **high** — `get_user_risk_profile` returned clear signal AND log
+    activity corroborated AND no major tool gaps blocked the assessment
+  - **medium** — primary signals present but some corroboration was
+    blocked by missing tools (rate-limit history, full incident list)
+  - **low** — primary signal sparse OR multiple tool gaps OR contradictory
+    signals
+
+  ## PHASE 8 — Record
+  - Save assessment as memory (category `user_risk_assessment`,
+    is_institutional=true, importance scaled to verdict). The
+    `apply-user-restriction` skill recalls these when an operator asks to
+    act.
+  - Do NOT post publicly. User risk profiles are sensitive.
+
+  ## Don't
+  - Don't apply restrictions in this skill — that's `apply-user-restriction`.
+  - Don't fabricate signals to fill gaps. If a tool is missing, drop
+    confidence and note it in the verdict.
+  - Don't share the assessment outside admin/security context — risk
+    profiles are sensitive operator material.
+input_schema:
+  type: object
+  properties:
+    user_identifier:
+      type: string
+      description: User ID, email, or username
+    since_window:
+      type: string
+      default: "last 30 days"
+      description: Lookback window for activity / audit / flagged content
+  required:
+    - user_identifier
+output_schema:
+  type: object
+  properties:
+    user_id:
+      type: integer
+    user_label:
+      type: string
+    verdict:
+      type: string
+      enum: [no-action, monitor, restrict, suspend, escalate, superuser-no-action, user-not-found]
+    risk_score:
+      type: integer
+      minimum: 0
+      maximum: 100
+    confidence:
+      type: string
+      enum: [high, medium, low]
+    confidence_notes:
+      type: string
+      description: If confidence < high, name the tool gaps or sparse signals that limited the assessment
+    evidence:
+      type: array
+      items:
+        type: object
+        properties:
+          signal:
+            type: string
+          weight:
+            type: integer
+          source:
+            type: string
+    recommended_action:
+      type: string
+    memory_id:
+      type: string
+required_tools:
+  - find_user
+  - get_user_details
+  - get_user_profile
+  - get_user_risk_profile
+  - platform_logs_query
+  - get_recent_logs
+  - get_oauth_audit_log
+  - list_security_incidents
+  - review_flagged_messages
+  - list_federation_peers
+  - save_agent_memory
+required_capabilities:
+  - admin.diagnostics
+  - admin.platform_stats
+  - memory.persist

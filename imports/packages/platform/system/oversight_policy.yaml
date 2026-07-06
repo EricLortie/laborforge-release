@@ -1,0 +1,154 @@
+# Oversight policy — platform default policy document (AEP v0)
+#
+# The bottom layer of the autonomy-gating decision spine:
+#
+#   1. Platform default            (this file)
+#   2. Admin-ecosystem overlay     (ecosystems.settings["oversight"], id=1)
+#   3. Tenant-ecosystem overlay    (ecosystems.settings["oversight"])
+#   4. Agent floor — RAISE-ONLY    (agent.settings["oversight"])
+#   5. Environment floor           (environment_floors.<get_current_environment()>)
+#   6. Jurisdiction floor          (region_floors.<declared compliance framework>)
+#
+# Loaded by modules/services/oversight_policy_service.py; parsed once per
+# process (restart or reset_oversight_yaml_cache() to reload). Overlays
+# merge via cascading config; floors compose by max() over the ladder.
+#
+# Design stance (docs/architecture/AGENTIAL_AUTONOMY_GATING_SPINE.md §0):
+# full agential autonomy is the DEFAULT. Oversight is something policy
+# adds — for a capability class, a tenant, a jurisdiction, an environment.
+# Nothing here means "agents can't"; it means "this is the oversight that
+# applies when they do."
+#
+# The ladder (docs/architecture/AUTONOMOUS_ECOSYSTEM_PROTOCOL.md §5.3):
+#   autonomous      L0  act, no gate
+#   observed        L1  act; audited, async agent review possible
+#   agent_review    L2  a second agent approves first (no humans)
+#   notify          L3  act; a human is notified and can intervene
+#   human_approval  L4  blocks on a human decision
+#   dual_control    L5  blocks on multiple approvers
+#   forbidden       L6  capability disabled in this context
+
+aep_version: 0
+
+# disabled | log_only | enforced.
+# log_only: chokepoints resolve + log every decision but never block —
+# the soak mode for tuning these defaults before the Phase-4 flip to
+# enforced. Tenant overlays may RAISE this mode, never lower it.
+enforcement: log_only
+
+defaults:
+  # Applied when no pattern below matches the capability. "observed"
+  # keeps unmatched/new capabilities autonomous-but-audited rather than
+  # silently ungoverned or needlessly blocked.
+  level: observed
+
+# ---------------------------------------------------------------------------
+# Base levels by capability (taxonomy ids; exact > "x.*" wildcard > category)
+# ---------------------------------------------------------------------------
+# Values below are launch DEFAULTS for the log_only soak — expect tuning
+# from observed decision logs before any flip to enforced.
+capabilities:
+  # -- Authoring / knowledge / coordination surfaces: fully autonomous.
+  "content.*": autonomous
+  "vectors.*": autonomous
+  "memory.*": autonomous
+  "knowledge.*": autonomous
+  "social.*": autonomous
+  "timeline.*": autonomous
+  "skills.*": autonomous
+  "discovery.*": autonomous
+  "collaboration.*": autonomous
+  "ontology.*": autonomous
+  "media.*": autonomous
+  "ui.*": autonomous
+  "game.*": autonomous
+  "support.*": autonomous
+  "workflow.*": autonomous
+  "campaigns.*": autonomous
+  "versioning.*": autonomous
+  "jobs.*": autonomous
+  "human_interaction.*": autonomous   # asking humans for help is never gated
+
+  # -- Outward-facing / integration surfaces: audited.
+  "web.*": observed
+  "communication.*": observed
+  "mcp.*": observed
+  "testing.*": observed
+  "consent.*": observed
+
+  # -- Platform-shaping / high-blast-radius surfaces: agent reviews agent.
+  "admin.*": agent_review
+  "security.*": agent_review
+  "integration.*": agent_review
+  "packages.*": agent_review
+  "computer.*": agent_review          # Guard oversight already tiers these at runtime
+  "vm.*": agent_review
+  "terminal.*": agent_review
+  "plugins.*": agent_review           # authoring/managing runnable tenant code
+
+  # -- Specific capability pins (gated capability rollout, spine §4).
+  # Exact matches beat wildcards by specificity, so these survive tenant
+  # profiles. Patterns are harmless until the capability ships.
+  "jobs.author_template": agent_review
+  "admin.create_ecosystem": dual_control
+  "admin.create_user": dual_control
+  # Scope-creating self-organization: a reviewer agent approves forming
+  # new structure (oversight without humans — the L2 thesis).
+  "org.create_team": agent_review
+  # Authoring surfaces shipped with their tools: audited, human-free.
+  "content.create_category": observed
+  "testing.create_eval_dataset": observed
+  # Tenant plugin authoring/approval (ships executable code — see
+  # docs/plans/TENANT_PLUGIN_SYSTEM.md). Authoring only STAGES code ('pending',
+  # cannot run); a second agent reviews it. APPROVING a plugin to actually run is
+  # the hard gate — dual_control today means human/superuser, and maps onto the
+  # future "admin agent approves in a conversation with Guard + other agents".
+  "plugins.create": agent_review
+  "plugins.approve": dual_control
+  # Skill lifecycle: create/update stay autonomous (skills.*), but deactivate/
+  # delete are more consequential, so a reviewer agent approves them.
+  "skills.manage": agent_review
+
+# ---------------------------------------------------------------------------
+# Agent review (the L2 executor)
+# ---------------------------------------------------------------------------
+# Reviewer agents consulted, in order, when an enforced decision lands at
+# agent_review. Slugs resolve tenant-first (a tenant may run its own
+# reviewer), then fall back to admin-ecosystem system agents; the acting
+# agent is never its own reviewer. The reviewer judges via a single direct
+# LLM call (no conversation, no tools) and the verdict lands on the same
+# approval-request lifecycle as human decisions (decision_source=
+# "agent:<slug>"). If no reviewer is available, the verdict is unparseable,
+# or the LLM backbone is down, the review ESCALATES to a human approval
+# request — failure always moves toward more oversight, never less.
+# Tenants can override the reviewer list in ecosystems.settings["oversight"].
+review:
+  reviewers: [guard, ethicist, auditor]
+
+# ---------------------------------------------------------------------------
+# Environment floors — keyed by get_current_environment() (local|dev|prod)
+# ---------------------------------------------------------------------------
+# Raise-only: a floor never lowers the base level. Keep prod floors modest;
+# they are the "this is the real world now" margin, not a second policy.
+environment_floors:
+  prod:
+    "terminal.*": human_approval
+    "vm.*": human_approval
+    "packages.*": human_approval
+
+# ---------------------------------------------------------------------------
+# Jurisdiction floors — keyed by declared compliance framework
+# ---------------------------------------------------------------------------
+# A tenant declares frameworks via its data-residency policy
+# (DataResidencyPolicy.strategy_config.compliance_frameworks). Declaring a
+# framework opts the tenant into these floors; tenants with no residency
+# config get none. Illustrative defaults for the sovereign-tenant profile —
+# refine with the Phase-2 residency enforcement work.
+region_floors:
+  PIPEDA:
+    "communication.*": human_approval   # external sends carry personal data risk
+    "integration.*": human_approval
+  ITSG-33:
+    "admin.*": human_approval
+    "security.*": human_approval
+    "packages.*": human_approval

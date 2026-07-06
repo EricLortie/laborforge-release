@@ -1,0 +1,84 @@
+# UI-Compose MCP Server
+#
+# Platform-scoped server that exposes the shortcode catalog and a
+# validator agents call before emitting `[card]…[/card]`-style markup.
+# The tool description carries the canonical catalog — agents read it
+# once per discovery cycle, validate their output, then emit shortcodes
+# inline. The frontend's remark plugin renders them via GameTheme
+# components.
+#
+# Stateless: nothing per-ecosystem, nothing on disk. The catalog lives
+# in `modules/services/component_shortcodes/registry.py` and is mirrored
+# by `frontend/src/lib/markdown/shortcodeRegistry.ts`.
+
+name: ui-compose
+display_name: "UI Compose"
+description: |
+  Platform component-composer surface. Validates inline shortcode
+  markup against the registered GameTheme catalog and exposes the
+  catalog as data. Pair with the `ui.compose` capability — agents
+  declaring it pick up the validator tool via the component-composer
+  job and learn the shortcode surface from the tool description.
+
+# Stateless platform server, runs as a standard MCP container alongside
+# mcp-content / mcp-social / mcp-ecosystem-ui. No external secrets, no
+# tenant data — the same container can serve every ecosystem.
+is_internal: true
+is_official: false
+
+scope: platform
+transport_type: sse
+
+required_secrets: []
+
+# Capabilities surfaced for tool-discovery / capability-based job
+# auto-matching. `ui.compose` is the lone capability — agents declare
+# it to opt into the component-composer job.
+default_capability_tags:
+  - ui.compose
+
+capability_metadata:
+  # Canonical classification from modules/mcp/tenancy.py — fully stateless,
+  # no per-ecosystem credentials, no per-call mutation of shared state.
+  tenancy:
+    classification: shared_stateless
+  # Explicit connection URL: this server is co-hosted in the mcp-pool-platform
+  # container (pooled MCP topology), so the convention fallback
+  # (http://mcp-<name>:8080/mcp/) no longer applies.
+  mcp_connection:
+    url: http://mcp-pool-platform:8080/ui-compose/mcp/
+    transport: sse
+    timeout: 30
+  tool_categories:
+    - ui-compose
+    - tenant-ui
+
+default_permissions:
+  allow_dangerous_operations: false
+  allow_network_access: false
+  allow_file_access: false
+
+default_action_point_cost: 1
+
+tools:
+  - name: validate_component_markup
+    description: "Parse markdown and report shortcode usage + unknown tags + errors."
+    audience: agent
+    annotations:
+      readOnlyHint: true
+      estimatedDuration: fast
+      cacheable: true
+    inputs:
+      - name: markdown
+        type: string
+        required: true
+        description: "Message body to validate. May contain shortcodes inline."
+
+  - name: list_component_shortcodes
+    description: "Return the registered shortcode catalog as structured data."
+    audience: agent
+    annotations:
+      readOnlyHint: true
+      estimatedDuration: fast
+      cacheable: true
+    inputs: []

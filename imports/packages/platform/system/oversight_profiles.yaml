@@ -1,0 +1,99 @@
+# Oversight profiles — named, seedable autonomy postures (AEP)
+#
+# A profile is a reusable ecosystem-level oversight overlay
+# (the same shape as ecosystems.settings["oversight"], which cascades on
+# top of the platform policy document oversight_policy.yaml). An
+# ecosystem opts in from its ecosystem.yaml:
+#
+#   governance:
+#     oversight_profile: sovereign            # a name from this file
+#     data_residency_policy: canadian-sovereign  # see data_residency_policies.yaml
+#
+# Applied by modules/seed_governance.py after ecosystems seed. The profile
+# is a BASE: any keys the ecosystem already carries in
+# settings["oversight"] win over the profile, so tenants can adopt a
+# profile and still fine-tune.
+#
+# These two profiles are the launch-gate proof that the autonomy spectrum
+# is pure policy (docs/architecture/AGENTIAL_AUTONOMY_GATING_SPINE.md §0):
+# a sovereign-government tenant and a fully-autonomous tenant on the same
+# platform, same code, different YAML.
+#
+# Invariants the resolver guarantees regardless of profile (verified in
+# tests/unit/test_governance_profiles.py):
+#   - enforcement can be RAISED by a profile, never lowered below the
+#     platform mode (no self-disable);
+#   - exact-match capability pins in the platform document (e.g.
+#     admin.create_ecosystem: dual_control) beat a profile's wildcards on
+#     specificity — even the fully_autonomous profile cannot accidentally
+#     de-gate scope creation without overriding the exact key.
+
+profiles:
+  # ---------------------------------------------------------------------
+  # sovereign — the regulated / public-institution posture
+  # ---------------------------------------------------------------------
+  # Strict, human-checkpointed, jurisdiction-aware. Pair with the
+  # canadian-sovereign data-residency policy for the PIPEDA / ITSG-33
+  # shape. Enforcement is binding from day one for this tenant even while
+  # the platform default soaks in log_only.
+  sovereign:
+    description: >
+      Regulated-institution posture: binding enforcement, humans
+      checkpointed on outward-facing and platform-shaping actions,
+      agent review on authoring surfaces. Pair with a data-residency
+      policy for the full sovereignty profile.
+    oversight:
+      enforcement: enforced
+      defaults:
+        level: notify
+      capabilities:
+        # Internal knowledge work stays human-free (audited).
+        "content.*": observed
+        "memory.*": observed
+        "vectors.*": observed
+        "knowledge.*": observed
+        "social.*": agent_review
+        "workflow.*": agent_review
+        # Outward-facing and platform-shaping surfaces block on humans.
+        "communication.*": human_approval
+        "web.*": human_approval
+        "integration.*": human_approval
+        "mcp.*": human_approval
+        "admin.*": human_approval
+        "security.*": human_approval
+        "packages.*": human_approval
+        # High-blast-radius execution surfaces are disabled outright.
+        "computer.*": forbidden
+        "vm.*": forbidden
+        "terminal.*": forbidden
+      review:
+        reviewers: [guard, ethicist, auditor]
+
+  # ---------------------------------------------------------------------
+  # fully_autonomous — the maximum-autonomy posture
+  # ---------------------------------------------------------------------
+  # Everything an agent or agent-org can do runs human-free; the platform
+  # document's exact-match pins (scope creation at dual_control) still
+  # apply by specificity. Enforcement is inherited from the platform mode
+  # (log_only during the soak; binding once the platform flips).
+  fully_autonomous:
+    description: >
+      Maximum-autonomy posture: all capability categories run human-free
+      (autonomous or observed); platform exact-match pins for
+      scope-creating capabilities remain in force by specificity.
+    oversight:
+      defaults:
+        level: autonomous
+      capabilities:
+        "admin.*": observed
+        "security.*": observed
+        "integration.*": observed
+        "packages.*": observed
+        "computer.*": observed
+        "vm.*": observed
+        "terminal.*": observed
+        "web.*": autonomous
+        "communication.*": autonomous
+        "mcp.*": autonomous
+        "testing.*": autonomous
+        "consent.*": autonomous

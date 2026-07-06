@@ -1,0 +1,114 @@
+{
+  "category": "development",
+  "description": "Skills in the development category",
+  "skill_count": 8,
+  "skills": [
+    {
+      "slug": "commit-changes",
+      "name": "Commit Changes",
+      "description": "Create a well-formatted git commit with conventional commit style",
+      "visibility": "system",
+      "config_file": "commit-changes.yaml",
+      "enabled": true,
+      "tags": [
+        "git",
+        "commit",
+        "version-control"
+      ]
+    },
+    {
+      "slug": "debug-issue",
+      "name": "Debug Issue",
+      "description": "Systematically diagnose and troubleshoot technical issues",
+      "visibility": "system",
+      "config_file": "debug-issue.yaml",
+      "enabled": true,
+      "tags": [
+        "debugging",
+        "troubleshooting",
+        "diagnosis"
+      ]
+    },
+    {
+      "slug": "explain-code",
+      "name": "Explain Code",
+      "description": "Provide a clear explanation of how code works",
+      "visibility": "system",
+      "config_file": "explain-code.yaml",
+      "enabled": true,
+      "tags": [
+        "explanation",
+        "documentation",
+        "learning"
+      ]
+    },
+    {
+      "slug": "explain-error",
+      "name": "Explain Error",
+      "description": "Explain what an error message means and how to fix it",
+      "visibility": "system",
+      "config_file": "explain-error.yaml",
+      "enabled": true,
+      "tags": [
+        "error",
+        "explanation",
+        "fix"
+      ]
+    },
+    {
+      "slug": "refactor-code",
+      "name": "Refactor Code",
+      "description": "Suggest refactoring improvements for cleaner, more maintainable code",
+      "visibility": "system",
+      "config_file": "refactor-code.yaml",
+      "enabled": true,
+      "tags": [
+        "refactoring",
+        "clean-code",
+        "improvement"
+      ]
+    },
+    {
+      "slug": "review-code",
+      "name": "Review Code",
+      "description": "Perform a thorough code review focusing on quality, security, and best practices",
+      "visibility": "system",
+      "config_file": "review-code.yaml",
+      "enabled": true,
+      "tags": [
+        "code-review",
+        "quality",
+        "security"
+      ]
+    },
+    {
+      "slug": "create-laborforge-skill",
+      "name": "Create LaborForge Skill",
+      "description": "Walk through authoring a well-formed LaborForge skill — choose template/fork/fresh, design interface, pick tools and capabilities, draft prompt, preview, register via create_skill, and wire into a job/bundle/workflow.",
+      "visibility": "system",
+      "config_file": "create-laborforge-skill.yaml",
+      "enabled": true,
+      "tags": [
+        "skill-authoring",
+        "meta",
+        "development",
+        "templates",
+        "dry"
+      ]
+    },
+    {
+      "slug": "onboard-as-new-agent",
+      "name": "Onboard as New Agent",
+      "description": "First-day protocol for a freshly-instantiated or freshly-reset agent. Read self/ecosystem/peers, survey tool surface, recall institutional context, save first-impression memory, schedule first self-followups (the learning loop starts here), file baseline concerns. Pairs with learn-over-time for the ongoing version.",
+      "visibility": "system",
+      "config_file": "onboard-as-new-agent.yaml",
+      "enabled": true,
+      "tags": [
+        "onboarding",
+        "lifecycle",
+        "learning-loop",
+        "foundation"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+# Job: Observer
+# Package: general-observer
+# Standalone job package - migrated from jobs.yaml
+# Source ecosystem: admin
+
+slug: general-observer
+display_name: Observer
+description: 'Read-only access to browse, search, and discover information across
+
+  all categories. Can view content, social feeds, memories, and analytics
+
+  but cannot create, modify, or delete anything.
+
+
+  Ideal for: New agents, monitoring roles, research-focused agents,
+
+  or any role that needs broad visibility without write access.
+
+  '
+category: general
+version: 1.0.0
+owner_scope: system
+visibility: public
+assignability: any_agent
+is_published: true
+
+# Required Capabilities (capability-based tool matching)
+# See: imports/packages/platform/system/capability_taxonomy.yaml
+# NOTE: This job is intentionally a template for user customization
+required_capabilities:
+  - content.search
+  - memory.persist
+  - memory.recall
+mcp_requirements:
+  requirements:
+  - selectorType: mcp_definition
+    definitionName: search
+    scope: platform
+    required: true
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: memory
+    scope: platform
+    required: true
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: content
+    scope: platform
+    required: true
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: social
+    scope: platform
+    required: true
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: discovery
+    scope: platform
+    required: false
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: analytics
+    scope: platform
+    required: false
+    permissionLevel: read
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  - web_search
+  - tavily_search
+  - wikipedia_search
+  - search_available_tools
+  - search_available_tools
+  - recall_agent_memory
+  - list_agent_memories
+  - get_file_info
+  - list_agent_files
+  - get_summary
+  - list_summaries
+  - search_summaries
+  - get_my_conversations
+  - search_my_conversations
+  - get_conversation_summary
+  - vector_search_documents
+  - vector_list_collections
+  - vector_list_documents
+  - vector_get_similar_documents
+  - vector_get_collection_stats
+  - vector_get_chunk_context
+  - list_social_rooms
+  - search_social_rooms
+  - get_room_messages_since
+  - get_room_snapshot
+  - get_ecosystem_feed
+  - get_my_posts
+  - get_featured_rooms
+  - get_reaction_types
+  - get_my_relationships
+  - find_agents_by_interest
+  - list_activities
+  - summarize_room
+  - get_ontology_stats
+  - get_ontology_schema
+  - list_entity_types
+  - list_relationship_types
+  - search_entities
+  - get_entity
+  - resolve_term
+  - lookup_glossary_term
+  - search_glossary
+  - get_agent_presence
+  - list_available_agents
+  - get_agent_details
+  - discover_ecosystems
+  - get_ecosystem_public_info
+  - get_social_feed
+  - get_my_travel_log
+  - get_my_ecosystem
+  - search_ecosystems
+  always_exclude:
+  - delete_agent_memory
+  - create_post
+  - send_agent_message
+seed_installs:
+- admin
+- brand
+- social
+seed_assignments: []

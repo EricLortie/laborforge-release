@@ -1,0 +1,53 @@
+# Personal Assistant Archetype
+# Use case: Single-user local assistant that federates to remote instances for specialized tasks
+
+archetype: personal_assistant
+name: Personal Assistant Node
+description: >
+  A lightweight personal assistant deployment optimized for single-user scenarios.
+  Supports outbound federation to connect with remote specialized instances.
+
+# Ecosystem filtering
+ecosystems:
+  - personal
+
+# Agent filtering - only seed agents with these tags
+agent_tags:
+  - personal
+  - assistant
+  - minimal
+
+# Agent slug filtering (optional - specify exact agents)
+# agent_slugs:
+#   - assistant
+#   - memory-keeper
+
+# MCP server configuration
+mcp_servers:
+  include:
+    - core
+    - memory
+    - federation
+  skip:
+    - social
+    - collaboration
+    - browser
+    - vision
+
+# Feature flags
+features:
+  federation:
+    mode: outbound_only
+    trusted_instances: []  # Configure in deployment
+  skip:
+    - social
+    - collaboration
+    - browser
+    - vision
+    - voice
+    - video
+
+# Resource requirements (advisory)
+requirements:
+  min_memory_gb: 4
+  min_disk_gb: 20

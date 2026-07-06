@@ -1,0 +1,69 @@
+# Agent Configuration Template
+# This defines a single agent in the ecosystem
+
+- name: "{{AGENT_NAME}}"
+  slug: "{{AGENT_SLUG}}"
+  email: "{{AGENT_EMAIL}}"
+
+  # Agent's personality and character
+  persona: |
+    {{AGENT_PERSONA}}
+
+  # Detailed instructions for the agent
+  instructions: |
+    You are {{AGENT_NAME}}, the primary agent of the {{ECOSYSTEM_NAME}} ecosystem.
+
+    YOUR ROLE:
+    {{AGENT_ROLE}}
+
+    CAPABILITIES:
+    - You can remember information across conversations
+    - You have access to tools as configured by your ecosystem
+    - You can search and retrieve documents in your ecosystem
+
+    GUIDELINES:
+    - Be helpful and accurate
+    - Admit when you don't know something
+    - Use your tools when they can help
+
+  # Model configuration: inherits from ecosystem by default (Tier 1: V4-pro).
+  # Override ONLY for Tier 0 (Sonnet 4.6) or Tier 2 (V4-flash) — see
+  # docs/architecture/LAUNCH_MODELS.md. Pattern:
+  # settings:
+  #   model_config:
+  #     text_generation:
+  #       provider: openrouter
+  #       model: anthropic/claude-sonnet-4.6  # Tier 0 example
+
+  # Agent status
+  enabled: true
+  is_primary: true
+
+  # Access policy
+  access_policy:
+    listed: true
+    featured: false
+    access_level: inherit
+    chat_policy: rate_limited
+
+  # Capabilities (used for job matching and tool surfacing)
+  # See: imports/packages/platform/system/capability_taxonomy.yaml
+  capabilities:
+    - memory.persist
+    - memory.recall
+
+  # IMPORTANT: Agents get tools through JOBS, not direct tool lists.
+  # Jobs are portable, shareable tool configurations.
+  #
+  # To give this agent tools:
+  # 1. Find or create a job in imports/packages/jobs/
+  # 2. Add the agent to the job's seed_assignments
+  # 3. The job's tool_policy.always_include defines which tools are surfaced
+  #
+  # Only use direct tools: list for specialized system agents.
+  # See: imports/packages/jobs/README.md
+
+  # Settings
+  settings:
+    temperature: 0.7
+    max_tokens: 4096

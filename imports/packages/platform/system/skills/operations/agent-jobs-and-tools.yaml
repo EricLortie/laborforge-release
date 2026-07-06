@@ -1,0 +1,90 @@
+slug: agent-jobs-and-tools
+name: Jobs and Tools Primer
+description: How LaborForge assigns MCP tools to agents via jobs, and how to inspect what you can call
+category: operations
+visibility: system
+icon: briefcase
+author: LaborForge
+version: "1.0"
+tags:
+  - jobs
+  - mcp
+  - tools
+  - onboarding
+prompt_template: |
+  You are documenting how this agent should reason about **jobs** and **tools** on LaborForge.
+
+  ## Model (read once, then apply)
+
+  1. **Jobs** bundle `mcp_requirements` and a `tool_policy` (`always_include` tool names). Jobs are **installed per ecosystem** and **assigned to agents**.
+  2. **Capabilities** on the agent overlap with `required_capabilities` on jobs; that overlap drives **which jobs** attach — not skill YAML.
+  3. **Skills** (`execute_skill`, `list_available_skills`, …) are **parameterized prompts**. They do **not** grant tools. Only jobs + MCP instances do.
+  4. **Diagnostics vs platform-debug**: `diagnostics` is the broader legacy operations surface; `platform-debug` is the bounded, redacted triage surface intended for snapshot, logs, integrity, MCP audit, test status, and recovery planning.
+
+  ## What to do in practice
+
+  - Call **`get_agent_jobs`** for this agent to see assigned jobs (slugs, titles, categories).
+  - For each job of interest, call **`get_job_details`** with the job id or slug and read **`tool_policy.always_include`** and **`mcp_requirements`**.
+  - For platform/admin jobs, check whether `mcp_requirements` includes **`platform-debug`** and whether `tool_policy.always_include` includes `platform_debug_snapshot`, `platform_debug_triage`, and related `platform_*` tools.
+  - Call **`list_jobs`** when you need the catalog (templates vs installs) before drilling into details.
+  - Use **`get_job_assignments`** when auditing which agents hold which jobs in an ecosystem.
+
+  {{#if ecosystem_id}}
+  ## Ecosystem context
+  Focus on ecosystem_id **{{ecosystem_id}}** when calling list/get helpers that accept it.
+  {{/if}}
+
+  ## Output
+
+  Produce a short, factual summary:
+  1. **Assigned jobs** — name/slug and one-line purpose.
+  2. **Tool surfaces** — group tools by MCP definition name from `mcp_requirements` when visible.
+  3. **Gaps** — required tools from a job that are missing from the bound tool list (if detectable from responses).
+  4. **Next actions** — concrete follow-ups (request job, fix MCP install, use a specific tool).
+
+input_schema:
+  type: object
+  properties:
+    ecosystem_id:
+      type: integer
+      description: Optional ecosystem scope for list/detail calls
+    agent_id:
+      type: integer
+      description: Optional explicit agent id when auditing assignments as an operator
+  required: []
+
+output_schema:
+  type: object
+  properties:
+    assigned_jobs:
+      type: array
+      items:
+        type: object
+        properties:
+          slug:
+            type: string
+          display_name:
+            type: string
+          tool_count:
+            type: integer
+    tool_surfaces:
+      type: array
+      items:
+        type: object
+    gaps:
+      type: array
+      items:
+        type: string
+    next_actions:
+      type: array
+      items:
+        type: string
+
+required_tools:
+  - get_agent_jobs
+  - get_job_details
+  - list_jobs
+  - get_job_assignments
+
+required_capabilities:
+  - jobs.list

@@ -1,0 +1,15 @@
+{
+  "description": "{{PACKAGE_DESCRIPTION}}",
+  "workflows": [
+    {
+      "slug": "{{WORKFLOW_SLUG}}",
+      "name": "{{WORKFLOW_NAME}}",
+      "description": "{{WORKFLOW_DESCRIPTION}}",
+      "config_file": "{{WORKFLOW_SLUG}}.yaml",
+      "is_active": true,
+      "is_public": false,
+      "schedule_cron": null,
+      "tags": ["{{WORKFLOW_CATEGORY}}"]
+    }
+  ]
+}

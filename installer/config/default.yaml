@@ -1,0 +1,108 @@
+# LaborForge Installer Default Configuration
+
+# Installation profiles
+profiles:
+  development:
+    name: "Development"
+    description: "Full development environment with test data"
+    include_test_data: true
+    with_vector_deps: false
+    optimize_performance: false
+    light_mode: true
+    start_heavy: false
+    docker_df: false
+    verbose: true
+    backend_only: false
+    docker_cleanup: false
+    no_slowdowns: false
+  
+  development-light:
+    name: "Development Light"
+    description: "Lightweight development environment for low-resource machines"
+    include_test_data: true
+    with_vector_deps: false
+    optimize_performance: false
+    light_mode: true
+    start_heavy: false
+    docker_df: false
+    verbose: true
+    backend_only: true
+    docker_cleanup: false
+    no_slowdowns: true
+  
+  production:
+    name: "Production"
+    description: "Production-ready environment without test data"
+    include_test_data: false
+    with_vector_deps: true
+    optimize_performance: true
+    light_mode: false
+    start_heavy: true
+    docker_df: false
+    verbose: false
+    backend_only: false
+    docker_cleanup: true
+    no_slowdowns: true
+  
+  minimal:
+    name: "Minimal"
+    description: "Backend-only minimal setup"
+    include_test_data: false
+    with_vector_deps: false
+    optimize_performance: false
+    light_mode: true
+    start_heavy: false
+    docker_df: false
+    verbose: false
+    backend_only: true
+    docker_cleanup: false
+    no_slowdowns: true
+  
+  testing:
+    name: "Testing"
+    description: "Environment optimized for testing and CI/CD"
+    include_test_data: true
+    with_vector_deps: true
+    optimize_performance: true
+    light_mode: false
+    start_heavy: false
+    docker_df: false
+    verbose: true
+    backend_only: false
+    docker_cleanup: true
+    no_slowdowns: true
+
+# Logging configuration
+logging:
+  level: "INFO"
+  file_path: "logs/installer.log"
+  max_size: "10MB"
+  backup_count: 5
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  console_output: true
+
+# Docker configuration
+docker:
+  cleanup_before_install: false
+  prune_after_install: true
+  show_disk_usage: false
+  use_optimized_images: true
+
+# Backup configuration
+backup:
+  enabled: true
+  path: "backups/"
+  max_backups: 10
+  compression: true
+  include_docker_volumes: true
+
+# Validation rules
+validation:
+  check_docker: true
+  check_disk_space: true
+  check_memory: true
+  check_ports: true
+  min_disk_space_gb: 5
+  min_memory_gb: 2  # Reduced for development machines
+  strict_validation: false  # Allow warnings instead of failures
+  required_ports: [8000, 3000, 8080, 5433, 6379] 

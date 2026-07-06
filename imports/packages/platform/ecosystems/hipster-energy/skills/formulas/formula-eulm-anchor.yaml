@@ -1,0 +1,70 @@
+slug: formula-eulm-anchor
+name: E-ULM ANCHOR - Collective Ontological Resilience
+description: Evolutionary ULM for assessing a collective's ontological resilience and existential adaptability. Part of the Collective Evolutionary Universal Life Metrics (C-E-ULM).
+category: formulas
+visibility: ecosystem
+icon: ⚓
+author: Hipster Energy Tools
+version: 1.0.0
+tags:
+- formula
+- eulm
+- collective
+- resilience
+- het
+prompt_template: |
+  # E-ULM ANCHOR Assessment: {{collective}}
+
+  Apply the ANCHOR framework to assess a collective's ontological resilience
+  and existential adaptability.
+
+  ## Components (score each 0-5)
+
+  **A - Awareness** — recognition of and openness to diverse existential perspectives.
+  **N - Navigability** — ability to explore and assimilate complex existential concepts.
+  **C - Cohesion** — maintaining collective unity and purpose during transformative shifts.
+  **H - Harmony** — balancing new insights with existing ontological beliefs.
+  **O - Optimism** — positive growth and adaptation in response to new existential realities.
+  **R - Resilience** — recovering and evolving from ontological shocks and challenges.
+
+  ## Formula
+
+  ANCHOR Score = (A + N + C + H + O + R) / 6
+
+  ## Collective to Assess
+
+  {{collective}}
+
+  {{#if context}}
+  ## Context
+  {{context}}
+  {{/if}}
+input_schema:
+  type: object
+  properties:
+    collective:
+      type: string
+      description: The collective to assess
+    context:
+      type: string
+      description: Relevant context
+  required:
+  - collective
+output_schema:
+  type: object
+  properties:
+    components:
+      type: object
+    anchor_score:
+      type: number
+    strengths:
+      type: array
+      items:
+        type: string
+    growth_areas:
+      type: array
+      items:
+        type: string
+required_tools: []
+required_capabilities:
+- formulas.eulm

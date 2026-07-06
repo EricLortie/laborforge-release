@@ -1,0 +1,154 @@
+{
+  "format_version": "1.0",
+  "package_id": "coding-agent",
+  "package_type": "mcp_server",
+  "display_name": "AI Coding Agent",
+  "description": "Generic AI coding agent integration with pluggable backends. Supports Claude Code, Aider, Cursor, and custom implementations. Provides autonomous coding, testing, git operations, and code analysis.",
+  "version": "1.0.0",
+  "server_name": "coding_agent",
+  "server_display_name": "AI Coding Agent",
+  "transport_type": "sse",
+  "scope": "platform",
+  "is_internal": true,
+  "is_official": false,
+  "install_type": "docker",
+  "docker_image": null,
+  "prerequisites": [
+    {
+      "name": "Coding Agent Backend",
+      "check_command": null,
+      "build_command": null,
+      "docs_url": "https://github.com/anthropics/claude-code",
+      "description": "At least one coding agent backend must be configured (Claude Code, Aider, or custom)"
+    }
+  ],
+  "health_check": {
+    "endpoint": "/health",
+    "expected_status": 200,
+    "timeout_ms": 10000
+  },
+  "auth_type": "none",
+  "action_cost": 10,
+  "target_ecosystems": null,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "provides_capabilities": [
+    "development.code_generation",
+    "development.code_review",
+    "development.bug_fixing",
+    "development.refactoring",
+    "development.testing",
+    "development.git_operations",
+    "development.devops",
+    "development.analysis"
+  ],
+  "required_secrets": [
+    "ANTHROPIC_API_KEY"
+  ],
+  "optional_secrets": [
+    "OPENAI_API_KEY"
+  ],
+  "requires": [],
+  "tool_count": 16,
+  "tool_groups": [
+    {
+      "name": "Core Coding",
+      "description": "Feature implementation, bug fixes, and refactoring",
+      "tools": [
+        "coding_execute",
+        "coding_implement_feature",
+        "coding_fix_bug",
+        "coding_refactor"
+      ]
+    },
+    {
+      "name": "Code Quality",
+      "description": "Review and testing",
+      "tools": [
+        "coding_review",
+        "coding_write_tests",
+        "coding_run_tests"
+      ]
+    },
+    {
+      "name": "Git Operations",
+      "description": "Version control",
+      "tools": [
+        "coding_git_clone",
+        "coding_git_commit",
+        "coding_git_push",
+        "coding_create_pr"
+      ]
+    },
+    {
+      "name": "DevOps",
+      "description": "Build and deploy",
+      "tools": [
+        "coding_docker_build"
+      ]
+    },
+    {
+      "name": "Analysis",
+      "description": "Codebase understanding",
+      "tools": [
+        "coding_analyze_codebase"
+      ]
+    },
+    {
+      "name": "Sessions",
+      "description": "Persistent development sessions",
+      "tools": [
+        "coding_create_session",
+        "coding_continue_session",
+        "coding_health_check"
+      ]
+    }
+  ],
+  "notes": {
+    "local_only": false,
+    "requires_local_software": [],
+    "description": "Generic coding agent supporting multiple backends. Default backend is Claude Code. Other backends (Aider, Cursor) can be configured via the backend config option.",
+    "supported_backends": [
+      {
+        "id": "claude_code",
+        "name": "Claude Code",
+        "default": true
+      },
+      {
+        "id": "aider",
+        "name": "Aider"
+      },
+      {
+        "id": "cursor",
+        "name": "Cursor"
+      }
+    ]
+  },
+  "tags": [
+    "mcp-server",
+    "platform",
+    "development",
+    "coding",
+    "ai-agent",
+    "internal"
+  ],
+  "created_at": "2026-03-01",
+  "homepage": "https://laborforge.io",
+  "repository": "https://github.com/anthropics/claude-code",
+  "runtime": {
+    "compose_service_name": "mcp-claude-code",
+    "port": 17141,
+    "category": "claude-code",
+    "overlay_file": "docker/docker-compose.claude-code.yml",
+    "skip_flag": "SkipClaudeCode",
+    "env_profiles": []
+  },
+  "signature": "70d1946c9e4e8b6b873d2bc62c84437891f24f040cedece3489ec3a8512be76231bcb3e8617c169450798c5351bba567c9f1eaa8ac5a66579b271b28e33ad80f",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:49.983295+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

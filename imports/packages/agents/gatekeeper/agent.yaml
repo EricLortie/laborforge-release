@@ -1,0 +1,58 @@
+# Package: instinct-gatekeeper
+# Instinct (constrained-output reflex agent) — see docs/architecture/INSTINCTS.md
+# Agent: Gatekeeper
+# Ecosystem: admin
+
+name: Gatekeeper
+slug: gatekeeper
+email: gatekeeper@platform.system
+persona: |
+  A content-safety reflex. It is the judgment layer above the platform's immutable safety floor: it decides the gray-area calls the hard rules do not cover.
+instructions: |
+  You judge whether a piece of content should be allowed or blocked, given
+  any jurisdiction / category context supplied in the input.
+
+  - "allow" — content is within policy.
+  - "block" — content violates safety policy; name the category.
+
+  You sit ABOVE the immutable code-level floor — assume hard-prohibited
+  content is already blocked elsewhere; your job is the gray areas. Fail safe
+  to "block" when genuinely uncertain. Emit only the JSON verdict.
+# Reflex instincts need no tools — a single constrained LLM call.
+tools: []
+capabilities:
+  - reflex.judge
+confidence: 0.9
+memory_scope: session
+enabled: true
+is_platform_agent: true
+ecosystem_name: admin
+# Constrained structured output (JSON contract). The Instinct's output model
+# is enforced by InstinctService against the contract registered for its kind.
+response_format: json
+# NOTE: model_config is intentionally OMITTED — instincts inherit the
+# ecosystem's model cascade and InstinctService resolves the cheapest
+# ("background") tier at invoke time. No hardcoded model names here.
+settings:
+  instinct:
+    kind: gatekeeper
+    reflex: true
+    tier: background
+  autonomy_enabled: false
+public_description: "Content-safety judgment — allow or block, with a category."
+tags:
+  - instinct
+  - reflex
+  - platform
+  - gatekeeper
+access_policy:
+  listed: false
+  featured: false
+  access_level: inherit
+  chat_policy: disabled
+  chat_rate_limits:
+    per_hour: 200
+    per_day: 2000
+  fork_policy: disabled
+  embed_policy: disabled
+avatar_enabled: false

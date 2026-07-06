@@ -1,0 +1,172 @@
+# Job: Metrics Review
+# Package: metrics-review
+# Standalone job package - migrated from jobs.yaml
+# Source ecosystem: laborforge
+
+slug: metrics-review
+display_name: Metrics Review
+description: 'Weekly metrics digest and trend analysis for the LaborForge team.
+
+  '
+category: analytics
+version: 1.1.0
+owner_scope: ecosystem
+visibility: ecosystem_only
+assignability: any_agent
+is_published: true
+
+# Required Capabilities (capability-based tool matching)
+# See: imports/packages/platform/system/capability_taxonomy.yaml
+required_capabilities:
+  - admin.platform_stats
+  - content.analyze
+  - content.summarize
+  - analytics.usage
+  - social.activity_digest
+
+mcp_requirements:
+  requirements:
+  - selectorType: mcp_definition
+    definitionName: analytics
+    scope: platform
+    required: false
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: content
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: memory
+    scope: platform
+    required: true
+    permissionLevel: write
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  - collect_platform_analytics
+  - collect_ecosystem_analytics
+  - collect_agent_analytics
+  - author_document_workflow
+  - create_document_file
+  - save_report
+  - rag_search_content
+  - save_agent_memory
+  - recall_agent_memory
+  - list_summaries
+  # Social activity insights
+  - get_conversation_highlights
+  - get_ecosystem_activity_digest
+  always_exclude: []
+workflow_policy:
+  fallback_to_all: false
+  categories_allowed:
+  - analytics
+  - content_creation
+  - research
+  always_include:
+  - periodic-report-workflow
+  - research-synthesis-workflow
+  always_exclude: []
+scheduled_tasks:
+- key: weekly_metrics_digest
+  model_tier: background
+  display_name: Weekly metrics digest
+  description: Produce weekly metrics digest for the LaborForge team.
+  cadence:
+    cron: 0 10 * * 5
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 10080
+  prompt: 'Produce the weekly metrics digest for the LaborForge team.
+
+
+    ## PHASE 1: DATA COLLECTION
+
+    START by gathering this week''s data:
+
+    1. Call collect_ecosystem_analytics for LaborForge metrics
+
+    2. Call collect_agent_analytics for team activity
+
+    3. Search for previous week''s digest for comparison
+
+
+    ## PHASE 2: KEY METRICS
+
+    Extract and summarize key metrics:
+
+
+    ENGAGEMENT:
+
+    - Conversations this week vs last week
+
+    - Message volume trend
+
+    - Active users/agents
+
+
+    CONTENT:
+
+    - Documents created
+
+    - Content published
+
+    - Social engagement
+
+
+    PLATFORM:
+
+    - Ecosystem health
+
+    - Error rates
+
+    - Performance indicators
+
+
+    ## PHASE 3: INSIGHTS
+
+    Identify insights:
+
+
+    WINS:
+
+    - What''s going well?
+
+    - Positive trends to celebrate
+
+
+    CONCERNS:
+
+    - Negative trends to watch
+
+    - Metrics below target
+
+
+    OPPORTUNITIES:
+
+    - Where can we improve?
+
+    - Data-driven recommendations
+
+
+    ## PHASE 4: DIGEST
+
+    FINISH by calling save_report with:
+
+    - title: "Weekly Metrics Digest - Week of [date]"
+
+    - report_type: "metrics_digest"
+
+    - content: Key metrics, trends, insights, recommendations
+
+
+    Keep it scannable: bullets, numbers, clear takeaways.
+
+    '
+seed_installs:
+- brand
+seed_assignments:
+- ecosystem_slug: brand
+  agent_slug: the-manager

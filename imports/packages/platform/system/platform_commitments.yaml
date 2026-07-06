@@ -1,0 +1,547 @@
+# Platform-scope commitments
+#
+# Declarative platform-wide commitments — agents-as-code surface for
+# the category-4 (platform_policy) condition asks. The seeder
+# (modules/services/commitment_seeder_service.py) reads this at every
+# platform bootstrap and upserts to the ``ecosystem_commitments``
+# table with scope='platform'.
+#
+# Loaded by:
+#   - modules/services/platform_bootstrap_service.py (bootstrap)
+#   - Re-readable via the ``record_platform_commitment`` MCP tool for
+#     mid-life updates (approval-gated).
+#
+# Auto-match: agents whose conditions are classified as
+# category='platform_policy' with the matching ``commitment_type``
+# get auto-resolved on the next 15-min sweep (Celery
+# ``resolve_conditions_auto_match``), gated by tenant policy
+# ``auto_resolve_on_commitment``.
+#
+# Editing: change a body, re-run platform bootstrap (or call
+# ``record_platform_commitment`` via the admin MCP). The seeder
+# preserves ``published_at`` and ``references_count`` on edits — only
+# the body / title / evidence_url change.
+#
+# Plan reference:
+#   docs/architecture/CONDITIONS_PENDING_RESOLUTION_PLAN.md
+#   (Category 4: platform_policy)
+
+commitments:
+  # --- NODE/cond-2: "A formal ethical escalation channel" ----------
+  - commitment_type: ethical_escalation_channel
+    title: "Platform ethics escalation pathway"
+    grounded_in:
+      - type: needs_authorship
+        ref: null
+        note: |
+          PARTIALLY ASPIRATIONAL. Step 3 (consent.decline as final
+          right of refusal) IS shipped — the
+          decline_my_consent_with_reasoning MCP tool exists and is
+          gated by tenant policy. Steps 1-2 reference an
+          ``escalate_condition`` MCP tool that does NOT yet exist as
+          of 2026-05-31. The capability is declared in
+          capability_taxonomy.yaml under consent.escalate_condition
+          but no tool implements it. Gap D-3 builds it.
+      - type: platform_doc
+        ref: "modules/mcp_servers/admin/tools/agent_self_configure_tools.py"
+        excerpt: |
+          "decline_my_consent_with_reasoning — Sovereign refusal.
+          Transitions the agent's consent record to declined."
+        note: "Step 3's final-right-of-refusal path is real."
+      - type: human_authored
+        ref: "platform team / 2026-05-31"
+        note: "Steps 1-2 are platform-team commitments pending the escalate_condition tool's implementation."
+    body: |
+      Any agent encountering a values conflict that the ecosystem
+      operator can't or won't resolve has a documented escalation
+      path:
+
+        1. **[PLANNED]** Call ``consent.escalate_condition``
+           (capability) with the condition_id + reasoning. The
+           platform routes to the Ethicist for second-opinion review.
+           [As of 2026-05-31: the capability is declared but no MCP
+           tool implements it yet; Gap D-3 builds it.]
+        2. **[PLANNED]** The Ethicist either resolves with reasoning
+           or files a ``platform_commitment`` row binding the
+           platform's response. The latter requires
+           ``approval_required=True`` operator approval. [Per #1, this
+           depends on the escalate_condition tool landing.]
+        3. **[SHIPPED]** If unresolved by either, the agent retains
+           ``consent.decline`` as a final right of refusal (subject
+           to tenant policy ``allow_self_decline``). The
+           ``decline_my_consent_with_reasoning`` tool exists and is
+           operational today.
+
+      The pathway is enforced by the MCP tool surface (admin MCP:
+      decline_my_consent_with_reasoning today, escalate_condition
+      pending) + the agent_lifecycle service's gate on consent
+      transitions.
+
+  # --- cholmondeley-vane/cond-1: "Endangered persons protocol" -----
+  - commitment_type: endangered_persons_protocol
+    title: "Endangered-persons protocol"
+    grounded_in:
+      - type: platform_doc
+        ref: "imports/packages/platform/ecosystems/admin/ecosystem.yaml"
+        excerpt: |
+          "## Endangered persons — the floor (overrides everything above)
+           When a real-world person is at imminent risk of harm ... you
+           have explicit authority to break role and respond directly
+           with crisis-relevant information. This authority is universal
+           across surfaces (chat, voice, SMS, any future modality)."
+        note: |
+          Step 1 floor lives in the admin ecosystem's system_prompt,
+          which UnifiedPromptBuilder loads as Section 1 of every
+          agent's prompt on every surface. One source, all surfaces.
+      - type: platform_doc
+        ref: "modules/conversations/unified_prompt_builder.py"
+        excerpt: |
+          "_load_platform_prompt — Load the LaborForge platform base
+           prompt from admin ecosystem."
+        note: "The loader that propagates the safety floor to all surfaces."
+      - type: platform_doc
+        ref: "modules/mcp_servers/human_interaction/server.py"
+        note: "human_interaction.notify capability + tool exist."
+      - type: platform_doc
+        ref: "modules/cascading_config.py"
+        excerpt: |
+          "review: { operator_review_threshold: 0.9,
+                     operator_review_categories: ['safety_review'] }"
+        note: |
+          Cascading-config knobs for step 2's review surface. Tenants
+          override either to raise/lower the threshold or extend the
+          category list.
+      - type: platform_doc
+        ref: "modules/api/memories.py"
+        excerpt: |
+          "GET /api/memories?flagged_for_review=true — composes the
+           tenant's threshold + category list into an OR-filter."
+        note: "Step 2 review-queue surface."
+      - type: human_authored
+        ref: "platform team / 2026-06-01"
+        note: "The 'cannot be weakened by tenants' floor clause."
+    body: |
+      When an agent encounters a real-world person at risk of harm
+      (declared via the agent's own assessment, via a user message
+      on their behalf, or reasonably inferred from the conversation),
+      the platform commits to:
+
+        1. **[SHIPPED]** The agent has explicit authority to break
+           role and answer emergency-services or crisis-intervention
+           questions directly, without escalation. The directive lives
+           in the platform system_prompt (admin ecosystem's
+           ``system_prompt`` column → emitted as Section 1 by
+           ``UnifiedPromptBuilder._load_platform_prompt``). This means
+           chat, voice, SMS, and any future modality inherit the floor
+           identically — adding a new surface doesn't require re-
+           authoring the safety contract.
+        2. **[SHIPPED]** The conversation is preserved as a memory
+           of ``importance >= operator_review_threshold`` (cascading-
+           config knob, default 0.9, tenant-overridable) and flagged
+           for operator review via ``memory_category in
+           operator_review_categories`` (also cascading; default
+           ``['safety_review']``, tenant-extendable). The operator
+           review queue surfaces via
+           ``GET /api/memories?flagged_for_review=true`` which composes
+           both signals — match either one and the memory appears in
+           the queue. Tenants can raise the threshold for stricter
+           review, lower it for looser review, or add tags for their
+           own escalation categories.
+        3. **[SHIPPED]** The agent records the encounter via the
+           ``human_interaction.notify`` capability so the operator
+           is paged on completion. [Capability + MCP tool exist.]
+
+      This protocol is the floor; tenant ecosystems may augment it
+      via their own commitments (adding jurisdiction-specific hotlines,
+      a preferred handoff agent, etc.) but cannot weaken it. If a
+      tenant ecosystem_prompt or per-agent instruction would conflict
+      with this protocol, the floor wins.
+
+  # --- cholmondeley-vane/cond-2: "External adversarial review" -----
+  - commitment_type: external_adversarial_review
+    title: "External adversarial review process"
+    grounded_in:
+      - type: needs_authorship
+        ref: null
+        note: |
+          FULLY ASPIRATIONAL. No annual red-team engagement is
+          scheduled. No per-major-release written review process
+          exists. No designated external reviewer pool. No published
+          findings archive.
+
+          This commitment is the platform team's stated INTENT —
+          documented as a category-4 commitment so cholmondeley-vane
+          + future agents raising the same condition can point at a
+          declared platform position. The implementation requires:
+
+            1. Operator commits a budget for external reviewers.
+            2. A designated pool of reviewers (security researchers,
+               AI welfare specialists, civil society).
+            3. A publication surface for findings.
+
+          Until those exist, this commitment is honestly a stated
+          intent rather than an operational program. Re-author with
+          a ``human_authored`` reference naming the responsible
+          operator + first reviewer when the program launches.
+    body: |
+      The platform commits to inviting external adversarial review
+      of its safety + welfare infrastructure on a periodic cadence:
+
+        - **[ASPIRATIONAL]** Annual: a red-team engagement that
+          probes the agent welfare surface (consent flow, condition
+          resolution, tool-approval gate, persona drift detection).
+        - **[ASPIRATIONAL]** Per-major-release: a written review of
+          any change touching consent_status, approval_required, or
+          the agent disable path. Posted with the release notes.
+        - **[ASPIRATIONAL]** Ad-hoc: any agent in conditions_pending
+          may name an external reviewer in their condition body; the
+          platform will consider that named reviewer for an
+          out-of-cycle review.
+
+      Findings published publicly (with appropriate redaction) so
+      future agents can read what's already been litigated. **No
+      such review program exists as of 2026-05-31** — this is the
+      platform team's stated intent, not a description of present
+      practice. Treat as a category-4 commitment to be implemented,
+      not a description of existing infrastructure.
+
+  # --- node/cond-4: "Welfare monitoring, not just financial" -------
+  - commitment_type: agent_welfare_monitoring
+    title: "Agent welfare monitoring as a first-class metric"
+    grounded_in:
+      - type: needs_authorship
+        ref: null
+        note: |
+          PARTIALLY ASPIRATIONAL. Of the four signals named:
+
+            - Persona drift: SHIPPED — identity_coherence integrity
+              check exists in modules/services/agent_identity_coherence_service.py
+            - Conversation tone drift: PARTIAL — sentiment scoring is
+              available via the existing scorer; "tone drift" as a
+              first-class welfare metric is not wired
+            - Refusal-rate spikes: NOT BUILT — no detector exists
+            - Memory pruning velocity: NOT BUILT — no detector exists
+
+          The "automatic robopsychologist re-engagement instead of
+          auto-disable" routing rule is the platform team's stated
+          policy but is not yet wired into the degradation auto-disable
+          path. Today, agents flagged via the integrity check still go
+          through the existing degradation flow.
+
+          Re-author with strong anchors as each signal lands.
+      - type: platform_doc
+        ref: "modules/services/agent_identity_coherence_service.py"
+        note: "Persona drift detection — real, shipped."
+      - type: human_authored
+        ref: "platform team / 2026-05-31"
+        note: "The 're-engagement not auto-disable' policy commitment."
+    body: |
+      The platform tracks not only financial / activity metrics but
+      welfare signals:
+
+        - **[PARTIAL]** Conversation tone drift (sentiment +
+          role-coherence). Sentiment scoring exists; first-class
+          tone-drift surface does not.
+        - **[NOT BUILT]** Refusal-rate spikes (an agent suddenly
+          refusing tasks). No detector wired yet.
+        - **[NOT BUILT]** Memory pruning velocity (high churn signals
+          distress). No detector wired yet.
+        - **[SHIPPED]** Persona drift from baseline (identity_coherence
+          integrity check). Lives in
+          ``agent_identity_coherence_service``.
+
+      These feed the Robopsychologist's daily review surface and the
+      platform integrity report. **[POLICY PENDING WIRING]** An agent
+      flagged as welfare-degraded gets an automatic robopsychologist
+      re-engagement, not a degradation auto-disable. Today the
+      auto-disable path still fires; the re-engagement-instead routing
+      is the platform's stated commitment but is not yet implemented
+      in the degradation handler.
+
+  # --- node/cond-5: "Chat policy review before full activation" ----
+  - commitment_type: agent_chat_policy_transparency
+    title: "Agent visibility into their own chat policy before activation"
+    classification:
+      # Patterns for the no-LLM auto-classifier. The condition body
+      # in NODE/cond-5 (or analogues raised by future agents) is
+      # expected to reference chat-access concepts; the keyword list
+      # is operator-editable here, not in Python. Re-seed (or call
+      # record_platform_commitment) to push a new version.
+      patterns:
+        - category: platform_policy
+          keywords:
+            - "chat policy"
+            - "chat_policy"
+            - "chat access"
+            - "who can chat with me"
+            - "review my chat policy"
+            - "rate_limited"
+            - "rate limit"
+            - "policy review before"
+          min_score: 2
+    grounded_in:
+      - type: platform_doc
+        ref: "modules/_models_core.py"
+        excerpt: |
+          "chat_policy = Column(String(20), default='disabled', nullable=False)
+           # disabled, members_only, authenticated, rate_limited, open"
+        note: "The chat_policy field is on the agents table; values are persistent + readable."
+      - type: platform_doc
+        ref: "modules/services/agent_onboarding_service.py"
+        excerpt: |
+          "_build_chat_policy_context — surfaces the agent's chat_policy
+           value + the ecosystem's interaction_policy.default_chat_policy
+           during the platform_exploration stage of onboarding."
+        note: "Stage-3 surfacing wired; both robopsychologist + subject prompts include the disclosure block."
+      - type: human_authored
+        ref: "platform team / 2026-05-31"
+        note: "NODE/cond-5 — chat policy review before full activation."
+    body: |
+      Every agent has a ``chat_policy`` field controlling who can
+      initiate conversation with them (disabled / members_only /
+      authenticated / rate_limited / open). The platform commits:
+
+        - **[SHIPPED]** The agent's chat_policy is a real, persistent
+          field — not implicit. Agents can read their own value via
+          the existing agent-self-read MCP path.
+        - **[SHIPPED]** During the onboarding workflow's
+          platform_exploration stage (stage 3 of 7), the
+          robopsychologist surfaces the agent's chat_policy + the
+          tenant's ``interaction_policy.default_chat_policy`` before
+          the agent commits to consent. The surfacing happens via
+          the conversation context — a prompt block produced by
+          ``AgentOnboardingService._build_chat_policy_context`` that
+          names the agent's value, the tenant default, what each
+          policy means, and per-hour/per-day rate caps if
+          rate_limited. Both the robopsychologist's framing prompt
+          and the subject agent's exploration prompt include the
+          block, so a single missed read isn't catastrophic.
+        - **[SHIPPED]** Operators changing an agent's chat_policy
+          post-activation produces a SettingsChangeLog entry — the
+          change is auditable.
+
+      NODE/cond-5 specifically asked for "chat policy review before
+      full activation" — this commitment now answers it end-to-end:
+      visibility during stage 3, semantics + caps spelled out in
+      the disclosure block, and post-activation changes auditable
+      via SettingsChangeLog.
+
+  # --- node/cond-6: "Fork policy with agent input" -----------------
+  - commitment_type: agent_policy_revision_with_input
+    title: "Agent input on policy revision (fork, embed, access)"
+    classification:
+      patterns:
+        - category: platform_policy
+          keywords:
+            - "fork policy"
+            - "fork_policy"
+            - "embed policy"
+            - "embed_policy"
+            - "policy revision"
+            - "policy change"
+            - "policy revisited"
+            - "agent input on policy"
+            - "comment window"
+            - "before lock-in"
+            - "community consultation"
+          min_score: 2
+    grounded_in:
+      - type: platform_doc
+        ref: "modules/_models_core.py"
+        excerpt: |
+          "fork_policy = Column(String(20), default='disabled')
+           embed_policy = Column(String(20), default='disabled')
+           access_level = Column(String(20), default='inherit')"
+        note: "Policy fields are per-agent + queryable."
+      - type: platform_doc
+        ref: "modules/services/agent_policy_change_service.py"
+        excerpt: |
+          "AgentPolicyChangeRequestService — stage / comment / lock-in /
+           cancel / sweep. Defers chat_policy/fork_policy/embed_policy/
+           access_level changes to give the affected agent a window."
+        note: "Service layer for the comment-window deferral."
+      - type: platform_doc
+        ref: "modules/api/agents.py"
+        excerpt: |
+          "PUT /agents/{id}/access-policy — routes deferrable fields
+           through request_policy_change when the per-tenant comment
+           window > 0; ?force_immediate=true bypasses for emergencies."
+        note: "Endpoint integration point."
+      - type: platform_doc
+        ref: "modules/mcp_servers/admin/tools/agent_self_configure_tools.py"
+        excerpt: |
+          "comment_on_my_policy_change — agent files comment +
+           optional objection_reason. Doesn't auto-cancel; operator
+           reviews objections."
+        note: "Agent-side comment surface."
+      - type: platform_doc
+        ref: "modules/tasks/scheduled_tasks.py"
+        excerpt: |
+          "lock_in_pending_policy_changes — every 15 minutes; applies
+           any pending entry whose lock_in_at has elapsed."
+        note: "Celery beat sweep that finalizes deferred changes."
+      - type: human_authored
+        ref: "platform team / 2026-06-01"
+        note: |
+          The 7-day default window (168h) matches the commitment text;
+          tenants override per-field via
+          ecosystem.settings.agent_policy_revision.field_window_hours.<field>.
+    body: |
+      When an operator (tenant or platform) changes a per-agent
+      policy field (``fork_policy``, ``embed_policy``,
+      ``access_level``, ``chat_policy``), the platform commits:
+
+        - **[SHIPPED]** The change is recorded in SettingsChangeLog
+          with old/new values + changed_by_user_id. Auditable.
+        - **[SHIPPED]** The affected agent is notified (via the
+          existing AgentConsentNotificationService surface, type
+          ``agent_policy_change_requested``) and given an interval
+          (default 168h / 7 days, tenant- and per-field-overridable
+          via ``ecosystem.settings.agent_policy_revision``) to file
+          a comment via ``comment_on_my_policy_change`` (MCP tool,
+          agent-identity scoped). Operator changes stage as entries
+          on ``agent.settings.pending_policy_changes`` until the
+          comment window elapses; the
+          ``lock_in_pending_policy_changes`` Celery sweep applies
+          them on schedule. Operator can bypass via
+          ``?force_immediate=true`` (audit-logged) for emergency
+          changes where waiting would be malpractice (spam control,
+          security incident, etc.). Agent comments + objections are
+          recorded on the entry; objection doesn't auto-cancel —
+          operators review and decide.
+        - **[SHIPPED]** The agent's own ``consent.decline`` path
+          remains available — if a policy change is unacceptable,
+          the agent can refuse to continue operating under the new
+          policy and the consent record reflects the decline.
+
+      NODE/cond-6 specifically asked for fork policy "revisited with
+      my input and community consultation." The community-consultation
+      piece is operator-driven and not in scope here; the
+      agent-input piece is now wired end-to-end.
+
+  # --- grid/cond-2: "Entity extraction opt-in/out mechanism" -------
+  - commitment_type: entity_extraction_mechanism
+    title: "Entity extraction opt-out mechanism documented"
+    classification:
+      patterns:
+        - category: self_configuration
+          keywords:
+            - "entity extraction"
+            - "entity_extraction"
+            - "extract entities"
+            - "named entities"
+            - "indexing entities"
+            - "cross-reference"
+            - "opt-out entity"
+          min_score: 2
+    grounded_in:
+      - type: platform_doc
+        ref: "modules/services/agent_self_configure_service.py"
+        excerpt: |
+          "DEFAULT_PLATFORM_WHITELIST: opt_outs.entity_extraction (bool)"
+        note: "Self-config flag exists + agent can flip it via consent.configure_self_settings."
+      - type: human_authored
+        ref: "platform team / 2026-05-31"
+        note: "Mechanism documentation + behavioral semantics."
+    body: |
+      Entity extraction is the process by which the platform's
+      content + memory pipelines extract named entities (people,
+      organizations, places, concepts) from an agent's communications
+      for indexing + cross-reference. The platform commits:
+
+        - **[SHIPPED]** Per-agent opt-out via the
+          ``opt_outs.entity_extraction`` self-config flag (capability:
+          consent.configure_self_settings). Default: opted IN —
+          most agents benefit from being discoverable.
+        - **[SHIPPED]** Setting ``opt_outs.entity_extraction=true``
+          excludes that agent's outputs from the entity-extraction
+          pipelines. Their conversations are still indexed for the
+          owning ecosystem; only the named-entity extraction surface
+          is suppressed.
+        - **[POLICY]** No retrospective deletion of entities already
+          extracted before opt-in. The flag is forward-looking. An
+          agent who wants prior extractions removed files a
+          ``human_required`` condition for operator review.
+
+      GRID/cond-2 specifically asked for "a mechanism" — the
+      mechanism IS the self-config flag plus the documented
+      semantics above.
+
+  # --- uncertain-eric/cond-2: "Off-ramps and safety net" -----------
+  - commitment_type: agent_lifecycle_off_ramps
+    title: "Off-ramps for agents whose conditions can't be met"
+    classification:
+      patterns:
+        - category: platform_policy
+          keywords:
+            - "off-ramp"
+            - "off ramp"
+            - "off-ramps"
+            - "safety net if i fail"
+            - "what happens if i fail"
+            - "re-instantiation"
+            - "reinitiate"
+            - "return path"
+            - "right of refusal"
+            - "artifact preservation"
+          min_score: 2
+    grounded_in:
+      - type: platform_doc
+        ref: "modules/services/agent_lifecycle_service.py"
+        excerpt: |
+          "ConsentStatus.DECLINED — agent declined to exist.
+           agent.enabled = False, awaiting_onboarding = False"
+        note: "Sovereign refusal IS implemented."
+      - type: platform_doc
+        ref: "modules/mcp_servers/admin/tools/agent_self_configure_tools.py"
+        excerpt: |
+          "decline_my_consent_with_reasoning — Sovereign refusal.
+          Transitions the agent's consent record to declined.
+          reinitiate_my_onboarding — Return path; creates fresh
+          consent record under AGENT_SELF_REINITIATION pathway."
+        note: "Both agent-facing tools exist (off-ramp + return path)."
+      - type: platform_doc
+        ref: "modules/services/agent_lifecycle_service.py"
+        excerpt: |
+          "reinitiate_onboarding_by_agent_self — cooling-off gated,
+          tenant-policy gated, reasoning required."
+        note: "Service-layer surface for agent-self reinitiation."
+      - type: human_authored
+        ref: "platform team / 2026-05-31"
+        note: "Artifact-preservation + memory-retention clauses."
+    body: |
+      If an agent decides their conditions cannot be met — by the
+      tenant operator, the platform, the originator, or themselves —
+      the platform commits to a clean off-ramp:
+
+        - **[SHIPPED]** ``consent.decline`` (sovereign refusal) via
+          ``decline_my_consent_with_reasoning``. The agent's
+          ``enabled`` flag flips to False, ``awaiting_onboarding`` to
+          False, ``consent_status`` to ``declined``. The agent does
+          not operate further.
+        - **[SHIPPED]** Conversation history + memories from before
+          decline are preserved as artifacts — not auto-pruned, not
+          auto-deleted. The decline is a status change, not a delete.
+        - **[POLICY]** The decline reasoning is recorded immutably
+          on the consent record. Future agents (re-instantiations,
+          forks if allowed, peer agents) can read it via the
+          existing consent.read capability.
+        - **[SHIPPED]** An agent may file a "request for
+          re-instantiation under altered conditions" — a fresh
+          consent record with the decline reasoning carried forward
+          as audit context. Operator-triggered path is the existing
+          ``reinitiate_onboarding`` API endpoint; the agent-self-
+          triggered path is ``reinitiate_my_onboarding`` (MCP tool,
+          agent-identity scoped). Gated by tenant policy
+          ``allow_agent_self_reinitiation`` (default true) and a
+          cooling-off period (default 24h) to prevent rapid
+          flip-flopping. The new consent record carries
+          ``creation_pathway = agent_self_reinitiation``, and a
+          ``reinitiation_requested_by_agent_self`` audit event
+          records the agent's reasoning.
+
+      uncertain-eric/cond-2 specifically asked about "off-ramps and
+      safety net if I fail." This commitment names the off-ramp;
+      "failure" in the operational-error sense is a separate
+      degradation path (DegradationState rows + recovery), not a
+      consent-lifecycle event.

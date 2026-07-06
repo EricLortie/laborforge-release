@@ -1,0 +1,156 @@
+name: versioning
+display_name: Versioning MCP Server
+description: Universal entity versioning and deployment management. Provides version history, diff comparison,
+  workspace-based deployments, rollbacks, and fork operations for agents, ecosystems, skills, and workflows.
+transport_type: sse
+scope: platform
+is_internal: true
+is_official: false
+action_cost: 2
+config_schema:
+  type: object
+  properties: {}
+  required: []
+default_permissions:
+  permission_level: read_write
+  rate_limit_per_minute: 60
+capability_metadata:
+  type: version_control
+  capabilities:
+    version_history: true
+    version_comparison: true
+    deployment_management: true
+    rollback_support: true
+    fork_operations: true
+    settings_audit: true
+    workspace_management: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking: null
+  mcp_connection:
+    url: http://mcp-pool-platform:8080/versioning/mcp/
+    transport: sse
+    timeout: 60
+  mcp_tools:
+  - name: get_version_history
+    description: Get version history for any entity (agent, ecosystem, skill, workflow)
+    required_params:
+    - entity_type
+    - entity_id
+    optional_params:
+    - workspace
+    - limit
+    returns: version_history_list
+  - name: get_version_details
+    description: Get detailed information about a specific version including config snapshot
+    required_params:
+    - entity_type
+    - entity_id
+    - version_number
+    optional_params: []
+    returns: version_details
+  - name: create_version
+    description: Create a new version snapshot of an entity
+    required_params:
+    - entity_type
+    - entity_id
+    - change_summary
+    optional_params:
+    - version_label
+    - workspace
+    returns: created_version
+  - name: compare_versions
+    description: Compare two versions and show detailed diff
+    required_params:
+    - entity_type
+    - entity_id
+    - from_version
+    - to_version
+    optional_params: []
+    returns: version_diff
+  - name: deploy_version
+    description: Deploy a version to a target workspace (staging, production)
+    required_params:
+    - entity_type
+    - entity_id
+    - version_number
+    optional_params:
+    - target_workspace
+    - require_approval
+    - notes
+    returns: deployment_result
+  - name: rollback_entity
+    description: Rollback an entity to a previous version
+    required_params:
+    - entity_type
+    - entity_id
+    optional_params:
+    - target_version
+    - workspace
+    - reason
+    returns: rollback_result
+  - name: restore_from_version
+    description: Restore an entity's configuration from a specific version snapshot
+    required_params:
+    - entity_type
+    - entity_id
+    - version_number
+    optional_params:
+    - fields
+    returns: restoration_result
+  - name: list_workspaces
+    description: List available workspaces for deployment
+    required_params: []
+    optional_params:
+    - ecosystem_id
+    returns: workspace_list
+  - name: get_active_versions
+    description: Get all active versions in a workspace for an ecosystem
+    required_params:
+    - ecosystem_id
+    optional_params:
+    - workspace
+    returns: active_versions_map
+  - name: fork_entity
+    description: Fork an entity version to create a new entity with lineage tracking
+    required_params:
+    - entity_type
+    - source_entity_id
+    - source_version
+    - new_slug
+    optional_params:
+    - target_ecosystem_id
+    returns: fork_result
+  - name: get_settings_history
+    description: Get setting change history for an entity
+    required_params:
+    - entity_type
+    - entity_id
+    optional_params:
+    - setting_path
+    - limit
+    returns: settings_change_list
+  - name: get_deployment_history
+    description: Get deployment history with optional filters
+    required_params: []
+    optional_params:
+    - entity_type
+    - entity_id
+    - workspace_id
+    - status
+    - limit
+    returns: deployment_history
+  - name: approve_deployment
+    description: Approve or reject a pending deployment
+    required_params:
+    - deployment_id
+    optional_params:
+    - approved
+    - reason
+    returns: approval_result
+default_capability_tags:
+- versioning.history
+- versioning.deploy
+- versioning.rollback
+- admin.manage_agents

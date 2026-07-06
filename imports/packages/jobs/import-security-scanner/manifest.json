@@ -1,0 +1,58 @@
+{
+  "format_version": "1.0",
+  "package_id": "import-security-scanner",
+  "display_name": "Import Security Scanner",
+  "description": "Automated security scanning for package imports. Validates signatures,\nscans for wildcard capabilities, detects prompt injection, and calculates\nrisk scores. Auto-approves low-risk imports, escalates medium-risk to Auditor,\nand auto-rejects high-risk imports.\n\nSecurity Model:\n- UNSIGNED packages = instant REJECT (risk 100)\n- Wildcard capabilities = instant REJECT (risk 100)\n- Risk < 20 = auto-PASS\n- Risk 20-64 = ESCALATE to Auditor\n- Risk >= 65 = auto-REJECT",
+  "version": "1.0.0",
+  "package_type": "job",
+  "author": "LaborForge Platform",
+  "job_slug": "import-security-scanner",
+  "job_display_name": "Import Security Scanner",
+  "target_ecosystem": "admin",
+  "is_system_job": true,
+  "required_mcp_servers": [
+    "admin",
+    "import_security",
+    "security"
+  ],
+  "components": {
+    "tools": 13,
+    "mcp_requirements": 3,
+    "scheduled_tasks": 0
+  },
+  "job_category": "security",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_definitions": [
+    "admin",
+    "import_security",
+    "security"
+  ],
+  "required_capabilities": [
+    "packages.scan",
+    "packages.reject",
+    "security.analyze_threat",
+    "admin.logs",
+    "memory.persist"
+  ],
+  "has_scheduled_tasks": false,
+  "has_workflow_policy": false,
+  "target_ecosystems": [
+    "admin"
+  ],
+  "tags": [
+    "job",
+    "security"
+  ],
+  "signature": "39bf92fd3f205bed4b02ceae22856b7892051288a83543a136966ddd6ce2abd56034093e26cea466dd18e7f14f8489c57b27b499ff30595998c84b2fa7afcb00",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:47.827723+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

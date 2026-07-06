@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memory</title>
+    <meta name="mcp:name" content="Memory Card">
+    <meta name="mcp:description" content="Agent memory with context and actions">
+    <style>
+        .memory-card {
+            max-width: 400px;
+        }
+
+        .memory-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .memory-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #8b5cf6, #6366f1);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .memory-meta {
+            flex: 1;
+        }
+
+        .memory-type {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--mcp-text-secondary);
+        }
+
+        .memory-date {
+            font-size: 12px;
+            color: var(--mcp-text-secondary);
+        }
+
+        .importance-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .importance-track {
+            flex: 1;
+            height: 4px;
+            background: var(--mcp-bg-secondary);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .importance-fill {
+            height: 100%;
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+
+        .importance-high { background: var(--mcp-success); }
+        .importance-medium { background: var(--mcp-warning); }
+        .importance-low { background: var(--mcp-text-secondary); }
+
+        .importance-label {
+            font-size: 11px;
+            color: var(--mcp-text-secondary);
+            min-width: 30px;
+        }
+
+        .memory-content {
+            padding: 16px;
+            background: var(--mcp-bg-secondary);
+            border-radius: var(--mcp-radius);
+            margin-bottom: 12px;
+        }
+
+        .memory-text {
+            color: var(--mcp-text-primary);
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .memory-context {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--mcp-border);
+        }
+
+        .context-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: var(--mcp-text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .context-text {
+            font-size: 13px;
+            color: var(--mcp-text-secondary);
+            font-style: italic;
+        }
+
+        .memory-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .memory-tag {
+            font-size: 11px;
+            padding: 2px 8px;
+            background: var(--mcp-accent);
+            color: white;
+            border-radius: 12px;
+        }
+
+        .memory-tag.category {
+            background: #8b5cf6;
+        }
+
+        .memory-source {
+            font-size: 12px;
+            color: var(--mcp-text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .source-link {
+            color: var(--mcp-accent);
+            cursor: pointer;
+        }
+
+        .source-link:hover {
+            text-decoration: underline;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="memory-card mcp-card" id="card">
+        <div class="mcp-loading" id="loading">
+            <div class="mcp-spinner"></div>
+        </div>
+    </div>
+
+    <script>
+        const card = document.getElementById('card');
+        const loading = document.getElementById('loading');
+
+        function getMemoryIcon(type) {
+            const icons = {
+                'fact': '📌',
+                'preference': '⭐',
+                'interaction': '💬',
+                'insight': '💡',
+                'task': '✅',
+                'relationship': '🔗',
+                'event': '📅',
+                'default': '🧠'
+            };
+            return icons[type?.toLowerCase()] || icons.default;
+        }
+
+        function getImportanceClass(importance) {
+            if (importance >= 0.7) return 'importance-high';
+            if (importance >= 0.4) return 'importance-medium';
+            return 'importance-low';
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '';
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: date.getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined
+            });
+        }
+
+        function renderMemoryCard(data) {
+            loading.style.display = 'none';
+
+            if (!data || data.status === 'error') {
+                card.innerHTML = `<div style="text-align: center; padding: 24px; color: var(--mcp-text-secondary);">
+                    ${data?.error || 'Memory not found'}
+                </div>`;
+                return;
+            }
+
+            const memory = data.memory || data;
+            const content = memory.content || memory.memory_content || '';
+            const type = memory.type || memory.memory_type || 'memory';
+            const importance = memory.importance || memory.relevance || 0.5;
+            const category = memory.category || '';
+            const agentName = memory.agent_name || memory.agent || '';
+            const createdAt = memory.created_at || memory.timestamp || '';
+            const context = memory.context || memory.source_context || '';
+            const conversationId = memory.conversation_id || memory.source_conversation_id;
+            const tags = memory.tags || [];
+
+            let html = `
+                <div class="memory-header">
+                    <div class="memory-icon">${getMemoryIcon(type)}</div>
+                    <div class="memory-meta">
+                        <div class="memory-type">${escapeHtml(type)} ${agentName ? `• ${escapeHtml(agentName)}` : ''}</div>
+                        <div class="memory-date">${formatDate(createdAt)}</div>
+                        <div class="importance-bar">
+                            <div class="importance-track">
+                                <div class="importance-fill ${getImportanceClass(importance)}"
+                                     style="width: ${importance * 100}%"></div>
+                            </div>
+                            <span class="importance-label">${(importance * 100).toFixed(0)}%</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            if (category || tags.length > 0) {
+                html += `<div class="memory-tags">`;
+                if (category) {
+                    html += `<span class="memory-tag category">${escapeHtml(category)}</span>`;
+                }
+                tags.forEach(tag => {
+                    html += `<span class="memory-tag">${escapeHtml(tag)}</span>`;
+                });
+                html += `</div>`;
+            }
+
+            html += `
+                <div class="memory-content">
+                    <div class="memory-text">${escapeHtml(content)}</div>
+                    ${context ? `
+                        <div class="memory-context">
+                            <div class="context-label">Context</div>
+                            <div class="context-text">${escapeHtml(context)}</div>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+
+            if (conversationId) {
+                html += `
+                    <div class="memory-source">
+                        From <span class="source-link" data-conv-id="${conversationId}">conversation #${conversationId}</span>
+                    </div>
+                `;
+            }
+
+            html += `
+                <div class="actions">
+                    <button class="mcp-button mcp-button-secondary action-btn" onclick="findRelated()">
+                        Find Related
+                    </button>
+                    <button class="mcp-button mcp-button-secondary action-btn" onclick="copyMemory()">
+                        Copy
+                    </button>
+                </div>
+            `;
+
+            card.innerHTML = html;
+
+            // Add click handler for conversation link
+            const sourceLink = card.querySelector('.source-link');
+            if (sourceLink) {
+                sourceLink.addEventListener('click', () => viewConversation(sourceLink.dataset.convId));
+            }
+        }
+
+        async function findRelated() {
+            const content = card.querySelector('.memory-text')?.textContent || '';
+            await window.mcpApp.updateModelContext({
+                content: [{ type: 'text', text: `User wants to find memories related to: "${content.substring(0, 100)}..."` }]
+            });
+        }
+
+        async function viewConversation(convId) {
+            await window.mcpApp.updateModelContext({
+                content: [{ type: 'text', text: `User wants to view conversation #${convId}` }]
+            });
+        }
+
+        function copyMemory() {
+            const content = card.querySelector('.memory-text')?.textContent || '';
+            navigator.clipboard.writeText(content);
+
+            window.mcpApp.updateModelContext({
+                content: [{ type: 'text', text: 'User copied memory content' }]
+            });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text || '';
+            return div.innerHTML;
+        }
+
+        // Initialize
+        window.mcpApp.ontoolresult = renderMemoryCard;
+        window.mcpApp.connect().then(() => {
+            const data = window.mcpApp.getData();
+            if (data && Object.keys(data).length > 0) {
+                renderMemoryCard(data);
+            }
+        });
+    </script>
+</body>
+</html>

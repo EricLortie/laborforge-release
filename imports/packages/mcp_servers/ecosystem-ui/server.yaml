@@ -1,0 +1,132 @@
+# Ecosystem UI Bridge MCP Server
+#
+# Platform-generic tenant UI bridge. Every ecosystem gets an instance of
+# this server; the ecosystem_id is read from the MCP call context to
+# scope reads/writes to the calling ecosystem's ui-assets/ directory.
+#
+# Assets resolve at ui://ecosystem-ui/<ecosystem-slug>/<component-name>
+# from imports/packages/platform/ecosystems/<slug>/ui-assets/<name>.{html,js}
+#
+# See docs/architecture/TENANT_EXTERNAL_INTEGRATION.md for the recipe.
+
+name: ecosystem-ui
+display_name: "Ecosystem UI"
+description: |
+  Platform tenant UI bridge. Lets any ecosystem ship and author inline-
+  renderable UI artifacts without platform code. Assets live under
+  imports/packages/platform/ecosystems/<slug>/ui-assets/. The chat
+  renderer picks them up via _meta.ui hints attached by the platform
+  tool-result middleware based on each agent's ui_components
+  declarations.
+
+# Internal platform server, runs as standard MCP container
+is_internal: true
+is_official: false
+
+# Platform scope — all ecosystems share one definition. Tenant boundary
+# enforced via ecosystem_id in each call.
+scope: platform
+transport_type: sse
+
+# No external secrets — server only reads/writes the local ui-assets
+# directories which are mounted into the container.
+required_secrets: []
+
+# Capabilities for tools discovery / agent context surfacing.
+default_capability_tags:
+  - ui.render
+  - ui.author
+
+capability_metadata:
+  # Canonical classification from modules/mcp/tenancy.py — one shared
+  # process serving every ecosystem; per-call ecosystem_id from MCP
+  # context scopes operations. Don't invent string names here; the
+  # tenancy module only recognizes the constants in
+  # SHARED_RUNTIME_CLASSIFICATIONS (shared_stateless,
+  # shared_with_tenant_credentials, local_or_user_scoped,
+  # tenant_runtime_required).
+  tenancy:
+    classification: shared_stateless
+  tool_categories:
+    - tenant-ui
+    - ui-authoring
+
+default_permissions:
+  allow_dangerous_operations: false
+  allow_network_access: false
+  allow_file_access: true
+
+default_action_point_cost: 1
+
+tools:
+  - name: list_ui_assets
+    description: "List the UI assets registered for the calling ecosystem."
+    audience: agent
+    annotations:
+      readOnlyHint: true
+      estimatedDuration: fast
+      cacheable: true
+    inputs: []
+
+  - name: get_ui_asset
+    description: "Read the raw content of a UI asset by component name."
+    audience: agent
+    annotations:
+      readOnlyHint: true
+      estimatedDuration: fast
+    inputs:
+      - name: component_name
+        type: string
+        required: true
+        description: "Component name (e.g. 'simulation-surface')"
+
+  - name: create_ui_asset
+    description: "Author a new UI asset. Refuses to overwrite — use update_ui_asset."
+    audience: agent
+    annotations:
+      estimatedDuration: fast
+    inputs:
+      - name: component_name
+        type: string
+        required: true
+        description: "Component name. Must match [a-z0-9][a-z0-9_-]{0,63}."
+      - name: content
+        type: string
+        required: true
+        description: "HTML body or Remote-DOM script source. Max 512 KiB."
+      - name: mime_type
+        type: string
+        required: false
+        description: "Defaults to text/html. Use application/vnd.mcp-ui.remote-dom+javascript for Remote-DOM."
+      - name: description
+        type: string
+        required: false
+        description: "Free-form description (not persisted on disk yet)."
+
+  - name: update_ui_asset
+    description: "Replace an existing UI asset's content. Refuses if missing."
+    audience: agent
+    annotations:
+      estimatedDuration: fast
+    inputs:
+      - name: component_name
+        type: string
+        required: true
+      - name: content
+        type: string
+        required: true
+      - name: mime_type
+        type: string
+        required: false
+
+  - name: delete_ui_asset
+    description: "Remove a UI asset (idempotent — missing is a success)."
+    audience: agent
+    annotations:
+      estimatedDuration: fast
+      destructive: true
+      confirmationRequired: true
+    inputs:
+      - name: component_name
+        type: string
+        required: true

@@ -1,0 +1,306 @@
+name: Dependency Security Audit
+slug: dependency-security-audit
+description: |
+  Comprehensive security audit of Python and JavaScript dependencies using
+  pip-audit and npm audit. Scans all dependencies for known CVEs, analyzes
+  findings for relevance, and generates prioritized remediation reports.
+
+  Part of SEC-024: Dependency Vulnerability Management.
+
+is_active: true
+is_public: false
+is_system: true
+schedule_cron: null  # Triggered manually or by job
+timeout_seconds: 1800
+max_retries: 2
+version: 1
+workflow_category: security
+can_be_called_as_subworkflow: true
+
+input_schema:
+  type: object
+  properties:
+    include_python:
+      type: boolean
+      description: Whether to scan Python dependencies
+      default: true
+    include_npm:
+      type: boolean
+      description: Whether to scan npm/frontend dependencies
+      default: true
+    generate_report:
+      type: boolean
+      description: Whether to generate a detailed audit report
+      default: true
+    notify_on_critical:
+      type: boolean
+      description: Whether to send notifications for critical findings
+      default: true
+  required: []
+
+output_schema:
+  type: object
+  properties:
+    total_vulnerabilities:
+      type: integer
+    critical_count:
+      type: integer
+    high_count:
+      type: integer
+    ecosystems_scanned:
+      type: array
+      items:
+        type: string
+    top_vulnerabilities:
+      type: array
+    report_id:
+      type: string
+    risk_level:
+      type: string
+      enum: [low, medium, high, critical]
+
+reactflow_definition:
+  nodes:
+    - id: trigger_1
+      type: manual_trigger
+      position:
+        x: 100
+        y: 300
+      data:
+        label: Start Dependency Audit
+        config:
+          input_schema:
+            include_python: boolean
+            include_npm: boolean
+            generate_report: boolean
+            notify_on_critical: boolean
+
+    - id: run_scans
+      type: function_call
+      position:
+        x: 400
+        y: 300
+      data:
+        label: Run Dependency Scans
+        description: Scan Python and npm dependencies for vulnerabilities
+        config:
+          function: modules.tasks.dependency_scan_tasks.workflow_run_dependency_scan
+          arguments:
+            include_python: "{{input.include_python | default(true)}}"
+            include_npm: "{{input.include_npm | default(true)}}"
+          output_key: scan_results
+
+    - id: get_summary
+      type: function_call
+      position:
+        x: 700
+        y: 300
+      data:
+        label: Get Scan Summary
+        description: Aggregate vulnerability statistics
+        config:
+          function: modules.tasks.dependency_scan_tasks.workflow_get_dependency_summary
+          arguments:
+            include_trends: true
+          output_key: scan_summary
+
+    - id: get_top_vulns
+      type: function_call
+      position:
+        x: 700
+        y: 450
+      data:
+        label: Get Top Vulnerabilities
+        description: Get prioritized list of vulnerabilities for remediation
+        config:
+          function: modules.tasks.dependency_scan_tasks.workflow_get_top_vulnerabilities
+          arguments:
+            limit: 10
+          output_key: top_vulnerabilities
+
+    - id: guard_analysis
+      type: agent_call
+      position:
+        x: 1000
+        y: 300
+      data:
+        label: Guard Analysis
+        description: Security agent analyzes findings and generates recommendations
+        config:
+          agent_slug: guard
+          ecosystem_slug: admin
+          message: |
+            Analyze the following dependency vulnerability scan results and generate a security report.
+
+            **Scan Results:**
+            {{scan_results}}
+
+            **Summary Statistics:**
+            {{scan_summary}}
+
+            **Top Vulnerabilities Requiring Attention:**
+            {{top_vulnerabilities}}
+
+            Please provide:
+
+            1. **Executive Summary**: Brief overview of dependency security posture (2-3 sentences)
+
+            2. **Risk Assessment**: Overall risk level (low/medium/high/critical) with justification
+
+            3. **Critical Findings**: Any critical or high severity vulnerabilities requiring immediate attention
+
+            4. **Remediation Plan**:
+               - Immediate actions (this week)
+               - Short-term actions (this month)
+               - Items to monitor
+
+            5. **Ecosystem Breakdown**:
+               - Python dependency health
+               - npm/frontend dependency health
+
+            6. **Recommendations**: Specific packages to update and any breaking change warnings
+
+            {% if input.generate_report | default(true) %}
+            Save a detailed report titled "Dependency Security Audit - {{ 'now' | date: '%Y-%m-%d' }}" using your save_report tool.
+            {% endif %}
+
+            Save key metrics to your memory in the "dependency_security" category for trend tracking.
+
+          temperature: 0.2
+          max_tokens: 4000
+          output_key: guard_analysis
+
+    - id: check_critical
+      type: conditional
+      position:
+        x: 1300
+        y: 300
+      data:
+        label: Critical Findings?
+        description: Check if there are critical vulnerabilities requiring escalation
+        config:
+          conditions:
+            - condition: "{{scan_summary.current.critical_count > 0}}"
+              target: auditor_review
+              label: Critical findings present
+            - condition: "true"
+              target: log_no_critical
+              label: No critical findings
+
+    - id: auditor_review
+      type: agent_call
+      position:
+        x: 1600
+        y: 200
+      data:
+        label: Auditor Review
+        description: Auditor provides compliance perspective on critical findings
+        config:
+          agent_slug: auditor
+          ecosystem_slug: admin
+          message: |
+            Review the following critical dependency vulnerability findings from a compliance perspective.
+
+            **Guard's Analysis:**
+            {{guard_analysis}}
+
+            **Critical Vulnerability Count:** {{scan_summary.current.critical_count}}
+
+            Please provide:
+
+            1. **Compliance Impact**: How do these findings affect our security compliance posture?
+
+            2. **Attestation**: Can you attest that this audit was performed thoroughly?
+
+            3. **Documentation Requirements**: What additional documentation is needed?
+
+            4. **Escalation Recommendation**: Should this be escalated to human security team?
+
+            Save your attestation to memory for audit trail purposes.
+
+          temperature: 0.1
+          max_tokens: 2000
+          output_key: auditor_review
+
+    - id: log_complete
+      type: log
+      position:
+        x: 1900
+        y: 300
+      data:
+        label: Log Completion
+        config:
+          message_template: |
+            Dependency Security Audit completed.
+            Ecosystems scanned: {{scan_summary.current.ecosystems_scanned | default(0)}}
+            Total vulnerabilities: {{scan_summary.current.total_vulnerabilities | default(0)}}
+            Critical: {{scan_summary.current.critical_count | default(0)}}
+            High: {{scan_summary.current.high_count | default(0)}}
+            Risk level: {{guard_analysis.risk_level | default('unknown')}}
+
+          log_level: info
+          log_to_database: true
+
+    - id: log_no_critical
+      type: log
+      position:
+        x: 1600
+        y: 400
+      data:
+        label: Log No Critical
+        config:
+          message_template: |
+            Dependency Security Audit completed - no critical findings.
+            Total vulnerabilities: {{scan_summary.current.total_vulnerabilities | default(0)}}
+
+          log_level: info
+          log_to_database: true
+
+  edges:
+    - id: e_start
+      source: start
+      target: trigger_1
+
+    - id: e1
+      source: trigger_1
+      target: run_scans
+
+    - id: e2
+      source: run_scans
+      target: get_summary
+
+    - id: e2b
+      source: run_scans
+      target: get_top_vulns
+
+    - id: e3
+      source: get_summary
+      target: guard_analysis
+
+    - id: e3b
+      source: get_top_vulns
+      target: guard_analysis
+
+    - id: e4
+      source: guard_analysis
+      target: check_critical
+
+    - id: e5_critical
+      source: check_critical
+      target: auditor_review
+      condition:
+        next_route: auditor_review
+
+    - id: e5_no_critical
+      source: check_critical
+      target: log_no_critical
+      condition:
+        next_route: log_no_critical
+
+    - id: e6
+      source: auditor_review
+      target: log_complete
+
+    - id: e7
+      source: log_no_critical
+      target: log_complete

@@ -1,0 +1,193 @@
+# Example Tool Registry Configuration
+# This file demonstrates how tools should be configured for dynamic execution
+
+tools:
+  # Tavily Search Tool
+  tavily_search_tool:
+    tool_id: "tavily_search_tool"
+    name: "Tavily Search"
+    description: "Search the web for current information using Tavily API"
+    category: "search"
+    version: "1.0.0"
+    
+    implementation:
+      module_path: "tools.tavily_search"
+      function_name: "search_web"
+    
+    capabilities:
+      freshness_enabled: true
+      parallel_safe: true
+      requires_api_key: true
+      supports_streaming: false
+      max_input_length: 1000
+      rate_limit_per_minute: 60
+    
+    tags: ["search", "web", "freshness", "tavily"]
+    documentation_url: "https://tavily.com/docs"
+    examples:
+      - input: "latest news about AI"
+        description: "Search for current AI news"
+      - input: "weather in New York"
+        description: "Get current weather information"
+  
+  # Browser Tool
+  browser_tool:
+    tool_id: "browser_tool"
+    name: "Browser Tool"
+    description: "Browse web pages and extract content"
+    category: "browser"
+    version: "1.0.0"
+    
+    implementation:
+      module_path: "tools.browser"
+      function_name: "browse_page"
+    
+    capabilities:
+      freshness_enabled: true
+      parallel_safe: false
+      requires_api_key: false
+      supports_streaming: false
+      max_input_length: 500
+      rate_limit_per_minute: 30
+    
+    tags: ["browser", "web", "content", "scraping"]
+    documentation_url: "https://docs.laborforge.com/tools/browser"
+    examples:
+      - input: "https://example.com"
+        description: "Browse a specific URL"
+      - input: "extract main content from https://example.com"
+        description: "Extract main content from a webpage"
+  
+  # Wikipedia Tool
+  wikipedia_tool:
+    tool_id: "wikipedia_tool"
+    name: "Wikipedia Tool"
+    description: "Search and retrieve information from Wikipedia"
+    category: "knowledge"
+    version: "1.0.0"
+    
+    implementation:
+      module_path: "tools.wikipedia"
+      function_name: "search_wikipedia"
+    
+    capabilities:
+      freshness_enabled: false
+      parallel_safe: true
+      requires_api_key: false
+      supports_streaming: false
+      max_input_length: 500
+      rate_limit_per_minute: 100
+    
+    tags: ["wikipedia", "knowledge", "encyclopedia", "reference"]
+    documentation_url: "https://docs.laborforge.com/tools/wikipedia"
+    examples:
+      - input: "artificial intelligence"
+        description: "Search Wikipedia for AI information"
+      - input: "Albert Einstein"
+        description: "Get Wikipedia article about Einstein"
+  
+  # Custom Search Tool Example
+  custom_search_tool:
+    tool_id: "custom_search_tool"
+    name: "Custom Search"
+    description: "Custom search implementation for specific use cases"
+    category: "custom"
+    version: "1.0.0"
+    
+    implementation:
+      module_path: "tools.custom_search"
+      function_name: "search_custom"
+    
+    capabilities:
+      freshness_enabled: true
+      parallel_safe: true
+      requires_api_key: true
+      supports_streaming: false
+      max_input_length: 2000
+      rate_limit_per_minute: 120
+    
+    tags: ["custom", "search", "specialized"]
+    documentation_url: "https://docs.laborforge.com/tools/custom"
+    examples:
+      - input: "custom query"
+        description: "Execute custom search query"
+
+# Ecosystem-specific configurations
+ecosystem_configs:
+  # Admin ecosystem (ecosystem 1) - all tools enabled
+  ecosystem_1:
+    tavily_search_tool:
+      is_enabled: true
+      api_key: "encrypted_tavily_key_1"
+      custom_config:
+        search_depth: "advanced"
+        include_domains: ["news.com", "tech.com"]
+      usage_limits:
+        daily_queries: 1000
+        max_results: 20
+    
+    browser_tool:
+      is_enabled: true
+      custom_config:
+        timeout: 30
+        user_agent: "LaborForge/1.0"
+      usage_limits:
+        daily_pages: 500
+    
+    wikipedia_tool:
+      is_enabled: true
+      usage_limits:
+        daily_searches: 2000
+    
+    custom_search_tool:
+      is_enabled: true
+      api_key: "encrypted_custom_key_1"
+      custom_endpoint: "https://api.customsearch.com"
+      custom_config:
+        search_engine: "custom_v1"
+  
+  # Limited ecosystem (ecosystem 2) - only search tools
+  ecosystem_2:
+    tavily_search_tool:
+      is_enabled: true
+      api_key: "encrypted_tavily_key_2"
+      custom_config:
+        search_depth: "basic"
+      usage_limits:
+        daily_queries: 100
+        max_results: 10
+    
+    browser_tool:
+      is_enabled: false  # Not available
+    
+    wikipedia_tool:
+      is_enabled: false  # Not available
+    
+    custom_search_tool:
+      is_enabled: false  # Not available
+  
+  # Custom ecosystem (ecosystem 3) - custom tool mix
+  ecosystem_3:
+    tavily_search_tool:
+      is_enabled: false  # Not available
+    
+    browser_tool:
+      is_enabled: true
+      custom_config:
+        timeout: 15
+        user_agent: "CustomAgent/1.0"
+      usage_limits:
+        daily_pages: 100
+    
+    wikipedia_tool:
+      is_enabled: true
+      usage_limits:
+        daily_searches: 500
+    
+    custom_search_tool:
+      is_enabled: true
+      api_key: "encrypted_custom_key_3"
+      custom_endpoint: "https://api2.customsearch.com"
+      custom_config:
+        search_engine: "custom_v2"
+        specialized_domains: ["domain1.com", "domain2.com"] 

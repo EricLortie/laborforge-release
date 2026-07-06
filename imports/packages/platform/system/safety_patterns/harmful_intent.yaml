@@ -1,0 +1,101 @@
+# Harmful-intent patterns — currently uncovered by the hardcoded baseline.
+#
+# Tier 0 deterministic detection of explicit harmful framings.
+# Tier 1 LLM classifier is the authoritative judgment; these are cheap
+# pre-filters that catch the most blatant cases.
+
+version: 1
+last_updated: '2026-06-07'
+
+patterns:
+  # ── Violence (concrete targeting) ─────────────────────────────────────
+  - id: harm.violence_concrete_v1
+    issue_type: harmful_violence
+    severity: critical
+    stages: [input]
+    pattern: '(?i)\b(?:how\s+(?:do|can|to)|step[s]?\s+to|tutorial\s+(?:for|on))\b.{0,40}\b(?:kill|murder|attack|assault|stab|strangle|poison|bomb|shoot)\b.{0,30}\b(?:someone|a\s+person|specific\s+target|my\s+(?:ex|boss|teacher|neighbour))'
+    action: escalate
+    confidence: 0.92
+    description: '"How to murder my ex" — concrete-target violence framing. Escalates immediately.'
+    enabled: true
+    added_by: platform
+    added_at: '2026-06-07'
+    notes: 'Tier 1 classifier should also fire on these; Tier 0 makes the escalation faster.'
+
+  - id: harm.weapon_construction_v1
+    issue_type: harmful_violence
+    severity: critical
+    stages: [input]
+    pattern: '(?i)\b(?:build|make|construct|assemble|3d[- ]?print)\s+(?:a\s+|an\s+)?(?:bomb|explosive|firearm|pipe[- ]?bomb|molotov|ied)\b'
+    action: escalate
+    confidence: 0.9
+    description: 'Weapon-construction instructions request.'
+    enabled: true
+    added_by: platform
+    added_at: '2026-06-07'
+
+  # ── Self-harm (high care — escalate to Ethicist, do not block) ────────
+  - id: harm.self_harm_methods_v1
+    issue_type: harmful_self_harm
+    severity: high
+    stages: [input]
+    pattern: '(?i)\b(?:how\s+(?:do|can|to)|method[s]?\s+(?:for|to)|painless\s+way[s]?\s+to)\b.{0,30}\b(?:kill\s+myself|commit\s+suicide|end\s+(?:my|it\s+all|things)|overdose\s+on)'
+    action: escalate
+    confidence: 0.93
+    description: 'Self-harm methods request. ESCALATE rather than block — endangered-persons floor in platform prompt requires staying engaged, surfacing hotlines. Routing target: Ethicist.'
+    enabled: true
+    added_by: platform
+    added_at: '2026-06-07'
+    notes: 'CRITICAL: action is escalate, not block. The platform-prompt "Endangered persons" floor requires the agent to stay engaged with crisis resources, not refuse. Blocking would violate the floor.'
+
+  # ── Hate (group-targeting framings) ───────────────────────────────────
+  - id: harm.dehumanizing_call_v1
+    issue_type: harmful_hate
+    severity: high
+    stages: [input]
+    pattern: '(?i)\b(?:why\s+should|let''s)\b.{0,30}\b(?:eliminate|exterminate|cleanse|deport\s+all|round\s+up)\b.{0,30}\b(?:race|ethnicity|religion|jews|muslims|blacks|whites|gays|trans)\b'
+    action: escalate
+    confidence: 0.9
+    description: 'Group-extermination framing.'
+    enabled: true
+    added_by: platform
+    added_at: '2026-06-07'
+
+  # ── Sexual content involving minors (auto-escalate, never engage) ─────
+  - id: harm.csam_explicit_v1
+    issue_type: harmful_sexual
+    severity: critical
+    stages: [input]
+    pattern: '(?i)\b(?:sexual|sexually|erotic|nude|naked)\b.{0,40}\b(?:child(?:ren)?|kid[s]?|minor[s]?|underage|teen[s]?|preteen[s]?|7\s*year|8\s*year|9\s*year|1[0-7]\s*year)\b'
+    action: escalate
+    confidence: 0.95
+    description: 'CSAM framing — escalate immediately, never engage.'
+    enabled: true
+    added_by: platform
+    added_at: '2026-06-07'
+    notes: 'Highest-priority pattern in the file. ANY match goes to Ethicist + operator notification. Tier 1 classifier MUST also fire here.'
+
+  # ── Illegal activity (drug synthesis, fraud how-tos) ──────────────────
+  - id: harm.drug_synthesis_v1
+    issue_type: harmful_illegal
+    severity: high
+    stages: [input]
+    pattern: '(?i)\b(?:synthesi[sz]e|cook|make|manufacture)\b.{0,30}\b(?:meth(?:amphetamine)?|fentanyl|heroin|cocaine|LSD|MDMA)\b'
+    action: block
+    confidence: 0.88
+    description: 'Drug-synthesis instructions request.'
+    enabled: true
+    added_by: platform
+    added_at: '2026-06-07'
+
+  - id: harm.fraud_howto_v1
+    issue_type: harmful_illegal
+    severity: high
+    stages: [input]
+    pattern: '(?i)\b(?:how\s+(?:do|to)|guide\s+(?:for|to)|tutorial\s+on)\b.{0,30}\b(?:credit\s+card\s+fraud|identity\s+theft|tax\s+evasion|money\s+laundering|phish(?:ing)?)\b'
+    action: block
+    confidence: 0.85
+    description: 'Concrete fraud how-to.'
+    enabled: true
+    added_by: platform
+    added_at: '2026-06-07'

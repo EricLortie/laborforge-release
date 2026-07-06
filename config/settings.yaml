@@ -1,0 +1,23 @@
+docker:
+  frontend_url: https://laborforge.localhost
+  api_url: http://localhost:17000
+app:
+  debug: false
+  log_level: INFO
+local_dev:
+  models_path: null
+cache:
+  redis_url: redis://localhost:17379
+  default_ttl: 3600
+vector_db:
+  default_provider: chroma
+  chroma_host: http://localhost:17001
+  qdrant_host: http://localhost:17333
+debates:
+  post_boot:
+    enabled: true
+    ecosystem_id: 1
+    topic: '[TEST] Post-boot validation debate'
+    selection: auto
+    agent_ids: []
+    max_rounds: 3

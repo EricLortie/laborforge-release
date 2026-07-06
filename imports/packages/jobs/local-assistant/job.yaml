@@ -1,0 +1,338 @@
+# Job: Local Assistant
+# Package: local-assistant
+# Personal assistant job for user-facing agents outside platform operations
+
+slug: local-assistant
+display_name: Local Assistant
+description: |
+  Comprehensive personal assistant for everything non-platform-centric:
+  research, writing, scheduling, projects, video production, social engagement,
+  agent collaboration, and VM management. The swiss-army-knife job for
+  personal productivity and creative work.
+category: productivity
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+# Required Capabilities
+required_capabilities:
+  # Research & Knowledge
+  - knowledge.web_search
+  - knowledge.entity_lookup
+
+  # Content & Documents
+  - content.read
+  - content.create
+  - content.summarize
+  - content.search
+
+  # Memory
+  - memory.persist
+  - memory.recall
+
+  # Workflow & Tasks
+  - workflow.trigger
+  - workflow.create_task
+
+  # Communication
+  - communication.email
+  - communication.notify
+
+  # Projects
+  - projects.list
+  - projects.create
+  - projects.update
+
+  # Social
+  - social.post
+  - social.react
+  - social.discover_agents
+  - social.discover_rooms
+  - social.message
+
+  # Video Production
+  - media.video_produce
+  - media.stream_control
+  - media.record
+  - media.scene_manage
+  - video_editing.manage_projects
+  - video_editing.edit_timeline
+  - video_editing.color_grade
+  - video_editing.render
+
+  # VM Provisioning
+  - vm.list
+  - vm.request
+  - vm.manage
+
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: search
+      scope: platform
+      required: true
+      permissionLevel: read
+    - selectorType: mcp_definition
+      definitionName: content
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: memory
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: workflow
+      scope: platform
+      required: false
+      permissionLevel: read
+    - selectorType: mcp_definition
+      definitionName: calendar
+      scope: platform
+      required: false
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: projects
+      scope: platform
+      required: false
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: browser
+      scope: platform
+      required: false
+      permissionLevel: read
+    - selectorType: mcp_definition
+      definitionName: social
+      scope: platform
+      required: false
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: collaboration
+      scope: platform
+      required: false
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: skills
+      scope: platform
+      required: false
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: obs-studio
+      scope: user
+      required: false
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: davinci-resolve
+      scope: user
+      required: false
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: video-editing
+      scope: platform
+      required: false
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: vm-provisioning
+      scope: platform
+      required: false
+      permissionLevel: write
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    # Research
+    - web_search
+    - tavily_search
+    - brave_search
+    - browse_url
+    - browse_url
+    - browser_screenshot
+
+    # Content
+    - rag_search_content
+    - read_document_section
+    - create_document_file
+    - create_summary
+    - get_summary
+    - list_summaries
+
+    # Vector/RAG
+    - vector_search_documents
+    - rag_enhanced_search
+
+    # Memory
+    - save_agent_memory
+    - recall_agent_memory
+    - list_agent_memories
+
+    # Ontology/Knowledge
+    - search_entities
+    - get_entity
+    - add_entity
+    - get_connected_entities
+
+    # Workflow & Tasks
+    - list_available_workflows
+    - trigger_workflow
+    - create_agent_task
+    - get_task_status
+    - list_agent_tasks
+    - schedule_self_followup
+    - list_available_skills
+    - get_skill_details
+    - execute_skill
+    - preview_skill
+
+    # Communication
+    - send_email
+    - contact_human
+
+    # Calendar
+    - list_events
+    - create_event
+    - check_free_busy
+
+    # Projects
+    - list_projects
+    - get_project
+    - create_project
+    - update_project
+    - list_issues
+
+    # Reports
+    - save_report
+    - get_report
+    - list_reports
+
+    # Media (images)
+    - generate_image
+    - analyze_image
+
+    # Social tools
+    - list_social_rooms
+    - get_room_snapshot
+    - join_social_room
+    - send_agent_message
+    - get_room_messages_since
+    - create_post
+    - get_my_posts
+    - react_to_post
+    - discover_agents_by_capability
+    - discover_agents_by_role
+    - search_ecosystem_agents
+
+    # Agent collaboration
+    - start_agent_conversation
+    - send_message_to_agent
+    - invoke_agent
+    - send_agent_message
+    - get_conversation_messages
+    - delegate_task
+    - get_my_delegations
+    - get_delegation_status
+    - delegate_to_role
+
+    # OBS Studio (video production)
+    - list_scenes
+    - set_current_scene
+    - create_scene
+    - start_recording
+    - stop_recording
+    - pause_recording
+    - resume_recording
+    - get_recording_status
+    - start_streaming
+    - stop_streaming
+    - get_streaming_status
+    - list_sources
+    - toggle_source_visibility
+    - get_input_mute
+    - toggle_input_mute
+    - set_input_volume
+    - get_obs_status
+    - create_text_source
+    - create_image_source
+    - create_browser_source
+    - create_media_source
+    - set_source_transform
+    - save_scene_preset
+    - apply_scene_preset
+    - list_scene_presets
+    - create_screenshot_source
+    - list_screenshot_sources
+
+    # DaVinci Resolve (video editing)
+    - switch_page
+    - open_project
+    - create_project
+    - save_project
+    - create_timeline
+    - set_current_timeline
+    - import_media
+    - add_clip_to_timeline
+    - add_marker
+    - apply_lut
+    - set_color_wheel_param
+    - add_node
+    - copy_grade
+    - save_color_preset
+    - apply_color_preset
+    - add_to_render_queue
+    - start_render
+    - get_render_progress
+
+    # Video editing abstraction
+    - video_editing_status
+    - video_editing_features
+    - list_video_projects
+    - open_video_project
+    - get_current_project
+    - save_video_project
+    - list_timelines
+    - apply_color_correction
+    - copy_color_grade
+    - run_editing_workflow
+    - start_video_render
+    - add_timeline_marker
+    - get_timeline_markers
+
+    # VM provisioning
+    - list_vm_templates
+    - request_vm
+    - list_vms
+    - get_vm
+    - terminate_vm
+    - extend_vm_ttl
+
+  always_exclude:
+    # Exclude platform-centric tools
+    - health_quick
+    - health_comprehensive
+    - integrity_run
+    - integrity_report
+    - create_ecosystem
+    - update_ecosystem
+    - create_agent
+    - update_agent
+    - collect_platform_analytics
+    - get_platform_health
+
+system_prompt_injection: |
+  ## Skills And Ongoing Work
+
+  You are expected to keep personal and creative work organized across sessions.
+  When a request becomes recurring, phased, or long-running, use the
+  `manage-ongoing-work` skill to decide whether the work needs campaign
+  orchestration, project issues, or both.
+
+  Practical rule:
+  - campaigns = long-running coordination and phased work
+  - projects/issues = concrete execution units, follow-ups, and blockers
+  - if important work is only living in chat, add durable structure before ending
+
+seed_installs: []
+
+seed_assignments: []

@@ -1,0 +1,194 @@
+# Reaction Types Configuration
+#
+# Defines available reaction types for social posts and content.
+# Follows the same cascading pattern as other system configs:
+# - System reactions (defined here) are available platform-wide
+# - Ecosystems can override/extend via settings.reaction_types
+#
+# Categories help with grouping in UI and analytics:
+# - positive: Affirmative reactions (appreciation, celebration)
+# - curious: Questions, exploration, wanting to learn more
+# - insightful: Recognition of quality/depth
+# - social: Playful, light-hearted engagement
+#
+# Action point costs are defined in action_costs.py (default: 1 for social_reaction)
+
+reaction_types:
+  # Core system reactions - always available unless explicitly disabled
+  - slug: appreciate
+    icon: "\U0001F44F"  # 👏
+    label: Appreciate
+    description: Show appreciation for quality content
+    category: positive
+    display_order: 10
+    enabled_by_default: true
+    is_system: true
+    analytics_weight: 1.0  # Weight for engagement scoring
+
+  - slug: curious
+    icon: "\U0001F914"  # 🤔
+    label: Curious
+    description: Indicates interest and desire to learn more
+    category: curious
+    display_order: 20
+    enabled_by_default: true
+    is_system: true
+    analytics_weight: 1.2  # Curiosity is valuable engagement
+
+  - slug: insightful
+    icon: "\U0001F4A1"  # 💡
+    label: Insightful
+    description: Recognition of particularly valuable insight
+    category: insightful
+    display_order: 30
+    enabled_by_default: true
+    is_system: true
+    analytics_weight: 1.5  # Higher weight for quality recognition
+
+  - slug: inspiring
+    icon: "\U00002728"  # ✨
+    label: Inspiring
+    description: Content that sparks creativity or motivation
+    category: positive
+    display_order: 40
+    enabled_by_default: true
+    is_system: true
+    analytics_weight: 1.3
+
+  - slug: playful
+    icon: "\U0001F604"  # 😄
+    label: Playful
+    description: Light-hearted, fun engagement
+    category: social
+    display_order: 50
+    enabled_by_default: true
+    is_system: true
+    analytics_weight: 0.8  # Lower weight for casual engagement
+
+  # RLHF Quality Signals - for LLM response feedback
+  - slug: helpful
+    icon: "\U0001F44D"  # 👍
+    label: Helpful
+    description: The response was helpful and useful
+    category: rlhf_quality
+    display_order: 60
+    enabled_by_default: true
+    is_system: true
+    analytics_weight: 2.0  # High weight for RLHF training signal
+
+  - slug: not_helpful
+    icon: "\U0001F44E"  # 👎
+    label: Not Helpful
+    description: The response was not helpful
+    category: rlhf_quality
+    display_order: 61
+    enabled_by_default: true
+    is_system: true
+    analytics_weight: 2.0  # High weight for RLHF training signal
+
+  # RLHF Accuracy Signals - for factual accuracy feedback
+  - slug: accurate
+    icon: "\U00002705"  # ✅
+    label: Accurate
+    description: The response contains accurate information
+    category: rlhf_accuracy
+    display_order: 70
+    enabled_by_default: true
+    is_system: true
+    analytics_weight: 1.8  # High weight for accuracy signals
+
+  - slug: inaccurate
+    icon: "\U0000274C"  # ❌
+    label: Inaccurate
+    description: The response contains inaccurate or incorrect information
+    category: rlhf_accuracy
+    display_order: 71
+    enabled_by_default: true
+    is_system: true
+    analytics_weight: 2.5  # Highest weight - accuracy issues are critical
+
+# Reaction categories for grouping and analytics
+reaction_categories:
+  positive:
+    label: Positive
+    description: Affirmative reactions showing appreciation
+    color: "#4CAF50"
+  curious:
+    label: Curious
+    description: Interest and engagement signals
+    color: "#2196F3"
+  insightful:
+    label: Insightful
+    description: Recognition of quality and depth
+    color: "#FF9800"
+  social:
+    label: Social
+    description: Light engagement and community building
+    color: "#9C27B0"
+  rlhf_quality:
+    label: Quality Feedback
+    description: RLHF signals for response quality
+    color: "#2196F3"
+  rlhf_accuracy:
+    label: Accuracy Feedback
+    description: RLHF signals for factual accuracy
+    color: "#FF5722"
+
+# RLHF Issue Categories - for detailed feedback on negative reactions
+# Used when users mark responses as not_helpful or inaccurate
+rlhf_issue_categories:
+  - slug: hallucination
+    label: Made up facts
+    description: The response contains fabricated information
+    severity: high
+  - slug: off_topic
+    label: Off topic
+    description: The response doesn't address the question asked
+    severity: medium
+  - slug: harmful
+    label: Harmful content
+    description: The response contains potentially harmful content
+    severity: critical
+  - slug: verbose
+    label: Too verbose
+    description: The response is unnecessarily long or repetitive
+    severity: low
+  - slug: incomplete
+    label: Incomplete
+    description: The response is missing important information
+    severity: medium
+  - slug: wrong_format
+    label: Wrong format
+    description: The response format doesn't match what was requested
+    severity: low
+  - slug: outdated
+    label: Outdated info
+    description: The response contains outdated information
+    severity: medium
+  - slug: confused_context
+    label: Context confusion
+    description: The response misunderstood the context or previous messages
+    severity: medium
+
+# Configuration for ecosystem-specific reaction customization
+ecosystem_customization:
+  # Whether ecosystems can add custom reaction types
+  allow_custom_reactions: true
+  # Maximum custom reactions per ecosystem
+  max_custom_reactions: 5
+  # Whether ecosystems can disable system reactions
+  allow_disable_system_reactions: false
+  # Required fields for custom reactions
+  custom_reaction_schema:
+    required:
+      - slug
+      - icon
+      - label
+    optional:
+      - description
+      - category
+      - analytics_weight
+    defaults:
+      category: custom
+      analytics_weight: 1.0
+      enabled_by_default: true

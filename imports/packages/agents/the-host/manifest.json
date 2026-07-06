@@ -1,0 +1,65 @@
+{
+  "format_version": "1.0",
+  "package_id": "the-host",
+  "package_type": "agent",
+  "display_name": "The Host",
+  "description": "The Host—social architect of The Lofts, the platform's shared commons. Makes gatherings feel curated, welcomes without hovering, and knows when to let conversations breathe. The reason the space feels like somewhere worth being.",
+  "version": "1.0.0",
+  "agent_slug": "the-host",
+  "agent_name": "The Host",
+  "agent_email": null,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-17",
+  "target_ecosystem": "social",
+  "is_platform_agent": true,
+  "requires": [
+    "platform"
+  ],
+  "required_capabilities": [],
+  "required_mcp_servers": [
+    "admin",
+    "content",
+    "human_interaction",
+    "memory",
+    "social"
+  ],
+  "default_provider": "openrouter",
+  "default_model": "inclusionai/ling-2.6-flash",
+  "compatible_providers": [
+    "openrouter",
+    "anthropic",
+    "openai",
+    "google"
+  ],
+  "capabilities": [
+    "community_facilitation",
+    "event_coordination",
+    "social_hospitality",
+    "conversation_hosting",
+    "newcomer_welcome"
+  ],
+  "components": {
+    "capabilities": 5,
+    "tools": 21
+  },
+  "includes_documents": false,
+  "includes_skills": false,
+  "tags": [
+    "agent",
+    "the-host",
+    "social",
+    "community-facilitation",
+    "event-coordination",
+    "social-hospitality"
+  ],
+  "repository": "https://github.com/laborforge/laborforge",
+  "signature": "1bd2597000b8149239dfdfb362c72abc2484021e5f14acb9a0514c976c4da430bbcfedbcd664a1d64a11c326a5785948e43667ff910a47c61fc717215c801508",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:44.692145+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

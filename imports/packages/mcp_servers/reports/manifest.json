@@ -1,0 +1,54 @@
+{
+  "format_version": "1.0",
+  "package_id": "reports",
+  "package_type": "mcp_server",
+  "display_name": "Reports MCP Server",
+  "description": "Generate, retrieve, and configure daily/weekly/monthly ecosystem activity reports. Reports are stored as Content documents for RAG discoverability.",
+  "version": "1.0.0",
+  "server_name": "reports",
+  "server_display_name": "Reports",
+  "transport_type": "sse",
+  "scope": "ecosystem",
+  "is_internal": true,
+  "is_official": false,
+  "provides_capabilities": [
+    "weekly-reports",
+    "monthly-reports",
+    "report-configuration",
+    "reports.configure",
+    "analytics.ecosystem",
+    "reports.retrieve",
+    "rag-storage",
+    "daily-reports",
+    "reports.generate"
+  ],
+  "required_secrets": [],
+  "action_cost": 2,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "repository": "https://github.com/laborforge/laborforge",
+  "tags": [
+    "mcp-server",
+    "ecosystem"
+  ],
+  "components": {
+    "tools": 6
+  },
+  "runtime": {
+    "compose_service_name": "mcp-reports",
+    "port": 17128,
+    "category": "infrastructure",
+    "env_profiles": [
+      "core"
+    ]
+  },
+  "signature": "2ee3e3830dc6fea575d481e7f5d489b013e68d1faf47fd6af5deb5992206df8d64f273e28e70bc372fc07e45256c295236cf80a4fff413dfcfefe5dab3adf902",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:51.010872+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

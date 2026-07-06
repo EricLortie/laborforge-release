@@ -1,0 +1,112 @@
+slug: explain-code
+name: Explain Code
+description: Provide a clear explanation of how code works
+category: development
+visibility: system
+icon: info
+author: LaborForge
+tags:
+- explanation
+- documentation
+- learning
+prompt_template: 'Explain the following code in a clear and understandable way.
+
+
+  {{#if audience}}
+
+  Target audience: {{audience}}
+
+  {{/if}}
+
+
+  {{#if focus}}
+
+  Focus particularly on: {{focus}}
+
+  {{/if}}
+
+
+  ## Code
+
+  ```{{language}}
+
+  {{code}}
+
+  ```
+
+
+  Provide:
+
+  1. A high-level overview of what the code does
+
+  2. Step-by-step explanation of the logic
+
+  3. Any notable patterns or techniques used
+
+  4. Potential areas of confusion explained
+
+  '
+input_schema:
+  type: object
+  properties:
+    code:
+      type: string
+      description: The code to explain
+    language:
+      type: string
+      description: Programming language
+    audience:
+      type: string
+      enum:
+      - beginner
+      - intermediate
+      - advanced
+      description: Target audience skill level
+    focus:
+      type: string
+      description: Specific aspects to focus on
+  required:
+  - code
+output_schema:
+  type: object
+  properties:
+    explanation:
+      type: object
+      properties:
+        overview:
+          type: string
+        step_by_step:
+          type: array
+          items:
+            type: object
+            properties:
+              line_range:
+                type: string
+              explanation:
+                type: string
+        patterns_used:
+          type: array
+        complexity_notes:
+          type: string
+    metadata:
+      type: object
+      properties:
+        language:
+          type: string
+        line_count:
+          type: integer
+        audience_level:
+          type: string
+    clarifications:
+      type: array
+      items:
+        type: object
+        properties:
+          concept:
+            type: string
+          explanation:
+            type: string
+
+required_tools: []
+required_capabilities:
+- integration.code

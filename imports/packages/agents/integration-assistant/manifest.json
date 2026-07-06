@@ -1,0 +1,31 @@
+{
+  "format_version": "1.0",
+  "package_id": "integration-assistant",
+  "package_type": "agent",
+  "agent_slug": "integration-assistant",
+  "agent_name": "Integration Assistant",
+  "display_name": "Integration Assistant",
+  "description": "Helps users connect external services via OAuth, manage MCP server credentials, and troubleshoot integration issues.",
+  "version": "1.0.0",
+  "author": "LaborForge",
+  "target_ecosystem": "admin",
+  "is_platform_agent": true,
+  "required_mcp_servers": [
+    "admin",
+    "human_interaction"
+  ],
+  "capabilities": [
+    "integration.oauth",
+    "integration.project",
+    "admin.diagnostics",
+    "human_interaction.notify",
+    "human_interaction.request_approval"
+  ],
+  "signature": "dca1e413e1ead3bf29a50fde13e1d3034389008913ea7f1ec13c057dda92d75754832937bb8b3e1ef6e4060976398200b525757f59ee7db3a8bc099c0c0c3e0a",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:43.617080+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

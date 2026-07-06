@@ -1,0 +1,62 @@
+{
+  "format_version": "1.0",
+  "package_id": "platform-signals",
+  "display_name": "Platform Signals",
+  "description": "Deterministic platform-ops signals as computed plugin functions for the admin ecosystem. release_impact scores a release's 0-100 blast radius from its channel, breaking flag, and affected components.",
+  "version": "1.0.0",
+  "package_type": "plugin",
+  "plugin_slug": "platform-signals",
+  "runtime": "python3.11",
+  "target_ecosystem": "admin",
+  "is_platform_agent": false,
+  "entry_points": [
+    {
+      "name": "release_impact",
+      "hook": "computed_field",
+      "deterministic": true,
+      "input_schema": {
+        "type": "object"
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "release_impact_score": {
+            "type": "number"
+          },
+          "interpretation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "release_impact_score"
+        ]
+      }
+    }
+  ],
+  "requested_capabilities": [],
+  "egress_allowlist": [],
+  "limits": {
+    "timeout_seconds": 10,
+    "memory_mb": 256,
+    "cpu": 1
+  },
+  "source_files": [
+    "plugin.py"
+  ],
+  "author": "LaborForge Platform",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "tags": [
+    "plugin",
+    "admin",
+    "platform-ops",
+    "computed-field"
+  ],
+  "signature": "0708112201a7427fc34de510208285c9eb73cec77cad6859d61868e79a8d71c5325ee3b1fabafe082e504c49624677b8d2544baa293b53351a4877049cbaca0e",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-07-05T13:38:04.570687+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

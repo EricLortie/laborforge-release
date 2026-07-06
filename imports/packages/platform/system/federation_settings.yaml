@@ -1,0 +1,187 @@
+# Federation System Settings
+# Master configuration for cross-instance communication and A2A protocol support
+#
+# This file is loaded during seeding and creates/updates FederationConfig records.
+# Changes require restart or manual reload via admin MCP tool.
+
+# Global federation master switch
+# When disabled, ALL external federation/A2A activity is blocked
+master:
+  enabled: true
+  kill_switch_reason: null  # Set to a string when manually disabled (e.g., "Security incident 2025-01-15")
+  kill_switch_at: null      # Timestamp when kill switch was activated
+  kill_switch_by: null      # User ID or "system" who activated it
+
+# Inbound settings (external agents/instances calling us)
+inbound:
+  enabled: true
+
+  # A2A Protocol (external agents)
+  a2a:
+    enabled: true
+    require_authentication: true  # Require X-Federation-Instance-ID header
+    allow_anonymous_discovery: true  # Allow /.well-known/agent.json without auth
+    rate_limit_per_minute: 60
+    rate_limit_per_hour: 500
+    max_concurrent_tasks: 100
+    task_timeout_seconds: 300
+
+    # Per-agent invocation rate limits (read by check_per_agent_rate_limit).
+    # These are the FOCUSED limits, on top of the coarse endpoint-layer limit
+    # (30 req/min/IP across all methods). Two caller tiers:
+    #   federated  — keyed on the verified peer instance_id
+    #   anonymous  — keyed on caller IP (no verified peer identity). Anonymous
+    #                callers only reach `public`-policy agents (the federation
+    #                analog of anonymous public chat), so this is what bounds
+    #                abuse of a published-public agent from a single IP.
+    per_agent_hour_limit: 100
+    per_agent_day_limit: 1000
+    anonymous:
+      enabled: true
+      per_ip_hour_limit: 20
+      per_ip_day_limit: 200
+
+  # Content access for external agents
+  content_access:
+    enabled: true
+    require_trusted_peer: true  # Only trusted/verified peers can access content
+    default_access_level: none  # Default for content without explicit federated_access
+    rate_limit_per_day: 1000
+    max_rag_queries_per_hour: 100
+
+  # Conversation participation for external agents
+  conversations:
+    enabled: true
+    require_trusted_peer: true
+    max_remote_participants_per_conversation: 5
+    max_messages_per_hour: 100
+
+# Outbound settings (us calling external agents/instances)
+outbound:
+  enabled: true
+
+  # Remote agent invocation
+  invocation:
+    enabled: true
+    require_trusted_peer: true
+    timeout_seconds: 60
+    max_hop_count: 5  # Prevent infinite loops
+    retry_count: 2
+    retry_delay_seconds: 5
+
+  # Federated search
+  search:
+    enabled: true
+    cache_ttl_hours: 6
+    live_search_timeout_seconds: 10
+    max_parallel_searches: 10
+
+  # Gossip protocol (peer discovery)
+  gossip:
+    enabled: true
+    interval_hours: 6
+    max_peers_per_exchange: 50
+
+# Trust and reputation settings
+trust:
+  # Default trust level for new peers
+  default_trust_level: unknown  # unknown, verified, trusted, blocked
+
+  # Auto-verification settings
+  auto_verify:
+    enabled: true  # Automatically verify peers that pass Instance Card check
+    promote_to_trusted: false  # Never auto-promote to trusted (requires manual approval)
+
+  # Trust demotion thresholds
+  demotion:
+    enabled: true
+    consecutive_failures_threshold: 5  # Demote after this many consecutive failures
+    failure_rate_threshold: 0.3  # Demote if >30% of requests fail in window
+    failure_window_hours: 24
+    demote_to: unknown  # What level to demote to (unknown or blocked)
+
+  # Automatic blocking
+  auto_block:
+    enabled: true
+    abuse_reports_threshold: 3  # Block after this many abuse reports
+    signature_failure_threshold: 3  # Block after failed signature verifications
+    rate_limit_violations_threshold: 10
+
+  # Reputation score settings
+  reputation:
+    enabled: true
+    initial_score: 0.5  # New peers start at 0.5
+    decay_rate_per_day: 0.01  # Score decays toward 0.5 over time
+    success_weight: 0.1  # Score increase per successful interaction
+    failure_weight: 0.2  # Score decrease per failed interaction
+    min_score: 0.0
+    max_score: 1.0
+
+# Seed servers (for initial federation discovery)
+seed_servers:
+  enabled: true
+  auto_register: false  # Don't auto-register with seeds on startup
+  registration_interval_hours: 24
+  servers: []  # List of seed server URLs to register with
+  # Example:
+  # - url: https://federation.laborforge.io
+  #   priority: 100
+  # - url: https://backup-seed.laborforge.io
+  #   priority: 50
+
+# Abuse reporting and moderation
+abuse:
+  enabled: true
+
+  # Report categories
+  categories:
+    - spam
+    - harassment
+    - malicious_content
+    - unauthorized_access
+    - rate_limit_abuse
+    - signature_forgery
+    - other
+
+  # Auto-escalation
+  escalation:
+    enabled: true
+    notify_admins: true  # Notify admins on new reports
+    auto_block_threshold: 3  # Auto-block after this many reports
+    cooldown_hours: 24  # Minimum time between reports for same peer
+
+# Circuit breaker (automatic protection)
+circuit_breaker:
+  enabled: true
+
+  # Error rate threshold to trip circuit
+  error_rate_threshold: 0.5  # 50% error rate trips circuit
+  error_window_seconds: 60
+  min_requests_for_trip: 10  # Need at least 10 requests before tripping
+
+  # Recovery
+  recovery_timeout_seconds: 30  # How long to wait before trying again
+  half_open_requests: 3  # Number of test requests in half-open state
+
+# Logging and monitoring
+monitoring:
+  # Log all federation activity
+  log_all_requests: false  # Enable for debugging
+  log_failures: true
+
+  # Metrics
+  metrics_enabled: true
+  metrics_retention_days: 30
+
+  # Alerting thresholds
+  alerts:
+    error_rate_threshold: 0.1  # Alert if >10% error rate
+    latency_p95_threshold_ms: 5000  # Alert if p95 latency > 5s
+    task_queue_threshold: 50  # Alert if >50 pending tasks
+
+# Maintenance mode
+maintenance:
+  enabled: false
+  message: "Federation is temporarily unavailable for maintenance"
+  allow_health_checks: true  # Still respond to health checks
+  expected_end_time: null  # ISO timestamp when maintenance should end

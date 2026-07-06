@@ -1,0 +1,101 @@
+slug: draft-report-section
+name: Draft Report Section
+description: |
+  Draft one section of a research report given an outline entry plus the
+  research findings collected for it. Writes the resulting section text
+  to the conversation scratchpad's `draft_sections` slot keyed by
+  section_id, so the assembler can stitch them in order.
+category: document-creation
+visibility: system
+icon: pen-line
+author: LaborForge
+tags:
+- drafting
+- writing
+- document
+- system
+required_capabilities:
+- scratchpad.read
+- scratchpad.write
+- content.search
+required_tools:
+- read_scratchpad_slot
+- write_scratchpad_slot
+- rag_search_content
+input_schema:
+  type: object
+  properties:
+    section_id:
+      type: string
+    section_title:
+      type: string
+    key_questions:
+      type: array
+      items:
+        type: string
+    target_words:
+      type: integer
+      default: 400
+    findings_filter:
+      type: string
+      description: Optional substring to filter scratchpad findings by (e.g., section-id tag).
+    audience:
+      type: string
+    conversation_id:
+      type: integer
+  required:
+  - section_id
+  - section_title
+  - key_questions
+  - audience
+  - conversation_id
+output_schema:
+  type: object
+  properties:
+    section_id:
+      type: string
+    section_text:
+      type: string
+    citations_used:
+      type: array
+      items:
+        type: object
+        properties:
+          source:
+            type: string
+          claim:
+            type: string
+prompt_template: |
+  Draft section **{{section_title}}** of a research report.
+
+  Audience: {{audience}}
+  Target length: ~{{target_words}} words
+  Key questions to answer:
+  {{#each key_questions}}
+  - {{this}}
+  {{/each}}
+
+  ## Step 1 — Read shared findings
+
+  Call `read_scratchpad_slot(conversation_id={{conversation_id}}, slot_key="research_findings")`
+  to retrieve findings collected by parallel research subagents. {{#if findings_filter}}
+  Filter to entries whose content references "{{findings_filter}}". {{/if}}
+
+  ## Step 2 — Draft
+
+  Write a coherent prose section that answers the key questions. Cite findings
+  inline using bracketed source labels (e.g., [src:research_findings#3]).
+  Stay close to the target word count.
+
+  ## Step 3 — Write the draft to the scratchpad
+
+  Call `write_scratchpad_slot` with:
+  - conversation_id={{conversation_id}}
+  - slot_key="draft_sections"
+  - slot_kind="structured"
+  - value={"{{section_id}}": {"text": "<your section>", "word_count": N, "citations": [...]}}
+
+  ## Step 4 — Return JSON
+
+  Return your output matching the output schema: section_id, section_text,
+  and the list of citations used.

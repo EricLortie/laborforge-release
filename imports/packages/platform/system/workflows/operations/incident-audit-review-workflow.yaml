@@ -1,0 +1,145 @@
+name: Incident Audit Review
+slug: incident-audit-review-workflow
+description: Collect incident evidence and route it to Auditor for formal review, report creation, and follow-up tasks.
+is_active: true
+is_public: false
+is_system: true
+can_be_called_as_subworkflow: true
+timeout_seconds: 900
+max_retries: 1
+version: 1
+workflow_category: operations
+input_schema:
+  type: object
+  properties:
+    incident_fingerprint:
+      type: string
+    incident_type:
+      type: string
+      default: unknown
+    affected_subsystem:
+      type: string
+      default: unknown
+    scope:
+      type: string
+      default: platform
+    entity_id:
+      type: integer
+    recovery_state:
+      type: string
+      enum: [active, recovered, recurring, unknown]
+      default: recovered
+    root_trace_id:
+      type: string
+    root_event_id:
+      type: string
+    bug_report_reference:
+      type: string
+    lookback_hours:
+      type: integer
+      default: 24
+    report_title:
+      type: string
+  required:
+    - incident_fingerprint
+    - incident_type
+    - affected_subsystem
+output_schema:
+  type: object
+  properties:
+    evidence_packet:
+      type: object
+    auditor_prompt:
+      type: object
+    auditor_result:
+      type: object
+reactflow_definition:
+  nodes:
+    - id: trigger_1
+      type: manual_trigger
+      position: { x: 100, y: 200 }
+      data:
+        label: Start Incident Review
+        config:
+          input_schema:
+            incident_fingerprint: string
+            incident_type: string
+            affected_subsystem: string
+            recovery_state: string
+    - id: collect_evidence
+      type: function_call
+      position: { x: 420, y: 200 }
+      data:
+        label: Collect Evidence
+        config:
+          function: modules.workflows.helpers.incident_review.collect_incident_evidence_packet
+          arguments:
+            incident_fingerprint: '{{input.incident_fingerprint}}'
+            incident_type: '{{input.incident_type | default("unknown")}}'
+            affected_subsystem: '{{input.affected_subsystem | default("unknown")}}'
+            scope: '{{input.scope | default("platform")}}'
+            entity_id: '{{input.entity_id}}'
+            root_trace_id: '{{input.root_trace_id}}'
+            root_event_id: '{{input.root_event_id}}'
+            bug_report_reference: '{{input.bug_report_reference}}'
+            lookback_hours: '{{input.lookback_hours | default(24)}}'
+          output_key: evidence_packet
+    - id: build_prompt
+      type: function_call
+      position: { x: 740, y: 200 }
+      data:
+        label: Build Auditor Prompt
+        config:
+          function: modules.workflows.helpers.incident_review.build_auditor_incident_prompt
+          arguments:
+            evidence_packet: '{{evidence_packet}}'
+            recovery_state: '{{input.recovery_state | default("recovered")}}'
+            report_title: '{{input.report_title}}'
+          output_key: auditor_prompt
+    - id: auditor_review
+      type: agent_call
+      position: { x: 1060, y: 200 }
+      data:
+        label: Auditor Review
+        config:
+          agent_slug: auditor
+          ecosystem_id: 1
+          message: '{{auditor_prompt.prompt}}'
+          tools:
+            - platform_debug_snapshot
+            - platform_logs_query
+            - platform_integrity_latest
+            - get_degradation_status
+            - get_degradation_history
+            - list_agent_tasks
+            - get_task_status
+            - rag_search_content
+            - create_document_file
+            - author_document_workflow
+            - save_agent_memory
+            - create_agent_task
+          output_key: auditor_result
+    - id: log_complete
+      type: log
+      position: { x: 1360, y: 200 }
+      data:
+        label: Log Review Routed
+        config:
+          log_level: info
+          message_template: 'Incident audit review routed: {{input.incident_fingerprint}} -> {{auditor_prompt.skill_slug}}'
+  edges:
+    - id: e1
+      source: start
+      target: trigger_1
+    - id: e2
+      source: trigger_1
+      target: collect_evidence
+    - id: e3
+      source: collect_evidence
+      target: build_prompt
+    - id: e4
+      source: build_prompt
+      target: auditor_review
+    - id: e5
+      source: auditor_review
+      target: log_complete

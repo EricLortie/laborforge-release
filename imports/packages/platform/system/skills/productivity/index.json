@@ -1,0 +1,111 @@
+{
+  "category": "productivity",
+  "description": "Skills in the productivity category",
+  "skill_count": 8,
+  "skills": [
+    {
+      "slug": "bootstrap-project",
+      "name": "Bootstrap Project",
+      "description": "Create a new project from a description, conversation, or set of requirements",
+      "visibility": "system",
+      "config_file": "bootstrap-project.yaml",
+      "enabled": true,
+      "tags": [
+        "projects",
+        "planning",
+        "bootstrap"
+      ]
+    },
+    {
+      "slug": "check-availability",
+      "name": "Check Availability",
+      "description": "Check free/busy status for scheduling",
+      "visibility": "system",
+      "config_file": "check-availability.yaml",
+      "enabled": true,
+      "tags": [
+        "calendar",
+        "scheduling",
+        "availability"
+      ]
+    },
+    {
+      "slug": "create-event",
+      "name": "Create Event",
+      "description": "Create a calendar event with attendees",
+      "visibility": "system",
+      "config_file": "create-event.yaml",
+      "enabled": true,
+      "tags": [
+        "calendar",
+        "events",
+        "scheduling"
+      ]
+    },
+    {
+      "slug": "create-issue",
+      "name": "Create Issue",
+      "description": "Create a well-structured project issue or task",
+      "visibility": "system",
+      "config_file": "create-issue.yaml",
+      "enabled": true,
+      "tags": [
+        "issues",
+        "tasks",
+        "projects"
+      ]
+    },
+    {
+      "slug": "list-project-issues",
+      "name": "List Project Issues",
+      "description": "View issues in a project with filtering",
+      "visibility": "system",
+      "config_file": "list-project-issues.yaml",
+      "enabled": true,
+      "tags": [
+        "issues",
+        "listing",
+        "projects"
+      ]
+    },
+    {
+      "slug": "manage-ongoing-work",
+      "name": "Manage Ongoing Work",
+      "description": "Use campaigns for orchestration and project issues for execution tracking",
+      "visibility": "system",
+      "config_file": "manage-ongoing-work.yaml",
+      "enabled": true,
+      "tags": [
+        "campaigns",
+        "projects",
+        "coordination"
+      ]
+    },
+    {
+      "slug": "list-upcoming-events",
+      "name": "List Upcoming Events",
+      "description": "View upcoming calendar events",
+      "visibility": "system",
+      "config_file": "list-upcoming-events.yaml",
+      "enabled": true,
+      "tags": [
+        "calendar",
+        "events",
+        "schedule"
+      ]
+    },
+    {
+      "slug": "update-issue-status",
+      "name": "Update Issue Status",
+      "description": "Transition an issue through workflow states",
+      "visibility": "system",
+      "config_file": "update-issue-status.yaml",
+      "enabled": true,
+      "tags": [
+        "issues",
+        "status",
+        "workflow"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+# Group Network Conversation Pattern
+# Peer-to-peer multi-agent conversation where agents decide next speaker
+#
+# In this pattern, each agent can suggest who should respond next,
+# creating a more organic, collaborative conversation flow.
+
+name: "Group Network Conversation"
+slug: "group_network"
+mode: "network"
+description: "Peer-to-peer multi-agent conversation where agents collaboratively decide routing"
+
+# Network Configuration
+network:
+  # Agents make routing decisions themselves
+  participant_driven_routing: true
+  
+  # Optional coordinator for conflict resolution
+  coordinator:
+    enabled: false  # Set true if you want light coordination
+    system_agent_slug: "group-conversation-orchestrator"
+    
+    # Only intervene when needed
+    intervene_on:
+      - "routing_conflict"  # Multiple agents want to respond
+      - "no_next_speaker"  # No agent volunteered
+      - "max_turns_reached"  # Hit iteration limit
+  
+  # Routing extraction
+  routing_extraction:
+    # How agents signal next speaker
+    formats:
+      - "[NEXT: <agent_name>]"
+      - "[HAND_OFF: <agent_slug>]"
+      - "I recommend asking <agent_name>"
+    
+    # What to do if no routing signal found
+    default_behavior: "round_robin"  # "round_robin", "random", "coordinator", "end"
+
+# Participant Configuration
+participants:
+  # Context template for network participants
+  # Variables: agent.name, agent.persona, agent.capabilities, agent.tools,
+  #           conversation_context, conversation_history, current_task, participant_list
+  context_template: |
+    You are participating in a peer-to-peer multi-agent conversation.
+    
+    **YOUR ROLE:** {{agent.persona}}
+    **YOUR EXPERTISE:** {{agent.capabilities}}
+    **YOUR AVAILABLE TOOLS:** {{agent.tools}}
+    
+    **OTHER PARTICIPANTS:**
+    {{participant_list}}
+    
+    **CONVERSATION CONTEXT:**
+    {{conversation_context}}
+    
+    **RECENT MESSAGES:**
+    {{conversation_history}}
+    
+    **CURRENT TASK:**
+    {{current_task}}
+    
+    **INSTRUCTIONS:**
+    - Provide a helpful response based on your expertise
+    - Use your tools when appropriate
+    - At the END of your response, suggest who should respond next
+    - Use format: [NEXT: <agent_name>] or [COMPLETE] if task is done
+    - Consider who has the best expertise for the next step
+    - Collaborate with other agents to achieve the conversation objective
+  
+  # Participant behavior
+  include_routing: true  # Participants decide next speaker
+  allow_tool_calls: true
+  confidence_threshold: 0.3
+  memory_scope: "session"
+  
+  # Routing suggestions
+  suggest_next_speaker: true
+  can_suggest_completion: true  # Agents can signal [COMPLETE]
+  can_suggest_escalation: true  # Agents can signal [ESCALATE]
+
+# Conversation Management
+conversation_management:
+  max_iterations: 20
+  
+  # Prevent loops
+  prevent_immediate_repeat: true  # Agent can't hand back to immediate previous
+  max_consecutive_self_nominations: 2  # Agent can't nominate self repeatedly
+  
+  # Completion detection
+  completion_signals:
+    - "[COMPLETE]"
+    - "[DONE]"
+    - "[END_CONVERSATION]"
+  
+  # Consensus requirement (optional)
+  require_consensus_for_completion: false
+  consensus_threshold: 0.67  # % of agents that must agree to complete
+
+# Conflict Resolution
+conflict_resolution:
+  # What happens when multiple agents want to respond?
+  strategy: "coordinator_decides"  # "coordinator_decides", "first_volunteer", "priority_order"
+  
+  # Agent priority order (if using priority_order strategy)
+  priority_by_capability: true  # Prioritize by capability match
+  
+  # Timeout for volunteer
+  volunteer_timeout_seconds: 30  # Max wait for agent to volunteer
+
+# Performance Tracking
+performance_tracking:
+  enabled: true
+  metrics:
+    - "routing_accuracy"  # Were routing suggestions good?
+    - "collaboration_quality"  # How well did agents work together?
+    - "task_completion"  # Did conversation achieve objective?
+  decay_window_days: 7
+
+# Advanced Settings
+advanced:
+  # Allow agents to directly address each other
+  allow_direct_agent_addressing: true
+  
+  # Parse agent mentions in messages
+  detect_agent_mentions: true
+  
+  # Context window management
+  max_history_messages: 10
+  summarize_long_conversations: true
+  
+  # Logging
+  log_routing_decisions: true
+  log_performance_metrics: true
+  log_network_topology: true  # Track who hands off to whom
+
+

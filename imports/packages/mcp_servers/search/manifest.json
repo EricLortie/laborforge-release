@@ -1,0 +1,55 @@
+{
+  "format_version": "1.0",
+  "package_id": "search",
+  "package_type": "mcp_server",
+  "display_name": "Search MCP Server",
+  "description": "Multi-tenant web search with Brave Search (platform default), Wikipedia, and optional tenant-keyed Tavily. Provides real-time information retrieval with per-ecosystem API keys, rate limiting, and usage tracking.",
+  "version": "1.0.0",
+  "server_name": "search",
+  "server_display_name": "Search",
+  "transport_type": "sse",
+  "scope": "ecosystem",
+  "is_internal": true,
+  "is_official": false,
+  "provides_capabilities": [
+    "knowledge.web_search",
+    "instant-answers",
+    "rate-limiting",
+    "wikipedia-search",
+    "usage-tracking",
+    "web-search",
+    "knowledge.wikipedia",
+    "multi-tenant"
+  ],
+  "required_secrets": [
+    "BRAVE_API_KEY"
+  ],
+  "action_cost": 3,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "repository": "https://github.com/laborforge/laborforge",
+  "tags": [
+    "mcp-server",
+    "ecosystem"
+  ],
+  "components": {
+    "tools": 4
+  },
+  "runtime": {
+    "compose_service_name": "mcp-search",
+    "port": 17096,
+    "category": "core",
+    "env_profiles": [
+      "core"
+    ]
+  },
+  "signature": "fe5f3f0f4927e4fff1a2d26e2edf93f5841700c58c11b76993cdb29a2f535933b17b2f1bcc05b09f650f8004e21894bd7b2f855f05b03927b0d9554c20502e00",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:51.074664+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

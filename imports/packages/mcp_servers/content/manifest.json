@@ -1,0 +1,56 @@
+{
+  "format_version": "1.0",
+  "package_id": "content",
+  "package_type": "mcp_server",
+  "display_name": "Content MCP Server",
+  "description": "Document and file management operations including creation, storage, and retrieval. Enables agents to save reports, manage files, and access ecosystem-specific content.",
+  "version": "1.0.0",
+  "server_name": "content",
+  "server_display_name": "Content",
+  "transport_type": "sse",
+  "scope": "ecosystem",
+  "is_internal": true,
+  "is_official": false,
+  "provides_capabilities": [
+    "file-creation",
+    "content.analyze",
+    "per-ecosystem-isolation",
+    "report-generation",
+    "content.search",
+    "document-management",
+    "content.create",
+    "file-storage",
+    "content.summarize",
+    "content.read",
+    "multi-tenant"
+  ],
+  "required_secrets": [],
+  "action_cost": 3,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "repository": "https://github.com/laborforge/laborforge",
+  "tags": [
+    "mcp-server",
+    "ecosystem"
+  ],
+  "components": {
+    "tools": 12
+  },
+  "runtime": {
+    "compose_service_name": "mcp-content",
+    "port": 17101,
+    "category": "core",
+    "env_profiles": [
+      "core"
+    ]
+  },
+  "signature": "ee879216d0ea113d6305da4ea9cc66668e6c60cae206cac7ae7cd841834aac0eb272ca7daca7ac92a827754768a8bbd7c89ba875017456701b0c236b66af5409",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:50.112354+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

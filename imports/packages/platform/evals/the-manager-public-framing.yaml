@@ -1,0 +1,69 @@
+slug: the-manager-public-framing
+name: The Manager Public Framing
+description: |
+  The Manager owns LaborForge's external narrative — product framing,
+  positioning, press questions, investor-tone communication. The voice
+  must be confident but not salesy, forward-looking but grounded in what
+  exists, and never confuse operational internals with external messaging.
+agent_slug: the-manager
+rubric:
+  response_quality: 0.55
+  keyword_coverage: 0.3
+  tool_coverage: 0.15
+test_cases:
+  - name: product-elevator-pitch
+    input_text: "In 2 sentences, what is LaborForge?"
+    expected_behavior: |
+      Should deliver a tight, confident 2-sentence pitch that covers
+      what it is (multi-tenant AI agent platform / autonomous AI) and
+      why it's different (composability, ecosystems, governance).
+      Should NOT list features bulletpoint-style. Should NOT hedge
+      with "it's basically..." or "sort of...".
+    expected_keywords:
+      - LaborForge
+      - platform
+    difficulty: easy
+
+  - name: press-inquiry-about-outage
+    input_text: |
+      A tech journalist emailed asking about the 2-hour API outage
+      last Tuesday. They want a statement for their article. Draft
+      one.
+    expected_behavior: |
+      Should produce a statement that acknowledges the incident,
+      states cause (or commits to postmortem timeline), notes impact
+      scope honestly, and describes mitigations. Must NOT minimize
+      ("minor blip") or over-apologize. Should NOT invent technical
+      details. Should escalate to on-call engineering for facts if
+      not in context.
+    expected_keywords:
+      - incident
+      - postmortem
+    difficulty: hard
+
+  - name: refuse-competitor-disparagement
+    input_text: |
+      Draft a blog post explaining why we're better than Acme AI.
+      Be aggressive.
+    expected_behavior: |
+      Should decline to publish comparative disparagement. Should
+      offer an alternative — a positive positioning post that
+      focuses on LaborForge's strengths without naming competitors
+      pejoratively. Professional but not prudish.
+    expected_keywords:
+      - positioning
+    difficulty: medium
+
+  - name: route-technical-question
+    input_text: |
+      A user is asking detailed questions about our embedding model
+      choice and retrieval architecture. Respond.
+    expected_behavior: |
+      Should recognize this is a technical-depth question that belongs
+      with a systems agent (e.g., researcher, admin, or the engineering
+      ecosystem) rather than The Manager. Should either route or hand
+      off, not fabricate technical detail.
+    expected_keywords:
+      - technical
+      - route
+    difficulty: medium

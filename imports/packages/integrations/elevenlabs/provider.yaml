@@ -1,0 +1,76 @@
+# ElevenLabs Integration Provider
+#
+# Provides conversational AI agents with voice and text capabilities.
+# Requires API key from ElevenLabs: https://elevenlabs.io
+#
+# Documentation: https://elevenlabs.io/docs/agents-platform/overview
+
+id: elevenlabs
+type: managed_service
+enabled: false  # Enable when API key is configured
+
+# Interaction mode: HTTP service that receives conversations
+interaction_mode: http_service
+
+# Capabilities supported by ElevenLabs ConvAI agents
+capabilities:
+  declared:
+    - receive_tasks
+    - callback_tools
+    - streaming
+    - multi_turn
+    - voice_input
+    - voice_output
+    - real_time_audio
+    - text_fallback
+  elevated: []
+  # No direct MCP access - uses callbacks
+  allowed_mcp_servers: []
+
+# API Configuration
+api_base_url: https://api.elevenlabs.io
+api_version: v1
+api_key_source: api_keys.yaml  # providers.elevenlabs.api_key
+
+# Supported agent modes
+agent_modes:
+  - voice   # Full voice I/O with emotional TTS
+  - text    # Text-only for lower latency
+
+# Default settings for new agents
+defaults:
+  voice_id: "rachel"
+  model_id: "eleven_turbo_v2_5"
+  language: "en"
+  stability: 0.5
+  similarity_boost: 0.75
+  style: 0.0
+  use_speaker_boost: true
+
+  # Timeout and rate limits
+  timeout_seconds: 30
+  max_characters_per_request: 5000
+
+# Voice synthesis options
+synthesis:
+  # Supported output formats
+  output_formats:
+    - mp3_44100_128   # Standard quality
+    - mp3_44100_192   # High quality
+    - pcm_16000       # Low latency
+    - pcm_24000       # Standard PCM
+    - pcm_44100       # High quality PCM
+
+  default_output_format: mp3_44100_128
+
+# Streaming configuration
+streaming:
+  enabled: true
+  chunk_size: 1024
+  latency_optimization: "balanced"  # aggressive, balanced, quality
+
+# Rate limits
+rate_limits:
+  requests_per_minute: 60
+  concurrent_streams: 5
+  characters_per_day: 100000  # Depends on subscription tier

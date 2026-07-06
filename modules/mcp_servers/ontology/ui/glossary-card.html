@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glossary Definition</title>
+    <meta name="mcp:name" content="Glossary Definition Card">
+    <meta name="mcp:description" content="Interactive glossary term definition with related terms">
+    <style>
+        .glossary-card {
+            max-width: 400px;
+        }
+
+        .term-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .term-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--mcp-text-primary);
+        }
+
+        .term-badge {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 12px;
+            background: var(--mcp-accent);
+            color: white;
+        }
+
+        .term-badge.platform {
+            background: #8b5cf6;
+        }
+
+        .term-badge.ecosystem {
+            background: #10b981;
+        }
+
+        .definition {
+            color: var(--mcp-text-primary);
+            line-height: 1.6;
+            margin-bottom: 16px;
+        }
+
+        .short-definition {
+            color: var(--mcp-text-secondary);
+            font-style: italic;
+            margin-bottom: 12px;
+            padding-left: 12px;
+            border-left: 3px solid var(--mcp-accent);
+        }
+
+        .meta-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .meta-item {
+            font-size: 12px;
+            color: var(--mcp-text-secondary);
+        }
+
+        .meta-item strong {
+            color: var(--mcp-text-primary);
+        }
+
+        .aliases {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .alias-tag {
+            font-size: 12px;
+            padding: 2px 8px;
+            background: var(--mcp-bg-secondary);
+            border: 1px solid var(--mcp-border);
+            border-radius: 4px;
+            color: var(--mcp-text-secondary);
+        }
+
+        .example-section {
+            margin-top: 12px;
+            padding: 12px;
+            background: var(--mcp-bg-secondary);
+            border-radius: var(--mcp-radius);
+        }
+
+        .example-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: var(--mcp-text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .example-text {
+            font-size: 13px;
+            color: var(--mcp-text-primary);
+        }
+
+        .related-section {
+            margin-top: 12px;
+        }
+
+        .related-label {
+            font-size: 12px;
+            color: var(--mcp-text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .related-terms {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .related-term {
+            font-size: 13px;
+            padding: 4px 12px;
+            background: var(--mcp-bg-primary);
+            border: 1px solid var(--mcp-accent);
+            border-radius: 16px;
+            color: var(--mcp-accent);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .related-term:hover {
+            background: var(--mcp-accent);
+            color: white;
+        }
+
+        .actions {
+            margin-top: 16px;
+            display: flex;
+            gap: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="glossary-card mcp-card" id="card">
+        <div class="mcp-loading" id="loading">
+            <div class="mcp-spinner"></div>
+        </div>
+    </div>
+
+    <script>
+        const card = document.getElementById('card');
+        const loading = document.getElementById('loading');
+
+        function renderGlossaryCard(data) {
+            loading.style.display = 'none';
+
+            const term = data.term || data.canonical_term || 'Unknown Term';
+            const definition = data.definition || 'No definition available';
+            const shortDef = data.short_definition;
+            const domain = data.domain || 'general';
+            const isPlatform = data.is_platform_term;
+            const aliases = data.aliases || [];
+            const example = data.example;
+            const broaderTerm = data.broader_term;
+            const relatedTerms = data.related_terms || [];
+
+            let html = `
+                <div class="term-header">
+                    <span class="term-name">${escapeHtml(term)}</span>
+                    <span class="term-badge ${isPlatform ? 'platform' : 'ecosystem'}">
+                        ${isPlatform ? 'Platform' : domain}
+                    </span>
+                </div>
+            `;
+
+            if (shortDef) {
+                html += `<div class="short-definition">${escapeHtml(shortDef)}</div>`;
+            }
+
+            html += `<div class="definition">${escapeHtml(definition)}</div>`;
+
+            if (aliases.length > 0) {
+                html += `
+                    <div class="aliases">
+                        ${aliases.map(a => `<span class="alias-tag">${escapeHtml(a)}</span>`).join('')}
+                    </div>
+                `;
+            }
+
+            if (example) {
+                html += `
+                    <div class="example-section">
+                        <div class="example-label">Example</div>
+                        <div class="example-text">${escapeHtml(example)}</div>
+                    </div>
+                `;
+            }
+
+            if (broaderTerm || relatedTerms.length > 0) {
+                html += `<div class="related-section">`;
+
+                if (broaderTerm) {
+                    html += `
+                        <div class="related-label">Broader Term</div>
+                        <div class="related-terms">
+                            <button class="related-term" data-term="${escapeHtml(broaderTerm)}">${escapeHtml(broaderTerm)}</button>
+                        </div>
+                    `;
+                }
+
+                if (relatedTerms.length > 0) {
+                    html += `
+                        <div class="related-label" style="margin-top: 12px;">Related Terms</div>
+                        <div class="related-terms">
+                            ${relatedTerms.map(t => `<button class="related-term" data-term="${escapeHtml(t)}">${escapeHtml(t)}</button>`).join('')}
+                        </div>
+                    `;
+                }
+
+                html += `</div>`;
+            }
+
+            html += `
+                <div class="actions">
+                    <button class="mcp-button mcp-button-secondary" onclick="copyDefinition()">Copy</button>
+                </div>
+            `;
+
+            card.innerHTML = html;
+
+            // Add click handlers for related terms
+            card.querySelectorAll('.related-term').forEach(btn => {
+                btn.addEventListener('click', () => lookupTerm(btn.dataset.term));
+            });
+        }
+
+        async function lookupTerm(term) {
+            loading.style.display = 'flex';
+            card.innerHTML = '<div class="mcp-loading" id="loading"><div class="mcp-spinner"></div></div>';
+
+            try {
+                const result = await window.mcpApp.callServerTool({
+                    name: 'lookup_glossary_term',
+                    arguments: { term: term }
+                });
+                renderGlossaryCard(result);
+
+                // Update model context
+                await window.mcpApp.updateModelContext({
+                    content: [{ type: 'text', text: `User looked up related term: "${term}"` }]
+                });
+            } catch (e) {
+                card.innerHTML = `<div class="mcp-card">Error loading term: ${e.message}</div>`;
+            }
+        }
+
+        function copyDefinition() {
+            const term = card.querySelector('.term-name')?.textContent || '';
+            const definition = card.querySelector('.definition')?.textContent || '';
+            navigator.clipboard.writeText(`${term}: ${definition}`);
+
+            window.mcpApp.updateModelContext({
+                content: [{ type: 'text', text: `User copied definition for "${term}"` }]
+            });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Initialize
+        window.mcpApp.ontoolresult = renderGlossaryCard;
+        window.mcpApp.connect().then(() => {
+            const data = window.mcpApp.getData();
+            if (data && Object.keys(data).length > 0) {
+                renderGlossaryCard(data);
+            }
+        });
+    </script>
+</body>
+</html>

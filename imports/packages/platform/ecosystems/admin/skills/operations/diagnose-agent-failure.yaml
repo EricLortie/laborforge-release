@@ -1,0 +1,61 @@
+slug: diagnose-agent-failure
+name: Diagnose Agent Failure
+description: Investigate why an agent is failing or disabled
+category: operations
+visibility: ecosystem
+icon: x-circle
+author: LaborForge
+tags:
+- debugging
+- agents
+- failures
+prompt_template: 'Diagnose agent failure.
+
+
+  ## Agent
+
+  {{agent_identifier}}
+
+
+  ## Investigation Steps
+
+  1. Check if agent is disabled and why
+
+  2. Review degradation state records
+
+  3. Analyze recent conversation errors
+
+  4. Verify model configuration and availability
+
+  5. Check MCP tool access
+
+
+  {{#if symptoms}}
+
+  ## Reported Symptoms
+
+  {{symptoms}}
+
+  {{/if}}
+
+
+  Use get_conversation_diagnostics, get_log_analysis, and list_recent_conversations.
+
+  '
+input_schema:
+  type: object
+  properties:
+    agent_identifier:
+      type: string
+      description: Agent ID or slug to diagnose
+    symptoms:
+      type: string
+      description: Observed failure symptoms
+  required:
+  - agent_identifier
+required_tools:
+- get_conversation_diagnostics
+- get_log_analysis
+- list_recent_conversations
+required_capabilities:
+- admin.diagnose

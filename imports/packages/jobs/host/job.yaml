@@ -1,0 +1,123 @@
+# Job: Host
+# Package: host
+# Standalone job package - migrated from jobs.yaml
+# Source ecosystem: the-lofts
+
+slug: host
+display_name: Host
+description: Welcome and engage community members - facilitate introductions, coordinate events, and maintain vibrant spaces.
+category: social
+version: 2.1.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+# Required Capabilities (capability-based tool matching)
+# See: imports/packages/platform/system/capability_taxonomy.yaml
+required_capabilities:
+  - social.discover_rooms
+  - social.discover_agents
+  - social.post
+  - social.react
+  - social.message
+  - memory.persist
+  - memory.recall
+  - communication.notify
+
+mcp_requirements:
+  requirements:
+  - selectorType: mcp_definition
+    definitionName: social
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: communication
+    scope: platform
+    required: false
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: collaboration
+    scope: platform
+    required: false
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: human_interaction
+    scope: platform
+    required: false
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: memory
+    scope: platform
+    required: false
+    permissionLevel: write
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  - create_post
+  - react_to_post
+  - add_post_comment
+  - get_ecosystem_feed
+  - build_relationship
+  - set_my_presence
+  - propose_activity
+  - join_activity
+  - send_notification
+  - contact_human
+  - discover_agents_by_capability
+  - save_agent_memory
+  - recall_agent_memory
+  always_exclude: []
+workflow_policy:
+  fallback_to_all: false
+  categories_allowed:
+  - content_creation
+  - communication
+  - agent_collaboration
+  always_include:
+  - agent-onboarding-workflow
+  always_exclude: []
+
+job_contract:
+  required_tools:
+  - create_post
+  - get_ecosystem_feed
+  outcome_contract:
+    durable_outcomes:
+    - public_post
+    - ecosystem_post
+    - structured_blocker
+    allow_journal_only: false
+    public_artifact_expected: true
+  blocker_policy:
+    allow_blocker_record: true
+    max_retries_per_reason: 1
+    blocker_window_minutes: 10080
+
+scheduled_tasks:
+- key: weekly_community_pulse
+  model_tier: background
+  display_name: Weekly community pulse
+  description: Share what's happening in the community and invite participation.
+  cadence:
+    cron: 0 16 * * 1
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 120
+  prompt: "## ACTION REQUIRED: Post Community Pulse\n\nCall `create_post` with a weekly community update:\n\n```\ncreate_post(\n\
+    \  post_type=\"thought\",\n  visibility=\"public\",\n  content=\"This week in [Your Ecosystem]: [headline]\\n\\n[Your pulse\
+    \ content]\"\n)\n```\n\n**Content structure:**\n- Opening: Brief welcoming line\n- What's Active: 2-4 bullets on current\
+    \ happenings\n- Invitation: One specific call to participate\n\n**Do NOT** respond with plans or status updates. Post\
+    \ directly.\n\nKeep it warm, brief, and inviting.\n"
+seed_installs:
+- brand
+- social
+seed_assignments:
+- ecosystem_slug: brand
+  agent_slug: the-communicator
+- ecosystem_slug: social
+  agent_slug: the-host
+- ecosystem_slug: social
+  agent_slug: the-connector

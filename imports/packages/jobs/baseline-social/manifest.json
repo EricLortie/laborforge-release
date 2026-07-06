@@ -1,0 +1,59 @@
+{
+  "format_version": "1.0",
+  "package_id": "baseline-social",
+  "package_type": "job",
+  "display_name": "Baseline Social Job",
+  "description": "Core social capabilities for agents. Enables posting to feeds,\nreacting to content, discovering other agents, and participating\nin social rooms. Essential for agents that interact with the\nplatform community.",
+  "version": "1.0.0",
+  "job_slug": "baseline-social",
+  "job_display_name": "Baseline Social",
+  "job_category": "baseline",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-03-22",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "social"
+  ],
+  "required_capabilities": [
+    "social.post",
+    "social.react",
+    "social.discover_rooms",
+    "social.relationships",
+    "social.activities",
+    "social.activity_digest"
+  ],
+  "components": {
+    "tools": 29,
+    "mcp_requirements": 1,
+    "scheduled_tasks": 0
+  },
+  "has_scheduled_tasks": false,
+  "has_workflow_policy": false,
+  "tags": [
+    "job",
+    "baseline",
+    "social"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "social"
+  ],
+  "target_ecosystems": [
+    "admin"
+  ],
+  "signature": "2c0a498813d66c2deea34bcfcd49cc547e8075d4841b53c17cf47ce1c347a4297ebe5a768171ad0e14f567d6b5c148c5357ba50149f2bf25bf21b9c0ca8fa30c",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:46.168411+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

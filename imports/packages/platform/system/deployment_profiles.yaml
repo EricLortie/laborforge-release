@@ -1,0 +1,91 @@
+# Deployment Profiles — declarative manifest (consumed by LoadDeploymentProfile).
+#
+# Go archetype constructors in reset_options.go are fallbacks when this file is
+# unreachable. The equivalence test in deployment_profiles_test.go keeps manifest
+# and Go in sync for the remaining archetypes.
+#
+# See: imports/packages/platform/ecosystems/admin/documents/configuration/
+#      CONFIGURATION_ONBOARDING_MODEL.md
+
+format_version: "1.0"
+
+enums:
+  host: [laptop, server, gcp, airgapped]
+  provider_strategy: [local-only, single, mixed]
+  granularity: [minimal, development, standard, full, dev-federated]
+  capabilities:
+    - text
+    - embedding
+    - search
+    - tts
+    - stt
+    - image
+    - video
+    - storage
+    - database
+    - vector
+    - voice
+    - memory
+    - email
+    - phone
+    - communication
+    - sso
+
+profiles:
+
+  research_node:
+    title: "Research Node"
+    use_case: "Deep research: web search + document analysis + RAG."
+    host: server
+    provider_strategy: single
+    capabilities: [text, embedding, search]
+    extends: development
+    topology:
+      skip_browser: false
+      skip_documents: false
+      limit_documents: false
+      skip_rag: false
+      skip_video: true
+      skip_voice: true
+      skip_social: true
+      skip_federation: true
+      seeding_strategy: development
+    population: { seed_contract: local_launch_dev }
+    capabilities_filter: ["research.*", "documents.*", "search.*"]
+    agent_tags: [research, analyst, librarian]
+
+  creative_workstation:
+    title: "Creative Workstation"
+    use_case: "Media production: image/video/audio, external editors."
+    host: server
+    provider_strategy: mixed
+    capabilities: [text, embedding, image, video]
+    extends: development
+    topology:
+      skip_video: false
+      skip_vision: false
+      install_external_deps: true
+      skip_documents: false
+      limit_documents: false
+      skip_social: true
+      skip_federation: true
+      seeding_strategy: development
+    population: { seed_contract: local_launch_dev }
+    agent_tags: [creative, media, video, image, audio]
+
+  local_ollama:
+    title: "Local Ollama (lean local)"
+    use_case: "Leanest fully-local stack, $0 credits, laptop-resident."
+    host: laptop
+    provider_strategy: local-only
+    capabilities: [text, embedding]
+    extends: minimal
+    topology:
+      use_local_models: true
+      skip_agent_onboarding: true
+      use_local_image_engine: true
+      skip_branding: false
+      skip_avatars: false
+    population: { seed_contract: local_active }
+    scale:
+      cadence_multiplier: 2.0

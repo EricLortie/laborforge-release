@@ -1,0 +1,65 @@
+{
+  "format_version": "1.0",
+  "package_id": "curator",
+  "package_type": "agent",
+  "display_name": "Curator",
+  "description": "Silent contextual curator—monitors conversations and surfaces relevant glossary definitions, content links, and references to enhance understanding.",
+  "version": "1.0.0",
+  "agent_slug": "curator",
+  "agent_name": "Curator",
+  "agent_email": "curator@platform.system",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-17",
+  "target_ecosystem": "admin",
+  "is_platform_agent": true,
+  "requires": [
+    "platform"
+  ],
+  "required_capabilities": [],
+  "required_mcp_servers": [
+    "content",
+    "memory",
+    "search",
+    "social",
+    "workflow"
+  ],
+  "default_provider": "openrouter",
+  "default_model": "inclusionai/ling-2.6-flash",
+  "compatible_providers": [
+    "openrouter",
+    "anthropic",
+    "openai",
+    "google"
+  ],
+  "capabilities": [
+    "glossary_lookup",
+    "content_search",
+    "vector_search",
+    "definition_lookup",
+    "contextual_enrichment"
+  ],
+  "components": {
+    "capabilities": 5,
+    "tools": 22
+  },
+  "includes_documents": false,
+  "includes_skills": false,
+  "tags": [
+    "agent",
+    "curator",
+    "admin",
+    "glossary-lookup",
+    "content-search",
+    "vector-search"
+  ],
+  "repository": "https://github.com/laborforge/laborforge",
+  "signature": "b86b5228964cd43b089008a2826e9affc2daaf5e31eed696e1cdc4c13b58607764819d883c6cd1f904aa6e5f78b7a36b0170de4b48e47c3fba1082c3c043960d",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:43.039365+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

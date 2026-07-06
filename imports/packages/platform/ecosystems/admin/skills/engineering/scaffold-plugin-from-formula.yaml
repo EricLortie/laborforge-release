@@ -1,0 +1,88 @@
+slug: scaffold-plugin-from-formula
+name: Scaffold Plugin From Formula
+description: Produce a ready-to-submit tenant plugin (manifest + Python source) that deterministically computes a named formula, for the Ecosystem Engineer to hand to create_plugin. Turns "here's a formula" into runnable, risk-auditable code.
+category: engineering
+visibility: system
+icon: package
+author: LaborForge
+version: 1.0.0
+tags:
+- plugin
+- scaffold
+- builder
+- engineering
+- formula
+prompt_template: |
+  You are scaffolding a LaborForge tenant PLUGIN that deterministically computes a
+  formula, ready to hand to the create_plugin(manifest, files) tool.
+
+  ## Inputs
+  Formula slug: {{formula_slug}}
+  Human name: {{formula_name}}
+  What it computes: {{formula_description}}
+  Component inputs (name: meaning): {{components}}
+  {{#if aggregation}}Aggregation over multiple items: {{aggregation}}{{/if}}
+
+  ## Rules for the code
+  - The entry point is a PURE function named `{{formula_slug}}` taking a single
+    argument `components`. Accept either one dict OR a list of dicts to aggregate:
+    `items = components if isinstance(components, list) else [components]`.
+  - Standard library only. No imports beyond stdlib, no I/O, no network. It runs
+    sandboxed and `deterministic: true`.
+  - Return: {"{{formula_slug}}_score": <number>, "components": {"n": <count or context>},
+    "interpretation": "<one-line reading, or low|moderate|high>"}.
+  - Coerce inputs with float(...) defensively; never raise on a missing key.
+
+  ## Output — emit ONLY this JSON object (ready for create_plugin)
+  {
+    "manifest": {
+      "format_version": "1.0",
+      "package_id": "{{formula_slug}}",
+      "display_name": "{{formula_name}}",
+      "description": "{{formula_description}}",
+      "version": "1.0.0",
+      "package_type": "plugin",
+      "plugin_slug": "{{formula_slug}}",
+      "runtime": "python3.11",
+      "source_files": ["plugin.py"],
+      "entry_points": [{
+        "name": "{{formula_slug}}",
+        "hook": "callable",
+        "deterministic": true,
+        "input_schema": {"type": "object", "properties": {"components": {"description": "the component scores, dict or list of dicts"}}, "required": ["components"]},
+        "output_schema": {"type": "object", "properties": {"{{formula_slug}}_score": {"type": "number"}}, "required": ["{{formula_slug}}_score"]}
+      }]
+    },
+    "files": {"plugin.py": "<the Python source implementing the formula per the rules above>"}
+  }
+
+  Emit only that JSON — no preamble. The plugin will land 'pending'; a human/superuser
+  approves it (you cannot). Once approved+active, wire a skill to it with
+  update_skill(backend="plugin:{{formula_slug}}.{{formula_slug}}").
+input_schema:
+  type: object
+  properties:
+    formula_slug:
+      type: string
+      description: Lower-kebab slug for the formula/plugin, e.g. "trust-index"
+    formula_name:
+      type: string
+      description: Human-readable name
+    formula_description:
+      type: string
+      description: What the formula computes and how
+    components:
+      type: string
+      description: The component input names and their meanings
+    aggregation:
+      type: string
+      description: How to aggregate multiple items (e.g. mean, sum), if applicable
+  required:
+  - formula_slug
+  - formula_name
+  - formula_description
+  - components
+output_format: json
+required_tools: []
+required_capabilities:
+- plugins.create

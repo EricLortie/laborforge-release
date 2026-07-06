@@ -1,0 +1,77 @@
+# Job: File Manager
+# Package: file-manager
+# Standalone job package - migrated from jobs.yaml
+# Source ecosystem: admin
+
+slug: file-manager
+display_name: File Manager
+description: 'File storage integration for reading, writing, and managing files.
+
+  Connects to S3, Google Cloud Storage, Azure Blob, MinIO, and local storage.
+
+
+  NOTE: Requires storage MCP server to be configured.
+
+  '
+category: integration
+version: 2.0.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: false
+
+# Required Capabilities (capability-based tool matching)
+# See: imports/packages/platform/system/capability_taxonomy.yaml
+required_capabilities:
+  - content.read
+  - terminal.read_file
+  - terminal.write_file
+  - terminal.list_files
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  - list_files
+  - list_folders
+  - get_file
+  - get_file_metadata
+  - upload_file
+  - download_file
+  - delete_file
+  - move_file
+  - copy_file
+  - create_folder
+  - delete_folder
+  - get_storage_usage
+  - search_files
+  always_exclude: []
+scheduled_tasks:
+- key: daily_storage_cleanup
+  model_tier: background
+  display_name: Daily storage cleanup
+  description: Review and clean up temporary files.
+  cadence:
+    cron: 0 4 * * *
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 720
+  prompt: 'Perform daily storage maintenance.
+
+
+    1. `list_files` - Review temporary folders
+
+    2. Identify files older than retention period
+
+    3. Remove orphaned or temporary files
+
+    4. Check storage usage levels
+
+
+    Output: Files cleaned, current usage, issues found, recommendations.
+
+    '
+seed_installs:
+- admin
+- brand
+seed_assignments: []

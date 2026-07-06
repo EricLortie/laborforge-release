@@ -1,0 +1,78 @@
+{
+  "format_version": "1.0",
+  "package_id": "producer",
+  "package_type": "agent",
+  "display_name": "Producer Agent",
+  "description": "Video production specialist that controls OBS Studio for live streaming and DaVinci Resolve for post-production editing. Handles real-time video production, scene management, and professional video editing workflows.",
+  "version": "1.0.0",
+  "agent_slug": "producer",
+  "agent_name": "Producer",
+  "agent_email": null,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-03-01",
+  "target_ecosystem": "brand",
+  "is_platform_agent": false,
+  "requires": [
+    "platform"
+  ],
+  "required_capabilities": [
+    "media.video_produce",
+    "media.video_edit"
+  ],
+  "required_mcp_servers": [
+    "obs-studio",
+    "davinci-resolve"
+  ],
+  "default_provider": "openrouter",
+  "default_model": "inclusionai/ling-2.6-flash",
+  "compatible_providers": [
+    "openrouter",
+    "anthropic",
+    "openai",
+    "google"
+  ],
+  "capabilities": [
+    "video_production",
+    "live_streaming",
+    "recording",
+    "scene_management",
+    "video_editing",
+    "color_grading",
+    "audio_control"
+  ],
+  "components": {
+    "capabilities": 7,
+    "tools": 100
+  },
+  "includes_documents": false,
+  "includes_skills": false,
+  "tags": [
+    "agent",
+    "producer",
+    "video",
+    "obs",
+    "davinci",
+    "streaming",
+    "editing",
+    "laborforge"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "notes": {
+    "local_only": true,
+    "requires_local_software": [
+      "OBS Studio 28+",
+      "DaVinci Resolve Studio 17+"
+    ],
+    "description": "This agent requires local software installations and is not available in cloud deployments."
+  },
+  "signature": "7b9ca3878d81ca49a31e457c91ae9c3900b6799f637bc4de52035bcd48453db24d058e86712aa5cdcfd77fa5676ebb68b78ef082655decbed6985deacb89930e",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:43.979314+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

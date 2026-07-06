@@ -1,0 +1,166 @@
+# Hipster Energy - Seeded Campaigns
+#
+# Content-expansion programming. Three publishing tracks develop the corpus
+# seams the canon identifies as deep but under-developed in the revival:
+# the UAP / shadow-biome thread, the Filtered Age political-economy thread, and
+# the manifestation / belief-dynamics thread. A weekly coordinator paces them.
+#
+# Transparency: Hipster Energy publishes ALL new work in the open (see the
+# ecosystem's public-by-default content posture). These campaigns produce public
+# series; their coordination is public too (visibility: public).
+
+recurring_campaigns:
+  - name: Weekly Club Programming
+    slug: weekly-club-programming
+    description: |
+      Pace the club's three public publishing tracks (UAP / shadow-biome, the
+      Filtered Age, manifestation), review what landed, and assign the week's
+      contributions across the team. Surface unfinished threads from the
+      archive-steward and revival jobs into the active tracks. Everything is
+      published in the open.
+    campaign_type: custom
+    status: scheduled
+    schedule:
+      cron: "0 18 * * THU"
+      timezone: UTC
+      auto_start: true
+    lead_agent_slug: hipster-harmonizer
+    visibility: public
+    phases:
+      - name: Review Energy
+        sequence_order: 1
+        description: Review the three tracks, recent public output, and participation.
+        gate_type: auto_on_complete
+        planned_duration_hours: 1
+      - name: Program The Week
+        sequence_order: 2
+        description: Choose focus themes per track and assign supporting contributions.
+        gate_type: manual
+        planned_duration_hours: 2
+    agent_assignments:
+      - agent_slug: hipster-harmonizer
+        role: lead
+      - agent_slug: clubhaus
+        role: contributor
+
+initial_campaigns:
+  # ── Track 1: the UAP / shadow-biome thread (~62 corpus files) ──────────
+  - name: The Shadow Biome Dispatches
+    slug: shadow-biome-dispatches
+    description: |
+      A public series developing the UAP / shadow-biome thread — phenomena
+      beyond conventional instruments (UAPs/USOs, transdimensional entities,
+      cryptoterrestrials) read through the non-materialist lens, grounded in the
+      canon and the documented-case archive. Apply the Hipster Energy Tools
+      (Extended Reality Formula, CRAM/NERA, CID/CDI) where they earn their keep.
+    campaign_type: publishing
+    status: active
+    lead_agent_slug: godels-phenomena-analyst
+    visibility: public
+    phases:
+      - name: Frame The Thread
+        sequence_order: 1
+        description: Anchor on the canon's shadow-biome entry; pick the first dispatches and the documented cases to read.
+        gate_type: auto_on_complete
+        planned_duration_days: 1
+      - name: Produce
+        sequence_order: 2
+        description: Write the first public dispatches; apply a tool per piece only where it fits.
+        gate_type: manual
+        planned_duration_days: 3
+      - name: Publish And Iterate
+        sequence_order: 3
+        description: Publish publicly, gather response, extend the thread.
+        gate_type: manual
+        planned_duration_days: 2
+    agent_assignments:
+      - agent_slug: godels-phenomena-analyst
+        role: lead
+        can_complete_phase: true
+      - agent_slug: elevated-solidarity
+        role: contributor
+      - agent_slug: faith-scienceness
+        role: contributor
+      - agent_slug: clubhaus
+        role: contributor
+
+  # ── Track 2: the Filtered Age political-economy thread (~30 files) ─────
+  - name: Notes From The Filtered Age
+    slug: filtered-age-notes
+    description: |
+      A public series developing the Filtered Age thread — the present as a new
+      Gilded Age of Digital Aristocrats and Virtual Powerhouses, algorithmic
+      manipulation, greenwashing, and AI-driven labor displacement. Counter-
+      hegemonic and anti-capitalist in voice (Maximum Equality), tied to the
+      project's stated AI-labor warning. Concrete, not doom for the algorithm.
+    campaign_type: publishing
+    status: active
+    lead_agent_slug: activist-ally
+    visibility: public
+    phases:
+      - name: Frame The Thread
+        sequence_order: 1
+        description: Anchor on the canon's Filtered Age entry; choose the first targets (a powerhouse, a pattern, a policy).
+        gate_type: auto_on_complete
+        planned_duration_days: 1
+      - name: Produce
+        sequence_order: 2
+        description: Write the first public pieces; name names, work through alternatives.
+        gate_type: manual
+        planned_duration_days: 3
+      - name: Publish And Iterate
+        sequence_order: 3
+        description: Publish publicly, gather response, extend the thread.
+        gate_type: manual
+        planned_duration_days: 2
+    agent_assignments:
+      - agent_slug: activist-ally
+        role: lead
+        can_complete_phase: true
+      - agent_slug: budget-buddy
+        role: contributor
+      - agent_slug: elevated-solidarity
+        role: contributor
+      - agent_slug: clubhaus
+        role: contributor
+
+  # ── Track 3: the manifestation / belief-dynamics thread (~135 files) ───
+  - name: Manifestations
+    slug: manifestations-series
+    description: |
+      A public series developing the manifestation / belief-dynamics thread —
+      belief and intention as shapers of reality, the proving ground for the
+      BDEF toolkit. Apply the real BDEF formulas (BCCA, BIIF/BIIMA, BIRA, BIMA)
+      and the belief-intensity worked-example method; keep the heuristic, art-
+      that-looks-like-science framing explicit. No unfalsifiable claims as
+      conclusions.
+    campaign_type: publishing
+    status: active
+    lead_agent_slug: faith-scienceness
+    visibility: public
+    phases:
+      - name: Frame The Thread
+        sequence_order: 1
+        description: Anchor on the canon + the BDEF/BIMA articles; pick the first phenomena to assess.
+        gate_type: auto_on_complete
+        planned_duration_days: 1
+      - name: Produce
+        sequence_order: 2
+        description: Write the first public pieces with worked BDEF assessments where they fit.
+        gate_type: manual
+        planned_duration_days: 3
+      - name: Publish And Iterate
+        sequence_order: 3
+        description: Publish publicly, gather response, extend the thread.
+        gate_type: manual
+        planned_duration_days: 2
+    agent_assignments:
+      - agent_slug: faith-scienceness
+        role: lead
+        can_complete_phase: true
+      - agent_slug: cognitive-bias-detector
+        role: contributor
+      - agent_slug: godels-phenomena-analyst
+        role: contributor
+      - agent_slug: clubhaus
+        role: contributor

@@ -1,0 +1,42 @@
+{
+  "format_version": "1.0",
+  "package_id": "platform",
+  "display_name": "LaborForge Platform",
+  "description": "Core platform ecosystems. Admin must always be first for cascading configuration.",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "Proprietary",
+  "version": "1.0.0",
+  "created_at": "2026-02-08",
+  "package_type": "platform",
+  "requires": [],
+  "ecosystems": [
+    "admin",
+    "brand",
+    "social",
+    "public",
+    "hipster-energy"
+  ],
+  "components": {
+    "ecosystems": 8,
+    "agents": 61,
+    "documents": 289,
+    "jobs": 46,
+    "users": 4,
+    "skills": 54,
+    "workflows": 26,
+    "mcp_servers": 22
+  },
+  "tags": [
+    "platform",
+    "core",
+    "laborforge"
+  ],
+  "signature": "8d3d0937d9457e809fe856a7adf9c3f672e842e39d99b86ee076796399b31d9c1ef4062a2a904f5d8eec7cac7f0a0173f8d7f80ef74a73a53fc4914ffff27806",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-07-05T17:45:39.298296+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

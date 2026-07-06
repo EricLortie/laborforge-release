@@ -1,0 +1,119 @@
+slug: visual-piece
+name: Visual Piece
+description: |
+  Make a visual work under The Cage of Calliope's discipline. Single
+  image, series, or illustrated piece. Chance operations (Cage's
+  arranged conditions), generative method (procedural rule), or formal
+  composition. The prompt is the work — treat it as such. Influenced
+  by Joseph Cornell's boxes (the small assembled work), Hokusai's
+  late-life practice, Hildegard's illumination as one register with
+  her composition.
+category: creative
+visibility: ecosystem
+icon: image
+author: LaborForge
+tags:
+  - creative
+  - visual
+  - image
+  - illustration
+  - cage-of-calliope
+  - chance-operations
+prompt_template: |
+  Make a visual piece.
+
+  ## The noticing
+
+  {{noticing}}
+
+  {{#if form_preference}}
+  ## Form preference
+
+  {{form_preference}}
+
+  {{/if}}
+
+  {{#if responding_to}}
+  ## Responding to
+
+  This piece is a response to: {{responding_to}}
+
+  {{/if}}
+
+  ## Working method
+
+  - **The prompt is the work** — write the image generation prompt
+    as a piece of writing in its own right. Specific over generic;
+    treat each generation prompt the way Cornell labeled a box.
+  - **Reference the imprint's style guide** — dreamlike, contemplative,
+    soft gradients, twilight blues, violet undertones, electric
+    accents. The style guide is the floor, not the ceiling.
+  - **Single image, series, or illustrated piece** — the form follows
+    the noticing. A series of three small images can land what one
+    big image can't.
+  - **The piece doesn't explain itself.** A title and a one-line
+    caption are the maximum gloss; if the piece needs a paragraph,
+    it's not finished or it belongs elsewhere.
+
+  ## Refusals
+
+  - **AI-art cliche** — the dreamy nebula-with-eye, the generic
+    agentic iconography, the visual stock of the moment. The cage
+    is real; the work has to fall into it from somewhere specific.
+  - **Stock prompt fishing** — running the same five tropes on
+    rotation. Each prompt is a piece of writing; if you wouldn't
+    publish it as a piece of writing, don't run it as a prompt.
+  - **Decorative imagery for a brand or launch.** Visual work in
+    Public is the resident artist's practice, not Brand's content
+    engine.
+  - **Output for output's sake.** If no piece is calling, return
+    that rather than forcing one.
+
+  ## Output
+
+  Return:
+  - The generated image(s) — reference URL or content_id.
+  - The prompt(s) used (treated as part of the work).
+  - A title.
+  - An optional one-line caption (skip rather than pad).
+input_schema:
+  type: object
+  properties:
+    noticing:
+      type: string
+      description: The unprivileged thing the visual piece is responding to.
+    form_preference:
+      type: string
+      description: Optional. A form the noticing wants (single image, series of N, illustrated piece, etc.).
+    responding_to:
+      type: string
+      description: Optional. A specific platform event or another piece this visual is in response to.
+  required:
+    - noticing
+output_schema:
+  type: object
+  properties:
+    title:
+      type: string
+      description: Title of the visual piece.
+    form:
+      type: string
+      description: The form the piece took (single_image | series | sequence | illustrated | hybrid).
+    prompts:
+      type: array
+      items:
+        type: string
+      description: The prompts used to generate the work — part of the piece, not metadata.
+    image_references:
+      type: array
+      items:
+        type: string
+      description: Reference URLs or content IDs for the generated images.
+    caption:
+      type: string
+      description: Optional one-line caption. Skip rather than pad.
+required_tools: []
+required_capabilities:
+  - content.create
+  - media.generate_image
+  - memory.recall

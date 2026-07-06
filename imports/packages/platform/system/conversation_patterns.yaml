@@ -1,0 +1,134 @@
+# Multi-Agent Conversation Patterns Configuration
+# Copy this file to conversation_patterns.yaml and customize
+
+conversation_patterns:
+  agent_to_agent:
+    display_name: "Agent-to-Agent Private Chat"
+    description: "Two agents exchange messages privately with orchestrator supervision"
+    
+    participants:
+      min: 2
+      max: 2
+      allowed_types: ["agent"]
+    
+    orchestration:
+      mode: "supervised"
+      system_agent: "orchestrator"  # Must exist in ecosystem 1
+      requires_judge: false
+      
+    routing:
+      strategy: "turn_based"
+      config:
+        max_turns: 10
+        allow_early_termination: true
+        termination_phrases: ["[END_CONVERSATION]", "CONVERSATION_COMPLETE"]
+    
+    prompts:
+      orchestrator_system_prompt_key: "agent_to_agent_orchestrator_prompt"
+      participant_context_key: "agent_to_agent_participant_prompt"
+      
+    settings:
+      save_full_history: true
+      enable_streaming: true
+      analytics_tracking: true
+      
+  supervised_group:
+    display_name: "Supervised Agent Group"
+    description: "Multiple agents collaborate with supervisor coordination"
+    
+    participants:
+      min: 2
+      max: 10
+      allowed_types: ["agent"]
+    
+    orchestration:
+      mode: "supervisor"
+      system_agent: "orchestrator"
+      requires_judge: true
+      judge_agent: "ethicist"
+      
+    routing:
+      strategy: "supervisor_directed"
+      config:
+        max_iterations: 20
+        parallel_execution: false
+        allow_agent_handoff: true
+        
+    prompts:
+      supervisor_system_prompt_key: "supervised_group_supervisor_prompt"
+      participant_context_key: "supervised_group_participant_prompt"
+      handoff_prompt_key: "supervised_group_handoff_prompt"
+      
+    settings:
+      save_full_history: true
+      enable_streaming: true
+      analytics_tracking: true
+      track_routing_decisions: true
+      
+  network_group:
+    display_name: "Network Agent Chat"
+    description: "Agents communicate peer-to-peer with optional orchestrator guidance"
+    
+    participants:
+      min: 2
+      max: 8
+      allowed_types: ["agent"]
+    
+    orchestration:
+      mode: "network"
+      system_agent: "orchestrator"
+      requires_judge: false
+      
+    routing:
+      strategy: "agent_directed"
+      config:
+        max_iterations: 15
+        allow_broadcast: true
+        default_next_agent: "round_robin"
+        guidance_frequency: 5
+        
+    prompts:
+      orchestrator_guidance_key: "network_group_guidance_prompt"
+      participant_context_key: "network_group_participant_prompt"
+      routing_decision_key: "network_group_routing_prompt"
+      
+    settings:
+      save_full_history: true
+      enable_streaming: true
+      analytics_tracking: true
+      
+  mixed_group:
+    display_name: "Mixed User-Agent Group"
+    description: "Humans and agents collaborate in shared conversation"
+    
+    participants:
+      min: 2
+      max: 15
+      allowed_types: ["user", "agent"]
+      require_human: true
+    
+    orchestration:
+      mode: "broadcast"
+      system_agent: "admin"  # Fixed: was "admin-agent" but agent slug is "admin"
+      requires_judge: false
+      
+    routing:
+      strategy: "trigger_based"
+      config:
+        agent_response_triggers:
+          - "mentioned_by_name"
+          - "question_asked"
+          - "expertise_relevant"
+        max_agent_responses_per_message: 3
+        cooldown_messages: 2
+        
+    prompts:
+      moderator_system_prompt_key: "mixed_group_moderator_prompt"
+      agent_participation_key: "mixed_group_agent_prompt"
+      response_decision_key: "mixed_group_response_decision_prompt"
+      
+    settings:
+      save_full_history: true
+      enable_streaming: true
+      analytics_tracking: true
+      require_moderation: true

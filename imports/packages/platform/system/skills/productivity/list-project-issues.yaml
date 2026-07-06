@@ -1,0 +1,235 @@
+slug: list-project-issues
+name: List Project Issues
+description: |
+  Intelligent issue discovery with smart filtering, prioritization analysis,
+  workload assessment, and actionable insights for project management.
+category: productivity
+visibility: system
+icon: list
+author: LaborForge
+version: '2.0.1'
+tags:
+- issues
+- listing
+- projects
+- agentic
+- prioritization
+
+prompt_template: |
+  Analyze and list project issues with intelligent insights.
+
+  {{#if project_id}}
+  ## Project
+  {{project_id}}
+  {{/if}}
+
+  {{#if status}}
+  ## Status Filter
+  {{status}}
+  {{/if}}
+
+  {{#if assignee}}
+  ## Assignee Filter
+  {{assignee}}
+  {{/if}}
+
+  {{#if priority}}
+  ## Priority Filter
+  {{priority}}
+  {{/if}}
+
+  {{#if labels}}
+  ## Label Filter
+  {{labels}}
+  {{/if}}
+
+  {{#if date_range}}
+  ## Date Range
+  {{date_range}}
+  {{/if}}
+
+  ## Issue Analysis Strategy
+
+  **Phase 1 - Retrieve Issues**
+  - Apply all specified filters
+  - Sort by priority and recency
+  - Include related metadata (comments count, last activity)
+
+  **Phase 2 - Categorization**
+  Group issues by:
+  - **Status buckets**: Open, In Progress, Blocked, Done
+  - **Priority levels**: Critical, High, Medium, Low
+  - **Age categories**: Fresh (<1 day), Recent (<1 week), Aging (>1 week), Stale (>30 days)
+
+  **Phase 3 - Health Analysis**
+  Identify:
+  - **Blocked issues**: No progress in >3 days with "in progress" status
+  - **Overdue items**: Past due date or SLA
+  - **Orphaned issues**: No assignee with high priority
+  - **Scope creep**: Issues added after sprint start
+  - **Hot spots**: Issues with high comment activity (potential problems)
+
+  **Phase 4 - Prioritization Insights**
+  Recommend attention order based on:
+  1. Critical + Blocked (immediate attention)
+  2. High + Aging (risk of becoming problems)
+  3. Medium + No Assignee (needs ownership)
+  4. Low + Stale (consider closing)
+
+  ## Output Contract
+
+  ```json
+  {
+    "issues": [
+      {
+        "id": "issue ID",
+        "title": "issue title",
+        "status": "current status",
+        "priority": "priority level",
+        "assignee": "assigned to",
+        "created_at": "creation date",
+        "updated_at": "last update",
+        "labels": ["tags"],
+        "age_days": 0,
+        "comments_count": 0,
+        "health_flags": ["blocked", "overdue", "stale"]
+      }
+    ],
+    "summary": {
+      "total_count": 0,
+      "by_status": {"open": 0, "in_progress": 0, "done": 0},
+      "by_priority": {"critical": 0, "high": 0, "medium": 0, "low": 0},
+      "blocked_count": 0,
+      "overdue_count": 0,
+      "stale_count": 0
+    },
+    "health_assessment": {
+      "overall_health": "healthy|at_risk|critical",
+      "concerns": ["list of identified concerns"],
+      "blocked_issues": ["issue IDs that are stuck"],
+      "aging_issues": ["issue IDs getting old"],
+      "unassigned_high_priority": ["issues needing owners"]
+    },
+    "recommended_actions": [
+      {
+        "action": "what to do",
+        "issue_id": "which issue",
+        "reason": "why this matters",
+        "priority": "urgent|soon|when_possible"
+      }
+    ],
+    "workload_distribution": {
+      "by_assignee": {"name": {"count": 0, "priority_breakdown": {}}}
+    }
+  }
+  ```
+
+input_schema:
+  type: object
+  properties:
+    project_id:
+      type: string
+      description: Project ID or slug to query
+    status:
+      type: string
+      enum:
+        - open
+        - in_progress
+        - blocked
+        - review
+        - done
+        - all
+      default: all
+      description: Filter by issue status
+    assignee:
+      type: string
+      description: Filter by assignee (agent slug, user ID, or 'unassigned')
+    priority:
+      type: string
+      enum:
+        - critical
+        - high
+        - medium
+        - low
+        - all
+      default: all
+      description: Filter by priority level
+    labels:
+      type: array
+      items:
+        type: string
+      description: Filter by labels (AND logic)
+    date_range:
+      type: string
+      description: Filter by creation date (e.g., 'last 7 days', 'this sprint')
+    include_closed:
+      type: boolean
+      default: false
+      description: Include closed/done issues
+    sort_by:
+      type: string
+      enum:
+        - priority
+        - created
+        - updated
+        - due_date
+      default: priority
+      description: Primary sort field
+    limit:
+      type: integer
+      minimum: 1
+      maximum: 100
+      default: 50
+      description: Maximum issues to return
+  required: []
+
+output_schema:
+  type: object
+  properties:
+    issues:
+      type: array
+      items:
+        type: object
+        properties:
+          id:
+            type: string
+          title:
+            type: string
+          status:
+            type: string
+          priority:
+            type: string
+          assignee:
+            type: string
+          health_flags:
+            type: array
+    summary:
+      type: object
+      properties:
+        total_count:
+          type: integer
+        by_status:
+          type: object
+        by_priority:
+          type: object
+        blocked_count:
+          type: integer
+    health_assessment:
+      type: object
+      properties:
+        overall_health:
+          type: string
+        concerns:
+          type: array
+    recommended_actions:
+      type: array
+      items:
+        type: object
+
+required_tools:
+  - list_issues
+  - get_issue
+  - get_project
+
+required_capabilities:
+  - integration.project

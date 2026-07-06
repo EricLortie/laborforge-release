@@ -1,0 +1,53 @@
+{
+  "format_version": "1.0",
+  "package_id": "file-manager",
+  "package_type": "job",
+  "display_name": "File Manager Job",
+  "description": "File storage integration for reading, writing, and managing files.\nConnects to S3, Google Cloud Storage, Azure Blob, MinIO, and local storage.\n\nNOTE: Requires storage MCP server to be configured.",
+  "version": "2.0.0",
+  "job_slug": "file-manager",
+  "job_display_name": "File Manager",
+  "job_category": "integration",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [],
+  "required_capabilities": [
+    "content.read",
+    "terminal.read_file",
+    "terminal.write_file",
+    "terminal.list_files"
+  ],
+  "components": {
+    "tools": 13,
+    "mcp_requirements": 0,
+    "scheduled_tasks": 1
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": false,
+  "tags": [
+    "job",
+    "integration"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [],
+  "target_ecosystems": [
+    "admin",
+    "brand"
+  ],
+  "signature": "fb2fd36e9f700958d307e5d5ece567e7c398eed61b212614666fb5391400cd1969d466df61706716c6bcc3d22f0df77efdd30e9225bc61e6500deddf29484600",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:47.199452+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

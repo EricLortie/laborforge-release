@@ -1,0 +1,22 @@
+{
+  "category": "formulas",
+  "description": "Skills in the formulas category",
+  "skill_count": 1,
+  "skills": [
+    {
+      "slug": "formula-template",
+      "name": "[Template] Custom Formula",
+      "description": "Starter template for creating custom heuristic formulas. Fork this to create domain-specific evaluation frameworks with named components, scales, and interpretation rubrics.",
+      "visibility": "system",
+      "config_file": "formula-template.yaml",
+      "enabled": true,
+      "tags": [
+        "template",
+        "formula",
+        "custom",
+        "forkable",
+        "het"
+      ]
+    }
+  ]
+}

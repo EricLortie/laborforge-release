@@ -1,0 +1,183 @@
+# Job: MCP Security Scanner
+# Package: mcp-security-scanner
+# Standalone job package - migrated from jobs.yaml
+# Source ecosystem: admin
+
+slug: mcp-security-scanner
+display_name: MCP Security Scanner
+description: 'Scan MCP servers and tools for security vulnerabilities using the Cisco AI Defense
+
+  Skill Scanner. Detects prompt injection, malicious install commands, path traversal,
+
+  and other security issues in MCP tool schemas and server configurations.
+
+
+  Integrates with the Cisco skill-scanner for static and behavioral analysis of
+
+  agent skills and tool definitions.
+
+  '
+category: operations
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: platform_agents_only
+is_published: true
+
+# Required Capabilities (capability-based tool matching)
+# See: imports/packages/platform/system/capability_taxonomy.yaml
+required_capabilities:
+  - admin.diagnostics
+  - testing.validate
+  - security.scan_tools
+  - content.create
+mcp_requirements:
+  requirements:
+  - selectorType: mcp_instance
+    instanceName: admin-mcp-server
+    scope: platform
+    required: true
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: content
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: memory
+    scope: platform
+    required: false
+    permissionLevel: write
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  - collect_platform_analytics
+  - diagnose_logs
+  - list_scheduled_jobs
+  - create_document_file
+  - save_report
+  - save_agent_memory
+  - recall_agent_memory
+  always_exclude: []
+scheduled_tasks:
+- key: daily_security_scan
+  display_name: Daily MCP security scan
+  description: Scan all registered MCP servers and tools for security vulnerabilities.
+  cadence:
+    cron: 0 3 * * *
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 1200
+  prompt: 'Perform a daily security scan of all MCP servers and tools.
+
+
+    ## PHASE 1: GATHER CURRENT STATE
+
+    1. Get overall platform health and statistics
+
+    2. Review MCP server registry status
+
+
+    ## PHASE 2: ANALYZE SCAN RESULTS
+
+    Check for any new security findings:
+
+    1. Review skill_scan_results table for recent high/critical findings
+
+    2. Identify any newly registered MCP servers that haven''t been scanned
+
+    3. Check for patterns in security issues
+
+
+    ## PHASE 3: GENERATE REPORT
+
+    Create a security scan report including:
+
+    - Total servers scanned
+
+    - Tools analyzed
+
+    - Security findings by severity (critical, high, medium, low)
+
+    - Recommendations for remediation
+
+    - Any servers that should be investigated
+
+
+    ## PHASE 4: SAVE RESULTS
+
+    1. Save a report titled "Daily MCP Security Scan Report" with your findings
+
+    2. Save a summary to your memory in the "security_scans" category
+
+
+    ## OUTPUT
+
+    Report summary with key findings and action items.
+
+    '
+- key: weekly_security_audit
+  display_name: Weekly security audit
+  description: Comprehensive weekly audit of MCP security posture.
+  cadence:
+    cron: 0 4 * * 0
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 10000
+  prompt: 'Perform a comprehensive weekly security audit of MCP infrastructure.
+
+
+    ## PHASE 1: FULL SCAN REVIEW
+
+    1. Review ALL scan results from the past week
+
+    2. Identify trends in security findings
+
+    3. Check for recurring issues across multiple servers
+
+
+    ## PHASE 2: RISK ASSESSMENT
+
+    Assess overall MCP security posture:
+
+    - Percentage of safe vs unsafe tools
+
+    - Critical vulnerabilities requiring immediate attention
+
+    - Servers with the most findings
+
+    - New vulnerabilities introduced this week
+
+
+    ## PHASE 3: RECOMMENDATIONS
+
+    Generate actionable recommendations:
+
+    - Servers to disable or investigate
+
+    - Tools to restrict access to
+
+    - Configuration changes to reduce risk
+
+    - Training or policy updates needed
+
+
+    ## PHASE 4: DOCUMENT FINDINGS
+
+    1. Create a document file titled "Weekly MCP Security Audit" with your findings
+
+    2. Save key metrics to memory for trend tracking
+
+
+    ## OUTPUT
+
+    Comprehensive audit report with executive summary.
+
+    '
+seed_installs:
+- admin
+seed_assignments:
+- ecosystem_slug: admin
+  agent_slug: guard

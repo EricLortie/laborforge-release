@@ -1,0 +1,281 @@
+slug: create-issue
+name: Create Issue
+description: |
+  Intelligent issue creation with automatic categorization, priority assessment,
+  duplicate detection, and assignment recommendations.
+category: productivity
+visibility: system
+icon: plus-circle
+author: LaborForge
+version: '2.0.1'
+tags:
+- issues
+- tasks
+- projects
+- agentic
+- tracking
+
+prompt_template: |
+  Create a well-structured project issue with intelligent metadata.
+
+  ## Title
+  {{title}}
+
+  ## Description
+  {{description}}
+
+  {{#if issue_type}}
+  ## Type
+  {{issue_type}}
+  {{/if}}
+
+  {{#if priority}}
+  ## Priority
+  {{priority}}
+  {{/if}}
+
+  {{#if labels}}
+  ## Labels
+  {{labels}}
+  {{/if}}
+
+  {{#if assignee}}
+  ## Assignee
+  {{assignee}}
+  {{/if}}
+
+  {{#if due_date}}
+  ## Due Date
+  {{due_date}}
+  {{/if}}
+
+  {{#if related_issues}}
+  ## Related Issues
+  {{related_issues}}
+  {{/if}}
+
+  ## Issue Creation Strategy
+
+  **Phase 1 - Issue Quality Check**
+  Before creating, verify:
+  - Title is clear, specific, and actionable
+  - Description includes enough context
+  - Reproduction steps included (for bugs)
+  - Acceptance criteria defined (for features)
+  - No obvious duplicates exist
+
+  **Phase 2 - Intelligent Categorization**
+  If not specified, determine:
+  - **Type inference**:
+    - Contains "error", "crash", "broken" → bug
+    - Contains "add", "new", "implement" → feature
+    - Contains "improve", "optimize", "refactor" → improvement
+    - Contains "update", "change", "modify" → task
+  - **Priority inference**:
+    - Affects production, security, data loss → critical
+    - Blocks other work, user-facing → high
+    - Important but not urgent → medium
+    - Nice to have, cosmetic → low
+
+  **Phase 3 - Duplicate Detection**
+  Search existing issues for:
+  - Similar titles (fuzzy match)
+  - Related keywords
+  - Same component/area
+  If potential duplicates found, warn and suggest linking instead.
+
+  **Phase 4 - Assignment Recommendations**
+  If no assignee specified:
+  - Identify component owner
+  - Check workload distribution
+  - Suggest best candidate based on expertise
+  - Consider current sprint capacity
+
+  ## Issue Type Templates
+
+  Use the section that matches `issue_type` when provided (otherwise infer type and apply the closest checklist):
+
+  **bug — Bug report structure:**
+  - Expected behavior
+  - Actual behavior
+  - Steps to reproduce
+  - Environment details
+  - Error messages/logs
+  - Screenshots if applicable
+
+  **feature — Feature request structure:**
+  - User story (As a... I want... So that...)
+  - Acceptance criteria
+  - Design considerations
+  - Dependencies
+  - Success metrics
+
+  **improvement — Improvement structure:**
+  - Current state
+  - Proposed improvement
+  - Expected benefits
+  - Trade-offs considered
+  - Implementation approach
+
+  **task — Task structure:**
+  - Clear outcome definition
+  - Steps or checklist
+  - Owner and deadline if known
+  - Links to specs or prior work
+
+  ## Output Contract
+
+  ```json
+  {
+    "issue_created": {
+      "id": "issue ID",
+      "title": "final title",
+      "type": "bug|feature|task|improvement",
+      "priority": "critical|high|medium|low",
+      "status": "initial status",
+      "assignee": "assigned to",
+      "labels": ["applied labels"],
+      "due_date": "if set",
+      "url": "link to issue"
+    },
+    "quality_assessment": {
+      "title_quality": "good|needs_improvement",
+      "description_completeness": 0.0-1.0,
+      "missing_elements": ["what's missing"],
+      "suggestions": ["how to improve"]
+    },
+    "duplicate_check": {
+      "potential_duplicates_found": false,
+      "similar_issues": [
+        {
+          "id": "issue ID",
+          "title": "similar issue title",
+          "similarity_score": 0.0-1.0,
+          "status": "current status"
+        }
+      ],
+      "recommendation": "create|link_to_existing|investigate_first"
+    },
+    "assignment_recommendation": {
+      "assigned_to": "who got it",
+      "assignment_reason": "why this person",
+      "alternatives": ["other candidates"],
+      "workload_warning": "if assignee is overloaded"
+    },
+    "auto_enrichments": [
+      "added label: component-x",
+      "linked to epic #123",
+      "set sprint to current"
+    ]
+  }
+  ```
+
+input_schema:
+  type: object
+  properties:
+    title:
+      type: string
+      description: Issue title (clear, specific, actionable)
+    description:
+      type: string
+      description: Detailed description with context
+    issue_type:
+      type: string
+      enum:
+        - bug
+        - feature
+        - task
+        - improvement
+        - documentation
+        - question
+      description: Type of issue (auto-detected if not specified)
+    priority:
+      type: string
+      enum:
+        - critical
+        - high
+        - medium
+        - low
+      description: Issue priority (auto-assessed if not specified)
+    labels:
+      type: array
+      items:
+        type: string
+      description: Labels to apply
+    assignee:
+      type: string
+      description: Agent or user to assign (auto-suggested if not specified)
+    due_date:
+      type: string
+      description: Due date (ISO format or natural language)
+    related_issues:
+      type: array
+      items:
+        type: string
+      description: Related issue IDs to link
+    project_id:
+      type: string
+      description: Project to create issue in
+    check_duplicates:
+      type: boolean
+      default: true
+      description: Check for potential duplicate issues
+    auto_assign:
+      type: boolean
+      default: false
+      description: Automatically assign based on component ownership
+  required:
+    - title
+    - description
+
+output_schema:
+  type: object
+  properties:
+    issue_created:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        type:
+          type: string
+        priority:
+          type: string
+        assignee:
+          type: string
+        url:
+          type: string
+    quality_assessment:
+      type: object
+      properties:
+        title_quality:
+          type: string
+        description_completeness:
+          type: number
+        missing_elements:
+          type: array
+    duplicate_check:
+      type: object
+      properties:
+        potential_duplicates_found:
+          type: boolean
+        similar_issues:
+          type: array
+        recommendation:
+          type: string
+    assignment_recommendation:
+      type: object
+      properties:
+        assigned_to:
+          type: string
+        assignment_reason:
+          type: string
+
+required_tools:
+  - create_issue
+  - list_issues
+  - get_project
+
+required_capabilities:
+  - integration.project

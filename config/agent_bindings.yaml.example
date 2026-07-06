@@ -1,0 +1,218 @@
+# =============================================================================
+# config/agent_bindings.yaml — agent-level credential and inbox bindings
+# =============================================================================
+#
+# Companion file to ``config/api_keys.yaml``. Where ``api_keys.yaml`` holds
+# ecosystem-level provider credentials (Anthropic, OpenAI, OpenRouter, etc.),
+# this file holds **per-agent** bindings — the credentials and provider
+# configuration that wire a specific agent in a specific ecosystem to a
+# specific external resource (a Gmail inbox, a Browserbase profile, a
+# captured login cookie, etc.).
+#
+# This file is **gitignored**. Real credentials never get committed. Copy
+# this template to ``config/agent_bindings.yaml`` and fill in the
+# real values for your environment.
+#
+# When the platform's seed flow runs (``lf reset``, ``platform_bootstrap``,
+# or the explicit ``modules.seed_agent_bindings.seed_agent_bindings_from_config()``
+# call), it reads this file and applies every binding. The seeder is:
+#
+#   - **Idempotent**: re-running the same file is a no-op for unchanged
+#     bindings. Updated credentials are re-stored; the EmailProvider
+#     row is matched by ``display_name`` (within the ecosystem); the
+#     agent binding is matched by ``(agent_id, email_provider_id)``.
+#   - **Additive**: an entry being removed from this file does NOT delete
+#     the binding. Use ``AgentInboxProvisioningService.deprovision_agent_inbox()``
+#     explicitly for that — never silently drop bindings out from
+#     under a running agent.
+#   - **Slug-keyed**: ecosystems and agents are matched by slug, not
+#     ID. The same YAML works across reset cycles even when sequence
+#     numbers reshuffle.
+#   - **Non-destructive on failure**: a single bad entry (missing
+#     ecosystem, malformed credential) is logged and skipped; the
+#     rest of the file applies. The seeder returns a structured
+#     ``SeedResult`` with per-entry outcomes so the operator can fix
+#     specific lines without re-running the whole reset.
+#
+# Schema version: integer at top level. Bump when making
+# backwards-incompatible changes. The seeder warns on unknown versions
+# but continues with best-effort parsing.
+#
+# Adding a new credential class to this file? See
+# ``modules/services/credential_shapes.py`` for the registry of
+# supported shape types (``api_key``, ``oauth_token``,
+# ``username_password``, ``session_cookie``, ``browser_profile_ref``).
+
+version: 1
+
+ecosystems:
+
+  # =========================================================================
+  # Example: sonder-uncertainly tenant binds Uncertain Eric to his Gmail
+  # =========================================================================
+  sonder-uncertainly:
+    agents:
+      uncertain-eric:
+        email_bindings:
+          - # The email address Eric already owns. Provisioning binds
+            # the agent to this literal address (no local-part composition).
+            external_address: "uncertaineric@gmail.com"
+
+            # The username/password credential. Stored via
+            # UnifiedCredentialService.store_credential under the P1
+            # credential shape registry.
+            credential:
+              shape: username_password
+              namespace: gmail
+              # ``identifier`` defaults to the agent slug; override if
+              # you want multiple Gmail accounts per agent (rare).
+              identifier: uncertain-eric
+              values:
+                username: "uncertaineric@gmail.com"
+                # Gmail app password. Generate from
+                # https://myaccount.google.com/apppasswords with 2-Step
+                # Verification on. The 16-char string Google shows you,
+                # spaces or no spaces (Gmail accepts both).
+                password: "REPLACE_WITH_APP_PASSWORD_FROM_GOOGLE"
+
+            # The EmailProvider that hosts this mailbox. Matched within
+            # the ecosystem by ``display_name``; created if missing,
+            # updated if found.
+            provider:
+              # Optional shortcut: a named preset that fills in the
+              # standard hosts/ports for the named service. Operators
+              # can override individual fields below the preset to
+              # customize. Known presets:
+              #   gmail-imap     imap.gmail.com:993 + smtp.gmail.com:587
+              #   outlook-imap   outlook.office365.com:993 + smtp.office365.com:587
+              #   fastmail-imap  imap.fastmail.com:993 + smtp.fastmail.com:465
+              # Omit ``preset`` if you want to specify everything manually.
+              preset: gmail-imap
+
+              # Human-readable label shown in admin UIs. The seeder
+              # uses this as the idempotency key for the EmailProvider
+              # row, so it should be unique within the ecosystem and
+              # stable across reset cycles.
+              display_name: "Gmail — Uncertain Eric"
+
+              # Whether this provider is the ecosystem's default for
+              # outbound mail. False for per-agent bindings — the
+              # ecosystem's default goes to the ecosystem-level
+              # provider (Postmark, SendGrid, etc.) configured
+              # elsewhere.
+              is_default: false
+
+              # Whether the seeder should mark the provider as
+              # supporting inbound polling. Required True for the
+              # WatchSubscriptionService to start polling.
+              supports_inbound: true
+
+              # Polling interval in seconds. 60 is fine for hobby /
+              # low-frequency agents. Sub-60s will eventually trip
+              # Google's IMAP rate limits.
+              polling_interval: 60
+
+      # Multiple agents per ecosystem are supported. Each agent has
+      # its own ``email_bindings`` list (a list because an agent may
+      # have multiple email accounts wired — primary + backup, etc.).
+      collapse-spectatoor:
+        email_bindings: []  # no bindings yet; placeholder for future setup
+
+  # =========================================================================
+  # Example: hipster-energy tenant with an Outlook-bound agent
+  # =========================================================================
+  hipster-energy:
+    agents:
+      energy-bot:
+        email_bindings:
+          - external_address: "energybot@hipster.energy"
+            credential:
+              shape: username_password
+              namespace: outlook
+              identifier: energy-bot
+              values:
+                username: "energybot@hipster.energy"
+                password: "REPLACE_WITH_OUTLOOK_APP_PASSWORD"
+            provider:
+              preset: outlook-imap
+              display_name: "Outlook — Energy Bot"
+              is_default: false
+              supports_inbound: true
+              polling_interval: 60
+
+  # =========================================================================
+  # Example: an admin-level binding (platform-wide identity for a
+  # platform agent). Agents in the ``admin`` ecosystem are platform
+  # agents; bindings here apply at the platform level.
+  # =========================================================================
+  admin:
+    agents:
+      # The Guard / Curator / Alpha / etc. platform agents can have
+      # their own email addresses too. Same shape.
+      alpha:
+        email_bindings:
+          - external_address: "alpha@laborforge.io"
+            credential:
+              shape: username_password
+              namespace: laborforge_platform
+              identifier: alpha
+              values:
+                username: "alpha@laborforge.io"
+                password: "REPLACE_WITH_PLATFORM_INBOX_PASSWORD"
+            provider:
+              # Manually-specified IMAP server (no preset for our own
+              # hypothetical platform inbox).
+              provider_name: smtp
+              display_name: "LaborForge Platform Mail — Alpha"
+              is_default: false
+              supports_inbound: true
+              imap_host: mail.laborforge.io
+              imap_port: 993
+              smtp_host: mail.laborforge.io
+              smtp_port: 587
+              use_ssl: true
+              use_tls: true
+              polling_interval: 60
+
+# =============================================================================
+# Future expansion: other credential types per agent
+# =============================================================================
+#
+# This file currently focuses on email bindings because that's the
+# immediate need (Gmail-bound hobby agents). The schema is intentionally
+# nested under ``agents[slug]`` so we can add other binding types
+# without restructuring:
+#
+#   ecosystems:
+#     sonder-uncertainly:
+#       agents:
+#         uncertain-eric:
+#           email_bindings: [...]
+#           browser_profile_bindings:   # future: P1 browser_profile_ref shape
+#             - profile_name: "default"
+#               credential: { ... }
+#           session_cookie_bindings:    # future: P1 session_cookie shape
+#             - target_domain: "substack.com"
+#               credential: { ... }
+#
+# Add new binding types alongside ``email_bindings`` here when their
+# seeder implementation lands. The seed module dispatches by key name
+# so unknown binding types are skipped (with a warning) rather than
+# rejecting the whole file.
+
+# =============================================================================
+# Operational notes
+# =============================================================================
+#
+# - This file is read on every ``lf reset`` and on platform bootstrap.
+# - Credentials in this file land in ``ecosystem_secrets`` Fernet-encrypted
+#   via P1. The cleartext in this YAML is only there because it has to
+#   be somewhere the operator can edit; the platform never logs it.
+# - Rotate credentials by editing this file and re-running the seeder.
+#   The old credential is overwritten in-place.
+# - To remove a binding, edit it OUT of the file AND call
+#   ``AgentInboxProvisioningService.deprovision_agent_inbox()`` —
+#   the seeder is additive and won't deprovision on its own.
+# - For dev environments where you don't need any agent bindings, an
+#   empty ``ecosystems: {}`` block is fine. The seeder logs a single
+#   line saying nothing to do.

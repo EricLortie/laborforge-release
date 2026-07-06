@@ -1,0 +1,103 @@
+slug: review-report
+name: Review Report
+description: |
+  Review an assembled research report against the success_criteria and
+  outline. Reads the draft sections from the scratchpad, evaluates
+  coverage, accuracy, and prose quality, and writes findings to the
+  scratchpad's `decisions` slot so the loop can decide whether to
+  publish or revise.
+category: document-creation
+visibility: system
+icon: search-check
+author: LaborForge
+tags:
+- review
+- quality
+- document
+- system
+required_capabilities:
+- scratchpad.read
+- scratchpad.write
+required_tools:
+- read_scratchpad_slot
+- list_scratchpad_slots
+- append_scratchpad_slot
+input_schema:
+  type: object
+  properties:
+    success_criteria:
+      type: string
+    audience:
+      type: string
+    conversation_id:
+      type: integer
+    severity_threshold:
+      type: string
+      enum: [info, warning, blocker]
+      default: warning
+      description: Issues at or above this severity halt publication.
+  required:
+  - success_criteria
+  - audience
+  - conversation_id
+output_schema:
+  type: object
+  properties:
+    verdict:
+      type: string
+      enum: [publish, revise, escalate]
+    issues:
+      type: array
+      items:
+        type: object
+        properties:
+          severity:
+            type: string
+          section_id:
+            type: string
+          description:
+            type: string
+          suggested_fix:
+            type: string
+    coverage_summary:
+      type: string
+prompt_template: |
+  Review the assembled research report against its success criteria.
+
+  Success criteria: {{success_criteria}}
+  Audience: {{audience}}
+  Severity threshold: {{severity_threshold}}
+
+  ## Step 1 — Pull the working state
+
+  Call `list_scratchpad_slots(conversation_id={{conversation_id}})` to see
+  what's been written. Then read these specifically:
+  - `outline`
+  - `draft_sections`
+  - `research_findings`
+  - `citations` (if present)
+
+  ## Step 2 — Evaluate
+
+  For each section:
+  - Does it answer its key_questions?
+  - Are citations grounded in research_findings?
+  - Is the prose clear and audience-appropriate?
+  - Is anything material from open_questions unaddressed?
+
+  ## Step 3 — Record the decision
+
+  Call `append_scratchpad_slot` with:
+  - conversation_id={{conversation_id}}
+  - slot_key="decisions"
+  - item={"step": "review", "verdict": "...", "rationale": "...", "decided_at": "<iso>"}
+
+  ## Step 4 — Return JSON
+
+  Return: verdict ("publish" | "revise" | "escalate"), issues list with
+  severity / section_id / description / suggested_fix, and a one-paragraph
+  coverage_summary.
+
+  Verdict rule: any issue at or above {{severity_threshold}} → "revise".
+  Issues you can't reason about (missing data, contradictions you can't
+  resolve from the research findings) → "escalate".

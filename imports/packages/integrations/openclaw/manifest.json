@@ -1,0 +1,48 @@
+{
+  "format_version": "1.0",
+  "package_id": "openclaw",
+  "package_type": "integration",
+  "display_name": "OpenClaw Integration",
+  "description": "OpenClaw autonomous agent runtime integration. Provides browser automation, file system access, and code execution capabilities through external agents like Molty.",
+  "author": "LaborForge",
+  "version": "1.0.0",
+  "created_at": "2026-02-08",
+  "requires": [
+    "platform"
+  ],
+  "integration": {
+    "type": "local_runtime",
+    "container": "laborforge-dev-openclaw-1",
+    "gateway_url": "http://openclaw:18789",
+    "health_endpoint": "/health"
+  },
+  "provides": {
+    "external_agents": [
+      "molty",
+      "researcher",
+      "coder"
+    ],
+    "skills": [
+      "laborforge"
+    ]
+  },
+  "components": {
+    "agents": 3,
+    "skills": 1,
+    "context_files": 1
+  },
+  "tags": [
+    "integration",
+    "openclaw",
+    "autonomous",
+    "browser",
+    "code-execution"
+  ],
+  "signature": "442feca4b330b52f7eda8181b39e6a5cbd16b486f5d5610cd63902686c259441d77701f77fc12f2a806769609dea52fd83d71ac6a325fe64dfc8c50ac73f210c",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:45.694327+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

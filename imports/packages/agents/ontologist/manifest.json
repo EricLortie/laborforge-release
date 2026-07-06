@@ -1,0 +1,66 @@
+{
+  "format_version": "1.0",
+  "package_id": "ontologist",
+  "package_type": "agent",
+  "display_name": "The Ontologist",
+  "description": "Internal ontological discernment agent. Not available for direct interaction. Maintains knowledge graphs through scheduled extraction and agent-routed content.",
+  "version": "1.0.0",
+  "agent_slug": "ontologist",
+  "agent_name": "The Ontologist",
+  "agent_email": "ontologist@platform.system",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-17",
+  "target_ecosystem": "admin",
+  "is_platform_agent": true,
+  "requires": [
+    "platform"
+  ],
+  "required_capabilities": [],
+  "required_mcp_servers": [
+    "content",
+    "memory",
+    "ontology",
+    "search"
+  ],
+  "default_provider": "openrouter",
+  "default_model": "inclusionai/ling-2.6-flash",
+  "compatible_providers": [
+    "openrouter",
+    "anthropic",
+    "openai",
+    "google"
+  ],
+  "capabilities": [
+    "ontological_discernment",
+    "entity_extraction",
+    "relationship_mapping",
+    "knowledge_graph_curation",
+    "terminology_grounding",
+    "glossary_management",
+    "semantic_verification"
+  ],
+  "components": {
+    "capabilities": 7,
+    "tools": 24
+  },
+  "includes_documents": false,
+  "includes_skills": false,
+  "tags": [
+    "agent",
+    "ontologist",
+    "admin",
+    "ontological-discernment",
+    "entity-extraction",
+    "relationship-mapping"
+  ],
+  "repository": "https://github.com/laborforge/laborforge",
+  "signature": "a9bb2823963002656840a5e6218007fbd80ba58450baec24cbe13e78fc900306ace8d3fb1856164028eb1f9e1d631446f1ac740bad3a19dcce1eea747d13c707",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:43.805575+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

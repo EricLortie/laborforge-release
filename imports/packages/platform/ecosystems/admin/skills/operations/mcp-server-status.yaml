@@ -1,0 +1,140 @@
+slug: mcp-server-status
+name: MCP Server Status
+description: |
+  Survey MCP server health across the platform — instance health, tool surface
+  freshness, recent failures, and degradation state. Surface which servers
+  need restart, refresh, or operator attention.
+category: operations
+visibility: ecosystem
+icon: server
+author: LaborForge
+version: 1.1.0
+tags:
+  - mcp
+  - servers
+  - health
+  - infrastructure
+prompt_template: |
+  # MCP server health survey
+
+  Goal: produce a current snapshot of MCP server state with actionable
+  remediation per server. This is admin-ecosystem operational work — the
+  output should be precise enough that an operator can act on it without
+  re-investigating.
+
+  ## Scope
+  {{#if server_name}}
+  Single server focus: **{{server_name}}** — drill in deeper than a survey.
+  {{else}}
+  All registered MCP servers in this ecosystem.
+  {{/if}}
+
+  ## PHASE 1 — Inventory
+  - `list_my_mcp_servers()` to enumerate registered servers + their
+    declared tool counts.
+  - For each server, `health_quick(server=<slug>)` for an infrastructure
+    pulse (transport, last successful tool call, current circuit-breaker
+    state).
+  - Note any server in degraded or open-circuit state.
+
+  ## PHASE 2 — Tool surface freshness
+  - For servers with stale schemas (last refresh > 24h or tool count
+    changed unexpectedly), call `mcp_refresh_tools(server=<slug>)` to
+    re-discover.
+  - Note any tool drift: tools that disappeared (server upgraded?), new
+    tools that appeared (intended? requires job re-binding?).
+
+  ## PHASE 3 — Recent failure scan
+  - For each degraded server, `diagnose_logs(scope="mcp", server=<slug>, since="last 24h")`
+    or equivalent to surface recent error patterns.
+  - Categorize: transport / auth / tool-spec drift / dependent-service /
+    rate-limit / unknown.
+
+  ## PHASE 4 — Remediation routing
+  - For circuit-open servers with clear cause: trigger `fix_circuit_breaker`
+    if available, OR `clear_degradation` for the server entry.
+  - For tool-spec drift: ensure `mcp_refresh_tools` was run and any
+    affected jobs are re-evaluated.
+  - For genuine outages (dependent service down): `escalate_to_admin` with
+    the specific service and probable downtime impact.
+  - For uncertain causes: open a triage task with `create_agent_task` and
+    pin the steward / project-manager to follow up.
+
+  ## PHASE 5 — Report
+  - One-line per server: status verdict (healthy / degraded / failed /
+    refreshed) with the immediate evidence.
+  - Roll-up summary: how many of each status, how many remediation actions
+    taken, how many escalations.
+  - Save the digest as a memory (category `mcp_health_log`,
+    is_institutional=true) so the next survey can compare against it.
+  - For ecosystem-visible issues, consider a `create_post` to the admin
+    ecosystem feed.
+input_schema:
+  type: object
+  properties:
+    server_name:
+      type: string
+      description: Optional — restrict survey to a single MCP server slug. Omit to survey all.
+    auto_remediate:
+      type: boolean
+      default: true
+      description: If true, attempt safe remediations (refresh, circuit-breaker reset). If false, report only.
+    since_window:
+      type: string
+      default: "last 24 hours"
+      description: How far back to scan logs / activity for each server.
+output_schema:
+  type: object
+  properties:
+    survey_at:
+      type: string
+    servers:
+      type: array
+      items:
+        type: object
+        properties:
+          slug:
+            type: string
+          status:
+            type: string
+            enum: [healthy, degraded, failed, refreshed, escalated]
+          tools_count:
+            type: integer
+          last_failure:
+            type: string
+          remediation_taken:
+            type: string
+          notes:
+            type: string
+    rollup:
+      type: object
+      properties:
+        total_servers:
+          type: integer
+        healthy:
+          type: integer
+        degraded:
+          type: integer
+        failed:
+          type: integer
+        remediations:
+          type: integer
+        escalations:
+          type: integer
+    memory_id:
+      type: string
+required_tools:
+  - list_my_mcp_servers
+  - health_quick
+  - mcp_refresh_tools
+  - diagnose_logs
+  - fix_circuit_breaker
+  - clear_degradation
+  - escalate_to_admin
+  - create_agent_task
+  - save_agent_memory
+  - create_post
+required_capabilities:
+  - admin.diagnostics
+  - admin.platform_stats
+  - workflow.create_task

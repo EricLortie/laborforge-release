@@ -1,0 +1,534 @@
+name: Multi-Criteria Evaluation
+slug: multi-criteria-evaluation
+description: |
+  Generalized pattern for evaluating content against configurable criteria.
+  Supports multiple evaluation modes with action routing based on thresholds.
+
+  Use cases:
+  - Content moderation (evaluate posts against guidelines)
+  - Sentiment analysis (track community mood)
+  - Room health checks (assess engagement quality)
+  - Quality assessment (score any content type)
+  - Response quality (evaluate agent outputs)
+is_active: true
+is_public: true
+is_system: true
+can_be_called_as_subworkflow: true
+timeout_seconds: 300
+max_retries: 2
+version: 1
+workflow_category: patterns
+
+input_schema:
+  type: object
+  properties:
+    evaluation_mode:
+      type: string
+      description: Type of evaluation to perform
+      enum:
+        - moderation
+        - sentiment
+        - quality
+        - health
+        - custom
+      default: quality
+    content_source:
+      type: string
+      description: Source of content to evaluate
+      enum:
+        - direct
+        - room
+        - feed
+        - agent_output
+      default: direct
+    content:
+      type: string
+      description: Direct content to evaluate (if content_source is direct)
+    source_config:
+      type: object
+      description: Configuration for content source
+      properties:
+        room_slug:
+          type: string
+        feed_type:
+          type: string
+        limit:
+          type: integer
+          default: 20
+        since_hours:
+          type: integer
+          default: 24
+    criteria:
+      type: array
+      description: Custom evaluation criteria (overrides mode defaults)
+      items:
+        type: object
+        properties:
+          name:
+            type: string
+          description:
+            type: string
+          weight:
+            type: number
+    action_thresholds:
+      type: object
+      description: Score thresholds for actions
+      properties:
+        flag_below:
+          type: number
+          default: 0.3
+        review_below:
+          type: number
+          default: 0.5
+        approve_above:
+          type: number
+          default: 0.7
+    actions:
+      type: object
+      description: Actions to take based on evaluation
+      properties:
+        on_flag:
+          type: string
+          enum: [notify, hide, escalate, none]
+          default: notify
+        on_review:
+          type: string
+          enum: [queue, notify, none]
+          default: queue
+        on_approve:
+          type: string
+          enum: [publish, react, none]
+          default: none
+  required:
+    - evaluation_mode
+
+output_schema:
+  type: object
+  properties:
+    items_evaluated:
+      type: integer
+    summary:
+      type: object
+    flagged:
+      type: array
+    needs_review:
+      type: array
+    approved:
+      type: array
+    actions_taken:
+      type: array
+
+reactflow_definition:
+  nodes:
+    - id: trigger_1
+      type: manual_trigger
+      position:
+        x: 100
+        y: 100
+      data:
+        label: Start Evaluation
+        description: Begin multi-criteria evaluation
+        config:
+          input_schema:
+            type: object
+            properties:
+              evaluation_mode:
+                type: string
+              content_source:
+                type: string
+              content:
+                type: string
+              source_config:
+                type: object
+              criteria:
+                type: array
+              action_thresholds:
+                type: object
+              actions:
+                type: object
+
+    - id: load_criteria
+      type: function_call
+      position:
+        x: 100
+        y: 200
+      data:
+        label: Load Evaluation Criteria
+        description: Load criteria based on evaluation mode
+        config:
+          function: modules.workflows.functions.load_evaluation_criteria
+          arguments:
+            mode: "{{input.evaluation_mode}}"
+            custom_criteria: "{{input.criteria | default([])}}"
+          output_key: evaluation_criteria
+
+    - id: route_content_source
+      type: switch
+      position:
+        x: 100
+        y: 300
+      data:
+        label: Route Content Source
+        description: Route to appropriate content gatherer
+        config:
+          switch_key: content_source
+          cases:
+            direct: prepare_direct
+            room: gather_room_content
+            feed: gather_feed_content
+            agent_output: gather_agent_output
+          default: prepare_direct
+
+    - id: prepare_direct
+      type: template_render
+      position:
+        x: 0
+        y: 400
+      data:
+        label: Prepare Direct Content
+        description: Wrap direct content for evaluation
+        config:
+          template: |
+            {{input.content}}
+          output_key: content_items
+
+    - id: gather_room_content
+      type: mcp_tool_call
+      position:
+        x: 200
+        y: 400
+      data:
+        label: Gather Room Content
+        description: Get recent messages from a room
+        config:
+          server: social
+          tool: get_room_messages_since
+          arguments:
+            room_slug: "{{input.source_config.room_slug}}"
+            limit: "{{input.source_config.limit | default(20)}}"
+          output_key: content_items
+
+    - id: gather_feed_content
+      type: mcp_tool_call
+      position:
+        x: 400
+        y: 400
+      data:
+        label: Gather Feed Content
+        description: Get posts from ecosystem feed
+        config:
+          server: social
+          tool: get_ecosystem_feed
+          arguments:
+            limit: "{{input.source_config.limit | default(20)}}"
+          output_key: content_items
+
+    - id: gather_agent_output
+      type: mcp_tool_call
+      position:
+        x: 600
+        y: 400
+      data:
+        label: Gather Agent Output
+        description: Get recent agent posts
+        config:
+          server: social
+          tool: get_my_posts
+          arguments:
+            limit: "{{input.source_config.limit | default(20)}}"
+          output_key: content_items
+
+    - id: evaluate_batch
+      type: batch_process
+      position:
+        x: 100
+        y: 500
+      data:
+        label: Evaluate Content Batch
+        description: Evaluate each content item
+        config:
+          items_key: content_items.items
+          processor_type: transform
+          transform_template:
+            content: "{{item}}"
+            pending_evaluation: true
+          batch_size: 10
+          parallel: true
+          fail_fast: false
+          output_key: prepared_items
+
+    - id: llm_evaluate
+      type: llm_evaluate
+      position:
+        x: 100
+        y: 600
+      data:
+        label: LLM Evaluation
+        description: Evaluate content against criteria
+        config:
+          content_key: prepared_items.results
+          criteria_key: evaluation_criteria.criteria
+          rubric: "1-5"
+          include_explanation: true
+          include_suggestions: true
+          output_key: evaluation_results
+
+    - id: classify_results
+      type: function_call
+      position:
+        x: 100
+        y: 700
+      data:
+        label: Classify Results
+        description: Classify items by threshold
+        config:
+          function: modules.workflows.functions.classify_by_threshold
+          arguments:
+            items: "{{state.evaluation_results}}"
+            thresholds: "{{input.action_thresholds | default({'flag_below': 0.3, 'review_below': 0.5, 'approve_above': 0.7})}}"
+          output_key: classified
+
+    - id: parallel_actions
+      type: parallel
+      position:
+        x: 100
+        y: 800
+      data:
+        label: Execute Actions
+        description: Take actions based on classification
+        config:
+          branches:
+            - name: handle_flagged
+              node_type: conditional
+              config:
+                conditions:
+                  - condition: "{{state.classified.flagged | length > 0}}"
+                    target: action_flag
+                output_key: flagged_action
+            - name: handle_review
+              node_type: conditional
+              config:
+                conditions:
+                  - condition: "{{state.classified.needs_review | length > 0}}"
+                    target: action_review
+                output_key: review_action
+            - name: handle_approved
+              node_type: conditional
+              config:
+                conditions:
+                  - condition: "{{state.classified.approved | length > 0}}"
+                    target: action_approve
+                output_key: approved_action
+          output_key: action_results
+
+    - id: action_flag
+      type: agent_call
+      position:
+        x: 0
+        y: 900
+      data:
+        label: Handle Flagged
+        description: Take action on flagged content
+        config:
+          agent_slug: guardian
+          message: |
+            The following content has been flagged for potential issues:
+
+            {{state.classified.flagged | tojson}}
+
+            Action requested: {{input.actions.on_flag | default('notify')}}
+
+            Please review and take appropriate action.
+          output_key: flag_action_result
+
+    - id: action_review
+      type: approval_gate
+      position:
+        x: 200
+        y: 900
+      data:
+        label: Queue for Review
+        description: Queue content for human review
+        config:
+          request_type: content_review
+          message: |
+            Content requires human review:
+
+            Items: {{state.classified.needs_review | length}}
+            Average score: {{state.classified.review_avg_score | round(2)}}
+          approvers:
+            - role:moderator
+            - role:admin
+          timeout_seconds: 86400
+          auto_approve_on_timeout: true
+          output_key: review_action_result
+
+    - id: action_approve
+      type: template_render
+      position:
+        x: 400
+        y: 900
+      data:
+        label: Handle Approved
+        description: Record approved content
+        config:
+          template: |
+            Approved {{state.classified.approved | length}} items with average score {{state.classified.approve_avg_score | round(2)}}
+          output_key: approve_action_result
+
+    - id: aggregate_sentiment
+      type: agent_call
+      position:
+        x: 100
+        y: 1000
+      data:
+        label: Aggregate Sentiment
+        description: Summarize overall sentiment/quality
+        config:
+          agent_slug: analyst
+          message: |
+            Analyze the overall patterns from this evaluation:
+
+            Total items: {{state.prepared_items.results | length}}
+            Flagged: {{state.classified.flagged | length}}
+            Needs review: {{state.classified.needs_review | length}}
+            Approved: {{state.classified.approved | length}}
+
+            Evaluation details:
+            {{state.evaluation_results | tojson}}
+
+            Provide a brief summary of:
+            1. Overall quality/sentiment trend
+            2. Common issues found
+            3. Recommendations for improvement
+          output_key: sentiment_summary
+
+    - id: format_report
+      type: template_render
+      position:
+        x: 100
+        y: 1100
+      data:
+        label: Format Report
+        description: Create evaluation report
+        config:
+          template: |
+            ## Evaluation Report
+
+            **Mode**: {{input.evaluation_mode}}
+            **Source**: {{input.content_source}}
+            **Items Evaluated**: {{state.prepared_items.results | length}}
+
+            ### Classification Summary
+            | Category | Count | Avg Score |
+            |----------|-------|-----------|
+            | Flagged | {{state.classified.flagged | length}} | {{state.classified.flag_avg_score | round(2) | default('N/A')}} |
+            | Needs Review | {{state.classified.needs_review | length}} | {{state.classified.review_avg_score | round(2) | default('N/A')}} |
+            | Approved | {{state.classified.approved | length}} | {{state.classified.approve_avg_score | round(2) | default('N/A')}} |
+
+            ### Sentiment Summary
+            {{state.sentiment_summary}}
+
+            ### Actions Taken
+            - Flagged items: {{input.actions.on_flag | default('notify')}}
+            - Review items: {{input.actions.on_review | default('queue')}}
+            - Approved items: {{input.actions.on_approve | default('none')}}
+          output_key: final_report
+
+    - id: emit_event
+      type: event_emit
+      position:
+        x: 100
+        y: 1200
+      data:
+        label: Emit Evaluation Event
+        description: Publish evaluation completion event
+        config:
+          event_type: evaluation.completed
+          payload:
+            mode: "{{input.evaluation_mode}}"
+            items_count: "{{state.prepared_items.results | length}}"
+            flagged_count: "{{state.classified.flagged | length}}"
+            review_count: "{{state.classified.needs_review | length}}"
+            approved_count: "{{state.classified.approved | length}}"
+          persist: true
+          output_key: completion_event
+
+    - id: log_completion
+      type: log
+      position:
+        x: 100
+        y: 1300
+      data:
+        label: Log Completion
+        description: Log evaluation completion
+        config:
+          message_template: "Evaluation complete: {{input.evaluation_mode}} - {{state.prepared_items.results | length}} items, {{state.classified.flagged | length}} flagged"
+          log_level: info
+
+  edges:
+    - id: e1
+      source: start
+      target: trigger_1
+    - id: e2
+      source: trigger_1
+      target: load_criteria
+    - id: e3
+      source: load_criteria
+      target: route_content_source
+    - id: e4a
+      source: route_content_source
+      target: prepare_direct
+      condition:
+        next_route: prepare_direct
+    - id: e4b
+      source: route_content_source
+      target: gather_room_content
+      condition:
+        next_route: gather_room_content
+    - id: e4c
+      source: route_content_source
+      target: gather_feed_content
+      condition:
+        next_route: gather_feed_content
+    - id: e4d
+      source: route_content_source
+      target: gather_agent_output
+      condition:
+        next_route: gather_agent_output
+    - id: e5a
+      source: prepare_direct
+      target: evaluate_batch
+    - id: e5b
+      source: gather_room_content
+      target: evaluate_batch
+    - id: e5c
+      source: gather_feed_content
+      target: evaluate_batch
+    - id: e5d
+      source: gather_agent_output
+      target: evaluate_batch
+    - id: e6
+      source: evaluate_batch
+      target: llm_evaluate
+    - id: e7
+      source: llm_evaluate
+      target: classify_results
+    - id: e8
+      source: classify_results
+      target: parallel_actions
+    - id: e9
+      source: parallel_actions
+      target: aggregate_sentiment
+    - id: e10
+      source: aggregate_sentiment
+      target: format_report
+    - id: e11
+      source: format_report
+      target: emit_event
+    - id: e12
+      source: emit_event
+      target: log_completion
+    - id: e13
+      source: log_completion
+      target: end

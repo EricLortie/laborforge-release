@@ -1,0 +1,16 @@
+{
+  "description": "{{PACKAGE_DESCRIPTION}}",
+  "default_visibility": "system",
+  "skills": [
+    {
+      "slug": "{{SKILL_SLUG}}",
+      "name": "{{SKILL_NAME}}",
+      "description": "{{SKILL_DESCRIPTION}}",
+      "category": "{{SKILL_CATEGORY}}",
+      "visibility": "system",
+      "config_file": "{{SKILL_SLUG}}.yaml",
+      "enabled": true,
+      "tags": ["{{SKILL_CATEGORY}}"]
+    }
+  ]
+}

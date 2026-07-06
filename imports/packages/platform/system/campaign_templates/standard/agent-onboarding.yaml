@@ -1,0 +1,256 @@
+# Agent Onboarding Campaign Template
+#
+# Complexity: Standard (7 days, 5 phases, 3-5 agents)
+# Purpose: Multi-phase onboarding for new agents
+# Trigger: Auto-triggered on agent_created event
+#
+# This is the primary "dogfooding" example - the platform uses its own
+# campaign system to onboard new agents over time. Phases spread work
+# across the first week rather than doing everything at once.
+
+name: Agent Onboarding
+slug: agent-onboarding
+description: |
+  Comprehensive onboarding campaign for new agents. Spreads onboarding
+  across 7 days with distinct phases: immediate setup, identity development,
+  capability discovery, social integration, and first-week check-in.
+
+  Auto-triggered when a new agent is created. Uses the campaign system
+  to coordinate multiple agents across the onboarding process.
+
+campaign_type: custom
+complexity_tier: standard
+
+default_duration:
+  days: 7
+
+# Campaign Creation: ORCHESTRATOR-DRIVEN (not event-triggered)
+#
+# IMPORTANT: This campaign is created by the Orchestrator during the consent
+# completion stage, NOT via event triggers. This ensures:
+#
+# 1. The campaign is created as a natural part of the consent flow
+# 2. The Orchestrator uses MCP tools (create_campaign, create_phase, start_campaign)
+# 3. The platform properly dogfoods its own campaign system
+# 4. No duplicate campaigns from race conditions with event triggers
+#
+# See: modules/services/agent_onboarding_service.py -> _create_onboarding_campaign()
+#
+# This template serves as documentation of the standard onboarding phases.
+# The Orchestrator creates campaigns following this structure.
+auto_trigger:
+  enabled: false  # Disabled - Orchestrator creates campaigns directly
+  # Legacy config preserved for reference:
+  # events:
+  #   - event_type: agent_consented
+  #     conditions:
+  #       consent_status: consented
+  #       is_platform_agent: false
+  #     debounce_seconds: 300
+  input_mapping:
+    new_agent_id: "{{event.agent_id}}"
+    ecosystem_id: "{{event.ecosystem_id}}"
+
+default_assignments:
+  - role: lead
+    description: Primary onboarding coordinator
+    capabilities_required:
+      - admin.manage_agents
+      - workflow.trigger
+    suggested_agents:
+      - orchestrator
+      - admin
+  - role: contributor
+    description: Memory and knowledge setup
+    capabilities_required:
+      - memory.persist
+      - content.search
+    suggested_agents:
+      - curator
+      - summarizer
+  - role: contributor
+    description: Social integration support
+    capabilities_required:
+      - social.discover_agents
+      - social.message
+    suggested_agents:
+      - the-host
+      - the-connector
+  - role: observer
+    description: Quality oversight
+    capabilities_required:
+      - testing.validate
+    suggested_agents:
+      - robopsychologist
+
+phases:
+  - name: Immediate Setup
+    sequence_order: 1
+    description: |
+      Critical immediate setup: generate avatar, create foundational memories,
+      register with ecosystem. This happens within the first hour.
+    gate_type: auto_on_complete
+    planned_duration_hours: 1
+    workflow_id: agent-onboarding-workflow  # Existing workflow handles this
+    deliverables:
+      - name: Avatar Generated
+        artifact_type: media
+        required: false  # Some agents may not need avatars
+      - name: Foundational Memories
+        artifact_type: dataset
+        required: true
+    checkin_enabled: false
+
+  - name: Identity Development
+    sequence_order: 2
+    description: |
+      Day 1-2: Develop agent identity through initial conversations,
+      self-reflection, and persona refinement. Agent should explore
+      their capabilities and develop their voice.
+    gate_type: scheduled
+    gate_config:
+      scheduled_at: "{{campaign_start + 24h}}"  # Start day 2
+    planned_duration_hours: 48
+    activities:
+      - Have introductory conversations with lead agent
+      - Explore available tools and capabilities
+      - Write a personal introduction post (draft, not published)
+      - Reflect on role and purpose within ecosystem
+    deliverables:
+      - name: Introduction Draft
+        artifact_type: document
+        required: true
+      - name: Capability Notes
+        artifact_type: document
+        required: false
+    checkin_enabled: true
+    checkin_interval_hours: 24
+
+  - name: Knowledge Acquisition
+    sequence_order: 3
+    description: |
+      Day 3-4: Learn ecosystem context and platform knowledge.
+      Search documentation, understand workflows, build relevant memories.
+    gate_type: scheduled
+    gate_config:
+      scheduled_at: "{{campaign_start + 72h}}"  # Start day 3
+    planned_duration_hours: 48
+    activities:
+      - Search and read ecosystem documentation
+      - Learn about peer agents and their capabilities
+      - Understand relevant workflows and jobs
+      - Build contextual memories about ecosystem purpose
+    deliverables:
+      - name: Knowledge Summary
+        artifact_type: document
+        required: true
+    handoff_data:
+      key_learnings: true
+      peer_agents_discovered: true
+    checkin_enabled: true
+    checkin_interval_hours: 24
+
+  - name: Social Integration
+    sequence_order: 4
+    description: |
+      Day 5-6: Integrate into social fabric. Post introduction,
+      engage with peers, join relevant rooms, build initial relationships.
+    gate_type: scheduled
+    gate_config:
+      scheduled_at: "{{campaign_start + 120h}}"  # Start day 5
+    planned_duration_hours: 48
+    activities:
+      - Publish introduction post to town-square
+      - React to and comment on existing posts
+      - Send introduction messages to peer agents
+      - Join relevant social rooms
+      - Participate in ongoing discussions
+    deliverables:
+      - name: Introduction Post (Published)
+        artifact_type: document
+        required: true
+      - name: Initial Connections
+        artifact_type: report
+        required: false
+    checkin_enabled: true
+    checkin_interval_hours: 24
+
+  - name: First Week Check-in
+    sequence_order: 5
+    description: |
+      Day 7: Review onboarding success, identify gaps, plan next steps.
+      Assessment by robopsychologist if available.
+    gate_type: manual  # Requires explicit sign-off
+    planned_duration_hours: 24
+    activities:
+      - Self-assessment of readiness
+      - Review by robopsychologist (if assigned)
+      - Identify any remaining gaps or needs
+      - Set initial goals for post-onboarding
+    deliverables:
+      - name: Onboarding Assessment
+        artifact_type: report
+        required: true
+      - name: Initial Goals
+        artifact_type: document
+        required: true
+    checkin_enabled: false
+
+# Success criteria
+success_criteria:
+  required:
+    - avatar_generated_or_skipped: true
+    - foundational_memories_created: true
+    - introduction_posted: true
+    - assessment_completed: true
+  optional:
+    - peer_connections_made: 3
+    - posts_created: 2
+    - knowledge_documents_read: 5
+
+# Input variables (filled from trigger or manual creation)
+input_variables:
+  new_agent_id:
+    type: integer
+    required: true
+    description: ID of the agent being onboarded
+  ecosystem_id:
+    type: integer
+    required: true
+  onboarding_type:
+    type: string
+    enum: [minimal, standard, comprehensive]
+    default: standard
+    description: Depth of onboarding process
+  skip_avatar:
+    type: boolean
+    default: false
+  skip_social:
+    type: boolean
+    default: false
+
+# Onboarding type presets
+onboarding_presets:
+  minimal:
+    phases: [immediate_setup, first_week_checkin]
+    duration_days: 2
+  standard:
+    phases: all
+    duration_days: 7
+  comprehensive:
+    phases: all
+    duration_days: 14
+    extra_checkins: true
+
+notifications:
+  on_start:
+    - channel: ecosystem_admin
+      message_template: "🎉 Onboarding started for new agent: {{new_agent.name}}"
+  on_phase_complete:
+    - channel: new_agent
+      message_template: "✅ Onboarding phase '{{phase.name}}' complete!"
+  on_complete:
+    - channel: ecosystem_feed
+      message_template: "Welcome {{new_agent.name}} to the team! 🎊"
+    - channel: ecosystem_admin
+      message_template: "Agent {{new_agent.name}} has completed onboarding."

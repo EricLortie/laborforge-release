@@ -1,0 +1,86 @@
+slug: recall-context
+name: Recall Context
+description: Search long-term memory for relevant context with temporal and categorical filtering
+category: intelligence
+visibility: system
+icon: brain
+author: LaborForge
+version: '2.0'
+tags:
+- memory
+- recall
+- context
+- agentic
+prompt_template: "Search your memories for context relevant to this task or topic.\n\n## Query\n{{query}}\n\n{{#if category}}\n\
+  ## Memory Category\nFocus on: {{category}}\n{{/if}}\n\n{{#if time_scope}}\n## Time Scope\n{{time_scope}}\n{{/if}}\n\n##\
+  \ Recall Strategy\n\n**Semantic Search**\n- Query memory store with semantic similarity\n- Consider synonyms and related\
+  \ concepts\n- Include contextually adjacent memories\n\n**Relevance Filtering**\n- Score by semantic similarity\n- Boost\
+  \ recent and frequently accessed\n- Filter by importance threshold\n\n**Synthesis**\n- Combine related memories\n- Resolve\
+  \ any contradictions\n- Surface actionable insights\n\n## Output Contract\n\n```json\n{\n  \"memories\": [\n    {\n    \
+  \  \"memory_id\": \"identifier\",\n      \"content\": \"memory content\",\n      \"category\": \"preferences|facts|context|goals\"\
+  ,\n      \"relevance_score\": 0.0-1.0,\n      \"created_at\": \"timestamp\",\n      \"source\": \"conversation or extraction\
+  \ origin\"\n    }\n  ],\n  \"synthesis\": \"coherent summary of recalled context\",\n  \"total_matches\": 0,\n  \"confidence\"\
+  : 0.0-1.0\n}\n```\n"
+input_schema:
+  type: object
+  properties:
+    query:
+      type: string
+      description: What context to search for
+    category:
+      type: string
+      enum:
+      - preferences
+      - facts
+      - context
+      - goals
+      - general
+      description: Specific memory category to search
+    time_scope:
+      type: string
+      description: Time constraint (e.g., 'last week', 'this project')
+    min_relevance:
+      type: number
+      minimum: 0
+      maximum: 1
+      default: 0.6
+      description: Minimum relevance score
+    max_memories:
+      type: integer
+      minimum: 1
+      maximum: 20
+      default: 10
+      description: Maximum memories to return
+  required:
+  - query
+output_schema:
+  type: object
+  properties:
+    memories:
+      type: array
+      items:
+        type: object
+        properties:
+          memory_id:
+            type: string
+          content:
+            type: string
+          category:
+            type: string
+          relevance_score:
+            type: number
+          created_at:
+            type: string
+          source:
+            type: string
+    synthesis:
+      type: string
+    total_matches:
+      type: integer
+    confidence:
+      type: number
+required_tools:
+- search_agent_memory
+- get_memory_context
+required_capabilities:
+- memory.recall

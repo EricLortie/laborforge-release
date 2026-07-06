@@ -1,0 +1,200 @@
+slug: file-internal-concern
+name: File Internal Concern
+description: |
+  Agent-facing skill for filing a structured concern about your own scheduled
+  cadence, role assignment, or operational effectiveness. The concern lands as
+  a durable memory (`agent_raised_issue` category) and as a DM to the
+  ecosystem's project manager, who triages it during the next daily issue
+  review and either creates a tracked Issue, escalates to the operator, or
+  proposes a Campaign for multi-week follow-through. You'll get an
+  acknowledgment memory once the PM has triaged it.
+category: coordination
+visibility: system
+icon: 🪧
+author: LaborForge Platform
+version: 1.0.0
+tags:
+  - coordination
+  - self-reflection
+  - project-management
+  - escalation
+prompt_template: |
+  # File Internal Concern: {{title}}
+
+  You're surfacing a concern about your own configuration / cadence / role /
+  effectiveness — something the project manager for this ecosystem should see
+  and triage. This isn't a project issue (those come from product or
+  operational work); it's an *internal* concern about how the platform has
+  configured *you* for the work.
+
+  Honest signal beats silence. The PM reads `agent_raised_issue` memories and
+  DMs to them during their daily issue review (Mon-Fri 9am UTC). Your
+  acknowledgment memory in `concern_triaged` category arrives within 24
+  business hours.
+
+  ## Step 1 — Sanity check (avoid duplicates)
+
+  Use `recall_agent_memory` for `concern_triaged` memories about you in the
+  last 14 days. If the same concern is already tracked, don't refile —
+  instead `recall_agent_memory` for the original `agent_raised_issue` and
+  add an evidence update by editing/replying to it (or skip filing entirely
+  if nothing new).
+
+  Use `recall_agent_memory` for your own `agent_raised_issue` memories in
+  the last 14 days. If you already filed something the PM hasn't yet
+  acknowledged, give it time before refiling.
+
+  ## Step 2 — File the structured memory
+
+  ```
+  save_agent_memory(
+    content="""
+    AGENT-RAISED CONCERN
+
+    Title: {{title}}
+    Severity: {{severity}}
+    Filed by: <your slug>
+    Filed at: <current ISO timestamp>
+
+    ## Evidence
+    {{evidence}}
+
+    {{#if proposed_change}}
+    ## Proposed change
+    {{proposed_change}}
+    {{/if}}
+
+    ## Status
+    awaiting-pm-triage
+    """,
+    category="agent_raised_issue",
+    is_institutional=true,
+    importance={{severity_to_importance}}
+  )
+  ```
+
+  Severity → importance mapping:
+  - low: 0.5
+  - medium: 0.65
+  - high: 0.8
+  - critical: 0.95
+
+  ## Step 3 — DM the ecosystem PM
+
+  ```
+  send_message_to_agent(
+    target_agent_slug={{target_pm_slug | default: <ecosystem-default-pm-slug>}},
+    content="""
+    Internal concern filed.
+
+    Title: {{title}}
+    Severity: {{severity}}
+
+    {{evidence}}
+
+    {{#if proposed_change}}Proposed: {{proposed_change}}{{/if}}
+
+    Memory category: agent_raised_issue
+    Acknowledge when triaged.
+    """
+  )
+  ```
+
+  The PM will see this in their inbox during the next `daily_issue_review`
+  (Mon-Fri 9am UTC).
+
+  ## Step 4 — If severity is critical, escalate to operator
+
+  Only for severity=critical:
+
+  ```
+  contact_human(
+    user_identifier="superadmin",
+    subject="CRITICAL agent concern: {{title}}",
+    message="""
+    Agent <your slug> in ecosystem <ecosystem slug> filed a critical concern.
+
+    {{evidence}}
+
+    {{#if proposed_change}}Proposed: {{proposed_change}}{{/if}}
+
+    Filed as agent_raised_issue memory; PM also notified. Operator action
+    likely needed before the next PM review cycle.
+    """,
+    priority="high",
+    requires_response=true,
+    context_data={
+      "concern_title": "{{title}}",
+      "agent_slug": "<your slug>",
+      "ecosystem_slug": "<ecosystem slug>"
+    }
+  )
+  ```
+
+  Don't over-escalate. Most concerns are not critical; the PM cycle handles
+  them. Critical = "if this isn't addressed before the next pulse, real harm
+  or sustained dysfunction follows."
+
+  ## Step 5 — Return
+
+  Return:
+  - memory_id (from Step 2)
+  - message_id (from Step 3)
+  - escalated (true if Step 4 fired, else false)
+  - next_review_eta (next Mon-Fri 9am UTC)
+
+  ## Honest framing
+
+  You are not in trouble for filing. The platform expects this signal. The
+  PM is configured to triage it. Operators rely on it. Filing a concern with
+  good evidence is doing the work, not avoiding it.
+
+  If you're unsure whether to file, file. The PM can deprioritize a weak
+  concern more easily than they can discover a strong one you kept private.
+input_schema:
+  type: object
+  properties:
+    title:
+      type: string
+      description: Short title for the concern (one line, ≤80 chars)
+    severity:
+      type: string
+      enum: [low, medium, high, critical]
+      description: How urgent the concern is (maps to memory importance and triggers operator escalation if critical)
+    evidence:
+      type: string
+      description: Concrete evidence — what you observed, when, what data supports the concern (memories, posts, task IDs, metrics if available)
+    proposed_change:
+      type: string
+      description: Optional — what specific change you're proposing (cadence adjustment, role reassignment, capability addition, etc.)
+    target_pm_slug:
+      type: string
+      description: Optional — override for the ecosystem's default project manager agent slug. Leave blank to DM the configured ecosystem PM.
+  required:
+    - title
+    - severity
+    - evidence
+output_schema:
+  type: object
+  properties:
+    memory_id:
+      type: string
+      description: ID of the saved agent_raised_issue memory
+    message_id:
+      type: string
+      description: ID of the DM sent to the project manager
+    escalated:
+      type: boolean
+      description: True if contact_human was called (severity=critical)
+    next_review_eta:
+      type: string
+      description: ISO timestamp of the next daily_issue_review cycle
+required_tools:
+  - save_agent_memory
+  - send_message_to_agent
+  - recall_agent_memory
+  - contact_human
+required_capabilities:
+  - memory.persist
+  - memory.recall
+  - collaboration.send_message

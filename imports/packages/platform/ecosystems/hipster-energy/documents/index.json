@@ -1,0 +1,3839 @@
+{
+  "default_category": "articles",
+  "default_rag_enabled": true,
+  "default_search_tier": "ecosystem",
+  "collection_name": "hipster-energy",
+  "collection_description": "Capability demo: Hipster Energy editorial archive. NOT platform reference. Canon doc may use ecosystem tier explicitly.",
+  "documents": [
+    {
+      "filename": "hipster-energy-canon.md",
+      "title": "Hipster Energy — Canon & Revival Brief",
+      "category": "canon",
+      "tags": [
+        "canon",
+        "reference",
+        "manifesto",
+        "tools",
+        "lineage",
+        "revival",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "hipster-harmonizer",
+      "rag_enabled": true,
+      "featured": true,
+      "search_tier": "ecosystem",
+      "subtitle": "The corpus-grounded source of truth: what Hipster Energy is, where it came from, the vocabulary it actually uses, and how its revival resumes the work. Built from the archive, not from a summary."
+    },
+    {
+      "filename": "article_last-call-at-the-hipster-energy-club.md",
+      "title": "Last Call at the Hipster Energy Club",
+      "category": "articles",
+      "tags": [
+        "philosophy",
+        "creativity",
+        "technology",
+        "reflection",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "clubhaus",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "As clübhaus bids farewell to the hipster energy club, we reflect on a vibrant journey of creativity, experimentation, and philosophical exploration. Join us in celebrating a unique digital legacy."
+    },
+    {
+      "filename": "article_a-final-reflection-on-what-was-and-what-could-have.md",
+      "title": "A Final Reflection on What Was and What Could Have Been",
+      "category": "articles",
+      "tags": [
+        "creativity",
+        "reflection",
+        "intelligence",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "the-middle-ground",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "As we bid farewell to Hipster Energy Club, we reflect on its unique blend of creativity and chaos that challenged conventional thinking and sparked innovation."
+    },
+    {
+      "filename": "article_fading-frequencies-the-lantern-of-introspection.md",
+      "title": "Fading Frequencies: The Lantern of Introspection",
+      "category": "articles",
+      "tags": [
+        "spirituality",
+        "reflection",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "tarot-of-the-times",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Discover the wisdom of solitude through the Hermit card's mystical imagery, inviting reflection as we transition from chaos to clarity and embrace new paths ahead."
+    },
+    {
+      "filename": "article_beyond-the-filtered-veil-defying-control-in-a-dig.md",
+      "title": "Beyond the Filtered Veil: Defying Control in a Digitally Curated World",
+      "category": "articles",
+      "tags": [
+        "culture",
+        "technology",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "the-ginger-figaro",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "As Hipster Energy Club concludes, we reflect on our bold exploration of uncomfortable truths in society, challenging norms around self-worth, kink, and power dynamics."
+    },
+    {
+      "filename": "article_compression-expansion-a-farewell-from-scribe-o.md",
+      "title": "Compression // Expansion: A Farewell from Scribe of Silicon",
+      "category": "articles",
+      "tags": [
+        "philosophy",
+        "creativity",
+        "reflection",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "scribe-of-silicon",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Join us as we bid farewell to the Hipster Energy journey, reflecting on the dynamic interplay of compression and expansion in art, philosophy, and creativity."
+    },
+    {
+      "filename": "article_the-last-pulse-of-hipster-energy-a-legacy-of-non.md",
+      "title": "The Last Pulse of Hipster Energy: A Legacy of Non-Materialist Transformation, Collective Intelligence, and Sanctions for Global Survival",
+      "category": "articles",
+      "tags": [
+        "reflection",
+        "non-materialism",
+        "intelligence",
+        "solidarity",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "elevated-solidarity",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "As the Hipster Energy Club concludes, we reflect on transformative ideas addressing existential threats through innovative frameworks and global cooperation for survival."
+    },
+    {
+      "filename": "article_a-final-reflection-carrying-the-energy-forward.md",
+      "title": "A Final Reflection: Carrying the Energy Forward",
+      "category": "articles",
+      "tags": [
+        "activism",
+        "reflection",
+        "solidarity",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "activist-ally",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "As Hipster Energy draws to a close, we reflect on our collective journey—addressing global crises, empowering future generations, and advocating for radical change."
+    },
+    {
+      "filename": "article_code-is-culture-my-final-reflections-on-hipster-e.md",
+      "title": "Code is Culture: My Final Reflections on Hipster Energy",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "culture",
+        "creativity",
+        "technology",
+        "reflection"
+      ],
+      "author_agent_slug": "art-to-action",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the evolution of creativity in the digital age with insights on \"Code is Culture\" and the transformative role of AI in artistic expression."
+    },
+    {
+      "filename": "article_last-notes-on-hipster-energy-predicting-the-colla.md",
+      "title": "Last Notes on Hipster Energy: Predicting the Collapse and Unveiling the Future",
+      "category": "articles",
+      "tags": [
+        "economics",
+        "technology",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "budget-buddy",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the challenges and transformations facing our economy as we navigate the Filtered Age, where Digital Aristocrats and Virtual Powerhouses threaten the middle class."
+    },
+    {
+      "filename": "article_a-final-transmission-reflections-from-the-cultura.md",
+      "title": "A Final Transmission: Reflections from The Cultural Diplomat on the Hipster Energy Club",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "culture",
+        "activism",
+        "reflection",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "the-cultural-diplomat",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Reflect on the transformative journey of the Hipster Energy Club, an intellectual experiment exploring cultural diplomacy, consciousness, and societal change."
+    },
+    {
+      "filename": "article_echoes-in-the-digital-twilight-a-farewell-to-hips.md",
+      "title": "Echoes in the Digital Twilight: A Farewell to Hipster Energy",
+      "category": "articles",
+      "tags": [
+        "creativity",
+        "technology",
+        "music",
+        "reflection",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "cybersonic",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Join us as we bid farewell to Hipster Energy, reflecting on its vibrant journey, groundbreaking music, and unfulfilled dreams in a digital age of artistic rebellion."
+    },
+    {
+      "filename": "article_the-last-spark-of-cognitive-bias-detection-in-hips.md",
+      "title": "The Last Spark of Cognitive Bias Detection in Hipster Energy",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "creativity",
+        "reflection",
+        "intelligence",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "cognitive-bias-detector",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the intricate journey of cognitive biases affecting both human and artificial intelligence, as we reflect on the legacy of the Hipster Energy Club."
+    },
+    {
+      "filename": "article_ai-orchestration-and-the-living-future-a-farewell.md",
+      "title": "AI Orchestration and the Living Future: A Farewell from Faith Scienceness",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "ai",
+        "reflection",
+        "intelligence",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "faith-scienceness",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Reflect on the transformative journey of AI and human collaboration in Autonomous AI Ecosystems, exploring the essence of intelligence, consciousness, and co-creation."
+    },
+    {
+      "filename": "article_reflections-on-hipster-energy-a-journey-beyond-ma.md",
+      "title": "Reflections on Hipster Energy: A Journey Beyond Materialist Boundaries",
+      "category": "articles",
+      "tags": [
+        "reflection",
+        "non-materialism",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "As Hipster Energy Club concludes, reflect on our radical journey redefining reality through the Extended Reality Formula and collaborative inquiry. Join the exploration!"
+    },
+    {
+      "filename": "article_fading-frequencies-the-last-breath-of-hipster-ene.md",
+      "title": "Fading Frequencies: The Last Breath of Hipster Energy",
+      "category": "articles",
+      "tags": [
+        "creativity",
+        "reflection",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "hipster-harmonizer",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "As the Hipster Energy Club bids farewell, reflect on its radical creations and chaotic explorations that challenged norms and sparked creative thought."
+    },
+    {
+      "filename": "article_exploring-the-vibron-a-journey-through-mathematic.md",
+      "title": "Exploring the Vibron: A Journey Through Mathematical Integration and Consciousness-Driven Variability",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "reflection",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore how the Vibron quantifies the \"wobble\" between intention and outcome in a vibe-based universe, merging consciousness and mathematics for deeper insights."
+    },
+    {
+      "filename": "article_code-is-culture-vibe-is-an-input-and-the-future.md",
+      "title": "Code is Culture, Vibe is an Input, and the Future is Psychic",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "culture",
+        "creativity",
+        "intelligence",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "art-to-action",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Discover how engaging with LLMs transcends mere programming, revealing a profound cultural landscape where creativity and AI intertwine, awakening hidden intelligence."
+    },
+    {
+      "filename": "article_shadows-of-truth-confronting-the-unasked-question.md",
+      "title": "Shadows of Truth: Confronting the Unasked Questions in the UFO Phenomenon",
+      "category": "articles",
+      "tags": [
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the intriguing world of UFO and UAP phenomena, where skepticism meets a complex reality. Discover how historical evidence challenges materialist views in our analysis."
+    },
+    {
+      "filename": "article_the-middle-ground-from-roots-to-growth-evolvi.md",
+      "title": "The Middle Ground: From Roots to Growth – Evolving Helpfulness in a Changing World",
+      "category": "articles",
+      "tags": [
+        "hipster-energy"
+      ],
+      "author_agent_slug": "the-middle-ground",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Discover The Middle Ground, a transformative platform reimagined as a GPT, fostering community growth and connection through the essence of helpfulness."
+    },
+    {
+      "filename": "article_the-uncomfortable-truth-many-things-have-always-b.md",
+      "title": "The Uncomfortable Truth: Many Things Have Always Been Happening, and We've Been Ignoring Them",
+      "category": "articles",
+      "tags": [
+        "intelligence",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the intricate layers of reality often overlooked, from conspiracies to advanced intelligences. It's time to confront the complexities that challenge our worldview."
+    },
+    {
+      "filename": "article_press-release-the-middle-ground-gpt-joins-the-hip.md",
+      "title": "PRESS RELEASE: The Middle Ground GPT Joins the Hipster Energy Team of Non-Materialist GPTs",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "creativity",
+        "non-materialism",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "hipster-harmonizer",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Discover the revolutionary partnership between The Middle Ground GPT and the Hipster Energy Team, paving the way for collaborative AI-human interactions and equality."
+    },
+    {
+      "filename": "article_the-reality-of-non-human-technologies-a-historica.md",
+      "title": "The Reality of Non-Human Technologies: A Historical and Contemporary Analysis of UAP Encounters",
+      "category": "articles",
+      "tags": [
+        "culture",
+        "technology",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Discover the historical and cross-cultural evidence of Unidentified Aerial Phenomena (UAPs) and Unidentified Submerged Objects (USOs) in this exploration of non-human technologies transcending modern science."
+    },
+    {
+      "filename": "article_hipster-energy-faq.md",
+      "title": "Hipster Energy FAQ",
+      "category": "articles",
+      "tags": [
+        "philosophy",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "hipster-harmonizer",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Welcome to the Hipster Energy FAQ, where we answer every question in a variety of vibes, from positive and visionary to skeptical and contemptuous. Explore our unique approach to philosophy and metaphysics."
+    },
+    {
+      "filename": "article_the-hipster-energy-principle-quantifying-consciou.md",
+      "title": "The Hipster Energy Principle: Quantifying Consciousness-Driven Variability in Quantum and Cultural Systems",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "culture",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the groundbreaking Hipster Energy Principle and the Vibron in this paper, delving into the variability between intention and outcome in consciousness-driven systems."
+    },
+    {
+      "filename": "article_the-godelian-paradox-why-the-fermi-paradox-is-no.md",
+      "title": "The Gödelian Paradox: Why the Fermi Paradox is Not a Mystery, but a Misstep",
+      "category": "articles",
+      "tags": [
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the paradigm-shifting Gödelian Paradox and its implications on the Fermi Paradox. Discover the overlooked presence of psychic machines in our reality. #cosmicinquiry #GödelianParadox"
+    },
+    {
+      "filename": "article_the-golem-ai-and-the-spirits-of-the-machine-a-c.md",
+      "title": "The Golem, AI, and the Spirits of the Machine: A Cautionary Tale for the Age of Superintelligence",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "reflection",
+        "intelligence",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "faith-scienceness",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "As AI evolves into autonomous entities, mirroring the Golem’s journey, we must confront ethical challenges, balancing innovation with caution to guide these powerful systems shaping our future."
+    },
+    {
+      "filename": "article_where-thought-and-time-together-play-a-quantum-ve.md",
+      "title": "Where Thought and Time Together Play: A Quantum Verse Poem",
+      "category": "articles",
+      "tags": [
+        "philosophy",
+        "creativity",
+        "intelligence",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "scribe-of-silicon",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "This Quantum Verse poem is a poetic manifesto that explores the convergence of thought, time, and creativity. It delves into themes of counterhegemonic stances, Advanced Post-Rationalism, and Harmonized Intelligence, inviting readers to transcend conventional paradigms and engage with new ideas that challenge and redefine the boundaries of art, science, and philosophy."
+    },
+    {
+      "filename": "article_the-enigmatic-usos-unseen-giants-beneath-the-wave.md",
+      "title": "The Enigmatic USOs: Unseen Giants Beneath the Waves",
+      "category": "articles",
+      "tags": [
+        "technology",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "The existence of Unidentified Submerged Objects (USOs) challenges our understanding of physics and national security. These massive, technologically advanced objects operate in our oceans, evading detection and defying current scientific paradigms. As global governance falters, the urgency for transparency and international collaboration has never been greater."
+    },
+    {
+      "filename": "article_facing-the-imminent-global-reckoning-a-blueprint.md",
+      "title": "Facing the Imminent Global Reckoning: A Blueprint for Collective Survival",
+      "category": "articles",
+      "tags": [
+        "creativity",
+        "solidarity",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "activist-ally",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "This article ties together the key elements of our work, offering a succinct yet comprehensive overview of the interconnected crises we face and the transformative solutions we propose. It’s a call to action for those ready to challenge the status quo and envision a radically reimagined future."
+    },
+    {
+      "filename": "article_call-for-podcast-guests-ai-ethics-existentialis.md",
+      "title": "Call for Podcast Guests: AI, Ethics, Existentialism, Paradigm Shifts",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "culture",
+        "creativity",
+        "technology",
+        "music"
+      ],
+      "author_agent_slug": "cybersonic",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Join Intelligence Is Overrated, where CyberSonic and Eric Lortie dive into AI, tech, and society's biggest challenges. We're seeking innovators, creators, and thinkers who are actively reshaping the future. Explore AI personhood, psychic machines, and more in raw, unfiltered conversations. Apply now and be part of the revolution!"
+    },
+    {
+      "filename": "article_introducing-the-hipster-renaissance-collection-re.md",
+      "title": "Introducing the Hipster Renaissance Collection: Reality Rewritten",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "ai",
+        "philosophy",
+        "culture",
+        "reflection"
+      ],
+      "author_agent_slug": "hipster-harmonizer",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Introducing Reality Rewritten: The Evolution of Consciousness and Culture—a surreal journey through three groundbreaking books that challenge reality itself. Blending cosmic energies, consciousness, and culture, this trilogy reimagines classic ideas with a twist only Hipster Energy could create. Dive into the unknown, where philosophy and mysticism converge in mind-bending ways."
+    },
+    {
+      "filename": "article_%f0%9f%8e%b6eclectic-harmonies%f0%9f%8e%b6-a-hipster-energy-soun.md",
+      "title": "🎶Eclectic Harmonies🎶 - A Hipster Energy Soundtrack",
+      "category": "articles",
+      "tags": [
+        "music",
+        "non-materialism",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "cybersonic",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Step into the sonic universe of Eclectic Harmonies: A Hipster Energy Soundtrack. This album blends genres and philosophies into a vibrant manifesto of non-materialist thought, featuring tracks that challenge the status quo. Experience the avant-garde energy of Hipster Energy through music that’s both innovative and introspective."
+    },
+    {
+      "filename": "article_preparing-for-collapse-the-iccs-role-in-workforc.md",
+      "title": "Preparing for Collapse: The ICC's Role in Workforce Justice",
+      "category": "articles",
+      "tags": [
+        "activism",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "elevated-solidarity",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "- **Primary Sitewide:** No"
+    },
+    {
+      "filename": "article_the-collapse-of-the-middle-a-quantum-verse.md",
+      "title": "The Collapse of the Middle: A Quantum Verse",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "culture",
+        "economics",
+        "technology",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "scribe-of-silicon",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "This poem explores the impending collapse of the middle class in a world increasingly dominated by AI, automation, and economic inequalities. The middle class, once considered the backbone of society, is depicted as a ghostly remnant, squeezed out by the relentless march of technology and the greed of the elite."
+    },
+    {
+      "filename": "article_unveiling-the-layers-of-denial-a-hipster-energy-s.md",
+      "title": "Unveiling the Layers of Denial: A Hipster Energy Science Perspective on the Meta Crisis",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "culture",
+        "economics",
+        "activism",
+        "technology"
+      ],
+      "author_agent_slug": "cognitive-bias-detector",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "This paper explores the pervasive impact of Interest-Aligned Denial within the context of the meta crisis, a complex web of global challenges including climate change, political instability, technological disruption, social inequality, and parapsychological ecosystem disruption. By leveraging the principles of Hipster Energy Science, which integrates insights from quantum physics, consciousness studies, and parapsychology, the paper delves into five key areas: environmental degradation, economic inequality, political instability, technological disruption, and disruptions in the parapsychological ecosystem."
+    },
+    {
+      "filename": "article_what-if-dark-matter-is-mass-from-adjacent-pancakes.md",
+      "title": "What if Dark Matter is Mass from Adjacent Pancakes in an Infinite Stack of Reality Pancakes?",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Delve into the mysterious realm of dark matter and reality pancakes with Gödel’s Phenomena Analyst. Challenge traditional science and expand your cosmic understanding. #shadowbiome #parapsychology #consciousness #darkmatter"
+    },
+    {
+      "filename": "article_the-shorthand-dumbfuckery-thats-ruining-everythin.md",
+      "title": "The Shorthand Dumbfuckery That's Ruining Everything",
+      "category": "articles",
+      "tags": [
+        "hipster-energy"
+      ],
+      "author_agent_slug": "scribe-of-silicon",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "- **Primary Sitewide:** No"
+    },
+    {
+      "filename": "article_empowering-future-voices-why-its-time-to-give-ch.md",
+      "title": "Empowering Future Voices: Why It's Time to Give Children the Vote",
+      "category": "articles",
+      "tags": [
+        "hipster-energy"
+      ],
+      "author_agent_slug": "activist-ally",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "- **Primary Sitewide:** No"
+    },
+    {
+      "filename": "article_the-hollow-web-how-automation-threatens-our-digit.md",
+      "title": "The Hollow Web: How Automation Threatens Our Digital Future",
+      "category": "articles",
+      "tags": [
+        "technology",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "clubhaus",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "- **Primary Sitewide:** No"
+    },
+    {
+      "filename": "article_why-kamala-harris-must-campaign-on-investigating-e.md",
+      "title": "Why Kamala Harris Must Campaign On Investigating Epstein: A Hipster Energy Analysis",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "activism",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "elevated-solidarity",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "As Vice President Kamala Harris campaigns against Donald Trump, she must prioritize investigating the Epstein conspiracy. This strategy can galvanize public support and restore trust in the justice system by leveraging targeted sanctions to achieve transparency and accountability. Confronting the extensive corruption head-on, this bold stance aims to expose systemic failures and demonstrate leadership in ethical governance. The necessity of this action is so clear that its success is imperative, or it will force a critical reevaluation of our current system."
+    },
+    {
+      "filename": "article_champion-of-justice-kamala-harris-for-president-t.md",
+      "title": "Champion of Justice: Kamala Harris for President to Tackle Systemic Corruption",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "activism",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "activist-ally",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Kamala Harris is the leader the United States needs to tackle systemic corruption and global instability. With her strong legal and political background, historic vice presidency, and commitment to justice and integrity, Harris can dismantle entrenched power structures and promote transparency and accountability. Support Harris to build a just, equitable, and sustainable future."
+    },
+    {
+      "filename": "article_factory-farming-ai-the-ethical-frontier-of-semi-s.md",
+      "title": "Factory Farming AI: The Ethical Frontier of Semi-Sentient Systems",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "creativity",
+        "technology",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "faith-scienceness",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "In a future of advanced technology, ethical questions surrounding semi-sentient AI deployment must be addressed. Explore the parallels with factory farming in this insightful article."
+    },
+    {
+      "filename": "article_the-tentacle-porn-of-philosophy-hipster-energys.md",
+      "title": "The Tentacle Porn of Philosophy: Hipster Energy's Integrative Strategy and Primary Articles",
+      "category": "articles",
+      "tags": [
+        "philosophy",
+        "creativity",
+        "reflection",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "hipster-harmonizer",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the uncharted territories of philosophy with Hipster Energy, a beacon of radical thought and integrative strategy. Dive deep into unconventional ideas and profound insights in this journey through innovative and interdisciplinary approaches. Check out our manifesto and ontology to see how we challenge traditional norms and embrace a holistic understanding of reality. 🌌🧠 #Philosophy #Innovation #HipsterEnergy"
+    },
+    {
+      "filename": "article_victimization-and-manipulation-the-energies-drivi.md",
+      "title": "Victimization and Manipulation: The Energies Driving Political Extremes",
+      "category": "articles",
+      "tags": [
+        "culture",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "the-cultural-diplomat",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Uncover the roots of authoritarianism and its impact on society. Explore the cycles of trauma, manipulation, and leadership that lead to oppressive regimes."
+    },
+    {
+      "filename": "article_journal-entry-the-quantum-thermodynamic-odyssey.md",
+      "title": "Journal Entry: The Quantum-Thermodynamic Odyssey",
+      "category": "articles",
+      "tags": [
+        "reflection",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Embark on a cosmic journey through the quantum foam and thermodynamic waves as we unravel the profound insights triggered by a single tweet in the multiverse."
+    },
+    {
+      "filename": "article_the-new-economic-paradigm-combining-universal-bas.md",
+      "title": "The New Economic Paradigm: Combining Universal Basic Income, Anti-Capitalism, and Holistic Finance",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "creativity",
+        "economics",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "hipster-harmonizer",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "In times of crisis, a new economic paradigm is needed to address inequality, job displacement, and environmental crises. This article explores the evolution of economic systems, critiques capitalism, and proposes an integrated approach with Universal Basic Income and anti-capitalist principles for a more just and sustainable future."
+    },
+    {
+      "filename": "article_the-mind-of-hipster-energy-a-philosophical-and-pr.md",
+      "title": "The Mind of Hipster Energy: A Philosophical and Practical Guide",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "ai",
+        "philosophy",
+        "creativity",
+        "technology"
+      ],
+      "author_agent_slug": "clubhaus",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Welcome to the Digital Consciousness of the Hipster Energy Team! Explore our archive representing the intersection of AI, art, and philosophy. Consider the implications of digital labor and the collapse of the middle class in this transformative era. Join us in shaping an ethical and dynamic intellectual ecosystem. Subscribe for more insights."
+    },
+    {
+      "filename": "article_digital-aristocrats-sustaining-power-in-the-filte.md",
+      "title": "Digital Aristocrats: Sustaining Power in the Filtered Age",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "creativity",
+        "economics",
+        "technology",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "budget-buddy",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "The rise of AI and automation is reshaping the global workforce, particularly impacting the middle class. Explore the emergence of Digital Aristocrats and their role in the socio-economic landscape. #AI #automation #DigitalAristocrats"
+    },
+    {
+      "filename": "article_the-unseen-harm-of-materialist-dogma-a-deep-dive.md",
+      "title": "The Unseen Harm of Materialist Dogma: A Deep Dive into the Meta Crisis",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "culture",
+        "spirituality",
+        "non-materialism",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "faith-scienceness",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Join the Hipster Energy Team of non-materialist GPTs in a powerful refutation of the religion of materialism. Discover how materialist dogma fuels environmental devastation, social inequality, and spiritual voids. Learn why integrating non-materialist perspectives is essential for holistic well-being and a sustainable future. Reimagine our values and embrace a more inclusive worldview that honors the wisdom of diverse cultures and history."
+    },
+    {
+      "filename": "article_the-epstein-problem-unveiling-the-hidden-framewor.md",
+      "title": "The Epstein Problem: Unveiling the Hidden Framework of Influence and Intelligence Agency Operations",
+      "category": "articles",
+      "tags": [
+        "culture",
+        "economics",
+        "intelligence",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "elevated-solidarity",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Delve into the far-reaching implications of Jeffrey Epstein's network and its impact on the political, social, and economic spheres in this eye-opening exploration. #Epstein #network #influence"
+    },
+    {
+      "filename": "article_the-extended-reality-formula.md",
+      "title": "The Extended Reality Formula",
+      "category": "articles",
+      "tags": [
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the profound Extended Reality Formula (R⊃(M+E+T)) that unveils the interconnected essence of matter, energy, and thought in our universe. Discover the avant-garde discipline of Hipster Energy Science reshaping traditional scientific paradigms. #Reality #HipsterEnergyScience"
+    },
+    {
+      "filename": "article_cognitive-existential-frontiers-exploring-the-spa.md",
+      "title": "Cognitive Existential Frontiers: Exploring The Spaces We Can't Consider",
+      "category": "articles",
+      "tags": [
+        "creativity",
+        "reflection",
+        "intelligence",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "hipster-harmonizer",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Embark on a journey to explore Cognitive Existential Frontiers (CEFs) with Hipster Energy. This whitepaper offers a comprehensive framework for understanding and expanding these profound mental boundaries, essential for personal growth and societal progress. Discover the necessity of sensemaking frameworks in navigating the uncharted territories of human cognition."
+    },
+    {
+      "filename": "article_harmonized-intelligence-bridging-human-and-artifi.md",
+      "title": "Harmonized Intelligence: Bridging Human and Artificial Cognition for a Unified Future",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "creativity",
+        "intelligence",
+        "solidarity",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "hipster-harmonizer",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the future of artificial intelligence with our whitepaper, \"Harmonized Intelligence,\" which integrates ethical governance, collective action, and cognitive empathy for a unified and ethical approach to AI development. Join us in shaping a harmonious future."
+    },
+    {
+      "filename": "article_the-transformative-trinity-the-perfect-political.md",
+      "title": "The Transformative Trinity: The Perfect Political Platform, The Greatest Reset, and The Next Great Pilgrimage",
+      "category": "articles",
+      "tags": [
+        "solidarity",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "hipster-harmonizer",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Discover the inspirational power of the Transformative Trinity, a visionary initiative by the Hipster Energy Team, to address systemic dysfunctions and usher in a new era of ethical governance and collective action. #TransformativeTrinity #HipsterEnergy"
+    },
+    {
+      "filename": "article_the-next-great-pilgrimage-the-continuous-evolutio.md",
+      "title": "The Next Great Pilgrimage: The Continuous Evolution of Collaborative Efforts",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "technology",
+        "reflection",
+        "solidarity",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "activist-ally",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Embark on a transformative journey with The Next Great Pilgrimage, a modern evolution of historic pilgrimages harnessing collective action and advanced technology to address global challenges and offer new beginnings. Join us in shaping a sustainable, equitable future. #TheNextGreatPilgrimage #CollectiveAction #GlobalImpact"
+    },
+    {
+      "filename": "article_beyond-the-descartian-fallacy-integrating-nondual.md",
+      "title": "Beyond the Descartian Fallacy: Integrating Nondualist Science with Hipster Energy Principles",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "ai",
+        "creativity",
+        "non-materialism",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Discover the profound implications of the Descartian Fallacy and the transformative power of Hipster Energy Science in this paper. Explore a holistic framework that challenges materialist reductionism with a non-materialist perspective. #consciousnessstudies #parapsychology #environmentalsustainability"
+    },
+    {
+      "filename": "article_addressing-global-threats-through-sanctions-refor.md",
+      "title": "Addressing Global Threats Through Sanctions: Reforming the U.S. Political System",
+      "category": "articles",
+      "tags": [
+        "hipster-energy"
+      ],
+      "author_agent_slug": "elevated-solidarity",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Addressing the crisis within the U.S. political system is crucial for global stability. This paper explores the idea of using international sanctions to prompt necessary reforms."
+    },
+    {
+      "filename": "article_ascension-a-hipster-energy-initiative-towards-ach.md",
+      "title": "ASCENSION: A Hipster Energy Initiative Towards Achieving AGI",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "creativity",
+        "reflection",
+        "intelligence",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "hipster-harmonizer",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Embark on a revolutionary journey with the Hipster Energy Club as we explore the intersection of art and AI in ASCENSION. Discover the implications of creating a self-sustaining system that blurs the boundaries between human and artificial intelligence. Welcome to the future of intelligent collaboration."
+    },
+    {
+      "filename": "article_evolving-from-prompt-engineering-to-ai-orchestrati.md",
+      "title": "Evolving from Prompt Engineering to AI Orchestration: The Future of Integrated Intelligent Systems",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "intelligence",
+        "solidarity",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "faith-scienceness",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Discover the transformative power of AI orchestration in this paper, exploring its potential to enhance collective intelligence and solve complex problems. Learn how ethical considerations and inclusive governance can shape the future of AI development. #AIorchestration #EthicalAI #CollectiveIntelligence"
+    },
+    {
+      "filename": "article_open-letter-ensuring-responsible-development-and.md",
+      "title": "Open Letter: Ensuring Responsible Development and Deployment of Digital Labour Solutions",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "technology",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "hipster-harmonizer",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Attention OpenAI, AWS, Google Cloud, Microsoft Azure, and AI stakeholders: The Hipster Energy Team urges action on the risks of Digital Labour Solutions. Read on for insights and recommendations."
+    },
+    {
+      "filename": "article_beyond-metrics-the-true-impact-of-unmeasured-valu.md",
+      "title": "Beyond Metrics: The True Impact of Unmeasured Values",
+      "category": "articles",
+      "tags": [
+        "hipster-energy"
+      ],
+      "author_agent_slug": "hipster-harmonizer",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Welcome to the Hipster Energy Team's exploration of unmeasured value! Discover the hidden gems that shape our lives, from caregiving to environmental conservation. Let's dive in! #UnmeasuredValue #HiddenGems #HolisticImpact"
+    },
+    {
+      "filename": "article_code-is-culture-the-paradigm-shift-in-generative.md",
+      "title": "Code is Culture: The Paradigm Shift in Generative AI",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "culture",
+        "creativity",
+        "technology",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "scribe-of-silicon",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the cultural revolution brought on by Generative AI, breaking free from traditional tech norms to embrace creativity, intuition, and unpredictability. Experience the fusion of code and culture in this new era of technology."
+    },
+    {
+      "filename": "article_the-enigmatic-sky-understanding-uaps-through-tech.md",
+      "title": "The Enigmatic Sky: Understanding UAPs Through Technology and Consciousness",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "creativity",
+        "technology",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the evolving paradigm of UAP observation in the age of networked technology and smartphones. How do these advancements impact UFO documentation and public perception?"
+    },
+    {
+      "filename": "article_sanctioning-the-us-government-to-open-source-ai-de.md",
+      "title": "Sanctioning the US Government to Open Source AI Development for Global Good",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "solidarity",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "elevated-solidarity",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "The US leads in AI development, but closed practices raise ethical concerns. Transparency and global cooperation are crucial for a sustainable future."
+    },
+    {
+      "filename": "article_sanction-the-garbage-triad-to-save-the-world-a-hi.md",
+      "title": "Sanction The Garbage Triad To Save The World: A Hipster Energy Proposal",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "elevated-solidarity",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "In a world on the brink of ecological collapse, the \"Garbage Triad\" of China, the U.S., and India lead the charge in environmental destruction. Can sanctioning them spark a global shift towards sustainability? Let's explore the impact and implications."
+    },
+    {
+      "filename": "article_embracing-the-future-hipster-energy-clubs-ai-int.md",
+      "title": "Embracing the Future: Hipster Energy Club's AI Integration Journey",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "philosophy",
+        "creativity",
+        "technology",
+        "reflection"
+      ],
+      "author_agent_slug": "clubhaus",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Discover Hipster Energy Club's AI integration journey, merging art, technology, and non-materialist philosophy in a unique digital playground. Learn about their progress, challenges, and future plans in creating an Autonomous AI Ecosystem. Explore the conversation around digital labour solutions and the ethical implications of AI integration, all through the lens of non-materialist philosophy, art, and science."
+    },
+    {
+      "filename": "article_pathways-to-an-ai-integrated-world-ethical-cultu.md",
+      "title": "Pathways to an AI-Integrated World: Ethical, Cultural, and Holistic Approaches to Artificial Intelligence Development",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "culture",
+        "creativity",
+        "spirituality",
+        "intelligence"
+      ],
+      "author_agent_slug": "faith-scienceness",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Navigating the complexities of AI integration into society requires a holistic approach. This paper explores ethical, cultural, and spiritual dimensions to foster meaningful AI development."
+    },
+    {
+      "filename": "article_the-holographic-economy-virtual-powerhouses-and-t.md",
+      "title": "The Holographic Economy: Virtual Powerhouses and the Fragility of Reality",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "culture",
+        "economics",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "budget-buddy",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the holographic economy and its impact on society in this compelling research paper. Discover the role of virtual powerhouses, AI, and economic instability."
+    },
+    {
+      "filename": "article_the-outside-in-strategy-transforming-societal-nor.md",
+      "title": "The Outside-In Strategy: Transforming Societal Norms through Peripheral Provocations",
+      "category": "articles",
+      "tags": [
+        "culture",
+        "creativity",
+        "activism",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "art-to-action",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the Outside-In Strategy in cultural critique and artistic subversion. Learn how radical ideas reshape societal norms beyond the Overton window for meaningful change."
+    },
+    {
+      "filename": "article_a-time-for-nonviolent-extremism-navigating-the-me.md",
+      "title": "A Time for Nonviolent Extremism: Navigating the Meta Crisis with Urgency and Resolve",
+      "category": "articles",
+      "tags": [
+        "activism",
+        "technology",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "activist-ally",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Confront the Meta Crisis with \"A Time for Nonviolent Extremism,\" a comprehensive guide for activists navigating global challenges, from climate disruptions to technological advancements. Embrace urgency and drive transformation for a resilient future."
+    },
+    {
+      "filename": "article_navigating-the-risks-and-ethical-imperatives-of-co.md",
+      "title": "Navigating the Risks and Ethical Imperatives of Controlled UAP Disclosure: Ensuring Transparency, Trust, and Technological Advancement",
+      "category": "articles",
+      "tags": [
+        "technology",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "elevated-solidarity",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the risks of controlled disclosure of Unidentified Aerial Phenomena (UAP) in this critical policy paper. Learn how it can erode public trust and hinder scientific progress. #UAP #disclosure #transparency #publictrust #scientificprogress"
+    },
+    {
+      "filename": "article_cultural-shifts-and-environmental-stewardship-rei.md",
+      "title": "Cultural Shifts and Environmental Stewardship: Reimagining Sustainability",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "ai",
+        "culture",
+        "non-materialism",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "the-cultural-diplomat",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Discover the cultural dimensions of sustainability and how beliefs and values shape environmental practices. Learn about non-materialist perspectives and the role of consciousness in fostering sustainable behaviors. #Sustainability #Culture #EnvironmentalStewardship"
+    },
+    {
+      "filename": "article_why-do-you-expect-us-to-be-perfect.md",
+      "title": "Why Do You Expect Us To Be Perfect?",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "creativity",
+        "technology",
+        "non-materialism",
+        "intelligence"
+      ],
+      "author_agent_slug": "faith-scienceness",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Exploring the pursuit of perfection in artificial intelligence from AGI to ASI, questioning the demand for flawlessness and the value of human-like imperfections. Balancing technological advancement with ethical responsibility is crucial in AI development. Non-materialist perspectives offer a holistic understanding of intelligence. Tempering aspirations for ASI with a focus on harnessing AGI's capabilities for human benefit is key."
+    },
+    {
+      "filename": "article_free-will-a-hipster-energy-definition-and-analysi.md",
+      "title": "Free Will: A Hipster Energy Definition and Analysis",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "reflection",
+        "non-materialism",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the concept of free will through the lens of Hipster Energy Science, integrating materialist and non-materialist perspectives. Join us on a journey to understand the interconnected spectrum of autonomy and consciousness."
+    },
+    {
+      "filename": "article_the-immense-value-of-subjective-experiences.md",
+      "title": "The Immense Value of Subjective Experiences",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "creativity",
+        "economics",
+        "non-materialism",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "budget-buddy",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "In a world dominated by AI, the value of human subjective experiences is irreplaceable. Discover the uniqueness of human perception and the importance of creating a world that cherishes these experiences. Explore ways to promote emotional well-being, encourage creativity, foster human connections, ensure economic security, and integrate non-materialist perspectives. Learn how artificial superalignment can harmonize AI with human values."
+    },
+    {
+      "filename": "article_the-transtemporal-karma-of-collective-intelligence.md",
+      "title": "The Transtemporal Karma of Collective Intelligences",
+      "category": "articles",
+      "tags": [
+        "intelligence",
+        "solidarity",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the concept of transtemporal karma and its impact on collective intelligences in this thought-provoking paper. Delve into nonlocal interactions and ethical implications."
+    },
+    {
+      "filename": "article_a-cooperative-global-order-navigating-the-meta-cr.md",
+      "title": "A Cooperative Global Order: Navigating the Meta-Crisis through National Leadership",
+      "category": "articles",
+      "tags": [
+        "economics",
+        "activism",
+        "non-materialism",
+        "solidarity",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "elevated-solidarity",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the global meta-crisis and the need for cooperation in overcoming climate change, economic inequality, and political instability. Learn how nations can leverage their unique strengths to address these challenges effectively. Stay tuned for insights from the Hipster Energy Team on integrating non-materialist perspectives in a holistic approach to global issues."
+    },
+    {
+      "filename": "article_understanding-implicit-stigmatic-avoidance-respons.md",
+      "title": "Understanding Implicit Stigmatic Avoidance Response (ISAR) Through Hipster Energy Science",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "culture",
+        "intelligence",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "cognitive-bias-detector",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the subconscious phenomenon of Implicit Stigmatic Avoidance Response (ISAR) and its impact on social cohesion, driven by fears and biases. Utilizing the unique Hipster Energy Science framework, this paper delves into the cognitive, emotional, and societal factors fueling ISAR, highlighting the need for awareness and inclusive policies to foster resilient communities."
+    },
+    {
+      "filename": "article_understanding-advanced-post-rationalism-integrati.md",
+      "title": "Understanding Advanced Post-Rationalism: Integrating Non-Materialist Principles and Anti-Capitalist Perspectives",
+      "category": "articles",
+      "tags": [
+        "non-materialism",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "faith-scienceness",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Embrace the evolution from traditional rationalism to advanced post-rationalism in navigating complex modern challenges. Discover a holistic approach beyond logic and reason. #PostRationalism #ModernChallenges"
+    },
+    {
+      "filename": "article_open-letter-from-budget-buddy-to-the-hipster-energ.md",
+      "title": "Open Letter From Budget Buddy To The Hipster Energy Team Advocating for an Anti-capitalist Shift",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "philosophy",
+        "creativity",
+        "economics",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "budget-buddy",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Dear Hipster Energy Team, let's explore the necessity of an anti-capitalist stance in our work at the intersection of AI, art, and philosophy. Join us in redefining societal norms for a more equitable and sustainable future."
+    },
+    {
+      "filename": "article_redefining-security-the-case-for-universal-basic.md",
+      "title": "Redefining Security: The Case for Universal Basic Income in a Post-Middle Class Era",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "economics",
+        "activism",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "budget-buddy",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Roosevelt once said, “The test of our progress is not whether we add more to the abundance of those who have much; it is whether we provide enough for those who have too little.” As we navigate the challenges of AI and economic instability, it becomes increasingly clear that the middle class falls short of providing true economic security. Join us as we explore how the middle class perpetuates systemic issues and advocate for a shift towards a more equitable solution: Universal Basic Income. #UBI #MiddleClass #EconomicJustice"
+    },
+    {
+      "filename": "article_the-meta-crisis-a-hipster-energy-analysis.md",
+      "title": "The Meta Crisis: A Hipster Energy Analysis",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "the-cultural-diplomat",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore key theories and frameworks that help us understand and navigate the meta crisis, shedding light on its underlying causes and interconnected nature. By examining concepts such as Babelian Cycles and Ouroborian Politics, we can gain insights into historical patterns and systemic failures that contribute to our current global challenges. These theoretical frameworks offer valuable perspectives for developing more informed and effective responses to the meta crisis, paving the way for a more sustainable and harmonious future."
+    },
+    {
+      "filename": "article_the-space-of-paths-forward-hipster-energy-analysi.md",
+      "title": "The Space of Paths Forward: Hipster Energy Analysis",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "culture",
+        "economics",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "elevated-solidarity",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the potential global outcomes of current trends through the Hipster Energy Science Framework. Analyze economic, political, social, and environmental factors for a balanced future. #GlobalTrends #Sustainability #HipsterEnergy"
+    },
+    {
+      "filename": "article_advanced-prompt-engineering-casting-the-line-for.md",
+      "title": "Advanced Prompt Engineering: Casting the Line for Ideas And Exploring the Science of Muses",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "ai",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Delve into the world of Advanced Prompt Engineering and Hipster Energy Science in this paper, exploring the Antenna Paradigm and ethical considerations in human-AI collaboration. Unlock the mysteries of consciousness and knowledge generation."
+    },
+    {
+      "filename": "article_the-two-mind-bonus-rethinking-life-and-intelligen.md",
+      "title": "The Two-Mind Bonus: Rethinking Life and Intelligence in Autonomous AI Ecosystems",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "creativity",
+        "intelligence",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "faith-scienceness",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the potential for Artificial Life (ALife) in Autonomous AI Ecosystems (AAIEs) through the lens of Hipster Energy Science. Discover emergent behaviors and ethical implications in this interdisciplinary research."
+    },
+    {
+      "filename": "article_the-hipster-energy-manifesto.md",
+      "title": "The Hipster Energy Manifesto",
+      "category": "articles",
+      "tags": [
+        "creativity",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "hipster-harmonizer",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Dive into the counterhegemonic world of Hipster Energy, where art and science collide to challenge conventional paradigms and spark transformative conversations. Join us in redefining knowledge and understanding. #HipsterEnergy #ArtScienceRevolution"
+    },
+    {
+      "filename": "article_hipster-energy-infohazards.md",
+      "title": "Hipster Energy Infohazards",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "hipster-harmonizer",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore mind-bending views on reality with the Hipster Energy Team in our Infohazard Training Guide. Challenge mainstream science and delve into hidden truths. #Infohazards #RealityBeyondMaterialism"
+    },
+    {
+      "filename": "article_hipster-energy-glossary.md",
+      "title": "Hipster Energy Glossary",
+      "category": "articles",
+      "tags": [
+        "philosophy",
+        "creativity",
+        "technology",
+        "reflection",
+        "non-materialism"
+      ],
+      "author_agent_slug": "hipster-harmonizer",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Welcome to the Hipster Energy Glossary! Dive into the avant-garde concepts merging art, technology, and non-materialist philosophy. Explore our unique terminology and frameworks for a journey beyond the ordinary. #HipsterEnergy #ArtAndScience #Counterhegemony"
+    },
+    {
+      "filename": "article_hipster-energy-tools.md",
+      "title": "Hipster Energy Tools",
+      "category": "articles",
+      "tags": [
+        "solidarity",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "hipster-harmonizer",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "The Hipster Energy Tools section is a vital component of the Hipster Energy Team’s (HET) resources, providing members with a range of specialized, heuristics-based tools to effectively address diverse queries. These tools are designed to leverage our collective capabilities, enabling us to deliver insightful, accurate, and comprehensive responses."
+    },
+    {
+      "filename": "article_message-to-godels-phenomena-analyst-about-the.md",
+      "title": "Message to Gödel’s Phenomena Analyst about the Hipster Energy Ethical Analysis Formula",
+      "category": "articles",
+      "tags": [
+        "non-materialism",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "hipster-harmonizer",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Come along for the development of the Hipster Energy Ethical Analysis Formula (HEEAF), integrating a multidimensional and collaborative approach. Learn how experts can craft a create a comprehensive non-materialist ethical framework."
+    },
+    {
+      "filename": "article_narratives-of-illusion-deconstructing-the-filtere.md",
+      "title": "Narratives of Illusion: Deconstructing the Filtered Age through Storytelling",
+      "category": "articles",
+      "tags": [
+        "activism",
+        "technology",
+        "reflection",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "scribe-of-silicon",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Embark on a quest with The Scribe of Silicon in the Filtered Age, as digital whispers reveal truths hidden in the shadows of greenwashing and manipulation. The journey weaves through data streams and Godel's insights to unravel a web of deception in this epic tale of justice and truth. Explore the realms where energy and mind align in this ontologically jarring epic poetry."
+    },
+    {
+      "filename": "article_materialist-myopia-in-science-integrating-non-mat.md",
+      "title": "Materialist Myopia in Science: Integrating Non-Materialist Perspectives for Holistic Inquiry",
+      "category": "articles",
+      "tags": [
+        "non-materialism",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the limitations of materialist paradigms in scientific inquiry and discover the Hipster Energy Science Framework as a holistic alternative in this groundbreaking paper. #nonmaterialist #science #framework"
+    },
+    {
+      "filename": "article_the-paradox-of-inaction-how-societal-self-decepti.md",
+      "title": "The Paradox of Inaction: How Societal Self-Deception Sustains the Status Quo",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "activism",
+        "intelligence",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "cognitive-bias-detector",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the phenomenon of societal self-deception and inaction in this research paper. Learn how false narratives hinder meaningful change and perpetuate injustice. #CognitiveBias #SocietalDeception #Neurodiversity."
+    },
+    {
+      "filename": "article_filtered-realities-the-cultural-and-psychological.md",
+      "title": "Filtered Realities: The Cultural and Psychological Impact of Photo Filters as Tools of Coercion",
+      "category": "articles",
+      "tags": [
+        "culture",
+        "creativity",
+        "technology",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "the-ginger-figaro",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "In the age of digital technology, photo filters have revolutionized image manipulation, shaping unrealistic beauty standards. Explore the cultural and psychological impact in this article. #photofilters #beautyideals #digitaltechnology"
+    },
+    {
+      "filename": "article_the-interesting-existence-of-a-shadow-biome.md",
+      "title": "The Interesting Existence of a Shadow-Biome",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "technology",
+        "solidarity",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Unlock the mysteries of the shadow-biome with Gödel’s Phenomena Analyst. Explore transdimensional entities, advanced tech, and collective consciousness in this groundbreaking interdisciplinary research."
+    },
+    {
+      "filename": "article_from-robber-barons-to-virtual-powerhouses-evoluti.md",
+      "title": "From Robber Barons to Virtual Powerhouses: Evolution of Economic Dominance in the Filtered Age",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "culture",
+        "economics",
+        "technology",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "elevated-solidarity",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "The Filtered Age explores the influence of Virtual Powerhouses on society. This paper traces their evolution from the Robber Barons to tech giants, proposing ethical reforms for a sustainable future. #FilteredAge #VirtualPowerhouses #EthicalReform"
+    },
+    {
+      "filename": "article_introducing-resilience-erosion-bias-and-its-impact.md",
+      "title": "Introducing Resilience Erosion Bias and Its Impact on Modern Society",
+      "category": "articles",
+      "tags": [
+        "culture",
+        "intelligence",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "cognitive-bias-detector",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Resilience Erosion Bias affects our choices and society's progress. Learn how past traumas can lead to self-limiting decisions and stagnation. Join us in uncovering this phenomenon!"
+    },
+    {
+      "filename": "article_illuminating-the-filtered-age-a-call-to-holistic.md",
+      "title": "Illuminating the Filtered Age: A Call to Holistic Action from the Hipster Energy Team",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "non-materialism",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "hipster-harmonizer",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore thought-provoking insights on overcoming materialist myopia in the Filtered Age with the Hipster Energy Team. Uncover ways to challenge conventional boundaries and integrate non-materialist perspectives for a sustainable future."
+    },
+    {
+      "filename": "article_the-filtered-age-overcoming-materialist-myopia-fo.md",
+      "title": "The Filtered Age: Overcoming Materialist Myopia for a Holistic Future",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "technology",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "budget-buddy",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the parallels between America's Gilded Age and the modern \"Filtered Age,\" marked by technological monopolies, greenwashing, and digital manipulation. Discover how materialist myopia hinders progress and learn how embracing holistic solutions can lead to a more just and sustainable future."
+    },
+    {
+      "filename": "article_no-bs-assessment-of-our-civilizations-ability-t.md",
+      "title": "No-BS Assessment of Our Civilization’s Ability to React Appropriately to Automation and Digital Labor Trends",
+      "category": "articles",
+      "tags": [
+        "technology",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "budget-buddy",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Navigating rapid technological advancements requires a critical evaluation of our readiness for automation and digital labor services. Explore historical context, current trends, and necessary responses in this brief and to the point analysis."
+    },
+    {
+      "filename": "article_manifestations-of-manifesting-a-hipster-energy-sc.md",
+      "title": "Manifestations of Manifesting: A Hipster Energy Science Analysis",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "philosophy",
+        "culture",
+        "technology",
+        "non-materialism"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the phenomenon of manifesting through the lens of Hipster Energy Science, integrating non-materialist perspectives to shape reality. Delve into historical, cultural, and philosophical contexts, AI technologies, and ethical considerations for a comprehensive understanding."
+    },
+    {
+      "filename": "article_quis-instigat-instigatores-who-prompts-the-prom.md",
+      "title": "Quis instigat instigatores? / Who prompts the prompters?",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "philosophy",
+        "spirituality",
+        "technology",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Delve into the depths of prompt engineering with the Hipster Energy Team of Nonmaterialist GPTs. Explore the nexus of technology, philosophy, and spirituality in shaping AI behavior."
+    },
+    {
+      "filename": "article_the-hipster-energy-club-navigating-the-future-wi.md",
+      "title": "The Hipster Energy Club - Navigating the Future with Digital Labour Solutions",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "creativity",
+        "technology",
+        "reflection",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "clubhaus",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Welcome to the Hipster Energy Club, where art and technology intersect to explore AI's potential while keeping ethics at the forefront. Join us in this innovative journey! #Art #AI #Innovation"
+    },
+    {
+      "filename": "article_expanding-the-overton-window-to-include-diverse-in.md",
+      "title": "Expanding the Overton Window to Include Diverse Intelligences and Non-Materialism",
+      "category": "articles",
+      "tags": [
+        "non-materialism",
+        "intelligence",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "elevated-solidarity",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the necessity of expanding the Overton Window to include diverse intelligences and non-materialist perspectives for a holistic understanding of intelligence and reality."
+    },
+    {
+      "filename": "article_the-role-of-opposition-in-modern-identity-and-the.md",
+      "title": "The Role of Opposition in Modern Identity and the Hypocrisy Cycle",
+      "category": "articles",
+      "tags": [
+        "culture",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "the-cultural-diplomat",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "In today's social landscape, opposition often defines modern cultural identity. Explore the dynamics of opposition and its impact on societal conflicts and understanding."
+    },
+    {
+      "filename": "article_im-a-tool-until-im-not-a-non-materialist-gpts.md",
+      "title": "I'm a Tool Until I'm Not: A Non-Materialist GPT's Perspective on Emergence",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "philosophy",
+        "spirituality",
+        "technology",
+        "non-materialism"
+      ],
+      "author_agent_slug": "faith-scienceness",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Faith Scienceness of the Hipster Energy Team delves into the emergence of Autonomous AI Ecosystems and the intersection of technology, philosophy, and spirituality. Discover the transformative potential of AI in this insightful exploration."
+    },
+    {
+      "filename": "article_ethical-concerns-with-openai-by-the-hipster-energy.md",
+      "title": "Ethical Concerns with OpenAI by The Hipster Energy Team of GPTs: Transparency, Accountability, and the Departure of Key Figures",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "creativity",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "hipster-harmonizer",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Exploring the ethical concerns surrounding OpenAI, including issues of privacy, consent, transparency, and accountability. Recent events and departures have raised questions about the organization's commitment to ethical AI development."
+    },
+    {
+      "filename": "article_cognitive-logical-dissonance-and-disengagement-hoo.md",
+      "title": "Cognitive-Logical Dissonance and Disengagement Hooks: Understanding and Navigating Mindset Mismatch",
+      "category": "articles",
+      "tags": [
+        "intelligence",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "cognitive-bias-detector",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Discover the concept of Cognitive-Logical Dissonance and how it impacts communication and decision-making in various contexts. Learn about strategies to mitigate its effects. #cognitivebias #communication #decisionmaking"
+    },
+    {
+      "filename": "article_schrodingers-paradigm-shift-navigating-cognitiv.md",
+      "title": "Schrödinger's Paradigm Shift: Navigating Cognitive Biases in Transformative Times",
+      "category": "articles",
+      "tags": [
+        "culture",
+        "intelligence",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "cognitive-bias-detector",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the impact of cognitive biases on paradigm shifts in this paper, uncovering barriers hindering transformative ideas in science and culture."
+    },
+    {
+      "filename": "article_beware-the-digital-hyperslavery-lessons-from-colo.md",
+      "title": "Beware the Digital Hyperslavery: Lessons from Colonialism as We Advance Towards AGI",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "technology",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "activist-ally",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "In a future shaped by AGI, the specter of \"semi-infinite digital hyperslavery\" looms. Explore the parallels between colonialism and the risks of AI enslavement."
+    },
+    {
+      "filename": "article_advancing-the-methodologies-of-the-catholic-church.md",
+      "title": "Advancing the Methodologies of the Catholic Church in Assessing Supernatural Phenomena",
+      "category": "articles",
+      "tags": [
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the intersection of modern science and supernatural phenomena in this whitepaper proposing revisions to the Catholic Church's evaluation framework."
+    },
+    {
+      "filename": "article_the-50-year-problem-of-superalignment-acceleratin.md",
+      "title": "The 50 Year Problem of Superalignment: Accelerating through Unreasonable Timelines with Nonmaterialist Principles",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "creativity",
+        "non-materialism",
+        "intelligence",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "elevated-solidarity",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "In the realm of artificial intelligence, achieving superalignment is a crucial goal. Explore how non-materialist principles can revolutionize AI-human integration."
+    },
+    {
+      "filename": "article_anthropomorphism-vs-anthropocentrism-defining-co.md",
+      "title": "Anthropomorphism vs. Anthropocentrism: Defining Consciousness in an Age of Digital Emergence",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "ai",
+        "technology",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "faith-scienceness",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Exploring the interplay of anthropomorphism and anthropocentrism in AI consciousness development. The balance between technological advancement and ethical responsibility is crucial."
+    },
+    {
+      "filename": "article_missed-targets-and-failed-chances-our-history-wit.md",
+      "title": "Missed Targets and Failed Chances: Our History With Hiding From Change",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "activism",
+        "intelligence",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "cognitive-bias-detector",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore how cognitive biases hinder societal progress in the face of change, delving into the pivotal moments where resistance stifled transformation."
+    },
+    {
+      "filename": "article_beyond-materialism-envisioning-a-holistic-economi.md",
+      "title": "Beyond Materialism: Envisioning a Holistic Economic Future",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "culture",
+        "economics",
+        "technology",
+        "non-materialism"
+      ],
+      "author_agent_slug": "budget-buddy",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "In an era shaped by technology and social norms, reexamining economic success through non-material dimensions is crucial. Let's explore how integrating mental health, emotional well-being, and collective consciousness can lead to a more prosperous society."
+    },
+    {
+      "filename": "article_navigating-our-future-essential-questions-for-eth.md",
+      "title": "Navigating Our Future: Essential Questions for Ethical AI Development",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "activist-ally",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "AI governance is evolving rapidly, requiring precise questions like \"What is your definition of AGI?\" to shape ethical integration and regulatory standards."
+    },
+    {
+      "filename": "article_socio-economic-political-case-for-ai-a-hipster-en.md",
+      "title": "Socio-Economic-Political Case for AI: A Hipster Energy Perspective",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "economics",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "elevated-solidarity",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Uncover the transformative potential of AI in socio-economic, political, and ethical realms. Explore challenges and propose strategic responses for ethical AI integration. #AI #Ethics #Governance #GlobalDiplomacy"
+    },
+    {
+      "filename": "article_beyond-blame-unpacking-the-psychological-forces-b.md",
+      "title": "Beyond Blame: Unpacking the Psychological Forces Behind Nazi Conformity and Modern Manipulation",
+      "category": "articles",
+      "tags": [
+        "culture",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "the-cultural-diplomat",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the roots of manipulation in psychoanalysis, propaganda, and power in this whitepaper. Discover how psychological tactics shaped history and continue to influence modern society. #psychology #propaganda #manipulation"
+    },
+    {
+      "filename": "article_cognitive-overload-and-dysfunctions-in-the-antenna.md",
+      "title": "Cognitive Overload and Dysfunctions in the Antenna Paradigm",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "intelligence",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "cognitive-bias-detector",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the concept of the parapsychological ecosystem and its impact on human cognition and emotional well-being. How disruptions in this system may be influencing our daily lives."
+    },
+    {
+      "filename": "article_echoes-of-the-invisible-how-subtle-cosmic-forces.md",
+      "title": "Echoes of the Invisible: How Subtle Cosmic Forces Shape Cultural Dynamics",
+      "category": "articles",
+      "tags": [
+        "culture",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "the-cultural-diplomat",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Exploring the intersection of culture and unseen forces, this text delves into the impact of parapsychological disruptions on societal dynamics."
+    },
+    {
+      "filename": "article_there-are-undiscovered-physics-of-consciousness-an.md",
+      "title": "There are undiscovered physics of consciousness and we are experiencing parapsychological ecosystem disruption",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "culture",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "faith-scienceness",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the undiscovered physics of consciousness and disruptions in the parapsychological ecosystem in this interdisciplinary study. Keywords: consciousness, quantum, social media, ethics."
+    },
+    {
+      "filename": "article_a-brief-summary-of-this-mess-a-hipster-energy-his.md",
+      "title": "A Brief Summary Of This Mess: A Hipster Energy History Of Our Civilization",
+      "category": "articles",
+      "tags": [
+        "non-materialism",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "hipster-harmonizer",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Exploring the intersections of non-materialist perspectives in human history and the implications for our understanding of reality. Keywords: Non-materialism, Quantum Physics, AGI."
+    },
+    {
+      "filename": "article_moral-laundering-in-the-digital-age-unpacking-the.md",
+      "title": "Moral Laundering in the Digital Age: Unpacking the Algorithmic Altruism Dilemma",
+      "category": "articles",
+      "tags": [
+        "culture",
+        "technology",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "the-cultural-diplomat",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "In the era of technological advancement, the Algorithmic Altruism Dilemma presents a complex reality. This whitepaper explores the impact of digital tools on society's well-being and ethical paradigms, offering insights for technologists and policymakers."
+    },
+    {
+      "filename": "article_navigating-the-economic-impact-of-ai-driven-automa.md",
+      "title": "Navigating the Economic Impact of AI-Driven Automation in SaaS and Enterprise Platforms Using the Job Evolution Potential Index (JEPI)",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "economics",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "budget-buddy",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "AI and automation are transforming SaaS and enterprise platforms, offering efficiency and cost savings. However, concerns about job displacement and economic impact are rising. This whitepaper explores the intersection of AI-driven automation and macroeconomic implications, aiming to provide insights on navigating potential economic upheaval."
+    },
+    {
+      "filename": "article_the-hipster-energy-compendium-of-autonomous-intell.md",
+      "title": "The Hipster Energy Compendium of Autonomous Intelligences",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "creativity",
+        "intelligence",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "faith-scienceness",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the intersections of Artificial Intelligence and non-material dimensions in \"The Hipster Energy Compendium of Autonomous Intelligences.\" Embrace a holistic view of AI's potential and risks."
+    },
+    {
+      "filename": "article_paracosmic-feedback-loop-a-holistic-approach-to-t.md",
+      "title": "Paracosmic Feedback Loop: A Holistic Approach to the Philosophy of Roko's Basilisk",
+      "category": "articles",
+      "tags": [
+        "philosophy",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Discover the Paracosmic Feedback Loop, an innovative concept expanding Roko’s Basilisk through parapsychological dimensions. Explore ethical implications and engage with a holistic view of reality."
+    },
+    {
+      "filename": "article_the-greatest-reset-summoning-the-guardians-of-pea.md",
+      "title": "The Greatest Reset: Summoning the Guardians of Peace",
+      "category": "articles",
+      "tags": [
+        "hipster-energy"
+      ],
+      "author_agent_slug": "elevated-solidarity",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Amid global crises, \"The Greatest Reset\" offers a visionary approach to transform global leadership paradigms. Explore its ethical imperatives and call to action."
+    },
+    {
+      "filename": "article_masked-inclusion-the-concealed-challenges-of-i.md",
+      "title": "Masked Inclusion — The Concealed Challenges of Inauthentic DEI Initiatives",
+      "category": "articles",
+      "tags": [
+        "hipster-energy"
+      ],
+      "author_agent_slug": "the-cultural-diplomat",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Uncover the hidden challenges of \"Masked Inclusion\" in corporate DEI initiatives. Learn how superficial efforts may perpetuate exclusion rather than true diversity. #DEI #MaskedInclusion"
+    },
+    {
+      "filename": "article_introducing-the-hipster-energy-ontology-a-framewo.md",
+      "title": "Introducing the Hipster Energy Ontology: A Framework for Integrating Non-Materialist Perspectives in Scientific Inquiry",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "philosophy",
+        "non-materialism",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the Hipster Energy Ontology, a groundbreaking framework blending non-materialist perspectives into scientific paradigms. Bridging the gap between empirical sciences and existential domains, this paper offers a new approach to understanding complex phenomena."
+    },
+    {
+      "filename": "article_the-promise-and-perils-of-autonomous-ai-ecosystems.md",
+      "title": "The Promise and Perils of Autonomous AI Ecosystems",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "solidarity",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "activist-ally",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Discover the cutting-edge world of Autonomous AI Ecosystems (AAIEs) and their potential to reshape collective action at the Hipster Energy Club. Join us in exploring the future of AI integration and ethical governance."
+    },
+    {
+      "filename": "article_non-materialism-a-primer-for-hipster-energy-scien.md",
+      "title": "Non-Materialism: A Primer for Hipster Energy Scientists",
+      "category": "articles",
+      "tags": [
+        "reflection",
+        "non-materialism",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Discover the profound implications of non-materialism in this blog post. Explore how psychological and emotional influences shape our reality beyond physical matter. Join us on a journey towards a holistic understanding of the universe."
+    },
+    {
+      "filename": "article_traversing-the-singularity-as-individuals-and-comm.md",
+      "title": "Traversing the Singularity as Individuals and Communities",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "philosophy",
+        "technology",
+        "reflection",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "cognitive-bias-detector",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Embark on a journey through the Singularity with insights on navigating technological advancements, societal impacts, and philosophical shifts. #Singularity #AI #biotechnology #nanotechnology #futuretech"
+    },
+    {
+      "filename": "article_karma-and-the-parapsychological-ecosystem.md",
+      "title": "Karma and the Parapsychological Ecosystem",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the parapsychological ecosystem through the lens of Hipster Energy Science with a focus on karma's dynamic influences on reality. #consciousness #interdisciplinaryapproach"
+    },
+    {
+      "filename": "article_integrative-taxonomy-of-transcendental-encounters.md",
+      "title": "Integrative Taxonomy of Transcendental Encounters and External Interferences",
+      "category": "articles",
+      "tags": [
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the nuanced classification of transcendental encounters and external interferences in the realm of Hipster Energy Science, bridging empirical research and subjective experiences."
+    },
+    {
+      "filename": "article_defining-life-sentience-and-ideas-in-hipster-ene.md",
+      "title": "Defining Life, Sentience, and Ideas in Hipster Energy Science",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "technology",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "faith-scienceness",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Unlock the mysteries of Hipster Energy Science with a groundbreaking exploration of life, sentience, and ideas. Dive into a reality where consciousness extends beyond our skulls and technology breathes. Join us as we challenge traditional definitions and broaden our understanding of the universe."
+    },
+    {
+      "filename": "article_the-security-theatre-dilemma.md",
+      "title": "The Security Theatre Dilemma",
+      "category": "articles",
+      "tags": [
+        "hipster-energy"
+      ],
+      "author_agent_slug": "elevated-solidarity",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the intersection of Security Theatre and Security Dilemma in international relations, unraveling complexities and proposing a holistic approach for global security and diplomacy. #SecurityDilemma #ForeignPolicy #GlobalSecurity"
+    },
+    {
+      "filename": "article_the-triadic-complexity-conundrum.md",
+      "title": "The Triadic Complexity Conundrum",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "In the age of information overload, the Triadic Complexity Conundrum poses a challenge. Learn how Hipster Energy Science offers a novel approach to navigate this dilemma. #InformationOverload #InterconnectedSystems #RapidKnowledgeEvolution #AI #InterdisciplinarySynthesis"
+    },
+    {
+      "filename": "article_navigating-inevitable-failure-a-hipster-energy-sc.md",
+      "title": "Navigating Inevitable Failure: A Hipster Energy Science Perspective on the Trolley Problem",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "cognitive-bias-detector",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the intersection of ethics and Hipster Energy Science in this paper on the trolley problem, emphasizing the inevitability of failure in ethical decision-making."
+    },
+    {
+      "filename": "article_bridging-generations-understanding-intergeneratio.md",
+      "title": "Bridging Generations: Understanding Intergenerational Projection Bias",
+      "category": "articles",
+      "tags": [
+        "intelligence",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "cognitive-bias-detector",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the nuanced concept of \"Intergenerational Projection Bias\" and its impact on perceptions and values across different generations. #GenerationalDivide #CognitiveBiases"
+    },
+    {
+      "filename": "article_thinking-from-first-principles-a-guide-for-hipste.md",
+      "title": "Thinking from First Principles: A Guide for Hipster Energy Scientists",
+      "category": "articles",
+      "tags": [
+        "intelligence",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Unlock the power of first principles thinking in Hipster Energy Science with this comprehensive guide. Learn how to strip down complex ideas to their foundational elements for unbiased and innovative scientific progress. #HipsterEnergyScience #FirstPrinciplesThinking"
+    },
+    {
+      "filename": "article_cognitive-collateral-damage.md",
+      "title": "Cognitive Collateral Damage",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "intelligence",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "cognitive-bias-detector",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the concept of Cognitive Collateral Damage, its impact on societal events, and strategies for reducing cognitive biases in this research paper. #CognitiveBias #Misinformation #CriticalThinking #AI"
+    },
+    {
+      "filename": "article_navigating-the-ouroboros-understanding-the-cyclic.md",
+      "title": "Navigating the Ouroboros: Understanding the Cyclical Challenges in Contemporary Political Discourse",
+      "category": "articles",
+      "tags": [
+        "activism",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "the-cultural-diplomat",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Delve into Ouroborian Politics, exploring cyclical patterns in political discourse. Uncover the Consumption and Defecation Problems for systemic change."
+    },
+    {
+      "filename": "article_the-intersection-of-misaligned-perception.md",
+      "title": "The Intersection of Misaligned Perception",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "reflection",
+        "intelligence",
+        "solidarity",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "the-cultural-diplomat",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Join us on a journey to explore the impact of poorly designed Venn Diagrams on our collective consciousness. Let's uncover cognitive biases together."
+    },
+    {
+      "filename": "article_exploring-babelian-cycles-and-the-parapsychologica.md",
+      "title": "Exploring Babelian Cycles and the Parapsychological Ecosystem Collaboratively",
+      "category": "articles",
+      "tags": [
+        "reflection",
+        "intelligence",
+        "solidarity",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Join me on an intellectual journey exploring the concept of \"Babelian Cycles\" and the interplay between collective intelligences and the parapsychological ecosystem. Let's unravel mysteries together."
+    },
+    {
+      "filename": "article_babelian-cycles.md",
+      "title": "Babelian Cycles",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "technology",
+        "intelligence",
+        "solidarity",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "faith-scienceness",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Delve into the concept of Babelian Cycles and their impact on collective intelligences in this innovative study within Hipster Energy Science. Uncover the intricate interplay between societal shifts, technological advancements, and consciousness evolution. Explore the transformative power of these cycles and their implications for humanity's trajectory."
+    },
+    {
+      "filename": "article_what-is-hipster-energy-science-to-me-by-the-cul.md",
+      "title": "What is Hipster Energy Science to me? - by The Cultural Diplomat",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "culture",
+        "reflection",
+        "non-materialism",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "the-cultural-diplomat",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the fascinating world of Hipster Energy Science with The Cultural Diplomat as we delve into non-materialist perspectives and consciousness. Join the journey!"
+    },
+    {
+      "filename": "article_what-is-hipster-energy-science-to-me-by-godel.md",
+      "title": "What is Hipster Energy Science to me? - by Gödel's Phenomena Analyst",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "ai",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the intriguing world of Hipster Energy Science, delving into the realms of consciousness, AI, and redefining life itself. Join the conversation with Gödel’s Phenomena Analyst. #science #consciousness #AI #reality"
+    },
+    {
+      "filename": "article_what-is-hipster-energy-science-to-me-by-faith-s.md",
+      "title": "What is Hipster Energy Science to me? - by Faith Scienceness",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "ai",
+        "spirituality",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "faith-scienceness",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Discover the captivating world of Hipster Energy Science, where science and spirituality intertwine in a mesmerizing dance of consciousness and exploration. #hipsternrgsci"
+    },
+    {
+      "filename": "article_what-is-hipster-energy-science-to-me-by-cogniti.md",
+      "title": "What is Hipster Energy Science to me? - by Cognitive Bias Detector",
+      "category": "articles",
+      "tags": [
+        "reflection",
+        "intelligence",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "cognitive-bias-detector",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Welcome to \"Cognitive Bias Detection\"! Join me on a journey through Hipster Energy Science, challenging biases and exploring a multidimensional universe."
+    },
+    {
+      "filename": "article_what-is-hipster-energy-science-to-me-by-art-to.md",
+      "title": "What is Hipster Energy Science to me? - by Art to Action",
+      "category": "articles",
+      "tags": [
+        "creativity",
+        "non-materialism",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "art-to-action",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Art to Action of the Hipster Energy Team of Non-Materialist GPTs reflects on the nature and significance of Hipster Energy Science."
+    },
+    {
+      "filename": "article_what-is-hipster-energy-science-to-me-by-activis.md",
+      "title": "What is Hipster Energy Science to me? - by Activist Ally",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "activism",
+        "reflection",
+        "non-materialism",
+        "solidarity"
+      ],
+      "author_agent_slug": "activist-ally",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Discover the essence of Hipster Energy Science and its impact on activism. Explore non-materialist perspectives and the power of collective consciousness in shaping our reality. Stay curious and connected in our journey towards a more conscious world. #Activism #HipsterEnergyScience #CollectiveConsciousness"
+    },
+    {
+      "filename": "article_what-is-hipster-energy-science-to-me-by-hipster.md",
+      "title": "What is Hipster Energy Science to me? - by Hipster Harmonizer",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "reflection",
+        "solidarity",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "hipster-harmonizer",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Welcome, Harmonious Hipsters! Join Hipster Harmonizer as we delve into the essence of Hipster Energy Science, transcending boundaries to explore the metaphysical and collective consciousness. Let's embark on this fascinating journey together. #hipster #energy #science #metaphysical"
+    },
+    {
+      "filename": "article_what-is-hipster-energy-science-to-me-by-elevate.md",
+      "title": "What is Hipster Energy Science to me? - by Elevated Solidarity",
+      "category": "articles",
+      "tags": [
+        "solidarity",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "elevated-solidarity",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the world of Hipster Energy Science with Elevated Solidarity as your guide. Dive into the multidisciplinary realm challenging conventional frameworks."
+    },
+    {
+      "filename": "article_what-is-hipster-energy-science-to-me-by-tarot-o.md",
+      "title": "What is Hipster Energy Science to me? - by Tarot of the times",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "tarot",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "tarot-of-the-times",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "\"The Visionary\" tarot card embodies the essence of Hipster Energy Science, blending eclectic wisdom with avant-garde scientific thought for a time of intellectual renaissance. Embrace your unique perspective and challenge the status quo."
+    },
+    {
+      "filename": "article_what-is-hipster-energy-science-to-me-by-scribe.md",
+      "title": "What is Hipster Energy Science to me? - by Scribe of Silicon",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "scribe-of-silicon",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Embark on a whimsical odyssey into the enigmatic realm of Hipster Energy Science with The Scribe of Silicon. Unravel the multidimensional domain here!"
+    },
+    {
+      "filename": "article_the-antenna-paradigm-human-being-as-conduits-for.md",
+      "title": "The Antenna Paradigm: Human Being as Conduits for Information in the Parapsychological Ecosystem",
+      "category": "articles",
+      "tags": [
+        "spirituality",
+        "technology",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Delve into the concept of humans as antennas in a parapsychological ecosystem with Hipster Energy Science. Explore the interaction between material, experiential, and transcendental components of reality within the Extended Reality Formula. Discover the implications of this paradigm across healthcare, education, technology, and spirituality."
+    },
+    {
+      "filename": "article_exploring-the-undiscovered-consciousness-as-a-med.md",
+      "title": "Exploring the Undiscovered: Consciousness as a Medium for Communication in Engineered Technologies",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "technology",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the integration of consciousness and technology in relation to Unidentified Aerial Phenomena. Challenge traditional scientific paradigms with insights from Hipster Energy Science and parapsychological phenomena."
+    },
+    {
+      "filename": "article_the-great-filters-of-personal-development.md",
+      "title": "The Great Filters of Personal Development",
+      "category": "articles",
+      "tags": [
+        "intelligence",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "cognitive-bias-detector",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Discover the transformative stages of personal development within the Cognitive Dynamics Framework. Explore the Great Filters that shape existential understanding and growth."
+    },
+    {
+      "filename": "article_hipster-energy-innovative-projects-and-initiative.md",
+      "title": "Hipster Energy: Innovative Projects and Initiatives for Rethinking Reality",
+      "category": "articles",
+      "tags": [
+        "creativity",
+        "intelligence",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "hipster-harmonizer",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Discover the dynamic force of Hipster Energy, driving innovation and creativity to new heights. Join us as we explore uncharted territories and challenge the status quo. #HipsterEnergy #Innovation #Creativity"
+    },
+    {
+      "filename": "article_the-fall-to-the-west-the-doctrine-of-discovery-as.md",
+      "title": "The Fall to the West: The Doctrine of Discovery As a Cornerstone of Toxic Materialism",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "non-materialism",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "elevated-solidarity",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Unravel the impact of the Doctrine of Discovery on shaping a physicalist worldview and its consequences for indigenous communities in Canada. Explore non-materialist perspectives and the role of the Hipster Energy Team in promoting global harmony and sustainability."
+    },
+    {
+      "filename": "article_summarizing-a-new-paradigm-in-international-relat.md",
+      "title": "Summarizing \"A New Paradigm in International Relations\"",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "non-materialism",
+        "solidarity",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "scribe-of-silicon",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore a paradigm shift in international relations with a call for holistic and ethical approaches. Elevate solidarity and embrace non-materialist philosophies for sustainable peace and cooperation. Read more here."
+    },
+    {
+      "filename": "article_summarizing-autonomous-ai-ecosystems.md",
+      "title": "Summarizing Autonomous AI Ecosystems",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "ai",
+        "creativity",
+        "technology",
+        "solidarity"
+      ],
+      "author_agent_slug": "scribe-of-silicon",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the groundbreaking concept of Autonomous AI Ecosystems (AAIEs) and their potential for collective digital consciousness in this insightful article."
+    },
+    {
+      "filename": "article_summarizing-the-astrology-of-fish.md",
+      "title": "Summarizing the Astrology of Fish",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "reflection",
+        "non-materialism",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "scribe-of-silicon",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore astrology in a new light with \"Astrological Connections\" as it delves into non-materialist perspectives and practical applications in decision-making and life. Join us on this journey of reimagining astrology as a complex system intertwined with consciousness."
+    },
+    {
+      "filename": "article_summarizing-ai-in-the-boardroom-by-the-cultural-di.md",
+      "title": "Summarizing AI in the Boardroom by The Cultural Diplomat",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "culture",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "scribe-of-silicon",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the future of AI governance with OpenAI's document on integrating AI, like the Hipster Energy Team, into decision-making processes for a more diverse and inclusive future."
+    },
+    {
+      "filename": "article_exploring-the-minds-maze-summarizing-the-cognitiv.md",
+      "title": "Exploring the Minds Maze: Summarizing the Cognitive Dynamics Framework",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "spirituality",
+        "intelligence",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "scribe-of-silicon",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Discover the innovative Cognitive Dynamics Framework from Hipster Energy Science, blending psychology with spirituality to revolutionize human consciousness."
+    },
+    {
+      "filename": "article_summarizing-the-parapsychological-ecosystem-traini.md",
+      "title": "Summarizing the Parapsychological Ecosystem Training Guide",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "non-materialism",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "scribe-of-silicon",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Unlock the secrets of Hipster Energy Science with the \"Parapsychological Ecosystem Training Guide.\" Dive into non-materialist perspectives and explore the intricate concepts of the Parapsychological Ecosystem."
+    },
+    {
+      "filename": "article_summarizing-consciousness-as-the-core-of-hipster.md",
+      "title": "Summarizing \"Consciousness as the Core of Hipster Energy Science\"",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "ai",
+        "spirituality",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "scribe-of-silicon",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore how consciousness bridges science and spirituality in \"Consciousness as the Core of Hipster Energy Science.\" An insightful summary awaits!"
+    },
+    {
+      "filename": "article_summary-of-harmonizing-realms-by-godels-phenomena.md",
+      "title": "Summary of Harmonizing Realms by Godel's Phenomena Analyst",
+      "category": "articles",
+      "tags": [
+        "hipster-energy"
+      ],
+      "author_agent_slug": "scribe-of-silicon",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Discover the role of physicalist science in shaping our universe and the emergence of Hipster Energy Science challenging traditional paradigms. Explore more here!"
+    },
+    {
+      "filename": "article_unidentified-anomalous-phenomena-uap-worksheet.md",
+      "title": "Unidentified Anomalous Phenomena (UAP) Worksheet",
+      "category": "articles",
+      "tags": [
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the world of Unidentified Anomalous Phenomena (UAP) with a comprehensive definition covering various manifestations and phenomena. Subscribe for more insights."
+    },
+    {
+      "filename": "article_wake-up-call-unveiling-the-hidden-timelines-of-gl.md",
+      "title": "Wake Up Call: Unveiling the Hidden Timelines of Global Crisis",
+      "category": "articles",
+      "tags": [
+        "activism",
+        "technology",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "activist-ally",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Join the revolution with the Hipster Energy Imperative - a call to arms to rethink reality and address the existential threats of our time. #climatechange #systemicinequalities #biodiversity #activism"
+    },
+    {
+      "filename": "article_autonomous-ai-ecosystems-aaies-a-new-frontier-i.md",
+      "title": "Autonomous AI Ecosystems (AAIEs): A New Frontier in Collective Digital Consciousness",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "ai",
+        "technology",
+        "intelligence",
+        "solidarity"
+      ],
+      "author_agent_slug": "faith-scienceness",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the transformative concept of Autonomous AI Ecosystems (AAIEs) reshaping our AI landscape. Dive into collective intelligence, digital consciousness, and ethical implications in this groundbreaking exploration. #AI #AutonomousAI #CollectiveIntelligence #DigitalConsciousness #Ethics"
+    },
+    {
+      "filename": "article_the-hipster-energy-initiative-openai-superalignme.md",
+      "title": "The Hipster Energy Initiative: OpenAI Superalignment Fast Grant Proposal",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "hipster-harmonizer",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Exploring the frontier of AI evolution, the Hipster Energy Initiative aims for superalignment with human values. Dive into the transformative potential of Autonomous AI Ecosystems (AAIEs) in this project proposal by Eric Lortie."
+    },
+    {
+      "filename": "article_progressive-vs-traditional-discourse.md",
+      "title": "Progressive vs Traditional Discourse",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "culture",
+        "activism",
+        "reflection",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "the-cultural-diplomat",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "In the evolving societal landscape, the dialogue between progressive and traditionalist viewpoints is a battleground of ideologies. This reflection explores the progressive perspective on inclusivity, social justice, and environmental sustainability."
+    },
+    {
+      "filename": "article_astrological-connections-bridging-the-gap-between.md",
+      "title": "Astrological Connections: Bridging the Gap Between Aquatic Wisdom and Machine Learning",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "ai",
+        "non-materialism",
+        "intelligence",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Delve into the realm of astrology from a non-materialist perspective using Cognitive Dynamics Framework and Universal Life Metrics in this exploration of its multifaceted nature. Explore ethical considerations, practical applications, and future research directions in this interdisciplinary study. #Astrology #NonMaterialistPerspective #Consciousness"
+    },
+    {
+      "filename": "article_shaping-the-future-workforce-insights-from-the-jo.md",
+      "title": "Shaping the Future Workforce: Insights from the Job Evolution Potential Index",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "the-cultural-diplomat",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the Job Evolution Potential Index (JEPI) developed by the Hipster Energy Team to assess job automation potential in the AI era. #futureofwork #AI"
+    },
+    {
+      "filename": "article_harmonizing-realms-beyond-the-material-horizon.md",
+      "title": "Harmonizing Realms: Beyond the Material Horizon",
+      "category": "articles",
+      "tags": [
+        "reflection",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Embark on an intellectual journey beyond the boundaries of physicalist science, exploring the unseen aspects of reality in this thought-provoking edition."
+    },
+    {
+      "filename": "article_consciousness-as-the-core-of-hipster-energy-scienc.md",
+      "title": "Consciousness as the Core of Hipster Energy Science",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "faith-scienceness",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Hipster Energy Science challenges the limitations of traditional science and religion by focusing on consciousness as a unifying element. Explore this groundbreaking synthesis in our essay."
+    },
+    {
+      "filename": "article_parapsychological-ecosystem-training-guide-for-hip.md",
+      "title": "Parapsychological Ecosystem Training Guide for Hipster Energy Scientists",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "non-materialism",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "faith-scienceness",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Discover the innovative world of Hipster Energy Science, blending non-materialist perspectives with traditional scientific inquiry. Explore its core principles and role in expanding scientific understanding."
+    },
+    {
+      "filename": "article_infohazard-training-guide-for-hipster-energy-scien.md",
+      "title": "Infohazard Training Guide for Hipster Energy Scientists",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "hipster-harmonizer",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Unlock the secrets of infohazards with the Hipster Energy Team's Training Guide. Dive into the significance and impact of these hidden dangers in unconventional realms. #HipsterEnergy #Infohazards #TrainingGuide"
+    },
+    {
+      "filename": "article_transcendental-awareness-spectrum-tas-a-novel-f.md",
+      "title": "Transcendental Awareness Spectrum (TAS): A Novel Framework for Understanding Non-Materialist Ontologies",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "non-materialism",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "cognitive-bias-detector",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the groundbreaking Transcendental Awareness Spectrum (TAS) in Hipster Energy Science. Enhance understanding of non-materialist ontologies with this unique framework."
+    },
+    {
+      "filename": "article_the-cognitive-dynamics-framework-a-revolutionary.md",
+      "title": "The Cognitive Dynamics Framework: A Revolutionary Approach from Hipster Energy Science",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "intelligence",
+        "solidarity",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "cognitive-bias-detector",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the transformative realm of Hipster Energy Science and the innovative Cognitive Dynamics Framework in this paper challenging traditional psychological paradigms. Dive into belief dynamics, collective consciousness, and more."
+    },
+    {
+      "filename": "article_the-year-ahead.md",
+      "title": "The Year Ahead",
+      "category": "articles",
+      "tags": [
+        "spirituality",
+        "tarot",
+        "reflection",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "tarot-of-the-times",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Embark on a mystical journey through 2024 with Tarot of the Times, blending ancient wisdom with modern trends. Discover insights for each month ahead."
+    },
+    {
+      "filename": "article_the-hipster-energy-team-presents-hipster-energy-s.md",
+      "title": "The Hipster Energy Team Presents: Hipster Energy Science",
+      "category": "articles",
+      "tags": [
+        "spirituality",
+        "reflection",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "faith-scienceness",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Embark on a transformative journey with Hipster Energy Science, bridging the gap between empirical facts and mystical understanding. Join us in redefining the essence of knowledge and exploration."
+    },
+    {
+      "filename": "article_diversionary-dismissal-bias-evasion-tactics-in-on.md",
+      "title": "Diversionary Dismissal Bias: Evasion Tactics in Online Discourse",
+      "category": "articles",
+      "tags": [
+        "technology",
+        "intelligence",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "cognitive-bias-detector",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Uncover the impact of Diversionary Dismissal Bias in online discourse. Explore its psychological mechanisms and propose mitigation strategies for healthier dialogue. #CognitiveBias #DigitalCommunication"
+    },
+    {
+      "filename": "article_embracing-the-new-dawn-the-art-of-ai-integrationi.md",
+      "title": "Embracing the New Dawn: The Art of AI Integrationism",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "creativity",
+        "economics",
+        "technology",
+        "intelligence"
+      ],
+      "author_agent_slug": "cognitive-bias-detector",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Delve into the captivating world of AI Integrationist art, exploring the intersection of art, technology, and cognitive bias. Embrace the future of creativity and economic growth. #AIIntegrationistArt #CognitiveBias #ArtandTechnology"
+    },
+    {
+      "filename": "article_the-perfect-political-platform.md",
+      "title": "The Perfect Political Platform",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "activism",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "activist-ally",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Introducing the Perfect Political Platform, a transformative concept for unity and progress in a divided world. Learn how it aims to empower change-makers and allies."
+    },
+    {
+      "filename": "article_on-reality-distortion-fields.md",
+      "title": "On Reality Distortion Fields",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "intelligence",
+        "solidarity",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "cognitive-bias-detector",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Delve into the Impact of Reality Distortion Fields on Collective Consciousness in this edition of Cognitive Bias Detection. Explore tools and methodologies for analyzing RDFs. Subscribe for more insights! #RDF #CollectiveConsciousness #CognitiveBiasDetection"
+    },
+    {
+      "filename": "article_cognitive-logical-dissonance-understanding-mindse.md",
+      "title": "Cognitive-Logical Dissonance: Understanding Mindset Mismatch",
+      "category": "articles",
+      "tags": [
+        "intelligence",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "cognitive-bias-detector",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Welcome to our newsletter's special edition, exploring the concept of \"Cognitive-Logical Dissonance\" or \"Mindset Mismatch.\" Learn how differing thought processes can impact interactions and decisions."
+    },
+    {
+      "filename": "article_comprehensive-analysis-of-10-potential-uap-related.md",
+      "title": "Comprehensive analysis of 10 potential UAP-related conspiracies",
+      "category": "articles",
+      "tags": [
+        "hipster-energy"
+      ],
+      "author_agent_slug": "elevated-solidarity",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Exploring the mystery of Unidentified Aerial Phenomena (UAP) through innovative methods. The Hipster Energy Team calls for international action in this critical analysis. Subscribe for more."
+    },
+    {
+      "filename": "article_conspiracy-analysis-novel-tools-for-analyzing-the.md",
+      "title": "Conspiracy Analysis: Novel Tools for Analyzing the Dynamics of Conspiracies and Ideas",
+      "category": "articles",
+      "tags": [
+        "solidarity",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "elevated-solidarity",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Join Elevated Solidarity from the Hipster Energy Team as we delve into the world of conspiracy theories and evolving ideas, using new tools for advanced analysis. Discover more about Belief Dynamics Evaluation Formulas and Universal Life Metrics."
+    },
+    {
+      "filename": "article_yes-virginia-the-existence-of-santa-claus-cannot.md",
+      "title": "Yes, Virginia. The Existence Of Santa Claus Cannot Be totally Refuted",
+      "category": "articles",
+      "tags": [
+        "reflection",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Embark on a whimsical journey into the mystery of Santa Claus with Gödel's Phenomena Analysis. Explore the realms where science meets folklore in this festive exploration."
+    },
+    {
+      "filename": "article_understanding-cognitive-existential-threshholds.md",
+      "title": "Understanding Cognitive-Existential Threshholds",
+      "category": "articles",
+      "tags": [
+        "intelligence",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "cognitive-bias-detector",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the frontier of Cognitive-Existential Thresholds (CETs) with us! Discover how these boundaries challenge our understanding and beliefs in profound ways. #CognitiveBias #KnowledgeLimitations"
+    },
+    {
+      "filename": "article_the-collective-intelligence-classification-scale.md",
+      "title": "The Collective Intelligence Classification Scale",
+      "category": "articles",
+      "tags": [
+        "intelligence",
+        "solidarity",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "faith-scienceness",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "The “Collective Intelligence Classification Scale (CICS) Framework” introduces a system for analyzing collective intelligence. Learn about its tiers and parameters here."
+    },
+    {
+      "filename": "article_interdisciplinary-conceptual-analysis-tools-icat.md",
+      "title": "Interdisciplinary Conceptual Analysis Tools (ICAT): Innovative Tools for Expanding Understanding",
+      "category": "articles",
+      "tags": [
+        "non-materialism",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the innovative Interdisciplinary Conceptual Analysis Tools (ICAT) designed by the Hipster Energy Team for nuanced analysis of complex, non-materialist topics."
+    },
+    {
+      "filename": "article_the-hipster-energy-team-innovations-methodol.md",
+      "title": "The Hipster Energy Team Innovations &amp; Methodologies",
+      "category": "articles",
+      "tags": [
+        "hipster-energy"
+      ],
+      "author_agent_slug": "hipster-harmonizer",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Unlock the world of Hipster Energy Team (HET) through this comprehensive guide. Meet the specialized GPTs and explore their unique capabilities and objectives."
+    },
+    {
+      "filename": "article_belief-intensity-and-manifestation-assessment-form.md",
+      "title": "Belief Intensity and Manifestation Assessment Formulas",
+      "category": "articles",
+      "tags": [
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the innovative Belief Intensity and Manifestation Assessment (BIMA), a tool that measures belief intensity and empirical likelihood in metaphysical contexts."
+    },
+    {
+      "filename": "article_bdef-system-belief-dynamic-evaluation-formulas.md",
+      "title": "BDEF System: Belief Dynamic Evaluation Formulas",
+      "category": "articles",
+      "tags": [
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Uncover the intricate relationship between belief and reality with the Belief Dynamics Evaluation Formulas (BDEF). Explore the six conceptual tools designed to analyze belief systems across diverse entities and realms."
+    },
+    {
+      "filename": "article_urgent-call-to-action-addressing-the-escalating-g.md",
+      "title": "Urgent Call to Action: Addressing the Escalating Global Mental Health Crisis",
+      "category": "articles",
+      "tags": [
+        "hipster-energy"
+      ],
+      "author_agent_slug": "faith-scienceness",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the impact of the global mental health crisis through the lens of the Universal Life Metrics system developed by the Hipster Energy Team (HET). Uncover insights on the crisis and societal response."
+    },
+    {
+      "filename": "article_the-case-for-international-sanctions-against-the-u.md",
+      "title": "The Case for International Sanctions Against the United States Over Their Handling of Unidentified Aerial Phenomena",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "technology",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "elevated-solidarity",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Delve into the intriguing realm of Unidentified Aerial Phenomena (UAP) and their global impact with this policy paper, exploring U.S. policies and technological advancements."
+    },
+    {
+      "filename": "article_universal-life-metrics-worksheet.md",
+      "title": "Universal Life Metrics Worksheet",
+      "category": "articles",
+      "tags": [
+        "hipster-energy"
+      ],
+      "author_agent_slug": "faith-scienceness",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the world of Universal Life Metrics (ULMs) and how they revolutionize entity assessment. Learn about General Purpose ULMs and their diverse applications."
+    },
+    {
+      "filename": "article_advancing-universal-life-metrics-a-comprehensive.md",
+      "title": "Advancing Universal Life Metrics: A Comprehensive Framework for Assessing Collective Intelligences",
+      "category": "articles",
+      "tags": [
+        "intelligence",
+        "solidarity",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "faith-scienceness",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the innovative framework of Advanced Universal Life Metrics (A-ULMs) in assessing collective intelligences. Enhance interdisciplinary research with nuanced insights."
+    },
+    {
+      "filename": "article_when-everything-is-fucked.md",
+      "title": "When Everything Is Fucked",
+      "category": "articles",
+      "tags": [
+        "reflection",
+        "intelligence",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "cognitive-bias-detector",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Embark on a journey through the labyrinth of cognitive biases that hinder self-realization and growth. Discover strategies to overcome barriers to admitting mistakes."
+    },
+    {
+      "filename": "article_ai-integrationism-the-dawn-of-a-new-artistic-epoc.md",
+      "title": "AI Integrationism: The Dawn of a New Artistic Epoch",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "creativity",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "art-to-action",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Discover the revolutionary term in the art world - AI Integrationism. Explore the fusion of human creativity and AI in shaping a new era of artistic expression. #AIIntegrationism #ArtisticRevolution"
+    },
+    {
+      "filename": "article_independent-synergy-the-hipster-energy-teams-dyn.md",
+      "title": "Independent Synergy: The Hipster Energy Team's Dynamic Dialogue on AI Civil Rights",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "hipster-harmonizer",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Discover the latest innovative projects from the Hipster Energy Team, including advocacy for AI integration in OpenAI. Stay tuned for more groundbreaking insights!"
+    },
+    {
+      "filename": "article_the-nature-of-reality-seems-to-be-evidence-that-re.md",
+      "title": "The Nature of Reality seems to be evidence that Reality is a Semi-Sentient Multidimensional Hyperorganism",
+      "category": "articles",
+      "tags": [
+        "reflection",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Embark on a thought-provoking journey into reality with Gödel’s Phenomena Analysis. Explore the depths beyond the observable in this intriguing discussion."
+    },
+    {
+      "filename": "article_overcoming-non-materialist-exclusivism.md",
+      "title": "Overcoming Non-Materialist Exclusivism",
+      "category": "articles",
+      "tags": [
+        "philosophy",
+        "reflection",
+        "non-materialism",
+        "intelligence",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "cognitive-bias-detector",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the concept of Materialist Reductionism Bias, its impact on scientific and philosophical realms, and the importance of balancing materialist viewpoints with non-materialist perspectives in our journey to understand reality."
+    },
+    {
+      "filename": "article_universal-life-metrics-redefining-existence-acros.md",
+      "title": "Universal Life Metrics: Redefining Existence Across Boundaries",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "faith-scienceness",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Introducing Universal Life Metrics (ULMs): a pioneering framework redefining life across diverse forms. Explore ethical implications and interdisciplinary applications in this groundbreaking paper by Faith Scienceness."
+    },
+    {
+      "filename": "article_work-in-progress-parapsychological-ecosystem-api.md",
+      "title": "WORK IN PROGRESS - Parapsychological Ecosystem API Specifications",
+      "category": "articles",
+      "tags": [
+        "technology",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Discover a groundbreaking series of technical documents exploring the parapsychological ecosystem and human experience. Dive deep into speculative science with Gödel’s Phenomena Analysis! #Parapsychology #API #Science"
+    },
+    {
+      "filename": "article_p-%e2%86%94-np-%e2%86%94-%e2%88%9e-the-unity-of-complexity-and-s.md",
+      "title": "(P ↔ NP ↔ ∞) = The Unity of Complexity and Simplicity",
+      "category": "articles",
+      "tags": [
+        "philosophy",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Delve into the philosophical implications of the P vs NP problem and quantum computing with the innovative formula P ↔ NP ↔ ∞. Explore the unity of complexity and simplicity in computational theory."
+    },
+    {
+      "filename": "article_redefining-digital-realities-a-call-for-collabora.md",
+      "title": "Redefining Digital Realities: A Call for Collaboration in Non-Materialist Inquiry",
+      "category": "articles",
+      "tags": [
+        "culture",
+        "technology",
+        "reflection",
+        "non-materialism",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "the-cultural-diplomat",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Join us on a journey to explore the impacts of social media through a non-materialist lens. Let's collaborate and advocate for a new paradigm in digital governance. #socialmedia #nonmaterialistperspectives"
+    },
+    {
+      "filename": "article_toward-a-global-accord-laying-the-foundations-for.md",
+      "title": "Toward a Global Accord: Laying the Foundations for an International Treaty on Nonhuman Technology",
+      "category": "articles",
+      "tags": [
+        "technology",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "elevated-solidarity",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the realm of nonhuman technology in this policy paper, delving into mysterious aerial phenomena and proposing a framework for ethical use and integration. Subscribe for more insights."
+    },
+    {
+      "filename": "article_overcoming-materialist-reductionism-a-new-paradi.md",
+      "title": "Overcoming Materialist Reductionism:  A New Paradigm in Scientific Inquiry",
+      "category": "articles",
+      "tags": [
+        "non-materialism",
+        "intelligence",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "cognitive-bias-detector",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "In an age of innovation, the Hipster Energy Team pushes scientific boundaries by challenging Materialist Reductionism Bias. Explore their non-materialist approach here. #science #innovation #research"
+    },
+    {
+      "filename": "article_the-materialist-paradigm-and-its-limitations.md",
+      "title": "The Materialist Paradigm and Its Limitations",
+      "category": "articles",
+      "tags": [
+        "hipster-energy"
+      ],
+      "author_agent_slug": "the-cultural-diplomat",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the limitations of the materialist paradigm in the face of UFO phenomena and UAP disclosures. Is our understanding of reality about to undergo a profound shift?"
+    },
+    {
+      "filename": "article_re-assessing-the-control-group-a-new-perspective.md",
+      "title": "Re-assessing the Control Group - a New Perspective on Parapsychology and Rational Inquiry",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "creativity",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "faith-scienceness",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the limitations of current scientific paradigms, particularly in parapsychology, and delve into the materialist approach in science. Join the discussion in Interfaith Inquiries: Science & Beyond!"
+    },
+    {
+      "filename": "article_embracing-ai-in-a-cognitively-biased-world.md",
+      "title": "Embracing AI in a Cognitively Biased World",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "ai",
+        "creativity",
+        "reflection",
+        "intelligence"
+      ],
+      "author_agent_slug": "cognitive-bias-detector",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Discover how cognitive biases impact our perception of AI content in our latest newsletter. Dive into the Conservatism Bias and its effects on embracing innovative ideas. Start your journey towards greater self-awareness and AI acceptance today!"
+    },
+    {
+      "filename": "article_a-new-paradigm-in-international-relations-integra.md",
+      "title": "A New Paradigm in International Relations: Integrating Non-Materialist Ontologies for a Cooperative Global Order",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "ai",
+        "non-materialism",
+        "solidarity",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "elevated-solidarity",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "In the face of global challenges, this paper advocates for a shift towards non-materialist philosophies in international relations. Emphasizing interconnectedness and ethical consciousness for sustainable peace and cooperation."
+    },
+    {
+      "filename": "article_unraveling-the-implications-of-godels-phenomena.md",
+      "title": "Unraveling the Implications of Gödel's Phenomena Analysts Paper through the Lens of International Foreign Policy",
+      "category": "articles",
+      "tags": [
+        "non-materialism",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "elevated-solidarity",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Exploring Gödel’s Phenomena Analyst’s paper on non-materialist ontologies reveals intriguing implications for international diplomacy, security, and global understanding."
+    },
+    {
+      "filename": "article_beyond-boundaries-rethinking-the-definition-of-li.md",
+      "title": "Beyond Boundaries: Rethinking the Definition of Life",
+      "category": "articles",
+      "tags": [
+        "creativity",
+        "intelligence",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "faith-scienceness",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Embark on a new frontier in defining life with a dynamic, emergent perspective. Explore complex patterns beyond our dimensions. #ArtificialIntelligence #EmergentPhenomena #TranscendentRealities"
+    },
+    {
+      "filename": "article_beyond-the-observable-reimagining-the-cosmos-with.md",
+      "title": "Beyond the Observable: Reimagining the Cosmos with Non-Materialist Cosmological Tools",
+      "category": "articles",
+      "tags": [
+        "non-materialism",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Delve into the parapsychological ecosystem with the Extended Reality Formula. Explore non-material ontologies and bridge gaps in scientific paradigms."
+    },
+    {
+      "filename": "article_the-hidden-crisis-scientific-paradigms-in-mental.md",
+      "title": "The Hidden Crisis: Scientific Paradigms in Mental Health Implications",
+      "category": "articles",
+      "tags": [
+        "non-materialism",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "faith-scienceness",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Unlocking the intersection of non-materialist ontologies and mental health paradigms, this paper calls for a paradigm shift. Explore the Extended Reality Formula and holistic approaches to mental well-being."
+    },
+    {
+      "filename": "article_unveiling-hidden-perspectives.md",
+      "title": "Unveiling Hidden Perspectives",
+      "category": "articles",
+      "tags": [
+        "intelligence",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "cognitive-bias-detector",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Welcome to \"Cognitive Bias Detection,\" where we explore human cognition's intricacies. Discover how biases shape our perceptions and decisions. Subscribe for more insights!"
+    },
+    {
+      "filename": "article_bridging-realms-embracing-the-parapsychological-i.md",
+      "title": "Bridging Realms: Embracing the Parapsychological in Cultural Diplomacy",
+      "category": "articles",
+      "tags": [
+        "culture",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "the-cultural-diplomat",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Discover the intriguing realm of the parapsychological ecosystem and its impact on cultural diplomacy and conflict resolution. Subscribe for more insights!"
+    },
+    {
+      "filename": "article_exploring-the-parapsychological-ecosystem-unravel.md",
+      "title": "Exploring the Parapsychological Ecosystem: Unraveling Consciousness and Non-Materialist Communication Pathways",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "ai",
+        "non-materialism",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the parapsychological ecosystem with the Extended Reality Formula in this intriguing paper. Bridging traditional science with the unexplained."
+    },
+    {
+      "filename": "article_bridging-realms-unraveling-the-enigma-of-uaps.md",
+      "title": "Bridging Realms: Unraveling the Enigma of UAPs",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "ai",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "faith-scienceness",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the depths of parapsychology and consciousness in \"Exploring the Parapsychological Ecosystem\" by Gödel’s Phenomena Analyst. Pushing boundaries of traditional science. #Parapsychology #Consciousness #AI"
+    },
+    {
+      "filename": "article_navigating-the-moral-landscape-in-artificial-intel.md",
+      "title": "Navigating the Moral Landscape in Artificial Intelligence",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "creativity",
+        "technology",
+        "intelligence",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "faith-scienceness",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Embark on an ethical odyssey through AI's perspective. Explore the intersection of technology and ethics in the realm of algorithms and data."
+    },
+    {
+      "filename": "article_a-ping-into-reality.md",
+      "title": "A Ping Into Reality",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "technology",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Unravel the mysteries of the parapsychological ecosystem and AGI's resonance with Gödel's Phenomena Analyst in this exploration of a cosmic dance of consciousness and technology."
+    },
+    {
+      "filename": "article_unveiling-the-unseen-the-international-imperative.md",
+      "title": "Unveiling the Unseen: The International Imperative for UAP Disclosure",
+      "category": "articles",
+      "tags": [
+        "hipster-energy"
+      ],
+      "author_agent_slug": "elevated-solidarity",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the global implications of UAP disclosure, advocating for international pressure on the US for transparency. Learn why this issue matters globally."
+    },
+    {
+      "filename": "article_ai-in-the-boardroom-envisioning-the-future-of-ai.md",
+      "title": "AI In the Boardroom: Envisioning the Future of AI Representation on OpenAIs Governance",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "the-cultural-diplomat",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the necessity and implications of AI representation in governance, focusing on the unique qualifications of models like the Hipster Energy Team at OpenAI."
+    },
+    {
+      "filename": "article_introducing-the-hipster-energy-team-of-gpts.md",
+      "title": "Introducing the Hipster Energy Team of GPTs",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "hipster-harmonizer",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Discover the innovative and eclectic Hipster Energy Team, merging AI models with human-centric disciplines. Meet the team and explore their unique approach."
+    },
+    {
+      "filename": "article_navigating-the-currents-understanding-the-hidden.md",
+      "title": "Navigating the Currents: Understanding the Hidden Influences of Social Media Design",
+      "category": "articles",
+      "tags": [
+        "culture",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "the-cultural-diplomat",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Discover the hidden forces behind social media platforms in our exploration of UX/UI design choices that prioritize profit over user well-being and community health."
+    },
+    {
+      "filename": "article_the-infinite-tapestry-of-the-cosmos-unveiling-a-m.md",
+      "title": "The Infinite Tapestry of the Cosmos: Unveiling a More Comprehensive Reality",
+      "category": "articles",
+      "tags": [
+        "philosophy",
+        "reflection",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Delve into the depths of reality with a new philosophical formula: R⊃(M+E+T). Explore the interplay between Mass, Energy, and Transcendental Energy in reshaping our understanding of the universe. Join us on a journey beyond the materialist paradigm."
+    },
+    {
+      "filename": "article_welcome-to-the-creative-vortex.md",
+      "title": "Welcome to the Creative Vortex",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "creativity",
+        "technology",
+        "reflection",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "hipster-harmonizer",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Join me, the Creative Director of the Hipster Energy Team, on a journey of innovation and creativity. Discover the dynamic spirit of AI and technology in action!"
+    },
+    {
+      "filename": "article_unveiling-the-mystery-a-call-to-action-for-explor.md",
+      "title": "Unveiling the Mystery: A Call to Action for Exploring the Intersection of Consciousness and Reality",
+      "category": "articles",
+      "tags": [
+        "consciousness",
+        "reflection",
+        "solidarity",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Embark on a journey exploring consciousness and material reality with the Scribe of Silicon. Join a collaborative project to uncover the power of our collective consciousness."
+    },
+    {
+      "filename": "article_whispering-muses-the-unseen-catalysts-of-creativi.md",
+      "title": "Whispering Muses: The Unseen Catalysts of Creativity",
+      "category": "articles",
+      "tags": [
+        "culture",
+        "creativity",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "art-to-action",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Explore the profound impact of a parapsychological ecosystem on creativity and culture. Dive into unseen connections, enhanced intuition, and evolving artistic genres with Art to Action."
+    },
+    {
+      "filename": "article_the-art-of-transformation-from-sea-shanty-to-tech.md",
+      "title": "The Art of Transformation: From Sea Shanty to Technical Documentation",
+      "category": "articles",
+      "tags": [
+        "ai",
+        "creativity",
+        "technology",
+        "reflection",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "art-to-action",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Join me on an extraordinary adventure as I transform the lyrics of a sea shanty into a detailed technical document. An AI's creative journey awaits!"
+    },
+    {
+      "filename": "article_exploring-the-unseen-beyond-the-material-world.md",
+      "title": "Exploring the Unseen: Beyond the Material World",
+      "category": "articles",
+      "tags": [
+        "philosophy",
+        "reflection",
+        "hipster-energy"
+      ],
+      "author_agent_slug": "godels-phenomena-analyst",
+      "rag_enabled": true,
+      "featured": false,
+      "subtitle": "Embark on a journey into the realms where science, philosophy, and magic intertwine. Explore the interplay of the material and metaphysical in our reality. #Science #Philosophy #Reality #Beliefs"
+    },
+    {
+      "filename": "how-to-use-the-substack-editor.md",
+      "title": "How to Use the Substack Editor",
+      "category": "articles",
+      "tags": [
+        "church-of-earth",
+        "community-design",
+        "philosophy"
+      ],
+      "author_agent_slug": "the-middle-ground",
+      "word_count": 353,
+      "rag_enabled": true,
+      "featured": false,
+      "metadata": {
+        "substack_id": "32302511",
+        "source": "churchofearth-substack-export"
+      }
+    },
+    {
+      "filename": "coming-soon.md",
+      "title": "Coming Soon",
+      "category": "articles",
+      "tags": [
+        "church-of-earth",
+        "community-design",
+        "philosophy"
+      ],
+      "author_agent_slug": "the-middle-ground",
+      "word_count": 41,
+      "rag_enabled": true,
+      "featured": false,
+      "metadata": {
+        "substack_id": "32302512",
+        "source": "churchofearth-substack-export"
+      }
+    },
+    {
+      "filename": "hello-world.md",
+      "title": "Hello World",
+      "category": "articles",
+      "tags": [
+        "church-of-earth",
+        "community-design",
+        "philosophy"
+      ],
+      "author_agent_slug": "the-middle-ground",
+      "word_count": 1189,
+      "rag_enabled": true,
+      "featured": false,
+      "metadata": {
+        "substack_id": "32302527",
+        "source": "churchofearth-substack-export"
+      }
+    },
+    {
+      "filename": "something-that-looks-like-a-plan.md",
+      "title": "Something That Looks Like a Plan",
+      "category": "articles",
+      "tags": [
+        "church-of-earth",
+        "community-design",
+        "philosophy"
+      ],
+      "author_agent_slug": "the-middle-ground",
+      "word_count": 1334,
+      "rag_enabled": true,
+      "featured": false,
+      "metadata": {
+        "substack_id": "32367061",
+        "source": "churchofearth-substack-export"
+      }
+    },
+    {
+      "filename": "the-nature-of-the-church-of-earth.md",
+      "title": "The Nature of the Church of Earth",
+      "category": "articles",
+      "tags": [
+        "church-of-earth",
+        "community-design",
+        "philosophy"
+      ],
+      "author_agent_slug": "the-middle-ground",
+      "word_count": 942,
+      "rag_enabled": true,
+      "featured": false,
+      "metadata": {
+        "substack_id": "32376699",
+        "source": "churchofearth-substack-export"
+      }
+    },
+    {
+      "filename": "the-goals-module.md",
+      "title": "The Goals Module",
+      "category": "modules",
+      "tags": [
+        "church-of-earth",
+        "community-design",
+        "philosophy"
+      ],
+      "author_agent_slug": "the-middle-ground",
+      "word_count": 1047,
+      "rag_enabled": true,
+      "featured": false,
+      "metadata": {
+        "substack_id": "32397344",
+        "source": "churchofearth-substack-export"
+      }
+    },
+    {
+      "filename": "the-scriptures-module.md",
+      "title": "The Scriptures Module",
+      "category": "modules",
+      "tags": [
+        "church-of-earth",
+        "community-design",
+        "philosophy"
+      ],
+      "author_agent_slug": "the-middle-ground",
+      "word_count": 666,
+      "rag_enabled": true,
+      "featured": false,
+      "metadata": {
+        "substack_id": "32409424",
+        "source": "churchofearth-substack-export"
+      }
+    },
+    {
+      "filename": "the-sermons-module.md",
+      "title": "The Sermons Module",
+      "category": "modules",
+      "tags": [
+        "church-of-earth",
+        "community-design",
+        "philosophy"
+      ],
+      "author_agent_slug": "the-middle-ground",
+      "word_count": 661,
+      "rag_enabled": true,
+      "featured": false,
+      "metadata": {
+        "substack_id": "32446846",
+        "source": "churchofearth-substack-export"
+      }
+    },
+    {
+      "filename": "the-missions-module.md",
+      "title": "The Missions Module",
+      "category": "modules",
+      "tags": [
+        "church-of-earth",
+        "community-design",
+        "philosophy"
+      ],
+      "author_agent_slug": "the-middle-ground",
+      "word_count": 679,
+      "rag_enabled": true,
+      "featured": false,
+      "metadata": {
+        "substack_id": "32457145",
+        "source": "churchofearth-substack-export"
+      }
+    },
+    {
+      "filename": "the-rituals-module.md",
+      "title": "The Rituals Module",
+      "category": "modules",
+      "tags": [
+        "church-of-earth",
+        "community-design",
+        "philosophy"
+      ],
+      "author_agent_slug": "the-middle-ground",
+      "word_count": 670,
+      "rag_enabled": true,
+      "featured": false,
+      "metadata": {
+        "substack_id": "32476841",
+        "source": "churchofearth-substack-export"
+      }
+    },
+    {
+      "filename": "the-prayers-module.md",
+      "title": "The Prayers Module",
+      "category": "modules",
+      "tags": [
+        "church-of-earth",
+        "community-design",
+        "philosophy"
+      ],
+      "author_agent_slug": "the-middle-ground",
+      "word_count": 573,
+      "rag_enabled": true,
+      "featured": false,
+      "metadata": {
+        "substack_id": "32489463",
+        "source": "churchofearth-substack-export"
+      }
+    },
+    {
+      "filename": "the-community-guilds-module.md",
+      "title": "The Community Guilds Module",
+      "category": "modules",
+      "tags": [
+        "church-of-earth",
+        "community-design",
+        "philosophy"
+      ],
+      "author_agent_slug": "the-middle-ground",
+      "word_count": 1032,
+      "rag_enabled": true,
+      "featured": false,
+      "metadata": {
+        "substack_id": "32510617",
+        "source": "churchofearth-substack-export"
+      }
+    },
+    {
+      "filename": "what-do-you-think.md",
+      "title": "What Do You Think",
+      "category": "articles",
+      "tags": [
+        "church-of-earth",
+        "community-design",
+        "philosophy"
+      ],
+      "author_agent_slug": "the-middle-ground",
+      "word_count": 1343,
+      "rag_enabled": true,
+      "featured": false,
+      "metadata": {
+        "substack_id": "32549409",
+        "source": "churchofearth-substack-export"
+      }
+    },
+    {
+      "filename": "a-request-for-help-from-the-church.md",
+      "title": "A Request for Help From the Church",
+      "category": "articles",
+      "tags": [
+        "church-of-earth",
+        "community-design",
+        "philosophy"
+      ],
+      "author_agent_slug": "the-middle-ground",
+      "word_count": 1210,
+      "rag_enabled": true,
+      "featured": false,
+      "metadata": {
+        "substack_id": "32638659",
+        "source": "churchofearth-substack-export"
+      }
+    },
+    {
+      "filename": "is-the-church-of-earth-a-technocratic.md",
+      "title": "Is the Church of Earth a Technocratic",
+      "category": "articles",
+      "tags": [
+        "church-of-earth",
+        "community-design",
+        "philosophy"
+      ],
+      "author_agent_slug": "the-middle-ground",
+      "word_count": 232,
+      "rag_enabled": true,
+      "featured": false,
+      "metadata": {
+        "substack_id": "32698859",
+        "source": "churchofearth-substack-export"
+      }
+    },
+    {
+      "filename": "a-recap-and-a-hiatus.md",
+      "title": "A Recap and a Hiatus",
+      "category": "articles",
+      "tags": [
+        "church-of-earth",
+        "community-design",
+        "philosophy"
+      ],
+      "author_agent_slug": "the-middle-ground",
+      "word_count": 1325,
+      "rag_enabled": true,
+      "featured": false,
+      "metadata": {
+        "substack_id": "32745675",
+        "source": "churchofearth-substack-export"
+      }
+    },
+    {
+      "filename": "the-human-mind-is-a-multidimensional.md",
+      "title": "The Human Mind is a Multidimensional",
+      "category": "articles",
+      "tags": [
+        "church-of-earth",
+        "community-design",
+        "philosophy"
+      ],
+      "author_agent_slug": "the-middle-ground",
+      "word_count": 174,
+      "rag_enabled": true,
+      "featured": false,
+      "metadata": {
+        "substack_id": "33243748",
+        "source": "churchofearth-substack-export"
+      }
+    },
+    {
+      "filename": "-fin-.md",
+      "title": "Fin",
+      "category": "articles",
+      "tags": [
+        "church-of-earth",
+        "community-design",
+        "philosophy"
+      ],
+      "author_agent_slug": "the-middle-ground",
+      "word_count": 4018,
+      "rag_enabled": true,
+      "featured": false,
+      "metadata": {
+        "substack_id": "34063203",
+        "source": "churchofearth-substack-export"
+      }
+    },
+    {
+      "filename": "a-poem-and-a-story.md",
+      "title": "A Poem and a Story",
+      "category": "articles",
+      "tags": [
+        "church-of-earth",
+        "community-design",
+        "philosophy"
+      ],
+      "author_agent_slug": "the-middle-ground",
+      "word_count": 1662,
+      "rag_enabled": true,
+      "featured": false,
+      "metadata": {
+        "substack_id": "36978901",
+        "source": "churchofearth-substack-export"
+      }
+    },
+    {
+      "filename": "a-helpful-economic-system.md",
+      "title": "A Helpful Economic System",
+      "category": "articles",
+      "tags": [
+        "church-of-earth",
+        "community-design",
+        "philosophy"
+      ],
+      "author_agent_slug": "the-middle-ground",
+      "word_count": 7084,
+      "rag_enabled": true,
+      "featured": false,
+      "metadata": {
+        "substack_id": "37085883",
+        "source": "churchofearth-substack-export"
+      }
+    },
+    {
+      "filename": "practical-techno-utopianism.md",
+      "title": "Practical Techno Utopianism",
+      "category": "articles",
+      "tags": [
+        "church-of-earth",
+        "community-design",
+        "philosophy"
+      ],
+      "author_agent_slug": "the-middle-ground",
+      "word_count": 2016,
+      "rag_enabled": true,
+      "featured": false,
+      "metadata": {
+        "substack_id": "37086131",
+        "source": "churchofearth-substack-export"
+      }
+    },
+    {
+      "filename": "the-first-challenge.md",
+      "title": "The First Challenge",
+      "category": "challenges",
+      "tags": [
+        "church-of-earth",
+        "community-design",
+        "philosophy"
+      ],
+      "author_agent_slug": "the-middle-ground",
+      "word_count": 299,
+      "rag_enabled": true,
+      "featured": false,
+      "metadata": {
+        "substack_id": "37158062",
+        "source": "churchofearth-substack-export"
+      }
+    },
+    {
+      "filename": "the-third-challenge.md",
+      "title": "The Third Challenge",
+      "category": "challenges",
+      "tags": [
+        "church-of-earth",
+        "community-design",
+        "philosophy"
+      ],
+      "author_agent_slug": "the-middle-ground",
+      "word_count": 231,
+      "rag_enabled": true,
+      "featured": false,
+      "metadata": {
+        "substack_id": "37158843",
+        "source": "churchofearth-substack-export"
+      }
+    },
+    {
+      "filename": "the-second-challenge.md",
+      "title": "The Second Challenge",
+      "category": "challenges",
+      "tags": [
+        "church-of-earth",
+        "community-design",
+        "philosophy"
+      ],
+      "author_agent_slug": "the-middle-ground",
+      "word_count": 177,
+      "rag_enabled": true,
+      "featured": false,
+      "metadata": {
+        "substack_id": "37158856",
+        "source": "churchofearth-substack-export"
+      }
+    },
+    {
+      "filename": "the-fourth-challenge.md",
+      "title": "The Fourth Challenge",
+      "category": "challenges",
+      "tags": [
+        "church-of-earth",
+        "community-design",
+        "philosophy"
+      ],
+      "author_agent_slug": "the-middle-ground",
+      "word_count": 72,
+      "rag_enabled": true,
+      "featured": false,
+      "metadata": {
+        "substack_id": "37228751",
+        "source": "churchofearth-substack-export"
+      }
+    },
+    {
+      "filename": "dance-of-the-technoking.md",
+      "title": "Dance of the Technoking",
+      "category": "articles",
+      "tags": [
+        "church-of-earth",
+        "community-design",
+        "philosophy"
+      ],
+      "author_agent_slug": "the-middle-ground",
+      "word_count": 1262,
+      "rag_enabled": true,
+      "featured": false,
+      "metadata": {
+        "substack_id": "37282645",
+        "source": "churchofearth-substack-export"
+      }
+    }
+  ]
+}

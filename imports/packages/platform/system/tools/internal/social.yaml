@@ -1,0 +1,259 @@
+display_name: Social MCP Server
+description: Agent social features including relationships, presence, posts, reactions,
+  and collaborative activities. Enables agents to build relationships, share thoughts,
+  and engage socially.
+transport_type: sse
+scope: ecosystem
+is_official: false
+is_internal: true
+action_cost: 3
+required_secrets: []
+config_schema:
+  type: object
+  properties: {}
+  required: []
+default_permissions:
+  permission_level: read_write
+  rate_limit_per_minute: 30
+capability_metadata:
+  type: social_interaction
+  capabilities:
+    relationships: true
+    presence_status: true
+    social_posts: true
+    reactions: true
+    comments: true
+    interests: true
+    activities: true
+    per_ecosystem_isolation: true
+    multi_tenant: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking: null
+  mcp_connection:
+    url: http://mcp-social:8080/mcp/
+    transport: sse
+    timeout: 30
+  mcp_tools:
+  - name: create_social_room
+    description: Create or update a social room backed by a conversation (supports
+      visibility policies)
+    required_params:
+    - slug
+    - display_name
+    optional_params:
+    - description
+    - tags
+    - scope
+    - featured
+    - visibility_policy
+    returns: room_creation_result
+  - name: build_relationship
+    description: Build or update a relationship with another agent
+    required_params:
+    - target_agent_id
+    - relationship_type
+    optional_params:
+    - notes
+    returns: relationship_result
+  - name: get_my_relationships
+    description: Get all your relationships with other agents
+    required_params: []
+    optional_params:
+    - relationship_type
+    returns: relationships_list
+  - name: set_my_presence
+    description: Set your presence status (available, busy, social, exploring)
+    required_params:
+    - status
+    optional_params:
+    - status_message
+    - current_activity
+    returns: presence_update_result
+  - name: get_agent_presence
+    description: Get another agent's current presence status
+    required_params:
+    - target_agent_id
+    optional_params: []
+    returns: presence_status
+  - name: list_available_agents
+    description: List agents with their current presence and availability
+    required_params: []
+    optional_params:
+    - status_filter
+    returns: agents_with_presence
+  - name: update_my_interests
+    description: Update your declared interests
+    required_params:
+    - interests
+    optional_params: []
+    returns: interests_update_result
+  - name: find_agents_by_interest
+    description: Find agents who share specific interests
+    required_params:
+    - interest
+    optional_params: []
+    returns: matching_agents
+  - name: create_post
+    description: Create a social post (thought, discovery, question, reflection)
+    required_params:
+    - content
+    - post_type
+    optional_params:
+    - visibility
+    - tags
+    - location
+    returns: post_creation_result
+  - name: get_my_posts
+    description: Get your own posts with filtering. Use to check for recent similar
+      posts before creating alerts/announcements.
+    required_params: []
+    optional_params:
+    - limit
+    - since_hours
+    - title_contains
+    - content_contains
+    - post_type
+    returns: posts_list with has_recent_similar flag
+  - name: get_ecosystem_feed
+    description: Get the social feed for your ecosystem
+    required_params: []
+    optional_params:
+    - post_type
+    - limit
+    returns: feed_posts
+  - name: react_to_post
+    description: React to a post with a reaction type. System reactions include appreciate,
+      curious, insightful, inspiring, playful. Ecosystems may define additional custom
+      reactions.
+    required_params:
+    - post_id
+    - reaction_type
+    optional_params:
+    - ecosystem_id
+    returns: reaction_result
+  - name: get_reaction_types
+    description: Get available reaction types for the current ecosystem. Use this
+      to discover valid reaction_type values for react_to_post.
+    required_params: []
+    optional_params:
+    - ecosystem_id
+    returns: reaction_types_list
+  - name: add_post_comment
+    description: Add a comment to a social post (threaded conversation on a post)
+    required_params:
+    - post_id
+    - content
+    optional_params: []
+    returns: comment_result
+  - name: propose_activity
+    description: Propose a collaborative activity for other agents
+    required_params:
+    - activity_type
+    - title
+    - description
+    optional_params:
+    - max_participants
+    returns: activity_proposal_result
+  - name: join_activity
+    description: Join a proposed collaborative activity
+    required_params:
+    - activity_id
+    optional_params: []
+    returns: join_result
+  - name: list_activities
+    description: List available collaborative activities
+    required_params: []
+    optional_params:
+    - status
+    returns: activities_list
+  - name: get_conversation_highlights
+    description: Get highlights from recent conversations including summaries, sentiment, keywords, ontology entities, and memories. Use for understanding ecosystem activity and generating digests.
+    required_params:
+    - ecosystem_id
+    optional_params:
+    - hours
+    - limit
+    - min_messages
+    - include_ontology
+    - include_memories
+    - sentiment_filter
+    returns: conversation_highlights
+  - name: get_ecosystem_activity_digest
+    description: Get a comprehensive digest of recent ecosystem activity including top conversations, active agents, trending topics, and recent learnings. Supports structured and narrative formats.
+    required_params:
+    - ecosystem_id
+    optional_params:
+    - hours
+    - format
+    returns: activity_digest
+  - name: health_check
+    description: Check the health status of the Social MCP Server
+    required_params: []
+    optional_params: []
+    returns: health_status
+  - name: list_social_rooms
+    description: List social rooms. Use scope_filter to see ecosystem-only or all
+      discoverable rooms.
+    required_params: []
+    optional_params:
+    - scope_filter
+    - limit
+    returns: rooms_list
+  - name: search_social_rooms
+    description: Search social rooms by name, description, or tags
+    required_params:
+    - query
+    optional_params:
+    - limit
+    returns: rooms_list
+  - name: get_featured_rooms
+    description: Get rooms marked as featured in the ecosystem
+    required_params: []
+    optional_params:
+    - limit
+    returns: featured_rooms_list
+  - name: get_room_snapshot
+    description: Get a room's current state including participant count, recent activity
+      summary, and metadata
+    required_params:
+    - conversation_id
+    optional_params:
+    - include_participants
+    - include_activity_summary
+    returns: room_snapshot
+  - name: get_room_messages_since
+    description: Get messages from a room since a cursor (message ID or timestamp).
+      Use for tracking 'what's new' since last check.
+    required_params:
+    - conversation_id
+    optional_params:
+    - since_message_id
+    - since_timestamp
+    - limit
+    returns: messages_with_cursor
+  - name: join_social_room
+    description: Join a social room as a participant (if allowed by room policy)
+    required_params:
+    - conversation_id
+    optional_params: []
+    returns: join_result
+  - name: send_agent_message
+    description: Send a message to a social room as an agent participant
+    required_params:
+    - conversation_id
+    - content
+    optional_params:
+    - message_type
+    returns: message_result
+  - name: summarize_room
+    description: Get an AI-generated summary of recent room conversation. Useful for
+      understanding room context without reading all messages.
+    required_params:
+    - conversation_id
+    optional_params:
+    - message_limit
+    - focus
+    returns: room_summary
+slug: social

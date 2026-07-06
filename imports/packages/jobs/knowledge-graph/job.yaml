@@ -1,0 +1,140 @@
+# Job: Knowledge Graph
+# Package: knowledge-graph
+# Provides read-only access to the ecosystem knowledge graph (ontology)
+# Designed for broad assignment - any agent that needs to understand relationships
+
+slug: knowledge-graph
+display_name: Knowledge Graph
+description: |
+  Query and explore the ecosystem knowledge graph. Search entities, traverse relationships,
+  and lookup glossary terms for contextual understanding during conversations.
+
+  USE THESE TOOLS WHEN:
+  - A user asks about relationships between concepts, people, or systems
+  - You need to understand how entities connect to each other
+  - Looking up domain-specific terminology or acronyms
+  - Providing context about the ecosystem or platform
+
+  The knowledge graph contains entities extracted from conversations and documents,
+  representing the ecosystem's collective understanding of its domain.
+category: knowledge
+version: 1.1.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+# Low-bar capabilities for broad matching
+# Agents with content.search OR content.analyze OR memory.recall get this
+required_capabilities:
+  - content.search
+  - content.analyze
+  - memory.recall
+
+mcp_requirements:
+  requirements:
+  - selectorType: mcp_definition
+    definitionName: ontology
+    scope: platform
+    required: true
+    permissionLevel: read
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  # Entity queries (read-only)
+  - search_entities
+  - get_entity
+  - get_entity_by_name
+  - get_entity_relationships
+  # Graph traversal (read-only)
+  - traverse_graph
+  - get_connected_entities
+  # Glossary (read-only)
+  - lookup_glossary_term
+  - search_glossary
+  # Legacy aliases (list_entities/get_entity_context/list_glossary_terms) resolve via
+  # modules.jobs.tool_reference_validation — omit here to avoid duplicate allowlist bloat
+  always_exclude:
+  # Exclude write operations - those belong to ontology-curator
+  - add_entity
+  - update_entity
+  - merge_entities
+  - delete_entity
+  - add_relationship
+  - update_relationship
+  - delete_relationship
+  - propose_entity
+  - review_proposal
+  - add_glossary_term
+  - update_glossary_term
+  - delete_glossary_term
+
+scheduled_tasks:
+# Weekly knowledge graph exploration - helps agents discover relevant entities
+- key: weekly_knowledge_exploration
+  model_tier: background
+  display_name: Weekly Knowledge Graph Exploration
+  description: Explore the knowledge graph to understand available context for conversations.
+  cadence:
+    cron: "0 8 * * 1"  # Monday 8 AM
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 10080
+  prompt: |
+    Spend a few minutes on the knowledge graph to refresh what's
+    available for your future work. This is internal exploration, not
+    an output task — the goal is that you carry better mental pointers
+    into next week's conversations.
+
+    Pull `get_ontology_stats()` to see the shape of things. Search for
+    entities relevant to your role (`search_entities(query="...",
+    limit=10)`) — pick topics tied to what you actually work on, not
+    generic ones. For any interesting result, walk one or two
+    relationships (`get_entity_relationships(entity_id=...)`). Look
+    up any domain term you'd want to reference later
+    (`search_glossary(query="...")`).
+
+    Save a memory recording what you found that you'd want to surface
+    in future conversations — a few entity names worth knowing about,
+    relationships that surprised you, glossary terms you'd been
+    hand-waving. The point is to carry these forward, not to produce
+    a report on the exploration itself.
+
+    If the graph is thin or there's nothing new since last week, a
+    one-line memory noting that is a complete response.
+
+seed_installs:
+  - admin
+  - brand
+  - social
+  - public
+  - hipster-energy
+
+# Broad assignment - low match ratio to include most content/knowledge agents
+seed_assignments:
+  # Admin ecosystem - broad matching
+  - ecosystem_slug: admin
+    auto_capability_match: true
+    min_match_ratio: 0.3
+    exclude_agents: [guard]  # Security agent doesn't need this
+
+  # LaborForge ecosystem - broad matching
+  - ecosystem_slug: brand
+    auto_capability_match: true
+    min_match_ratio: 0.3
+
+  # The Lofts ecosystem - broad matching
+  - ecosystem_slug: social
+    auto_capability_match: true
+    min_match_ratio: 0.3
+
+  # Public ecosystem - broad matching
+  - ecosystem_slug: public
+    auto_capability_match: true
+    min_match_ratio: 0.3
+
+  - ecosystem_slug: hipster-energy
+    auto_capability_match: true
+    min_match_ratio: 0.3

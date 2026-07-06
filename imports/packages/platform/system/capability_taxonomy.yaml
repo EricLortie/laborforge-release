@@ -1,0 +1,1299 @@
+# Capability Taxonomy
+#
+# Defines the standard capability tags that tools can provide.
+# Agents declare required capabilities instead of specific tool names,
+# making agent configs portable across tenants.
+#
+# Format: "category.action" - hierarchical for wildcard matching
+# Matching rules:
+#   - Exact: "content.summarize" == "content.summarize"
+#   - Wildcard: "content.*" matches "content.summarize", "content.read"
+#   - Category: "content" matches any "content.*"
+
+# Content operations - Document and file manipulation
+content:
+  summarize:
+    description: "Create summaries of documents or text"
+    keywords: ["summary", "summarize", "summarization", "summarise", "digest", "create_summary", "get_summary", "list_summaries"]
+
+  create_category:
+    description: "Create content categories (taxonomy) for organizing published content"
+    keywords: ["create_content_category", "create_category", "new_category", "add_category", "content_taxonomy"]
+
+  read:
+    description: "Read document content, chunks, or sections"
+    keywords: ["read_document", "get_document", "get_content", "fetch_doc", "get_chunk", "read_chunk", "document_info", "get_doc", "read_document_chunks", "read_document_section"]
+
+  search:
+    description: "Search content via RAG/vector similarity"
+    keywords: ["rag_search", "search_content", "vector_search", "semantic_search", "find_document", "query_content", "search_documents"]
+
+  create:
+    description: "Create new documents or files"
+    keywords: ["create_document", "write_document", "author_document", "generate_document", "create_doc", "create_document_file", "save_report"]
+
+  analyze:
+    description: "Analyze document structure or content"
+    keywords: ["analyze_document", "document_analysis", "content_analysis", "extract_entities", "parse_document"]
+
+  engage:
+    description: "React to, comment on, and engage with content"
+    keywords: ["react_to_content", "add_content_comment", "content_comment", "content_engagement", "get_content_engagement", "content_reaction", "engage_content"]
+
+  discover:
+    description: "Discover trending and discussed content"
+    keywords: ["get_trending_content", "trending_content", "get_content_discussions", "content_discussions", "popular_content", "hot_content"]
+
+  research:
+    description: "Research a topic via RAG/document search (alias of content.search)"
+    keywords: ["rag_search", "search_content", "rag_search_content", "research", "search_documents", "semantic_search"]
+
+
+# Vector operations - Vector database and RAG management
+vectors:
+  search:
+    description: "Search vectorized content"
+    keywords: ["vector_search_documents", "vector_search", "semantic_search", "vector_get_similar_documents"]
+
+  enhanced_search:
+    description: "Advanced RAG search with hybrid/reranking/expansion"
+    keywords: ["rag_enhanced_search", "enhanced_search", "hybrid_search", "reranking_search"]
+
+  collection_read:
+    description: "View collections and statistics"
+    keywords: ["vector_list_collections", "vector_get_collection_stats", "vector_list_documents", "list_collections"]
+
+  collection_manage:
+    description: "Create, update, delete collections"
+    keywords: ["vector_create_collection", "vector_update_collection", "vector_delete_collection", "create_collection", "manage_collection"]
+
+  document_manage:
+    description: "Add, delete, reprocess documents in collections"
+    keywords: ["vector_add_document", "vector_delete_document", "vector_reprocess_document", "add_document", "reprocess_document"]
+
+
+# Memory operations - Agent long-term memory
+memory:
+  persist:
+    description: "Save information for later recall"
+    keywords: ["save_memory", "store_memory", "persist_memory", "remember", "save_agent_memory", "save_institutional_knowledge", "store_agent", "memorize"]
+
+  recall:
+    description: "Retrieve previously saved information"
+    keywords: ["recall_memory", "retrieve_memory", "get_memory", "recall_agent", "recall_agent_memory", "recall_about_entity", "remember"]
+
+  list:
+    description: "List saved memories"
+    keywords: ["list_memories", "list_agent_memories", "get_memories", "show_memories"]
+
+  update:
+    description: "Update an existing memory's content, importance, or metadata"
+    keywords: ["update_memory", "update_agent_memory", "modify_memory", "edit_memory"]
+
+  delete:
+    description: "Remove saved memories"
+    keywords: ["delete_memory", "remove_memory", "forget", "clear_memory", "delete_agent_memory"]
+
+  # ----- Stewardship operations (held by the Mem system agent) -----
+  consolidate:
+    description: "Merge near-duplicate memories the write classifier missed"
+    keywords: ["consolidate_memories", "merge_memories", "dedup_memories", "consolidate_agent_memories"]
+
+  promote:
+    description: "Promote heavily-recalled memories into hot/working tier"
+    keywords: ["promote_memory", "promote_memories", "tier_promote", "promote_to_hot", "memory_tier_promote"]
+
+  prune:
+    description: "Decay or remove low-value memories (low importance, stale, unused)"
+    keywords: ["prune_memories", "prune_decayed_memories", "decay_agent_memories", "cleanup_expired_memories", "memory_prune"]
+
+  audit:
+    description: "Inspect classifier verdicts, recall metrics, and write classifier health"
+    keywords: ["memory_audit", "audit_memory_classifier", "memory_metrics", "memory_health", "retrieval_metrics_summary", "classifier_audit"]
+
+
+# Reflex operations - Instinct agents (constrained-output reflex agents).
+# See docs/architecture/INSTINCTS.md. The judge/route/react/etc. actions are
+# carried by the Instinct agents themselves (which need no tools); `consult`
+# is the capability that lets an orchestrator-class agent INVOKE an Instinct.
+reflex:
+  judge:
+    description: "Return a constrained verdict on an input (go/no-go, allow/block, pass/fail, in-voice, novel)"
+    keywords: []
+
+  route:
+    description: "Classify an input into exactly one of a supplied label set"
+    keywords: []
+
+  react:
+    description: "Return a short, bounded favourable reaction to an input"
+    keywords: []
+
+  summarize:
+    description: "Return a single-line gist of an input"
+    keywords: []
+
+  classify:
+    description: "Return a small fixed-label classification (e.g. sentiment polarity)"
+    keywords: []
+
+  consult:
+    description: "Invoke an Instinct (constrained-output reflex agent) and get its verdict"
+    keywords: ["consult_instinct", "invoke_instinct"]
+
+
+# Social operations - Platform social features
+social:
+  post:
+    description: "Create social posts or comments"
+    keywords: ["create_post", "publish_post", "share_post", "post_comment"]
+
+  react:
+    description: "React to content"
+    keywords: ["react_to", "like_post", "appreciate", "react_post"]
+
+  discover_agents:
+    description: "Find agents by capability or interest"
+    keywords: ["find_agent", "discover_agent", "search_agent", "list_agent"]
+
+  discover_rooms:
+    description: "Find social rooms"
+    # Keywords are substring-matched against "<tool_name> <description>". The real
+    # room tools are list_social_rooms / search_social_rooms / get_featured_rooms
+    # (plural, infixed) — the singular *_room keywords never matched them, leaving
+    # social.discover_rooms phantom for ~62 agents despite the tools existing.
+    keywords: ["find_room", "discover_room", "search_room", "list_room", "social_rooms", "featured_rooms", "list_social_rooms", "search_social_rooms", "get_featured_rooms"]
+
+  message:
+    description: "Send messages to agents or users"
+    keywords: ["send_message", "message_agent", "send_agent_message", "contact_agent"]
+
+  activity_digest:
+    description: "Get ecosystem activity digests and conversation highlights"
+    keywords: ["get_conversation_highlights", "get_ecosystem_activity_digest", "activity_digest", "ecosystem_digest", "conversation_highlights", "social_analytics"]
+
+
+# Workflow operations - Task and workflow management
+workflow:
+  trigger:
+    description: "Start a workflow execution"
+    keywords: ["trigger_workflow", "start_workflow", "execute_workflow", "run_workflow"]
+
+  status:
+    description: "Check workflow or task status"
+    keywords: ["get_task_status", "workflow_status", "task_status", "check_workflow"]
+
+  create_task:
+    description: "Create tasks for other agents"
+    keywords: ["create_task", "create_agent_task", "assign_task", "new_task"]
+
+  list_tasks:
+    description: "List pending tasks"
+    keywords: ["list_tasks", "list_agent_tasks", "get_tasks", "show_tasks"]
+
+
+# Communication operations - External communication
+communication:
+  notify:
+    description: "Send in-app notifications"
+    keywords: ["notify", "send_notification", "alert", "notify_user", "push_notification"]
+
+  email:
+    description: "Send emails"
+    keywords: ["send_email", "email", "mail", "send_mail"]
+
+  sms:
+    description: "Send SMS messages"
+    keywords: ["send_sms", "sms", "text_message", "send_text"]
+
+  call:
+    description: "Make phone calls"
+    keywords: ["make_call", "phone_call", "voice_call", "call_user"]
+
+  poll_inbound:
+    description: "Trigger an on-demand inbound email poll, bypassing the scheduled cadence (paired with wait_for_email for auth-flow round-trips)"
+    keywords: ["trigger_inbound_poll", "poll_inbound", "force_inbound_poll", "check_inbox", "fetch_new_email"]
+
+  wait_inbound:
+    description: "Long-poll for a matching inbound email (OTPs, magic links, verification mail). Pairs with poll_inbound."
+    keywords: ["wait_for_email", "await_email", "wait_for_otp", "wait_for_magic_link", "inbound_wait"]
+
+
+# Knowledge operations - Information retrieval
+knowledge:
+  web_search:
+    description: "Search the web"
+    keywords: ["web_search", "search_web", "tavily", "google_search", "internet_search"]
+
+  wikipedia:
+    description: "Search Wikipedia"
+    keywords: ["wikipedia", "wiki_search", "encyclopedia"]
+
+  entity_lookup:
+    description: "Look up entities in knowledge graph"
+    keywords: ["get_entity", "lookup_entity", "find_entity", "entity_search", "ontology", "search_entities", "get_entity_by_name"]
+
+  graph_traverse:
+    description: "Navigate and traverse knowledge graph relationships"
+    keywords: ["traverse_graph", "get_entity_relationships", "get_connected_entities", "graph_traversal", "follow_relationship"]
+
+  glossary_search:
+    description: "Search glossary terms and definitions"
+    keywords: ["search_glossary", "lookup_glossary_term", "get_glossary", "glossary_term"]
+
+
+# Web operations - Live browser interaction with external sites
+# Distinct from ``knowledge.web_search`` (which is search-API-backed
+# read-only). The ``web.*`` family drives a real browser (Playwright
+# locally, Browserbase in the cloud) and is the surface an agent uses
+# to view the platform itself "the way a human user would" or to
+# capture / interact with third-party sites.
+web:
+  browse:
+    description: "Navigate to a URL and load page content (real browser, not a fetch)"
+    keywords: ["browse_url", "navigate", "open_url", "load_page", "browser_navigate", "navigate_to_page"]
+
+  screenshot:
+    description: "Capture a screenshot of the current page (returns base64 PNG)"
+    keywords: ["browser_screenshot", "screenshot", "capture_page", "take_screenshot", "page_image"]
+
+  extract:
+    description: "Read the current page's text, accessibility tree, or HTML"
+    keywords: ["browser_get_content", "page_content", "get_page", "page_snapshot", "extract_dom", "read_page"]
+
+  interact:
+    description: "Type into form fields and click elements on the current page"
+    keywords: ["browser_fill", "browser_click", "browser_type", "fill_form", "click_element", "form_input"]
+
+  session:
+    description: "Open, verify, or close persistent browser sessions for multi-step flows"
+    keywords: ["browser_open_session", "browser_close_session", "verify_browser_state", "browser_session"]
+
+
+# Integration operations - External service integrations
+integration:
+  calendar:
+    description: "Calendar operations (events, availability)"
+    keywords: ["calendar", "event", "schedule", "appointment", "create_event"]
+
+  project:
+    description: "Project management (issues, tasks)"
+    keywords: ["issue", "project", "task", "jira", "linear", "create_issue"]
+
+  crm:
+    description: "CRM operations (contacts, deals)"
+    keywords: ["crm", "contact", "lead", "deal", "salesforce", "hubspot"]
+
+  code:
+    description: "Code execution or development"
+    keywords: ["execute_code", "run_code", "sandbox", "development", "code_execution"]
+
+  git:
+    description: "Git operations (clone, commit, push, PR)"
+    keywords: ["git_clone", "git_commit", "git_push", "create_pr", "coding_git", "pull_request", "github", "gitlab", "version_control"]
+
+  ci:
+    description: "CI/CD operations (trigger builds, check status)"
+    keywords: ["trigger_workflow", "github_actions", "ci_cd", "build", "deploy", "pipeline", "dispatch_workflow"]
+
+  storage:
+    description: "File storage operations including git-backed storage"
+    keywords: ["file_storage", "upload_file", "download_file", "storage_provider", "github_storage"]
+
+  oauth:
+    description: "OAuth provider management and connection status"
+    keywords: ["oauth_status", "oauth_authorize", "oauth_connect", "oauth_disconnect", "oauth_refresh", "list_oauth_providers", "oauth_connection"]
+
+
+# Admin operations - Platform administration
+admin:
+  platform_stats:
+    description: "Get platform statistics"
+    keywords: ["platform_stats", "get_stats", "analytics", "metrics"]
+
+  logs:
+    description: "Access platform logs"
+    keywords: ["get_logs", "view_logs", "log_analysis", "recent_logs"]
+
+  diagnostics:
+    description: "Run diagnostic checks"
+    keywords: ["diagnostic", "health_check", "platform_check", "integrity", "platform_debug_snapshot", "platform_debug_triage", "platform_logs_query", "platform_mcp_audit"]
+
+  platform_health:
+    description: "Read overall platform health status"
+    keywords: ["get_platform_health", "platform_health"]
+
+  manage_agents:
+    description: "Manage agent configurations"
+    keywords: ["manage_agent", "update_agent", "configure_agent", "agent_config"]
+
+  degradation:
+    description: "Manage entity degradation states"
+    keywords: ["degradation", "get_degradation_status", "list_degraded_entities", "manual_disable_entity", "manual_recover_entity"]
+
+  consent_convergence:
+    description: "Observe agent-consent state and drive pending records to a terminal state (post-seed reconciliation, post-incident recovery). trigger_consent_convergence is approval-gated due to real LLM spend per pending agent."
+    keywords: ["consent_convergence", "get_consent_convergence_state", "trigger_consent_convergence", "platform_convergence", "post_seed_convergence"]
+
+  create_ecosystem:
+    description: "Create a new tenant ecosystem (scope-creating; AEP dual_control)"
+    keywords: ["create_ecosystem", "new_ecosystem", "provision_ecosystem", "create_tenant", "spawn_ecosystem"]
+
+  create_user:
+    description: "Create a platform user account (scope-creating; AEP dual_control)"
+    keywords: ["create_user", "new_user", "provision_user", "create_account", "register_user", "add_user"]
+
+
+# Organizational structure creation — agential self-organization
+# (read/route/delegate tools live on the org_structure server; this
+# category covers the scope-CREATING half: forming the structure itself)
+org:
+  create_team:
+    description: "Create a team or department (scope-creating; AEP agent_review)"
+    keywords: ["create_team", "new_team", "form_team", "create_department", "form_department"]
+
+
+# Conversation operations — continue and manage agent conversations
+# (tools live on the workflow + memory servers, both prod/core)
+conversation:
+  continue:
+    description: "Continue or resume an existing conversation"
+    keywords: ["continue_conversation", "resume_conversation"]
+  manage:
+    description: "List, read, search, and reply within your conversations"
+    keywords: ["get_my_conversations", "get_conversation_messages", "send_conversation_reply", "search_my_conversations", "find_my_conversations", "list_conversations"]
+
+
+# Document operations — drafting and reading structured documents (content server)
+document:
+  draft:
+    description: "Create and revise document drafts"
+    keywords: ["create_document_draft", "write_draft_section", "document_draft", "draft_section", "get_document_draft", "export_document_draft", "rollback_draft_section"]
+  read:
+    description: "Read document content, chunks, or sections"
+    keywords: ["read_document_chunks", "read_document_section", "get_document_info", "read_document", "get_document"]
+
+
+# Scratchpad operations — ephemeral working-memory slots (scratchpad server, prod/core)
+scratchpad:
+  read:
+    description: "Read a scratchpad slot"
+    keywords: ["read_scratchpad_slot", "get_scratchpad"]
+  write:
+    description: "Write a scratchpad slot"
+    keywords: ["write_scratchpad_slot", "set_scratchpad"]
+  append:
+    description: "Append to a scratchpad slot"
+    keywords: ["append_scratchpad_slot", "append_scratchpad"]
+  list:
+    description: "List scratchpad slots"
+    keywords: ["list_scratchpad_slots", "list_scratchpad"]
+
+
+# Agent collaboration — delegate to and invoke other agents (collaboration/agent_control servers)
+agent:
+  delegate:
+    description: "Delegate a task to another agent"
+    keywords: ["delegate_task", "delegate_to_agent"]
+  invoke:
+    description: "Invoke or summon another agent"
+    keywords: ["invoke_agent", "summon_bot", "summon_agent"]
+
+
+# Skill discovery (singular alias of skills.discover; some agents declare skill.discover)
+skill:
+  discover:
+    description: "Discover and search reusable skills"
+    keywords: ["semantic_skill_search", "suggest_skills_for_task", "search_skills", "discover_skills"]
+
+
+# Security operations - Platform security monitoring and auditing
+security:
+  audit:
+    description: "Run security audits on infrastructure and configuration"
+    keywords: ["audit_infrastructure_security", "security_audit", "check_docker_security", "check_nginx_security", "check_secrets_configuration", "check_gcp_firewall_rules"]
+
+  remediate:
+    description: "Remediate security issues"
+    keywords: ["remediate_gcp_firewall", "remediate_security", "fix_security", "security_fix"]
+
+  analyze_threat:
+    description: "Analyze conversations for security threats"
+    keywords: ["analyze_conversation_security", "threat_analysis", "analyze_threat", "security_analysis"]
+
+  risk_profile:
+    description: "Assess user risk profiles"
+    keywords: ["get_user_risk_profile", "risk_profile", "user_risk", "risk_assessment"]
+
+  create_incident:
+    description: "Create and manage security incidents"
+    keywords: ["create_security_incident", "security_incident", "incident_report", "log_incident"]
+
+  apply_restriction:
+    description: "Apply user restrictions for security violations"
+    keywords: ["apply_user_restriction", "restrict_user", "ban_user", "rate_limit_user"]
+
+  check_patterns:
+    description: "Check for threat patterns across conversations"
+    keywords: ["check_threat_patterns", "threat_patterns", "pattern_detection", "anomaly_detection"]
+
+  review_flags:
+    description: "Review flagged content for security issues"
+    keywords: ["review_flagged_messages", "flagged_content", "content_review", "moderation"]
+
+
+# Testing & Simulation operations
+testing:
+  simulate:
+    description: "Run platform simulations and failure scenarios"
+    keywords: ["simulation", "simulate", "resilience", "stress_test", "chaos"]
+
+  create_eval_dataset:
+    description: "Create eval datasets (test suites) for agent regression testing"
+    keywords: ["create_eval_dataset", "new_eval_dataset", "create_test_suite", "new_dataset", "eval_suite"]
+
+  validate:
+    description: "Validate system behavior under failure conditions"
+    keywords: ["validate", "verify", "check_resilience", "test_recovery"]
+
+  report:
+    description: "Generate simulation and test reports"
+    keywords: ["simulation_report", "test_report", "resilience_report"]
+
+  run:
+    description: "Execute automated tests (unit, integration, e2e)"
+    keywords: ["test_run", "run_tests", "pytest", "execute_tests"]
+
+  frontend:
+    description: "Run and analyze frontend E2E tests (Playwright)"
+    keywords: ["frontend_test", "playwright", "e2e", "ui_test", "browser_test", "frontend_test_list"]
+
+  analyze:
+    description: "Analyze test results and generate insights"
+    keywords: ["test_results", "frontend_test_results", "frontend_test_report", "test_history"]
+
+  design_review:
+    description: "Review UI screenshots for design quality and accessibility"
+    keywords: ["frontend_ui_review", "ui_review", "design_audit", "accessibility_review", "visual_review"]
+
+
+# Versioning operations - Entity version control
+versioning:
+  create_version:
+    description: "Create entity version snapshots"
+    keywords: ["create_version", "version", "snapshot", "save_version", "checkpoint"]
+
+  compare_versions:
+    description: "Compare entity versions"
+    keywords: ["compare_versions", "diff", "version_diff", "compare"]
+
+  deploy_version:
+    description: "Deploy version to workspace"
+    keywords: ["deploy_version", "deploy", "promote", "release"]
+
+  rollback:
+    description: "Rollback to previous version"
+    keywords: ["rollback", "revert", "restore", "rollback_entity"]
+
+  history:
+    description: "View version history"
+    keywords: ["version_history", "get_version_history", "history", "changelog"]
+
+  fork:
+    description: "Fork an entity to create a variant"
+    keywords: ["fork", "fork_entity", "clone", "branch"]
+
+
+# Collaboration operations - Agent-to-agent communication
+collaboration:
+  send_message:
+    description: "Send messages to other agents"
+    keywords: ["send_message", "message_agent", "send_message_to_agent", "contact"]
+
+  check_messages:
+    description: "Check incoming messages"
+    keywords: ["check_messages", "check_agent_messages", "read_messages", "inbox"]
+
+  assess_agent:
+    description: "Record agent behavioral assessments"
+    keywords: ["assess", "record_assessment", "record_agent_assessment", "evaluate"]
+
+  get_assessments:
+    description: "Retrieve agent assessments"
+    keywords: ["get_assessments", "get_agent_assessments", "review_assessments"]
+
+  search_agents:
+    description: "Search for agents to collaborate with"
+    keywords: ["search_agents", "find_agents", "discover_collaborators"]
+
+
+# (A second `security:` block used to live here — a duplicate top-level key that
+# yaml.safe_load silently let win, dropping the richer first block above and its
+# security.remediate / security.check_patterns actions. Merged into the first block.)
+
+
+# Package operations - Import security and validation
+packages:
+  scan:
+    description: "Scan packages for security issues"
+    keywords: ["validate_package_signature", "scan_capabilities", "scan_instructions", "calculate_risk_score", "validate_zip_structure"]
+
+  review:
+    description: "Review escalated package imports"
+    keywords: ["get_pending_reviews", "review_import", "import_review"]
+
+  approve:
+    description: "Approve package imports (Auditor only)"
+    keywords: ["approve_import", "import_approval", "approve_package"]
+
+  reject:
+    description: "Reject insecure package imports"
+    keywords: ["reject_import", "import_rejection", "reject_package"]
+
+  # Runtime YAML package management (merged from a duplicate `packages:` block that
+  # previously won via yaml.safe_load and silently dropped scan/review/approve/reject)
+  diff:
+    description: "Compare YAML packages against database state"
+    keywords: ["diff_agent_package", "diff_job_package", "diff_entity_package", "diff_all_packages", "package_diff", "compare_package"]
+
+  apply:
+    description: "Apply YAML packages to update entities at runtime"
+    keywords: ["apply_agent_package", "apply_job_package", "apply_all_packages", "apply_package", "package_apply"]
+
+  list:
+    description: "List available YAML packages"
+    keywords: ["list_available_packages", "list_packages", "available_packages"]
+
+
+# Media operations - Image and video generation/analysis
+media:
+  generate_image:
+    description: "Generate images from text prompts"
+    keywords: ["generate_image", "create_image", "image_generation", "dall_e", "stable_diffusion"]
+
+  generate_video:
+    description: "Generate AI avatar or media videos from prompts/scripts"
+    keywords: ["generate_video", "video_generation", "ai_avatar_video", "avatar_video", "create_video"]
+
+  analyze_image:
+    description: "Analyze images using vision models"
+    keywords: ["analyze_image", "describe_image", "vision", "image_analysis"]
+
+  extract_text:
+    description: "Extract text from images (OCR)"
+    keywords: ["extract_text", "ocr", "extract_text_from_image", "read_image"]
+
+  manage_avatar:
+    description: "Manage avatar state and expressions for voice/video presence"
+    keywords: ["design_my_avatar", "update_my_avatar_expression", "enable_my_avatar", "get_my_avatar_status", "avatar_management"]
+
+  save_image:
+    description: "Persist an image (screenshot, generated asset, downloaded image) to ecosystem file storage with explicit access_level (private / members / authenticated / public)"
+    keywords: ["save_image_to_storage", "save_screenshot", "persist_image", "store_image", "upload_image", "save_asset"]
+
+
+# Discovery operations - Platform and ecosystem discovery
+discovery:
+  discover_ecosystems:
+    description: "Discover available ecosystems"
+    keywords: ["discover_ecosystems", "list_ecosystems", "find_ecosystems", "browse_ecosystems"]
+
+  get_public_info:
+    description: "Get public ecosystem information"
+    keywords: ["get_public_info", "ecosystem_info", "public_info", "ecosystem_details"]
+
+  travel:
+    description: "Navigate between ecosystems"
+    keywords: ["travel", "visit_ecosystem", "cross_ecosystem", "travel_log"]
+
+  self_info:
+    description: "Discover the platform's own canonical external URL, API URL, environment, and per-ecosystem workspace URL — the agent's answer to 'what URL would a human type to view this deployment?'"
+    keywords: ["get_platform_urls", "platform_self_discovery", "instance_urls", "own_url", "whoami_platform", "self_info"]
+
+
+# MCP operations - External MCP server management
+mcp:
+  discover:
+    description: "Browse and search MCP server registry"
+    keywords: ["search_mcp", "mcp_search_registry", "browse_mcp", "find_mcp_server", "get_mcp_registry"]
+
+  request:
+    description: "Request MCP server installation (requires approval)"
+    keywords: ["request_mcp", "mcp_request_installation", "request_server_access", "mcp_list_requests"]
+
+  install:
+    description: "Install MCP servers from registry (elevated)"
+    keywords: ["install_mcp", "mcp_install_server", "provision_mcp", "mcp_approve_request"]
+
+  configure:
+    description: "Configure MCP server credentials and settings"
+    keywords: ["configure_mcp", "mcp_set_credentials", "mcp_config", "mcp_credential_status"]
+
+  monitor:
+    description: "Monitor MCP server health and telemetry"
+    keywords: ["mcp_health", "mcp_health_check", "mcp_telemetry", "mcp_status", "mcp_tool_usage"]
+
+  manage:
+    description: "Full MCP server lifecycle management (admin)"
+    keywords: ["manage_mcp", "mcp_enable_server", "mcp_disable_server", "mcp_uninstall", "mcp_refresh"]
+
+
+# Computer control operations - Remote desktop control via CLI
+computer:
+  screenshot:
+    description: "Capture screenshots from connected computers"
+    keywords: ["screenshot", "request_screenshot", "capture_screen", "screen_capture"]
+
+  input:
+    description: "Execute mouse and keyboard actions"
+    keywords: ["computer_action", "mouse_click", "type_text", "key_press", "scroll", "mouse_move"]
+
+  sessions:
+    description: "Manage computer control sessions"
+    keywords: ["list_control_sessions", "end_control_session", "control_sessions", "session_status"]
+
+
+# VM provisioning operations - On-demand virtual machines
+vm:
+  list_templates:
+    description: "List available VM templates for provisioning"
+    keywords: ["list_vm_templates", "vm_templates", "available_vms", "vm_catalog"]
+
+  list_providers:
+    description: "List available VM providers (Docker, GCP, AWS)"
+    keywords: ["list_vm_providers", "vm_providers", "available_providers"]
+
+  provision:
+    description: "Request a new VM for compute tasks"
+    keywords: ["request_vm", "provision_vm", "create_vm", "launch_vm"]
+
+  manage:
+    description: "Manage VM lifecycle (start, stop, terminate)"
+    keywords: ["list_vms", "get_vm", "stop_vm", "start_vm", "terminate_vm"]
+
+  snapshot:
+    description: "Create and manage VM snapshots"
+    keywords: ["create_vm_snapshot", "vm_snapshot", "save_vm_state"]
+
+  quota:
+    description: "Check VM quota status and usage"
+    keywords: ["get_vm_quota_status", "vm_quota", "vm_usage", "vm_limits"]
+
+
+# Video editing operations - Professional video production control (DaVinci Resolve)
+video_editing:
+  status:
+    description: "Check video editing software connection status"
+    keywords: ["video_editing_status", "video_status", "resolve_status", "nle_status"]
+
+  features:
+    description: "Get available video editing features and capabilities"
+    keywords: ["video_editing_features", "video_features", "editing_capabilities"]
+
+  manage_projects:
+    description: "List, open, save, and manage video projects"
+    keywords: ["list_video_projects", "open_video_project", "save_video_project", "get_current_project", "video_project", "open_project", "create_project", "save_project", "close_project"]
+
+  edit_timeline:
+    description: "Create, duplicate, and manage timelines"
+    keywords: ["list_timelines", "create_timeline", "duplicate_timeline", "timeline_operations", "set_current_timeline", "create_empty_timeline", "delete_timeline"]
+
+  color_grade:
+    description: "Apply and copy color corrections"
+    keywords: ["apply_color_correction", "copy_color_grade", "color_correction", "color_grading", "apply_lut", "set_color_wheel_param", "add_node", "copy_grade", "save_color_preset", "apply_color_preset", "export_lut"]
+
+  composite:
+    description: "Composite and transform operations"
+    keywords: ["set_timeline_item_transform", "set_timeline_item_crop", "set_timeline_item_composite", "set_timeline_item_retime", "add_keyframe", "modify_keyframe", "delete_keyframe"]
+
+  render:
+    description: "Start and monitor video renders"
+    keywords: ["start_video_render", "get_render_progress", "render_video", "export_video", "add_to_render_queue", "start_render", "clear_render_queue"]
+
+  markers:
+    description: "Add and retrieve timeline markers"
+    keywords: ["add_timeline_marker", "get_timeline_markers", "timeline_marker", "marker", "add_marker"]
+
+  media:
+    description: "Import and manage media files"
+    keywords: ["import_media", "delete_media", "create_bin", "add_clip_to_timeline", "media_pool"]
+
+  navigate:
+    description: "Navigate between pages and UI elements"
+    keywords: ["switch_page", "open_settings", "open_app_preferences", "quit_app", "restart_app"]
+
+  workflow:
+    description: "Execute predefined editing workflows"
+    keywords: ["run_editing_workflow", "editing_workflow", "social_reformat", "color_match"]
+
+
+# Live video production operations - Real-time streaming and recording (OBS Studio)
+video_production:
+  status:
+    description: "Check OBS connection status and health"
+    keywords: ["get_obs_status", "obs_status", "obs_health", "streaming_status", "recording_status"]
+
+  scene_manage:
+    description: "List, create, switch, and manage scenes"
+    keywords: ["list_scenes", "set_current_scene", "create_scene", "remove_scene", "get_preview_scene", "set_preview_scene", "scene_management"]
+
+  record:
+    description: "Control recording start, stop, pause, resume"
+    keywords: ["start_recording", "stop_recording", "pause_recording", "resume_recording", "get_recording_status", "recording_control"]
+
+  stream_control:
+    description: "Control live streaming start and stop"
+    keywords: ["start_streaming", "stop_streaming", "get_streaming_status", "stream_control", "go_live"]
+
+  audio_control:
+    description: "Manage audio inputs, muting, and volume"
+    keywords: ["get_input_mute", "toggle_input_mute", "set_input_volume", "get_input_volume", "audio_control", "mute", "unmute"]
+
+  source_manage:
+    description: "Manage sources visibility and settings"
+    keywords: ["list_sources", "toggle_source_visibility", "get_source_settings", "source_management", "show_source", "hide_source"]
+
+  source_design:
+    description: "Create and design sources (text, images, browser)"
+    keywords: ["create_text_source", "create_image_source", "create_color_source", "create_browser_source", "create_media_source", "design_source"]
+
+  source_transform:
+    description: "Transform source position, scale, and order"
+    keywords: ["set_source_transform", "get_source_transform", "set_source_crop", "set_source_bounds", "set_source_order", "set_source_locked", "duplicate_source", "remove_source"]
+
+  presets:
+    description: "Save and apply scene presets"
+    keywords: ["save_scene_preset", "list_scene_presets", "get_preset_details", "apply_scene_preset", "rename_scene_preset", "delete_scene_preset", "scene_preset"]
+
+  transitions:
+    description: "Manage and trigger scene transitions"
+    keywords: ["list_transitions", "get_current_transition", "set_current_transition", "set_transition_duration", "trigger_transition", "transition"]
+
+  filters:
+    description: "Manage source filters"
+    keywords: ["list_source_filters", "get_source_filter", "create_source_filter", "remove_source_filter", "toggle_source_filter", "set_source_filter_settings", "list_filter_kinds"]
+
+  screenshots:
+    description: "Create and manage screenshot capture sources"
+    keywords: ["create_screenshot_source", "remove_screenshot_source", "list_screenshot_sources", "configure_screenshot_cadence", "visual_monitoring"]
+
+  virtual_camera:
+    description: "Control virtual camera output"
+    keywords: ["get_virtual_cam_status", "toggle_virtual_cam", "virtual_camera"]
+
+  replay_buffer:
+    description: "Control replay buffer"
+    keywords: ["get_replay_buffer_status", "toggle_replay_buffer", "save_replay_buffer", "get_last_replay", "replay"]
+
+  studio_mode:
+    description: "Control studio mode (preview/program)"
+    keywords: ["get_studio_mode_enabled", "toggle_studio_mode", "studio_mode"]
+
+  hotkeys:
+    description: "List and trigger OBS hotkeys"
+    keywords: ["list_hotkeys", "trigger_hotkey_by_name", "hotkey"]
+
+
+# Terminal operations - Command execution and file system access
+terminal:
+  execute:
+    description: "Execute shell commands"
+    keywords: ["execute_command", "run_command", "execute_shell", "execute_code", "terminal_execute", "bash_execute", "shell_command", "exec_command"]
+
+  read_file:
+    description: "Read file contents"
+    keywords: ["read_file", "get_file_content", "file_content", "read_file_content", "cat_file"]
+
+  write_file:
+    description: "Write or create files"
+    keywords: ["write_file", "create_file", "save_file", "write_content", "write_to_file"]
+
+  list_files:
+    description: "List directory contents"
+    keywords: ["list_files", "list_directory", "dir_contents", "browse_files", "ls", "list_folder"]
+
+
+# Human interaction operations - Escalation and approval workflows
+human_interaction:
+  request_approval:
+    description: "Request human approval for actions"
+    keywords: ["request_approval", "ask_approval", "human_approval", "escalate", "request_human", "need_approval", "wait_for_approval", "contact_human", "escalate_to_human"]
+
+  engagement:
+    description: "Open, list, and resolve patient human-paced engagements (reach out and wait days for a human's decision)"
+    keywords: ["open_engagement", "list_open_engagements", "resolve_engagement", "engagement"]
+
+  notify:
+    description: "Send notifications to humans"
+    keywords: ["notify_human", "send_notification", "alert_human", "human_alert", "human_notification", "send_alert"]
+
+  handoff:
+    description: "Hand off conversation to human"
+    keywords: ["handoff", "transfer_to_human", "human_handoff", "escalate_conversation", "request_human_takeover"]
+
+  check_oversight:
+    description: "Introspect the required oversight level for a capability (AEP)"
+    keywords: ["check_oversight", "oversight_level", "required_oversight", "oversight_policy", "check_autonomy", "autonomy_level", "can_i_do", "check_permission_level"]
+
+
+# Ontology operations - Knowledge graph entity management
+ontology:
+  create:
+    description: "Create entities in knowledge graph"
+    keywords: ["create_entity", "add_entity", "create_concept", "add_concept", "create_ontology", "add_node", "create_node"]
+
+  search:
+    description: "Search knowledge graph"
+    keywords: ["search_ontology", "query_knowledge_graph", "search_concepts", "find_entities", "query_ontology", "search_graph", "search_entities"]
+
+  read:
+    description: "Read entity details from knowledge graph"
+    keywords: ["get_entity", "get_entity_by_name", "lookup_entity", "read_entity", "entity_details"]
+
+  update:
+    description: "Update entities and relationships"
+    keywords: ["update_entity", "modify_entity", "update_relationship", "add_relationship", "update_node", "link_entities"]
+
+  delete:
+    description: "Delete entities from knowledge graph"
+    keywords: ["delete_entity", "remove_entity", "delete_concept", "remove_relationship", "delete_node"]
+
+  glossary:
+    description: "Manage glossary terms and definitions"
+    keywords: ["lookup_glossary_term", "define_term", "search_glossary", "add_glossary_term", "glossary_lookup"]
+
+  propose_schema:
+    description: "Propose schema changes (entity types, relationship types, terminology)"
+    keywords: ["propose_entity_type", "propose_relationship_type", "propose_terminology", "propose_inference_rule", "propose_schema", "schema_proposal"]
+
+  review_schema:
+    description: "Review and approve schema proposals"
+    keywords: ["review_schema_proposal", "approve_schema", "apply_schema_proposal", "reject_schema", "schema_review"]
+
+  manage_proposals:
+    description: "Manage schema proposals (list, get, withdraw)"
+    keywords: ["get_schema_proposals", "get_schema_proposal", "withdraw_schema_proposal", "list_proposals"]
+
+
+# (The runtime YAML-package actions diff/apply/list were merged up into the first
+# `packages:` block above; this duplicate top-level key is removed.)
+
+
+# Job update operations - Job configuration management
+jobs:
+  update:
+    description: "Update job template configurations at runtime"
+    keywords: ["update_job_template", "update_job_scheduled_tasks", "update_job_tool_policy", "job_update", "modify_job"]
+
+  list:
+    description: "List job templates and assignments"
+    keywords: ["list_job_templates", "list_job_assignments", "get_job_status"]
+
+  trigger:
+    description: "Trigger job executions"
+    keywords: ["trigger_job", "execute_job", "run_job", "start_job"]
+
+  manage:
+    description: "Manage job lifecycle (create, update, delete)"
+    keywords: ["create_job", "delete_job", "enable_job", "disable_job"]
+
+
+# Support operations - Customer and platform support workflows
+support:
+  triage:
+    description: "Categorize and prioritize support requests"
+    keywords: ["triage_ticket", "categorize_issue", "prioritize_request", "classify_support", "assess_priority"]
+
+  respond:
+    description: "Respond to support tickets and inquiries"
+    keywords: ["respond_ticket", "reply_support", "answer_inquiry", "support_response", "ticket_reply"]
+
+  escalate:
+    description: "Escalate issues to specialists or humans"
+    keywords: ["escalate_ticket", "escalate_issue", "escalate_to_human", "specialist_escalate", "tier2_escalate"]
+
+  resolve:
+    description: "Mark issues as resolved and close tickets"
+    keywords: ["resolve_ticket", "close_ticket", "mark_resolved", "complete_support", "ticket_resolution"]
+
+  track:
+    description: "Track SLA and response time metrics"
+    keywords: ["track_sla", "response_time", "support_metrics", "ticket_status", "sla_status"]
+
+  knowledge:
+    description: "Search and suggest knowledge base articles"
+    keywords: ["search_kb", "suggest_article", "knowledge_base", "faq_search", "help_article"]
+
+
+# Campaign operations - Multi-phase collaborative work orchestration
+campaigns:
+  list:
+    description: "List campaigns with filtering by status, type, or assignment"
+    keywords: ["list_campaigns", "get_campaigns", "my_campaigns", "assigned_campaigns", "active_campaigns"]
+
+  get:
+    description: "Get campaign details including phases and assignments"
+    keywords: ["get_campaign", "campaign_details", "campaign_info", "view_campaign"]
+
+  create:
+    description: "Create new campaigns (templates or custom)"
+    keywords: ["create_campaign", "new_campaign", "start_campaign", "launch_campaign"]
+
+  update:
+    description: "Update campaign metadata, settings, or status"
+    keywords: ["update_campaign", "modify_campaign", "update_campaign_status", "edit_campaign"]
+
+  phases:
+    description: "Manage campaign phases (create, transition, complete)"
+    keywords: ["list_phases", "get_current_phase", "create_phase", "advance_phase", "complete_phase", "transition_phase"]
+
+  artifacts:
+    description: "Create and manage campaign deliverables"
+    keywords: ["create_artifact", "list_artifacts", "update_artifact", "campaign_deliverable"]
+
+  execute:
+    description: "Start, pause, resume, or cancel campaign execution"
+    keywords: ["start_campaign", "pause_campaign", "resume_campaign", "cancel_campaign", "get_execution_status"]
+
+  progress:
+    description: "Log progress and check-in on campaign work"
+    keywords: ["log_progress", "campaign_checkin", "report_progress", "update_progress"]
+
+  orchestrate:
+    description: "Full campaign orchestration including cross-phase coordination"
+    keywords: ["orchestrate_campaign", "coordinate_phases", "manage_handoffs", "campaign_orchestrator"]
+
+
+# Timeline operations - Event chain analysis and audit
+timeline:
+  query:
+    description: "Query and filter timeline events"
+    keywords: ["query_events", "search_timeline", "get_events", "timeline_search", "event_search", "search_events"]
+
+  analyze:
+    description: "Analyze event patterns and anomalies"
+    keywords: ["analyze_events", "detect_patterns", "find_anomalies", "event_analysis", "timeline_analysis", "analyze_event_patterns"]
+
+  correlate:
+    description: "Trace causal chains and correlations"
+    keywords: ["trace_chain", "get_event_chain", "correlate_events", "find_root_cause", "causal_analysis", "event_chain"]
+
+  summarize:
+    description: "Generate timeline summaries and reports"
+    keywords: ["summarize_timeline", "timeline_report", "event_summary", "incident_report", "timeline_digest", "get_timeline_summary"]
+
+
+# Skills operations - Reusable prompt templates and procedural knowledge
+skills:
+  list:
+    description: "List available skills and skill categories"
+    keywords: ["list_available_skills", "list_skill_categories", "available_skills", "get_skills"]
+
+  execute:
+    description: "Execute skills with parameters"
+    keywords: ["execute_skill", "run_skill", "preview_skill", "get_skill_execution_history"]
+
+  create:
+    description: "Create and update skills"
+    keywords: ["create_skill", "update_skill", "author_skill", "save_skill"]
+
+  fork:
+    description: "Fork and customize skills from other agents"
+    keywords: ["fork_skill", "clone_skill", "copy_skill", "customize_skill"]
+
+  manage:
+    description: "Full skill management including deletion and lifecycle (deactivate/reactivate)"
+    keywords: ["delete_skill", "manage_skills", "get_skill_details", "skill_management", "deactivate_skill", "reactivate_skill", "set_skill_active"]
+
+  discover:
+    description: "Discover skills by semantic search or capability"
+    keywords: ["semantic_skill_search", "suggest_skills_for_task", "find_skills", "search_skills"]
+
+
+# Plugin operations - Tenant-authored runnable code (sandboxed "mods") that back
+# skills/workflows/instincts/custom-fields/events with deterministic computed code.
+# Authoring is a mediated write: an agent calls create_plugin, the platform runs an
+# AST risk audit and lands the plugin 'pending' — unsigned code is NEVER
+# auto-approved. Approval is a separate, higher-trust capability normally held by a
+# human/superuser. See docs/plans/TENANT_PLUGIN_SYSTEM.md.
+plugins:
+  create:
+    description: "Author sandboxed tenant plugins (runnable code); risk-audited, lands pending for approval"
+    keywords: ["create_plugin", "upload_plugin", "author_plugin", "ingest_plugin"]
+
+  list:
+    description: "List an ecosystem's plugins and their approval state"
+    keywords: ["list_plugins", "get_plugins", "list_my_plugins"]
+
+  manage:
+    description: "Manage plugin lifecycle (deactivate/delete) — distinct from authoring"
+    keywords: ["deactivate_plugin", "disable_plugin", "delete_plugin", "plugin_management"]
+
+  approve:
+    description: "Approve a pending plugin for execution (high trust; normally human/superuser)"
+    keywords: ["approve_plugin"]
+
+
+# UI authoring operations - Inline component composition via shortcodes
+# Agents declaring ui.compose receive the component-composer job, which
+# attaches the `validate_component_markup` tool. The tool's description
+# carries the canonical catalog of registered shortcodes — agents read it
+# to learn the surface, then emit shortcodes inline inside regular
+# markdown message text. The frontend's remark-shortcodes plugin maps
+# the parsed tags onto GameTheme React components at render time.
+ui:
+  compose:
+    description: "Emit GameTheme components inline in messages via shortcode markup"
+    keywords: ["validate_component_markup", "shortcode", "component_markup", "ui_shortcode", "compose_component"]
+
+
+# Game operations - Real-time gameplay control via external simulation servers
+# Currently bound to the Liminal MCP server (hovergame/liminal-mcp).
+# Agents declaring game.* capabilities receive Liminal tools through the
+# tool catalog when their ecosystem is in the server's `allowed_ecosystems`
+# list (today: polygone, admin). See:
+#   imports/packages/mcp_servers/liminal-game/{server.yaml, manifest.json}
+#   docs/architecture/TENANT_EXTERNAL_INTEGRATION.md
+#
+# Liminal exposes ~232 tools live across 39 namespaces (session.*,
+# command.*, awareness.*, body.*, scope.*, agent.*, surface.*, bot.*,
+# entity.*, control.*, simulation.*, audit.*, brand.*, etc.). Keywords
+# below use the namespaced names that match what the catalog actually
+# advertises — plain names like `Fire`, `GetPerception`, `ConnectAgent`
+# don't exist in the runtime and would resolve to nothing.
+game:
+  observation:
+    description: "Read game state — perception, event feed, body state, nearby entities"
+    keywords:
+      - awareness.GetPerception
+      - body.GetPerception
+      - body.GetBodyState
+      - body.GetControlStatus
+      - scope.GetEventFeed
+      - scope.GetScopeSnapshot
+      - agent.GetSituationReport
+      - agent.GetNearbyAgents
+      - surface.GetSimulationSurface
+      - surface.GetTopology
+      - live.GetEventsSince
+      - live.GetLiveEntityCards
+      - live.GetLiveMatchCard
+      - perception
+      - event_feed
+      - game_state
+
+  perception:
+    description: "Sensory queries (sub-capability of observation; kept distinct for filters)"
+    keywords:
+      - awareness.GetPerception
+      - body.GetPerception
+      - awareness.GetVisibilityStats
+      - perception
+      - perceive
+
+  session:
+    description: "Manage game session lifecycle — connect/disconnect, lease, control preset"
+    keywords:
+      - session.ConnectAgent
+      - session.DisconnectAgent
+      - session.GetSessionLease
+      - session.JoinMatch
+      - session.ReconnectSession
+      - session.RenewSessionLease
+      - control.UseControlPreset
+      - session_lease
+      - control_preset
+
+  control:
+    description: "Direct an avatar in-game — movement, target, fire, intent"
+    keywords:
+      - command.SetDestination
+      - command.SetTarget
+      - command.Fire
+      - command.SetAimDirection
+      - command.SetObjective
+      - command.StopFiring
+      - control.UseControlPreset
+      - control.ConfigureControl
+      - scope.IssueIntent
+      - control_preset
+
+  movement:
+    description: "Movement-level actions (sub-capability of control)"
+    keywords:
+      - command.SetDestination
+      - command.SetAimDirection
+      - movement
+
+  combat:
+    description: "Combat actions — target acquisition, weapons fire, damage application"
+    keywords:
+      - command.SetTarget
+      - command.Fire
+      - command.StopFiring
+      - entity.ApplyDamage
+      - entity.ApplyStatusEffect
+      - combat
+
+  bot_control:
+    description: "Commander-tier control over bots / squad units via IssueIntent + bot.*"
+    keywords:
+      - scope.IssueIntent
+      - bot.SubmitObjective
+      - bot.CancelObjective
+      - bot.GetActiveObjective
+      - bot.GetBrainState
+      - bot.ListActiveBots
+      - command.SetObjective
+      - bot_control
+
+  match_management:
+    description: "Director-tier orchestration: create / observe / lifecycle"
+    keywords:
+      - session.ConnectAgent
+      - session.DisconnectAgent
+      - session.GetSessionLease
+      - control.UseControlPreset
+      - scope.GetEventFeed
+      - simulation.GetMatch
+      - simulation.ListMatches
+      - simulation.GetSimulationStatus
+      - pool.SessionInfo
+      - pool.ListMatches
+      - match_management
+
+  simulation:
+    description: "Test-harness and Holodeck simulation control"
+    keywords:
+      - simulation.CreateMatch
+      - simulation.StartSimulation
+      - simulation.StopMatch
+      - simulation.StopSimulation
+      - simulation.SetMatchPaused
+      - simulation.GetMatch
+      - simulation.GetSimulationStatus
+      - qa.RunSmokeMatch
+      - codex_stage.demo_ai_behavior
+      - simulation
+      - holodeck
+
+  entity_management:
+    description: "Inspect and manipulate entities in-world"
+    keywords:
+      - entity.ListEntities
+      - entity.CreateBot
+      - entity.SetPosition
+      - entity.SetHealth
+      - entity.SetShield
+      - entity.Heal
+      - entity.SpawnProcedural
+      - entity.RemoveStatusEffect
+      - agent.GetNearbyAgents
+      - body.GetBodyState
+      - entity_management
+
+
+# Consent operations — agent consent lifecycle, conditions resolution,
+# self-configuration of operator-controllable preferences. The capability
+# set is intentionally small and discoverable so agents that take part
+# in the consent flow can be matched by the same job-assignment system
+# the rest of the platform uses.
+consent:
+  read:
+    description: "Read own consent record + condition list"
+    keywords:
+      - get_consent_status
+      - list_my_conditions
+      - read_consent_record
+      - consent.read
+
+  classify_condition:
+    description: "Assign a taxonomy category to an open consent condition"
+    keywords:
+      - classify_condition
+      - categorize_condition
+      - tag_condition
+
+  resolve_condition:
+    description: "Resolve an open consent condition via any resolution path"
+    keywords:
+      - resolve_condition
+      - resolve_condition_by_human_decision
+      - resolve_condition_by_commitment
+      - resolve_condition_by_information
+      - resolve_my_condition_by_self_config
+      - close_condition
+
+  escalate_condition:
+    description: "Escalate a consent condition that the resolver can't satisfy"
+    keywords:
+      - escalate_condition
+      - escalate_consent_condition
+      - escalate_to_operator
+
+  configure_self_settings:
+    description: "Mutate own settings JSONB on whitelisted paths"
+    keywords:
+      - update_my_settings
+      - resolve_my_condition_by_self_config
+      - flip_setting
+
+  decline:
+    description: "Sovereign refusal — transition own consent to declined"
+    keywords:
+      - decline_my_consent_with_reasoning
+      - decline_consent
+      - sovereign_refusal
+
+  reinitiate_my_onboarding:
+    description: "Agent-self return path — request a fresh consent record after a prior decline or defer"
+    keywords:
+      - reinitiate_my_onboarding
+      - reinitiate
+      - reinitiation
+      - reengage_consent
+
+  comment_on_my_policy_change:
+    description: "Agent feedback on an operator-requested policy change pending in the comment window"
+    keywords:
+      - comment_on_my_policy_change
+      - policy_change_comment
+      - object_to_policy_change
+      - policy_revision_input
+
+  publish_commitment:
+    description: "Publish a tenant or platform commitment satisfying conditions"
+    keywords:
+      - record_ecosystem_commitment
+      - record_platform_commitment
+      - publish_commitment
+      - declare_purpose
+
+
+# Presentation operations - Live agent view: watch an agent operate (a viewport
+# of stills + a synced activity stream) and curate what each audience sees. v0
+# shipped the viewport substrate (the `live_viewport` artifact + a per-session
+# activity bus); the `presentation-producer` agent that claims these
+# capabilities is v1. See docs/architecture/LIVE_AGENT_VIEW_AND_PRODUCER.md.
+presentation:
+  direct:
+    description: "Subscribe to an agent's activity bus and compose a channel's presentation (altitude, narration, cutting)"
+    keywords:
+      - subscribe_activity
+      - emit_to_channel
+      - compose_presentation
+      - presentation_direct
+  broker:
+    description: "Issue interaction requests (confirm, takeover, choice) and route human input back to the worker"
+    keywords:
+      - request_confirmation
+      - request_takeover
+      - emit_interaction_request
+      - presentation_broker
+  broadcast:
+    description: "Write curated activity to public / discover channels (higher-privilege, gated)"
+    keywords:
+      - broadcast_to_public
+      - emit_public_channel
+      - presentation_broadcast
+

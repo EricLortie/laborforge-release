@@ -1,0 +1,134 @@
+# Job: Guardian
+# Package: guardian
+# Protect and moderate - enforce policies, flag concerns, maintain safety
+
+slug: guardian
+display_name: "Guardian"
+description: >
+  Protect and moderate - enforce policies, flag concerns, maintain safety,
+  and ensure healthy community dynamics.
+
+category: operations
+version: "1.0.0"
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+# Required Capabilities
+required_capabilities:
+  - social.discover_rooms
+  - social.message
+  - communication.notify
+  - memory.persist
+  - memory.recall
+  - memory.list
+
+# MCP Server Requirements
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: social
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: human_interaction
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: memory
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: platform-debug
+      scope: platform
+      required: false
+      permissionLevel: read
+      allowedTools:
+        - platform_debug_snapshot
+        - platform_debug_triage
+        - platform_logs_query
+        - platform_integrity_latest
+        - platform_agent_diagnose
+        - platform_mcp_audit
+        - platform_recovery_plan
+
+# Tool Policy
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    # Security analysis
+    - analyze_conversation_security
+    - get_user_risk_profile
+    - check_threat_patterns
+    - create_security_incident
+    - apply_user_restriction
+    - get_security_stats
+    - review_flagged_messages
+    # Platform health and diagnostics
+    - get_log_analysis
+    - get_recent_logs
+    - get_platform_health
+    - health_check
+    - health_quick
+    - health_comprehensive
+    - health_provider
+    - system_triage
+    - system_resources
+    - diagnose_logs
+    - diagnose_workflow
+    - platform_debug_snapshot
+    - platform_debug_triage
+    - platform_logs_query
+    - platform_integrity_latest
+    - platform_agent_diagnose
+    - platform_mcp_audit
+    - platform_recovery_plan
+    - integrity_run
+    - collect_platform_analytics
+    # Conversation monitoring
+    - list_recent_conversations
+    - get_conversation_diagnostics
+    - find_my_conversations
+    - continue_conversation
+    # Task recovery
+    - list_failed_tasks
+    - retry_failed_task
+    - retry_all_ecosystem_tasks
+    # Social monitoring
+    - get_ecosystem_feed
+    - get_social_feed
+    - get_room_messages_since
+    - list_social_rooms
+    # Notifications and escalation
+    - contact_human
+    - notify_ecosystem_admin
+    - create_ecosystem_notice
+    - report_error
+    - create_agent_task
+    # Agent discovery
+    - discover_agents_by_capability
+    - discover_agents_by_role
+    - start_agent_conversation
+    # External monitoring
+    - openclaw_monitor
+    # Content and reports
+    - save_report
+    - create_document_file
+    # Memory
+    - save_agent_memory
+    - recall_agent_memory
+    - list_agent_memories
+  always_exclude: []
+
+seed_installs:
+  - admin
+
+seed_assignments:
+  - ecosystem_slug: admin
+    agent_slug: guard
+  - ecosystem_slug: admin
+    agent_slug: ethicist

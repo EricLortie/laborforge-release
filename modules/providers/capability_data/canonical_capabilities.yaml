@@ -1,0 +1,477 @@
+# ============================================================================
+# OpenAI Reasoning Models (o1, o3 series)
+# These models ONLY support temperature=1.0 and need high max_tokens for reasoning
+# ============================================================================
+
+openai/o1:
+  function_calling: true
+  streaming: true
+  vision: false
+  audio: false
+  context_window: 200000
+  max_output_tokens: 100000
+  min_temperature: 1.0  # o1 only supports temperature=1.0
+  max_temperature: 1.0
+  default_max_tokens: 16384
+  reasoning_max_tokens: 65536
+  source: official_docs
+  last_updated: '2026-01-25'
+  response_format:
+    type: thinking_tags
+    cot_start_markers: ["<thinking>"]
+    cot_end_markers: ["</thinking>"]
+    extraction_strategy: strip_tags
+
+openai/o1-mini:
+  function_calling: true
+  streaming: true
+  vision: false
+  audio: false
+  context_window: 128000
+  max_output_tokens: 65536
+  min_temperature: 1.0
+  max_temperature: 1.0
+  default_max_tokens: 16384
+  reasoning_max_tokens: 32768
+  source: official_docs
+  last_updated: '2026-01-25'
+  response_format:
+    type: thinking_tags
+    cot_start_markers: ["<thinking>"]
+    cot_end_markers: ["</thinking>"]
+    extraction_strategy: strip_tags
+
+openai/o1-pro:
+  function_calling: true
+  streaming: true
+  vision: true
+  audio: false
+  context_window: 200000
+  max_output_tokens: 100000
+  min_temperature: 1.0
+  max_temperature: 1.0
+  default_max_tokens: 16384
+  reasoning_max_tokens: 65536
+  source: official_docs
+  last_updated: '2026-01-25'
+  response_format:
+    type: thinking_tags
+    cot_start_markers: ["<thinking>"]
+    cot_end_markers: ["</thinking>"]
+    extraction_strategy: strip_tags
+
+openai/o3:
+  function_calling: true
+  streaming: true
+  vision: true
+  audio: false
+  context_window: 200000
+  max_output_tokens: 100000
+  min_temperature: 1.0
+  max_temperature: 1.0
+  default_max_tokens: 16384
+  reasoning_max_tokens: 65536
+  source: official_docs
+  last_updated: '2026-01-25'
+  response_format:
+    type: thinking_tags
+    cot_start_markers: ["<thinking>"]
+    cot_end_markers: ["</thinking>"]
+    extraction_strategy: strip_tags
+
+openai/o3-mini:
+  function_calling: true
+  streaming: true
+  vision: false
+  audio: false
+  context_window: 200000
+  max_output_tokens: 65536
+  min_temperature: 1.0
+  max_temperature: 1.0
+  default_max_tokens: 16384
+  reasoning_max_tokens: 32768
+  source: official_docs
+  last_updated: '2026-01-25'
+  response_format:
+    type: thinking_tags
+    cot_start_markers: ["<thinking>"]
+    cot_end_markers: ["</thinking>"]
+    extraction_strategy: strip_tags
+
+# ============================================================================
+# OpenRouter Models (proxy provider - routes to various backends)
+# ============================================================================
+
+# OpenRouter routing of OpenAI reasoning models
+openrouter/openai/o1:
+  function_calling: true
+  streaming: true
+  vision: false
+  audio: false
+  context_window: 200000
+  max_output_tokens: 100000
+  min_temperature: 1.0
+  max_temperature: 1.0
+  default_max_tokens: 16384
+  reasoning_max_tokens: 65536
+  source: official_docs
+  last_updated: '2026-01-25'
+  response_format:
+    type: thinking_tags
+    cot_start_markers: ["<thinking>"]
+    cot_end_markers: ["</thinking>"]
+    extraction_strategy: strip_tags
+
+openrouter/openai/o1-mini:
+  function_calling: true
+  streaming: true
+  vision: false
+  audio: false
+  context_window: 128000
+  max_output_tokens: 65536
+  min_temperature: 1.0
+  max_temperature: 1.0
+  default_max_tokens: 16384
+  reasoning_max_tokens: 32768
+  source: official_docs
+  last_updated: '2026-01-25'
+  response_format:
+    type: thinking_tags
+    cot_start_markers: ["<thinking>"]
+    cot_end_markers: ["</thinking>"]
+    extraction_strategy: strip_tags
+
+openrouter/openai/o3-mini:
+  function_calling: true
+  streaming: true
+  vision: false
+  audio: false
+  context_window: 200000
+  max_output_tokens: 65536
+  min_temperature: 1.0
+  max_temperature: 1.0
+  default_max_tokens: 16384
+  reasoning_max_tokens: 32768
+  source: official_docs
+  last_updated: '2026-01-25'
+  response_format:
+    type: thinking_tags
+    cot_start_markers: ["<thinking>"]
+    cot_end_markers: ["</thinking>"]
+    extraction_strategy: strip_tags
+
+openrouter/openai/gpt-oss-120b:
+  # This model uses a specific chain-of-thought format with markers
+  # It's a reasoning model that needs higher token limits
+  audio: false
+  function_calling: true
+  last_updated: '2026-01-25'
+  source: observed_behavior
+  streaming: true
+  vision: false
+  context_window: 128000
+  max_output_tokens: 32768
+  default_max_tokens: 8192
+  reasoning_max_tokens: 16384
+  response_format:
+    type: structured_cot
+    cot_start_markers:
+      - "analysis"
+      - "assistantcommentary"
+    cot_end_markers:
+      - "assistantfinal"
+    extraction_strategy: final_marker
+  schema_requirements:
+    strict_mode: true
+    no_additional_properties: true
+    no_anyof: true
+
+openrouter/anthropic/claude-3-5-sonnet:
+  audio: false
+  function_calling: true
+  last_updated: '2026-01-10T00:00:00'
+  source: official_docs
+  streaming: true
+  vision: true
+  context_window: 200000
+  response_format:
+    type: thinking_tags
+    cot_start_markers:
+      - "<thinking>"
+    cot_end_markers:
+      - "</thinking>"
+    extraction_strategy: strip_tags
+
+openrouter/anthropic/claude-3-opus:
+  audio: false
+  function_calling: true
+  last_updated: '2026-01-10T00:00:00'
+  source: official_docs
+  streaming: true
+  vision: true
+  context_window: 200000
+  response_format:
+    type: thinking_tags
+    cot_start_markers:
+      - "<thinking>"
+    cot_end_markers:
+      - "</thinking>"
+    extraction_strategy: strip_tags
+
+openrouter/google/gemini-2.0-flash-001:
+  audio: true
+  function_calling: true
+  last_updated: '2026-01-10T00:00:00'
+  source: official_docs
+  streaming: true
+  vision: true
+  context_window: 1000000
+  schema_requirements:
+    no_additional_properties: true
+    no_anyof: true
+
+openrouter/deepseek/deepseek-r1:
+  audio: false
+  function_calling: true
+  last_updated: '2026-01-25'
+  source: official_docs
+  streaming: true
+  vision: false
+  context_window: 64000
+  max_output_tokens: 8192
+  default_max_tokens: 4096
+  reasoning_max_tokens: 16384
+  response_format:
+    type: thinking_tags
+    cot_start_markers:
+      - "<think>"
+    cot_end_markers:
+      - "</think>"
+    extraction_strategy: strip_tags
+
+openrouter/deepseek/deepseek-chat:
+  audio: false
+  function_calling: true
+  last_updated: '2026-01-25'
+  source: official_docs
+  streaming: true
+  vision: false
+  context_window: 64000
+  max_output_tokens: 8192
+  default_max_tokens: 4096
+  reasoning_max_tokens: 8192
+  response_format:
+    type: thinking_tags
+    cot_start_markers:
+      - "<think>"
+    cot_end_markers:
+      - "</think>"
+    extraction_strategy: strip_tags
+
+# ============================================================================
+# Direct Provider Models
+# ============================================================================
+
+# Anthropic Claude models (direct)
+anthropic/claude-3-5-sonnet-20241022:
+  audio: false
+  function_calling: true
+  last_updated: '2026-01-10T00:00:00'
+  source: official_docs
+  streaming: true
+  vision: true
+  context_window: 200000
+  response_format:
+    type: thinking_tags
+    cot_start_markers:
+      - "<thinking>"
+    cot_end_markers:
+      - "</thinking>"
+    extraction_strategy: strip_tags
+
+anthropic/claude-3-opus-20240229:
+  audio: false
+  function_calling: true
+  last_updated: '2026-01-10T00:00:00'
+  source: official_docs
+  streaming: true
+  vision: true
+  context_window: 200000
+  response_format:
+    type: thinking_tags
+    cot_start_markers:
+      - "<thinking>"
+    cot_end_markers:
+      - "</thinking>"
+    extraction_strategy: strip_tags
+
+# DeepSeek models (direct)
+deepseek/deepseek-reasoner:
+  audio: false
+  function_calling: true
+  last_updated: '2026-01-25'
+  source: official_docs
+  streaming: true
+  vision: false
+  context_window: 64000
+  max_output_tokens: 8192
+  default_max_tokens: 4096
+  reasoning_max_tokens: 16384
+  response_format:
+    type: thinking_tags
+    cot_start_markers:
+      - "<think>"
+    cot_end_markers:
+      - "</think>"
+    extraction_strategy: strip_tags
+
+deepseek/deepseek-r1:
+  audio: false
+  function_calling: true
+  last_updated: '2026-01-25'
+  source: official_docs
+  streaming: true
+  vision: false
+  context_window: 64000
+  max_output_tokens: 8192
+  default_max_tokens: 4096
+  reasoning_max_tokens: 16384
+  response_format:
+    type: thinking_tags
+    cot_start_markers:
+      - "<think>"
+    cot_end_markers:
+      - "</think>"
+    extraction_strategy: strip_tags
+
+# ============================================================================
+# Qwen Reasoning Models (QwQ series)
+# ============================================================================
+
+qwen/qwq-32b-preview:
+  audio: false
+  function_calling: true
+  last_updated: '2026-01-25'
+  source: official_docs
+  streaming: true
+  vision: false
+  context_window: 32768
+  max_output_tokens: 8192
+  min_temperature: 0.0
+  max_temperature: 1.5
+  default_max_tokens: 4096
+  reasoning_max_tokens: 16384
+  response_format:
+    type: thinking_tags
+    cot_start_markers:
+      - "<think>"
+    cot_end_markers:
+      - "</think>"
+    extraction_strategy: strip_tags
+
+openrouter/qwen/qwq-32b-preview:
+  audio: false
+  function_calling: true
+  last_updated: '2026-01-25'
+  source: official_docs
+  streaming: true
+  vision: false
+  context_window: 32768
+  max_output_tokens: 8192
+  min_temperature: 0.0
+  max_temperature: 1.5
+  default_max_tokens: 4096
+  reasoning_max_tokens: 16384
+  response_format:
+    type: thinking_tags
+    cot_start_markers:
+      - "<think>"
+    cot_end_markers:
+      - "</think>"
+    extraction_strategy: strip_tags
+
+# ============================================================================
+# Google Gemini Models
+# ============================================================================
+
+gemini/gemini-1.5-flash:
+  audio: false
+  function_calling: true
+  last_updated: '2025-09-30T10:53:39.841359'
+  source: agent_research
+  streaming: true
+  verification_url: https://ai.google.dev/gemini-api/docs/function-calling
+  vision: true
+  schema_requirements:
+    no_additional_properties: true
+    no_anyof: true
+gemini/gemini-1.5-flash-8b:
+  audio: false
+  context_window: 1000000
+  function_calling: true
+  last_updated: '2025-09-30T00:00:00'
+  max_output_tokens: 8192
+  source: official_docs
+  streaming: true
+  verification_url: https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/gemini
+  vision: false
+gemini/gemini-1.5-pro:
+  audio: false
+  context_window: 2000000
+  function_calling: true
+  last_updated: '2025-09-30T00:00:00'
+  max_output_tokens: 8192
+  source: official_docs
+  streaming: true
+  verification_url: https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/gemini
+  vision: true
+gemini/gemini-2.0-flash:
+  audio: true
+  context_window: 1000000
+  function_calling: true
+  last_updated: '2025-09-30T00:00:00'
+  max_output_tokens: 8192
+  source: official_docs
+  streaming: true
+  verification_url: https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/gemini
+  vision: true
+gemini/gemma-2-27b-it:
+  audio: false
+  context_window: 8192
+  function_calling: false
+  last_updated: '2025-09-30T00:00:00'
+  max_output_tokens: 8192
+  source: official_docs
+  streaming: true
+  verification_url: https://ai.google.dev/gemma
+  vision: false
+gemini/gemma-2-2b-it:
+  audio: false
+  context_window: 8192
+  function_calling: false
+  last_updated: '2025-09-30T00:00:00'
+  max_output_tokens: 8192
+  source: official_docs
+  streaming: true
+  verification_url: https://ai.google.dev/gemma
+  vision: false
+gemini/gemma-2-9b-it:
+  audio: false
+  context_window: 8192
+  function_calling: false
+  last_updated: '2025-09-30T00:00:00'
+  max_output_tokens: 8192
+  source: official_docs
+  streaming: true
+  verification_url: https://ai.google.dev/gemma
+  vision: false
+gemini/gemma-3-12b-it:
+  audio: false
+  context_window: 8192
+  function_calling: false
+  last_updated: '2025-09-30T00:00:00'
+  max_output_tokens: 8192
+  source: official_docs
+  streaming: true
+  verification_url: https://ai.google.dev/gemma
+  vision: false

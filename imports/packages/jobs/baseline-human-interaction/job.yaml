@@ -1,0 +1,73 @@
+# Job: Baseline Human Interaction
+# Package: baseline-human-interaction
+# Ecosystem default job - lets every agent reach its ecosystem's human (patiently)
+
+slug: baseline-human-interaction
+display_name: Baseline Human Interaction
+description: |
+  Core human-interaction capability for all agents: reach the ecosystem's human via
+  the patient, human-paced engagement track (open an engagement, see what's waiting,
+  resolve it), plus direct contact and approval requests. The target human is
+  resolved from cascading config (settings.human_interaction) so an agent reaches
+  "its human" without hardcoding a user id. A foundational capability every
+  ecosystem needs to escalate to — and wait on — a person.
+
+category: baseline
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+required_capabilities:
+  - human_interaction.engagement
+  - human_interaction.request_approval
+  - human_interaction.notify
+
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: human_interaction
+      scope: platform
+      required: true
+      permissionLevel: write
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    # Patient, human-paced engagement track
+    - open_engagement
+    - list_open_engagements
+    - resolve_engagement
+    # Direct contact + approval requests
+    - contact_human
+    - request_approval
+  always_exclude: []
+
+# No scheduled tasks - this is a capability bundle, not a scheduled job
+
+# Installs per ecosystem so default_jobs resolve JobInstall rows locally (not fallback).
+seed_installs:
+  - admin
+  - brand
+  - social
+  - public
+  - hipster-energy
+
+seed_assignments:
+  # Reaching a human is a platform invariant, not an optional role. Every seeded
+  # agent should be able to escalate to (and wait on) its ecosystem's human once the
+  # human_interaction MCP is healthy. The engagement track is patient by design
+  # (dedupe_key + business-day cadence + escalate-once-then-quiet), so a broad grant
+  # does not mean noise. A tenant can narrow this (exclude_agents) or mute it
+  # entirely via settings.human_interaction.enabled: false.
+  - ecosystem_slug: admin
+    match_all: true
+  - ecosystem_slug: brand
+    match_all: true
+  - ecosystem_slug: social
+    match_all: true
+  - ecosystem_slug: public
+    match_all: true
+  - ecosystem_slug: hipster-energy
+    match_all: true

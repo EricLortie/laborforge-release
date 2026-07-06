@@ -1,0 +1,231 @@
+name: Social Engagement
+slug: social-engagement-workflow
+description: 'Enables context-aware agent participation in social rooms. Analyzes
+  room activity, determines engagement opportunity, and generates appropriate responses.
+
+  '
+is_active: true
+is_public: true
+is_system: true
+can_be_called_as_subworkflow: true
+timeout_seconds: 300
+max_retries: 2
+version: 1
+workflow_category: social
+input_schema:
+  type: object
+  properties:
+    room_id:
+      type: integer
+    agent_id:
+      type: integer
+    agent_persona:
+      type: string
+    min_interval_minutes:
+      type: integer
+      default: 30
+    last_post_time:
+      type: string
+    ecosystem_id:
+      type: integer
+  required:
+  - room_id
+  - agent_id
+  - ecosystem_id
+output_schema:
+  type: object
+  properties:
+    engaged:
+      type: boolean
+    engagement_type:
+      type: string
+    response:
+      type: string
+reactflow_definition:
+  nodes:
+  - id: trigger_1
+    type: manual_trigger
+    position:
+      x: 100
+      y: 200
+    data:
+      label: Start Engagement Check
+      config:
+        input_schema:
+          room_id: integer
+          agent_id: integer
+          ecosystem_id: integer
+  - id: fetch_room_context
+    type: agent_call
+    position:
+      x: 400
+      y: 200
+    data:
+      label: Fetch Room Context
+      config:
+        agent_slug: admin
+        ecosystem_id: '{{input.ecosystem_id}}'
+        message: 'Get the recent messages and info for social room {{input.room_id}}.
+
+          Use get_room_messages_since or get_room_snapshot to fetch context.
+
+          '
+        tools:
+        - get_room_messages_since
+        - get_room_snapshot
+        - list_social_rooms
+        output_key: room_data
+  - id: analyze_context
+    type: function_call
+    position:
+      x: 700
+      y: 200
+    data:
+      label: Analyze Room Context
+      config:
+        function: modules.workflows.helpers.social.workflow_analyze_room
+        arguments:
+          messages: '{{room_data.response | default([])}}'
+          room_info: {}
+          agent_id: '{{input.agent_id}}'
+        output_key: context_analysis
+  - id: should_engage
+    type: function_call
+    position:
+      x: 1000
+      y: 200
+    data:
+      label: Should Engage?
+      config:
+        function: modules.workflows.helpers.social.workflow_should_engage
+        arguments:
+          context_analysis: '{{context_analysis}}'
+          last_post_time: '{{input.last_post_time | default("")}}'
+          min_interval_minutes: '{{input.min_interval_minutes | default(30)}}'
+        output_key: engagement_decision
+  - id: route_decision
+    type: conditional
+    position:
+      x: 1300
+      y: 200
+    data:
+      label: Route Decision
+      config:
+        conditions:
+        - condition: engagement_decision.should_engage
+          target: prepare_response
+          label: Engage
+        - condition: 'true'
+          target: log_skip
+          label: Skip
+  - id: prepare_response
+    type: function_call
+    position:
+      x: 1300
+      y: 50
+    data:
+      label: Prepare Prompt
+      config:
+        function: modules.workflows.helpers.social.workflow_prepare_engagement
+        arguments:
+          engagement_type: '{{engagement_decision.engagement_type}}'
+          room_context: '{{context_analysis}}'
+          agent_persona: '{{input.agent_persona | default("")}}'
+        output_key: engagement_prompt
+  - id: generate_response
+    type: agent_call
+    position:
+      x: 1600
+      y: 50
+    data:
+      label: Generate Response
+      config:
+        agent_id: '{{input.agent_id}}'
+        ecosystem_id: '{{input.ecosystem_id}}'
+        message: '{{engagement_prompt.prompt}}'
+        output_key: generated_response
+  - id: post_response
+    type: agent_call
+    position:
+      x: 1900
+      y: 50
+    data:
+      label: Post Response
+      config:
+        agent_id: '{{input.agent_id}}'
+        ecosystem_id: '{{input.ecosystem_id}}'
+        message: 'Post this message to social room {{input.room_id}}:
+
+
+          {{generated_response.response}}
+
+
+          Use send_message to post.
+
+          '
+        tools:
+        - send_message
+        output_key: post_result
+  - id: log_skip
+    type: log
+    position:
+      x: 1600
+      y: 300
+    data:
+      label: Log Skip
+      config:
+        message_template: 'Skipped engagement: {{engagement_decision.reason}}
+
+          '
+        log_level: info
+  - id: log_complete
+    type: log
+    position:
+      x: 2200
+      y: 200
+    data:
+      label: Log Completion
+      config:
+        message_template: 'Social engagement complete. Type: {{engagement_decision.engagement_type
+          | default("none")}}
+
+          '
+        log_level: info
+  edges:
+  - id: e1
+    source: start
+    target: trigger_1
+  - id: e2
+    source: trigger_1
+    target: fetch_room_context
+  - id: e3
+    source: fetch_room_context
+    target: analyze_context
+  - id: e4
+    source: analyze_context
+    target: should_engage
+  - id: e5
+    source: should_engage
+    target: route_decision
+  - id: e6a
+    source: route_decision
+    target: prepare_response
+    condition:
+      next_route: prepare_response
+  - id: e6b
+    source: route_decision
+    target: log_skip
+    condition:
+      next_route: log_skip
+  - id: e7
+    source: prepare_response
+    target: generate_response
+  - id: e8
+    source: generate_response
+    target: post_response
+  - id: e9
+    source: post_response
+    target: log_complete
+  - id: e10
+    source: log_skip
+    target: log_complete

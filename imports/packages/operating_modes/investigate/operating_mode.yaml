@@ -1,0 +1,60 @@
+# Investigate — canonical read-only operating mode (Capability A / A8).
+#
+# GENERIC by design: system-scoped, cascades to EVERY agent (a tenant content
+# writer, a community host, a researcher) — not just platform agents. The posture
+# and the tool scope are expressed by BEHAVIOUR, not by naming specific servers,
+# so each agent applies the right version of "investigate" with its own surface.
+#
+# Strict narrowing (A7 part 2) keeps only tools matching the allowlist. The globs
+# below span every MCP server by read-verb (mcp__*__get_*, …) so an agent keeps
+# ITS read tools; the bare core tools survive too (injected before narrowing).
+slug: investigate
+display_name: Investigate
+description: >-
+  A read-only investigation posture for any agent: gather, read, search, and
+  analyze within your own remit, but make no changes. Tools are narrowed to reads
+  across every surface, excluding writes, publishing, and destructive actions.
+  Use it to understand a situation before acting.
+category: investigate
+visibility: public
+assignability: any_agent
+enforcement: strict
+
+prompt_addition: >-
+  You are operating in INVESTIGATE mode: a focused effort to understand, not to
+  act. Use whatever read, search, and recall tools you have to gather
+  information, follow the question wherever it leads, and build a clear picture —
+  then report what you found and what it means. You do not have tools to create,
+  change, publish, or delete in this mode. If the work would need one, name it as
+  a finding or a recommended next step rather than doing it.
+
+tool_policy:
+  allowed_tools:
+    # core safety net — bare-named tools, must survive narrowing in every mode
+    - list_available_tools
+    - search_available_tools
+    - consult_toolbox
+    - list_available_workflows
+    - get_recovery_context
+    # generic READ surface — any MCP server, matched by read-verb (not by server)
+    - "mcp__*__get_*"
+    - "mcp__*__list_*"
+    - "mcp__*__search_*"
+    - "mcp__*__recall_*"
+    - "mcp__*__discover_*"
+    - "mcp__*__read_*"
+    - "mcp__*__fetch_*"
+    - "mcp__*__find_*"
+    - "mcp__*__view_*"
+    - "mcp__*__browse_*"
+    - "mcp__*__lookup_*"
+    - "mcp__*__query_*"
+    - "mcp__*__describe_*"
+    - "mcp__*__preview_*"
+    - "mcp__*__count_*"
+    - "mcp__*__inspect_*"
+    - "mcp__*__check_*"
+    - "mcp__*__show_*"
+    - "mcp__*__status_*"
+    - "mcp__*__history_*"
+    - "mcp__*__summarize_*"

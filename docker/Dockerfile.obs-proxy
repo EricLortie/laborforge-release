@@ -1,0 +1,59 @@
+# OBS MCP HTTP Proxy
+# Wraps the agentic-obs Go binary with HTTP transport for Docker access
+#
+# This container:
+# - Builds the agentic-obs Go binary from source
+# - Runs the HTTP proxy that wraps the stdio binary
+# - Connects to OBS Studio on the host via host.docker.internal
+
+FROM golang:1.22-alpine AS builder
+
+# Install git for cloning
+RUN apk add --no-cache git
+
+# Clone and build agentic-obs
+WORKDIR /build
+RUN git clone --depth 1 https://github.com/ironcladlou/agentic-obs.git . && \
+    go build -o agentic-obs ./cmd/agentic-obs
+
+# Production image
+FROM python:3.12-slim
+
+WORKDIR /app
+
+# Install runtime dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy the built binary
+COPY --from=builder /build/agentic-obs /app/agentic-obs
+
+# Install Python dependencies for the proxy
+RUN pip install --no-cache-dir aiohttp
+
+# Copy the proxy script
+COPY scripts/run_obs_mcp_http.py /app/run_obs_mcp_http.py
+
+# Create external directory structure expected by the script
+RUN mkdir -p /app/external/agentic-obs && \
+    ln -s /app/agentic-obs /app/external/agentic-obs/agentic-obs
+
+# Environment variables (can be overridden in docker-compose)
+ENV OBS_HOST=host.docker.internal
+ENV OBS_PORT=4455
+ENV OBS_PASSWORD=
+ENV HTTP_PORT=8889
+
+# Health check
+HEALTHCHECK --interval=15s --timeout=10s --start-period=30s --retries=3 \
+    CMD curl -f http://localhost:8889/health || exit 1
+
+# Run the proxy (shell form to expand environment variables)
+EXPOSE 8889
+CMD python /app/run_obs_mcp_http.py \
+    --host 0.0.0.0 \
+    --port ${HTTP_PORT} \
+    --obs-host ${OBS_HOST} \
+    --obs-port ${OBS_PORT} \
+    --obs-password "${OBS_PASSWORD}"

@@ -1,0 +1,102 @@
+# Project Provider Configuration
+# Provides configuration for project management providers
+# Supports both internal (PostgreSQL-backed) and external (OAuth-based) providers
+
+providers:
+  # Internal provider is ALWAYS seeded and active by default
+  # No OAuth configuration required - uses PostgreSQL directly
+  internal:
+    display_name: "Internal Projects"
+    description: |
+      PostgreSQL-backed internal project management. No external API required.
+      Supports all standard project management features plus agent assignees.
+      Available immediately without OAuth setup.
+    provider_type: "internal"
+    is_active: true
+    is_default: true  # Default provider when no others are configured
+    requires_oauth: false
+    capabilities:
+      supports_projects: true
+      supports_issues: true
+      supports_comments: true
+      supports_labels: true
+      supports_assignees: true
+      supports_agent_assignees: true  # Unique to internal provider
+      supports_priorities: true
+      supports_estimates: true
+      supports_due_dates: true
+      supports_subtasks: true
+      supports_links: true
+      supports_watchers: true
+      supports_activity_log: true
+      supports_cycles: false
+      supports_roadmaps: false
+
+  # OAuth-based external providers (configured via api_keys.yaml)
+  linear:
+    display_name: "Linear"
+    description: |
+      Linear project management integration. Modern issue tracking with
+      cycles, roadmaps, and team workflows. Requires OAuth configuration.
+    provider_type: "oauth"
+    is_active: false  # Activated when OAuth configured
+    is_default: false
+    requires_oauth: true
+    config_key: "linear"
+    credential_prefix: "project:linear"
+    capabilities:
+      supports_projects: true
+      supports_issues: true
+      supports_comments: true
+      supports_labels: true
+      supports_assignees: true
+      supports_priorities: true
+      supports_estimates: true
+      supports_due_dates: true
+      supports_subtasks: true
+      supports_cycles: true
+      supports_roadmaps: true
+
+  jira:
+    display_name: "Jira"
+    description: |
+      Atlassian Jira integration. Enterprise issue tracking with sprints,
+      epics, and advanced workflows. Requires OAuth or API token.
+    provider_type: "oauth"
+    is_active: false
+    is_default: false
+    requires_oauth: true
+    config_key: "jira"
+    credential_prefix: "project:jira"
+    capabilities:
+      supports_projects: true
+      supports_issues: true
+      supports_comments: true
+      supports_labels: true
+      supports_assignees: true
+      supports_priorities: true
+      supports_estimates: true
+      supports_due_dates: true
+      supports_subtasks: true
+      supports_sprints: true
+      supports_epics: true
+
+  github_issues:
+    display_name: "GitHub Issues"
+    description: |
+      GitHub Issues integration. Track issues and pull requests alongside
+      your code. Requires GitHub OAuth or personal access token.
+    provider_type: "oauth"
+    is_active: false
+    is_default: false
+    requires_oauth: true
+    config_key: "github_issues"
+    credential_prefix: "project:github_issues"
+    capabilities:
+      supports_projects: true
+      supports_issues: true
+      supports_comments: true
+      supports_labels: true
+      supports_assignees: true
+      supports_milestones: true
+      supports_pull_requests: true

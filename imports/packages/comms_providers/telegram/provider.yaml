@@ -1,0 +1,53 @@
+name: telegram
+channel: telegram
+display_name: "Telegram via Bot API"
+status: incomplete
+missing:
+  - inbound_file_id_to_url_resolution
+  - inline_keyboard_capability
+  - voice_note_specific_method
+
+provider_class: modules.messaging_providers.telegram.TelegramProvider
+
+capabilities:
+  - messaging.send
+  - messaging.send_media
+  - messaging.receive_webhook
+
+required_secrets:
+  - telegram_bot_token  # From @BotFather, per tenant
+
+config_schema:
+  webhook_url:
+    type: string
+    description: "Public URL to register via setWebhook."
+    optional: true
+
+supported_purposes:
+  - transactional
+  - notifications
+  - bulk
+
+cost_model:
+  unit: per_message
+  estimated_cost_usd:
+    default: 0.0   # Telegram Bot API is free at the time of writing
+
+rate_limits:
+  # Telegram-published Bot API limits
+  per_second_per_chat: 1
+  per_minute_per_group: 20
+  per_second_global: 30
+
+compliance:
+  - gdpr
+
+health_check:
+  endpoint: /bot{token}/getMe
+  expected_status: 200
+
+operational_notes: |
+  Inbound file delivery uses ``file_id`` references rather than URLs.
+  The provider records the ``file_id`` in MediaAttachment.url with the
+  ``telegram://file_id/`` scheme; a Phase 1+ inbound file resolver
+  should call getFile to convert to a downloadable URL on demand.

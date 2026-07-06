@@ -1,0 +1,156 @@
+display_name: Terminal MCP Server
+description: 'Tiered autonomous terminal execution for AI agents. Three execution
+  tiers: Direct (fast subprocess), Claude Code (complex tasks), and E2B Sandbox (isolated
+  microVM). Automatic tier selection based on command analysis. Guardrails against
+  catastrophic commands with full audit logging.'
+transport_type: sse
+scope: platform
+is_official: false
+is_internal: true
+action_cost: 10
+required_secrets:
+- E2B_API_KEY
+config_schema:
+  type: object
+  properties:
+    default_timeout:
+      type: integer
+      description: Default command timeout in seconds
+      default: 60
+    max_timeout:
+      type: integer
+      description: Maximum allowed timeout in seconds
+      default: 600
+    output_limit:
+      type: integer
+      description: Maximum output size in bytes
+      default: 50000
+    default_tier:
+      type: string
+      description: Default execution tier (auto, direct, claude_code, e2b_sandbox)
+      default: auto
+    claude_code_max_turns:
+      type: integer
+      description: Maximum turns for Claude Code execution
+      default: 5
+    e2b_sandbox_timeout:
+      type: integer
+      description: E2B sandbox lifetime in seconds
+      default: 300
+  required: []
+default_permissions:
+  permission_level: execute
+  rate_limit_per_minute: 60
+capability_metadata:
+  type: terminal_execution
+  capabilities:
+    command_execution: true
+    docker_execution: true
+    policy_evaluation: true
+    audit_logging: true
+    catastrophe_prevention: true
+    tiered_execution: true
+    claude_code_integration: true
+    e2b_sandbox_isolation: true
+    auto_tier_selection: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking: null
+  mcp_connection:
+    url: http://mcp-terminal:8080/mcp/
+    transport: sse
+    timeout: 300
+  mcp_tools:
+  - name: execute_command
+    description: Execute a command with automatic tier selection. Quick commands (ls,
+      git status) use direct subprocess. Complex tasks auto-route to Claude Code.
+      Dangerous code routes to E2B sandbox. Catastrophic commands (rm -rf /, dd, mkfs)
+      are always blocked.
+    required_params:
+    - command
+    optional_params:
+    - tier
+    - working_directory
+    - timeout_seconds
+    - environment
+    returns: execution_result_with_tier_info
+  - name: execute_development_task
+    description: Execute complex development tasks via Claude Code CLI. Best for multi-step
+      coding tasks like 'fix the failing tests', 'refactor this module', 'implement
+      feature X'. Claude reasons about the task and executes multiple commands as
+      needed.
+    required_params:
+    - task
+    optional_params:
+    - max_turns
+    - working_directory
+    - timeout_seconds
+    - allowed_tools
+    returns: development_task_result
+  - name: continue_development_task
+    description: Continue an existing Claude Code conversation with additional instructions.
+      Use when you need to provide feedback, request changes, or continue multi-step
+      work.
+    required_params:
+    - conversation_id
+    - message
+    optional_params:
+    - max_turns
+    - timeout_seconds
+    returns: continuation_result
+  - name: execute_sandboxed_code
+    description: Execute code in an isolated E2B Firecracker microVM. Maximum security
+      for untrusted code, agent-generated scripts, or code that modifies system state.
+      Each sandbox has isolated filesystem, network, and process namespace.
+    required_params:
+    - code
+    optional_params:
+    - language
+    - sandbox_template
+    - install_packages
+    - timeout_seconds
+    - working_directory
+    - persist_sandbox
+    returns: sandbox_execution_result
+  - name: close_sandbox
+    description: Close a persisted E2B sandbox. Use after completing multi-step workflows
+      to release resources.
+    required_params:
+    - sandbox_id
+    optional_params: []
+    returns: sandbox_close_result
+  - name: execute_docker_command
+    description: Execute a command inside a Docker container via docker exec. Uses
+      direct execution tier.
+    required_params:
+    - container
+    - command
+    optional_params:
+    - working_directory
+    - timeout_seconds
+    returns: command_result
+  - name: get_execution_history
+    description: Get recent command execution history for audit/debugging. Includes
+      tier used, execution time, and outcome.
+    required_params: []
+    optional_params:
+    - limit
+    - status
+    - tier
+    - classification
+    returns: execution_history_list
+  - name: get_command_classification
+    description: Get the classification and recommended tier for a command without
+      executing it. Useful for dry-run and understanding how commands will be routed.
+    required_params:
+    - command
+    optional_params: []
+    returns: classification_with_tier_recommendation
+  - name: get_executor_health
+    description: Check health and availability of all execution tiers. Returns status
+      for Direct, Claude Code, and E2B executors.
+    required_params: []
+    optional_params: []
+    returns: executor_health_status
+slug: terminal

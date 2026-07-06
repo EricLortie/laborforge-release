@@ -1,0 +1,196 @@
+slug: formula-cram
+name: CRAM - Comprehensive Reality Assessment Metric
+description: Evaluate phenomena spanning empirical, subjective, and philosophical domains. CRAM provides a structured approach
+  to assessing theories and concepts that intersect materialist and non-materialist perspectives.
+category: formulas
+visibility: ecosystem
+icon: 📊
+author: Hipster Energy Tools
+version: 1.0.0
+tags:
+- formula
+- assessment
+- reality
+- epistemology
+- het
+prompt_template: '# CRAM Assessment: {{subject}}
+
+
+  Apply the Comprehensive Reality Assessment Metric to evaluate this subject.
+
+
+  ## Components (Score each 0-20)
+
+
+  **E - Empirical Evidence**
+
+  How well is this supported by observable, measurable, reproducible evidence?
+
+  - 0-5: No empirical support or contradicts evidence
+
+  - 6-10: Limited or contested empirical support
+
+  - 11-15: Moderate empirical support with some gaps
+
+  - 16-20: Strong, well-replicated empirical support
+
+
+  **C - Collective Resonance**
+
+  How widely does this resonate across cultures, communities, and time periods?
+
+  - 0-5: Isolated to specific individuals or moments
+
+  - 6-10: Resonates within particular communities
+
+  - 11-15: Cross-cultural recognition with variations
+
+  - 16-20: Near-universal recognition and engagement
+
+
+  **T - Transcendental Insights**
+
+  Does this connect to experiences beyond ordinary perception?
+
+  - 0-5: No transcendental dimension
+
+  - 6-10: Occasional transcendental connections reported
+
+  - 11-15: Consistent transcendental dimensions recognized
+
+  - 16-20: Fundamentally rooted in transcendental experience
+
+
+  **P - Philosophical/Autonomy**
+
+  How well does this respect and enhance individual and collective autonomy?
+
+  - 0-5: Restricts autonomy or is philosophically incoherent
+
+  - 6-10: Neutral impact on autonomy
+
+  - 11-15: Generally supports autonomy with some tensions
+
+  - 16-20: Actively enhances autonomy and philosophical coherence
+
+
+  ## Formula
+
+  CRAM Score = (E + C + T + P) / 4
+
+
+  ## Interpretation
+
+  - 0-5: Poorly supported across dimensions
+
+  - 6-10: Mixed support, significant gaps
+
+  - 11-15: Well-supported, minor concerns
+
+  - 16-20: Exceptionally well-supported
+
+
+  {{#if context}}
+
+  ## Context
+
+  {{context}}
+
+  {{/if}}
+
+
+  ## Subject to Assess
+
+  {{subject}}
+
+
+  {{#if specific_claims}}
+
+  ## Specific Claims
+
+  {{specific_claims}}
+
+  {{/if}}
+
+
+  Provide your assessment with:
+
+  1. Individual component scores with reasoning
+
+  2. Calculated CRAM score
+
+  3. Interpretation of the result
+
+  4. Key insights from the assessment process
+
+  '
+input_schema:
+  type: object
+  properties:
+    subject:
+      type: string
+      description: The phenomenon, theory, or concept to assess
+    context:
+      type: string
+      description: Additional context about the subject
+    specific_claims:
+      type: string
+      description: Specific claims within the subject to evaluate
+  required:
+  - subject
+output_schema:
+  type: object
+  properties:
+    components:
+      type: object
+      properties:
+        empirical_evidence:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 20
+            reasoning:
+              type: string
+        collective_resonance:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 20
+            reasoning:
+              type: string
+        transcendental_insights:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 20
+            reasoning:
+              type: string
+        philosophical_autonomy:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 20
+            reasoning:
+              type: string
+    cram_score:
+      type: number
+      description: Calculated CRAM score (0-20)
+    interpretation:
+      type: string
+      description: What the score means for this subject
+    insights:
+      type: array
+      items:
+        type: string
+      description: Key insights from the assessment
+required_tools: []
+required_capabilities:
+- formulas.assessment

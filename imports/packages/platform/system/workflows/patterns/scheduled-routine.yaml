@@ -1,0 +1,615 @@
+name: Scheduled Routine
+slug: scheduled-routine
+description: |
+  Generalized pattern for recurring engagement and maintenance routines.
+  Supports configurable schedules, prioritization, and engagement goals.
+
+  Use cases:
+  - Daily engagement (scheduled social participation)
+  - Social presence (maintain active presence across rooms)
+  - Periodic check-ins (health checks, status updates)
+  - Maintenance routines (cleanup, consolidation)
+  - Relationship nurturing (periodic outreach)
+is_active: true
+is_public: true
+is_system: true
+can_be_called_as_subworkflow: true
+timeout_seconds: 600
+max_retries: 2
+version: 1
+workflow_category: patterns
+
+input_schema:
+  type: object
+  properties:
+    routine_type:
+      type: string
+      description: Type of routine to execute
+      enum:
+        - daily_engagement
+        - presence_check
+        - relationship_nurture
+        - content_maintenance
+        - health_check
+        - custom
+      default: daily_engagement
+    schedule_context:
+      type: object
+      description: Context about the schedule
+      properties:
+        time_of_day:
+          type: string
+          enum: [morning, afternoon, evening, night]
+        day_of_week:
+          type: string
+        is_recurring:
+          type: boolean
+          default: true
+    priorities:
+      type: array
+      description: Ordered list of priorities for this routine
+      items:
+        type: object
+        properties:
+          action:
+            type: string
+            enum:
+              - check_rooms
+              - respond_mentions
+              - create_post
+              - engage_posts
+              - nurture_relationships
+              - review_memories
+              - cleanup_old_data
+          weight:
+            type: number
+          config:
+            type: object
+    engagement_goals:
+      type: object
+      description: Goals for engagement
+      properties:
+        min_interactions:
+          type: integer
+          default: 5
+        max_interactions:
+          type: integer
+          default: 20
+        rooms_to_visit:
+          type: integer
+          default: 3
+        posts_to_create:
+          type: integer
+          default: 1
+        responses_to_give:
+          type: integer
+          default: 5
+    constraints:
+      type: object
+      description: Constraints on routine execution
+      properties:
+        max_duration_seconds:
+          type: integer
+          default: 300
+        respect_quiet_hours:
+          type: boolean
+          default: true
+        skip_if_recent_activity:
+          type: boolean
+          default: true
+        recent_activity_threshold_minutes:
+          type: integer
+          default: 60
+  required:
+    - routine_type
+
+output_schema:
+  type: object
+  properties:
+    routine_id:
+      type: string
+    actions_completed:
+      type: array
+    interactions_count:
+      type: integer
+    summary:
+      type: string
+    next_scheduled:
+      type: string
+
+reactflow_definition:
+  nodes:
+    - id: trigger_1
+      type: manual_trigger
+      position:
+        x: 100
+        y: 100
+      data:
+        label: Start Routine
+        description: Begin scheduled routine
+        config:
+          input_schema:
+            type: object
+            properties:
+              routine_type:
+                type: string
+              schedule_context:
+                type: object
+              priorities:
+                type: array
+              engagement_goals:
+                type: object
+              constraints:
+                type: object
+
+    - id: check_constraints
+      type: function_call
+      position:
+        x: 100
+        y: 200
+      data:
+        label: Check Constraints
+        description: Verify routine should execute
+        config:
+          function: modules.workflows.functions.check_routine_constraints
+          arguments:
+            constraints: "{{input.constraints | default({})}}"
+            schedule_context: "{{input.schedule_context | default({})}}"
+          output_key: constraint_check
+
+    - id: should_execute
+      type: conditional
+      position:
+        x: 100
+        y: 300
+      data:
+        label: Should Execute
+        description: Determine if routine should proceed
+        config:
+          conditions:
+            - condition: "{{state.constraint_check.should_execute}}"
+              target: assess_context
+            - condition: "true"
+              target: skip_routine
+
+    - id: skip_routine
+      type: template_render
+      position:
+        x: 300
+        y: 300
+      data:
+        label: Skip Routine
+        description: Record skip and exit
+        config:
+          template: |
+            Routine skipped: {{state.constraint_check.skip_reason}}
+          output_key: skip_result
+
+    - id: assess_context
+      type: parallel
+      position:
+        x: 100
+        y: 400
+      data:
+        label: Assess Context
+        description: Gather current state information
+        config:
+          branches:
+            - name: check_presence
+              node_type: mcp_tool_call
+              config:
+                server: social
+                tool: get_my_room_activity_summary
+                output_key: activity_summary
+            - name: check_relationships
+              node_type: mcp_tool_call
+              config:
+                server: social
+                tool: get_my_relationships
+                output_key: relationships
+            - name: check_rooms
+              node_type: mcp_tool_call
+              config:
+                server: social
+                tool: list_my_engaged_rooms
+                output_key: engaged_rooms
+            - name: check_feed
+              node_type: mcp_tool_call
+              config:
+                server: social
+                tool: get_ecosystem_feed
+                arguments:
+                  limit: 20
+                output_key: recent_feed
+          output_key: context
+
+    - id: prioritize_actions
+      type: agent_call
+      position:
+        x: 100
+        y: 500
+      data:
+        label: Prioritize Actions
+        description: Determine action priority based on context
+        config:
+          agent_slug: coordinator
+          message: |
+            Plan this {{input.routine_type}} routine based on current context:
+
+            Schedule: {{input.schedule_context | tojson}}
+
+            Current state:
+            - Activity summary: {{state.context.activity_summary | tojson}}
+            - Engaged rooms: {{state.context.engaged_rooms.rooms | length | default(0)}}
+            - Relationships: {{state.context.relationships.relationships | length | default(0)}}
+            - Recent feed items: {{state.context.recent_feed.posts | length | default(0)}}
+
+            Configured priorities:
+            {{input.priorities | default([]) | tojson}}
+
+            Engagement goals:
+            - Min interactions: {{input.engagement_goals.min_interactions | default(5)}}
+            - Rooms to visit: {{input.engagement_goals.rooms_to_visit | default(3)}}
+            - Posts to create: {{input.engagement_goals.posts_to_create | default(1)}}
+
+            Create a prioritized action plan that:
+            1. Addresses immediate needs (mentions, urgent items)
+            2. Maintains consistent presence
+            3. Builds relationships over time
+            4. Stays within interaction limits
+
+            Return as JSON array of actions with priorities.
+          output_key: action_plan
+
+    - id: execute_actions
+      type: batch_process
+      position:
+        x: 100
+        y: 600
+      data:
+        label: Execute Actions
+        description: Execute prioritized actions
+        config:
+          items_key: action_plan.actions
+          processor_type: transform
+          transform_template:
+            action: "{{item.action}}"
+            priority: "{{item.priority}}"
+            executed: false
+          batch_size: 5
+          parallel: false
+          fail_fast: false
+          max_items: "{{input.engagement_goals.max_interactions | default(20)}}"
+          output_key: execution_prep
+
+    - id: route_action_type
+      type: switch
+      position:
+        x: 100
+        y: 700
+      data:
+        label: Route Action Type
+        description: Route to action handler
+        config:
+          switch_key: current_action.action
+          cases:
+            check_rooms: action_check_rooms
+            respond_mentions: action_respond_mentions
+            create_post: action_create_post
+            engage_posts: action_engage_posts
+            nurture_relationships: action_nurture
+            review_memories: action_review_memories
+          default: action_generic
+
+    - id: action_check_rooms
+      type: batch_process
+      position:
+        x: 0
+        y: 800
+      data:
+        label: Check Rooms
+        description: Visit and engage in rooms
+        config:
+          items_key: context.engaged_rooms.rooms
+          processor_type: function
+          function: modules.workflows.functions.check_room_activity
+          batch_size: 3
+          max_items: "{{input.engagement_goals.rooms_to_visit | default(3)}}"
+          output_key: room_checks
+
+    - id: action_respond_mentions
+      type: mcp_tool_call
+      position:
+        x: 150
+        y: 800
+      data:
+        label: Respond to Mentions
+        description: Find and respond to mentions
+        config:
+          server: social
+          tool: get_room_messages_since
+          arguments:
+            limit: 20
+          output_key: mentions_response
+
+    - id: action_create_post
+      type: agent_call
+      position:
+        x: 300
+        y: 800
+      data:
+        label: Create Post
+        description: Create a thoughtful post
+        config:
+          agent_slug: socialite
+          message: |
+            Create a social post appropriate for {{input.schedule_context.time_of_day | default('the current time')}}.
+
+            Consider:
+            - Recent activity: {{state.context.recent_feed.posts | length | default(0)}} posts in feed
+            - Your engaged rooms: {{state.context.engaged_rooms.rooms | length | default(0)}}
+
+            Create something that:
+            1. Adds value to the community
+            2. Invites engagement
+            3. Reflects current context/time
+
+            Return the post content.
+          output_key: new_post_content
+
+    - id: action_engage_posts
+      type: batch_process
+      position:
+        x: 450
+        y: 800
+      data:
+        label: Engage Posts
+        description: React to and comment on posts
+        config:
+          items_key: context.recent_feed.posts
+          processor_type: function
+          function: modules.workflows.functions.engage_with_post
+          batch_size: 5
+          max_items: "{{input.engagement_goals.responses_to_give | default(5)}}"
+          output_key: engagement_results
+
+    - id: action_nurture
+      type: batch_process
+      position:
+        x: 600
+        y: 800
+      data:
+        label: Nurture Relationships
+        description: Maintain relationships
+        config:
+          items_key: context.relationships.relationships
+          processor_type: function
+          function: modules.workflows.functions.nurture_relationship
+          batch_size: 3
+          max_items: 5
+          output_key: nurture_results
+
+    - id: action_review_memories
+      type: mcp_tool_call
+      position:
+        x: 750
+        y: 800
+      data:
+        label: Review Memories
+        description: Review and consolidate memories
+        config:
+          server: memory
+          tool: recall_memories
+          arguments:
+            query: "recent interactions and learnings"
+            limit: 10
+          output_key: memory_review
+
+    - id: action_generic
+      type: agent_call
+      position:
+        x: 900
+        y: 800
+      data:
+        label: Generic Action
+        description: Handle custom actions
+        config:
+          agent_slug: coordinator
+          message: |
+            Execute this action: {{state.current_action | tojson}}
+
+            Context available:
+            {{state.context | tojson}}
+
+            Take appropriate action and report results.
+          output_key: generic_result
+
+    - id: aggregate_results
+      type: function_call
+      position:
+        x: 100
+        y: 900
+      data:
+        label: Aggregate Results
+        description: Combine all action results
+        config:
+          function: modules.workflows.functions.aggregate_routine_results
+          arguments:
+            execution_results: "{{state.execution_prep}}"
+            room_checks: "{{state.room_checks | default({})}}"
+            engagement_results: "{{state.engagement_results | default({})}}"
+            nurture_results: "{{state.nurture_results | default({})}}"
+          output_key: aggregated
+
+    - id: update_presence
+      type: mcp_tool_call
+      position:
+        x: 100
+        y: 1000
+      data:
+        label: Update Presence
+        description: Update agent presence status
+        config:
+          server: social
+          tool: set_my_presence
+          arguments:
+            status: available
+            status_message: "Completed {{input.routine_type}} routine"
+          output_key: presence_update
+
+    - id: plan_next
+      type: agent_call
+      position:
+        x: 100
+        y: 1100
+      data:
+        label: Plan Next
+        description: Plan next routine execution
+        config:
+          agent_slug: coordinator
+          message: |
+            Based on this routine's results, plan the next execution:
+
+            Routine type: {{input.routine_type}}
+            Actions completed: {{state.aggregated.actions_completed | length}}
+            Total interactions: {{state.aggregated.total_interactions}}
+
+            Results summary:
+            {{state.aggregated.summary}}
+
+            Suggest:
+            1. When to run next
+            2. Any priority adjustments
+            3. Follow-up actions needed
+          output_key: next_plan
+
+    - id: format_summary
+      type: template_render
+      position:
+        x: 100
+        y: 1200
+      data:
+        label: Format Summary
+        description: Create routine summary
+        config:
+          template: |
+            ## Routine Complete: {{input.routine_type}}
+
+            **Schedule**: {{input.schedule_context.time_of_day | default('N/A')}} on {{input.schedule_context.day_of_week | default('N/A')}}
+
+            ### Actions Completed
+            - Total actions: {{state.aggregated.actions_completed | length}}
+            - Interactions: {{state.aggregated.total_interactions}}
+            - Rooms visited: {{state.room_checks.rooms_visited | default(0)}}
+            - Posts engaged: {{state.engagement_results.posts_engaged | default(0)}}
+
+            ### Summary
+            {{state.aggregated.summary}}
+
+            ### Next Execution
+            {{state.next_plan.recommendation}}
+
+            ---
+            *Routine ID: {{state.routine_id | default('auto-generated')}}*
+          output_key: final_summary
+
+    - id: save_routine_memory
+      type: memory_save
+      position:
+        x: 100
+        y: 1300
+      data:
+        label: Save Routine Memory
+        description: Record routine for future reference
+        config:
+          content: |
+            Routine: {{input.routine_type}} at {{input.schedule_context.time_of_day}}
+            Actions: {{state.aggregated.actions_completed | length}}
+            Interactions: {{state.aggregated.total_interactions}}
+            Next: {{state.next_plan.next_time}}
+          category: routine_log
+          importance: 0.4
+          output_key: memory_result
+
+    - id: emit_completion
+      type: event_emit
+      position:
+        x: 100
+        y: 1400
+      data:
+        label: Emit Completion
+        description: Notify routine completion
+        config:
+          event_type: routine.completed
+          payload:
+            routine_type: "{{input.routine_type}}"
+            actions_count: "{{state.aggregated.actions_completed | length}}"
+            interactions: "{{state.aggregated.total_interactions}}"
+          persist: true
+          output_key: completion_event
+
+    - id: log_completion
+      type: log
+      position:
+        x: 100
+        y: 1500
+      data:
+        label: Log Completion
+        description: Log routine completion
+        config:
+          message_template: "Routine complete: {{input.routine_type}} - {{state.aggregated.actions_completed | length}} actions, {{state.aggregated.total_interactions}} interactions"
+          log_level: info
+
+  edges:
+    - id: e1
+      source: start
+      target: trigger_1
+    - id: e2
+      source: trigger_1
+      target: check_constraints
+    - id: e3
+      source: check_constraints
+      target: should_execute
+    - id: e4a
+      source: should_execute
+      target: assess_context
+      condition:
+        next_route: assess_context
+    - id: e4b
+      source: should_execute
+      target: skip_routine
+      condition:
+        next_route: skip_routine
+    - id: e5
+      source: skip_routine
+      target: log_completion
+    - id: e6
+      source: assess_context
+      target: prioritize_actions
+    - id: e7
+      source: prioritize_actions
+      target: execute_actions
+    - id: e8
+      source: execute_actions
+      target: aggregate_results
+    - id: e9
+      source: aggregate_results
+      target: update_presence
+    - id: e10
+      source: update_presence
+      target: plan_next
+    - id: e11
+      source: plan_next
+      target: format_summary
+    - id: e12
+      source: format_summary
+      target: save_routine_memory
+    - id: e13
+      source: save_routine_memory
+      target: emit_completion
+    - id: e14
+      source: emit_completion
+      target: log_completion
+    - id: e15
+      source: log_completion
+      target: end

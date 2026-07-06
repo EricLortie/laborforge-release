@@ -1,0 +1,60 @@
+{
+  "format_version": "1.0",
+  "package_id": "image-analyst",
+  "package_type": "job",
+  "display_name": "Image Analyst Job",
+  "description": "Analyze images, extract text via OCR, interpret charts, and process documents.\nUses vision-capable LLMs (GPT-4o, Claude 3.5 Sonnet, Gemini Vision).",
+  "version": "1.0.0",
+  "job_slug": "image-analyst",
+  "job_display_name": "Image Analyst",
+  "job_category": "analysis",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "memory",
+    "vision"
+  ],
+  "required_capabilities": [
+    "media.analyze_image",
+    "media.extract_text",
+    "content.create",
+    "memory.persist"
+  ],
+  "components": {
+    "tools": 7,
+    "mcp_requirements": 2,
+    "scheduled_tasks": 0
+  },
+  "has_scheduled_tasks": false,
+  "has_workflow_policy": false,
+  "tags": [
+    "job",
+    "analysis"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "memory",
+    "vision"
+  ],
+  "target_ecosystems": [
+    "admin",
+    "brand",
+    "social"
+  ],
+  "signature": "cb06d7a5f48f29128bab1b0285ddfc3400094d6fc2106665556e34c81df64c25922360c521ac1f24ef645c2ae306150d618dd4380358c75cd42bfea5bae69604",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:47.746569+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

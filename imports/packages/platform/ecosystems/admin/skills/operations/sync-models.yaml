@@ -1,0 +1,138 @@
+slug: sync-models
+name: Sync Models
+description: |
+  Pull the latest model catalog from configured LLM providers, diff against
+  what's seeded, mark deprecated models, and surface any agent currently
+  configured against a model the provider has deprecated or removed.
+category: operations
+visibility: ecosystem
+icon: refresh
+author: LaborForge
+version: 1.1.0
+tags:
+  - models
+  - sync
+  - providers
+  - drift-detection
+prompt_template: |
+  # Model catalog sync
+
+  Goal: keep the platform's model catalog aligned with what providers
+  actually offer, and surface any agent that's pointing at a model the
+  provider no longer serves. Drift here is a frequent silent failure
+  source.
+
+  ## Scope
+  {{#if provider}}
+  Single provider: **{{provider}}** — sync only this one.
+  {{else}}
+  All providers configured in `config/api_keys.yaml` (and active in DB).
+  {{/if}}
+
+  ## PHASE 1 — Pre-check
+  - `get_all_providers(status="active")` to enumerate providers worth syncing.
+  - For each, verify credentials are present (skip silently otherwise; not
+    every provider needs to be live).
+
+  ## PHASE 2 — Pull catalogs
+  - For each in scope, `sync_models_from_api(provider=<slug>)`. The
+    tool returns added / updated / removed / unchanged counts.
+  - Capture per-provider results.
+
+  ## PHASE 3 — Drift detection
+  - For models removed or deprecated this run, call
+    `list_agents_using_model(model=<removed_model_id>)` to find any
+    agent still pointing at it. Optionally restrict by provider with
+    the `provider` parameter.
+  - For each affected agent: this is a near-term failure. Note it for
+    the remediation phase.
+  - Cross-check: are there ecosystems with `model_config` overrides
+    pinning a deprecated model? `diagnose_logs(scope="ecosystem_seeds", search=<deprecated_model_id>)`.
+
+  ## PHASE 4 — Remediation routing
+  - For agents on deprecated models with a clear in-family successor
+    (e.g., gpt-4o → gpt-4o-2024-XX): note the suggested swap; do not
+    auto-apply (model swap is an operator decision per platform rules).
+  - For agents on removed models: `create_agent_task(target_agent_id=<admin>, priority="high", description="Agent <slug> is on removed model <id>; pick replacement")` — the operator picks the replacement.
+  - For ecosystem-level pins on deprecated models: `contact_human` so
+    operator can update the seed YAML before next reset.
+
+  ## PHASE 5 — Report
+  - Per-provider summary: added / updated / removed / unchanged counts.
+  - Per-affected-agent line: agent slug, ecosystem, deprecated model,
+    suggested replacement (if obvious).
+  - Save the digest as memory (category `model_sync_log`, is_institutional=true,
+    importance scaled to drift severity — 0.5 if no drift, 0.85 if removed
+    models with active agents).
+  - If any critical drift (removed model in active use), `create_post` to
+    the admin ecosystem feed with the impact summary.
+
+  ## Don't
+  - Don't auto-swap models on agents. Per platform rules, model selection
+    requires user approval.
+  - Don't mass-disable agents. Surface, route to operator.
+input_schema:
+  type: object
+  properties:
+    provider:
+      type: string
+      description: Optional — restrict to a single provider slug (e.g., "openrouter", "anthropic"). Omit to sync all active.
+    dry_run:
+      type: boolean
+      default: false
+      description: If true, only report drift; do not call sync_models_from_api (no DB writes).
+output_schema:
+  type: object
+  properties:
+    sync_at:
+      type: string
+    providers:
+      type: array
+      items:
+        type: object
+        properties:
+          slug:
+            type: string
+          added:
+            type: integer
+          updated:
+            type: integer
+          removed:
+            type: integer
+          unchanged:
+            type: integer
+    drift:
+      type: array
+      items:
+        type: object
+        properties:
+          model_id:
+            type: string
+          status:
+            type: string
+            enum: [removed, deprecated]
+          affected_agents:
+            type: array
+            items:
+              type: string
+          suggested_replacement:
+            type: string
+    actions_taken:
+      type: array
+      items:
+        type: string
+    memory_id:
+      type: string
+required_tools:
+  - get_all_providers
+  - sync_models_from_api
+  - list_agents_using_model
+  - diagnose_logs
+  - create_agent_task
+  - contact_human
+  - save_agent_memory
+  - create_post
+required_capabilities:
+  - admin.diagnostics
+  - admin.platform_stats
+  - workflow.create_task

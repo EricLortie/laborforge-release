@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Preview</title>
+    <meta name="mcp:name" content="Document Preview">
+    <meta name="mcp:description" content="Document preview with metadata and actions">
+    <style>
+        .document-card {
+            max-width: 450px;
+        }
+
+        .doc-header {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .doc-icon {
+            width: 56px;
+            height: 72px;
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 24px;
+        }
+
+        .doc-icon.pdf { background: #ef4444; color: white; }
+        .doc-icon.doc { background: #3b82f6; color: white; }
+        .doc-icon.xls { background: #22c55e; color: white; }
+        .doc-icon.txt { background: #6b7280; color: white; }
+        .doc-icon.img { background: #8b5cf6; color: white; }
+        .doc-icon.default { background: var(--mcp-bg-secondary); color: var(--mcp-text-secondary); }
+
+        .doc-icon .ext {
+            font-size: 10px;
+            font-weight: 600;
+            margin-top: 4px;
+            text-transform: uppercase;
+        }
+
+        .doc-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .doc-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--mcp-text-primary);
+            margin-bottom: 4px;
+            word-break: break-word;
+        }
+
+        .doc-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--mcp-text-secondary);
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .status-badges {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .status-badge {
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 4px;
+        }
+
+        .badge-vectorized {
+            background: var(--mcp-success);
+            color: white;
+        }
+
+        .badge-pending {
+            background: var(--mcp-warning);
+            color: white;
+        }
+
+        .preview-section {
+            margin-bottom: 16px;
+        }
+
+        .preview-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--mcp-text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .preview-content {
+            padding: 16px;
+            background: var(--mcp-bg-secondary);
+            border-radius: var(--mcp-radius);
+            font-size: 13px;
+            line-height: 1.6;
+            color: var(--mcp-text-primary);
+            max-height: 150px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .preview-content::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 40px;
+            background: linear-gradient(transparent, var(--mcp-bg-secondary));
+        }
+
+        .thumbnail-container {
+            margin-bottom: 16px;
+            border-radius: var(--mcp-radius);
+            overflow: hidden;
+            background: var(--mcp-bg-secondary);
+        }
+
+        .thumbnail-container img {
+            width: 100%;
+            display: block;
+        }
+
+        .chunks-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px;
+            background: var(--mcp-bg-secondary);
+            border-radius: var(--mcp-radius);
+            margin-bottom: 16px;
+        }
+
+        .chunks-icon {
+            font-size: 20px;
+        }
+
+        .chunks-text {
+            flex: 1;
+        }
+
+        .chunks-count {
+            font-weight: 600;
+            color: var(--mcp-text-primary);
+        }
+
+        .chunks-label {
+            font-size: 12px;
+            color: var(--mcp-text-secondary);
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="document-card mcp-card" id="card">
+        <div class="mcp-loading" id="loading">
+            <div class="mcp-spinner"></div>
+        </div>
+    </div>
+
+    <script>
+        const card = document.getElementById('card');
+        const loading = document.getElementById('loading');
+
+        function getDocIcon(type) {
+            const icons = {
+                'pdf': ['📄', 'pdf'],
+                'doc': ['📝', 'doc'],
+                'docx': ['📝', 'docx'],
+                'xls': ['📊', 'xls'],
+                'xlsx': ['📊', 'xlsx'],
+                'txt': ['📃', 'txt'],
+                'md': ['📑', 'md'],
+                'png': ['🖼️', 'img'],
+                'jpg': ['🖼️', 'img'],
+                'jpeg': ['🖼️', 'img'],
+                'gif': ['🖼️', 'img']
+            };
+            return icons[type?.toLowerCase()] || ['📁', 'default'];
+        }
+
+        function getDocClass(type) {
+            const classes = {
+                'pdf': 'pdf',
+                'doc': 'doc',
+                'docx': 'doc',
+                'xls': 'xls',
+                'xlsx': 'xls',
+                'txt': 'txt',
+                'md': 'txt',
+                'png': 'img',
+                'jpg': 'img',
+                'jpeg': 'img',
+                'gif': 'img'
+            };
+            return classes[type?.toLowerCase()] || 'default';
+        }
+
+        function formatSize(bytes) {
+            if (!bytes) return '';
+            if (bytes >= 1048576) return (bytes / 1048576).toFixed(1) + ' MB';
+            if (bytes >= 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return bytes + ' bytes';
+        }
+
+        function renderDocumentCard(data) {
+            loading.style.display = 'none';
+
+            if (!data || data.status === 'error') {
+                card.innerHTML = `<div style="text-align: center; padding: 24px; color: var(--mcp-text-secondary);">
+                    ${data?.error || 'Document not found'}
+                </div>`;
+                return;
+            }
+
+            const doc = data.document || data;
+            const title = doc.title || doc.filename || 'Untitled Document';
+            const docType = doc.document_type || doc.type || doc.extension || '';
+            const fileSize = doc.file_size || doc.size;
+            const pageCount = doc.page_count || doc.pages;
+            const preview = doc.content_preview || doc.preview || doc.excerpt || '';
+            const thumbnailUrl = doc.thumbnail_url || doc.thumbnail;
+            const isVectorized = doc.vectorized !== false;
+            const chunkCount = doc.chunk_count || doc.chunks || 0;
+            const downloadUrl = doc.download_url || doc.url;
+            const docId = doc.id || doc.document_id;
+
+            const [icon, iconType] = getDocIcon(docType);
+
+            let html = `
+                <div class="doc-header">
+                    <div class="doc-icon ${getDocClass(docType)}">
+                        ${icon}
+                        <span class="ext">${docType}</span>
+                    </div>
+                    <div class="doc-info">
+                        <div class="doc-title">${escapeHtml(title)}</div>
+                        <div class="doc-meta">
+                            ${fileSize ? `<span class="meta-item">📦 ${formatSize(fileSize)}</span>` : ''}
+                            ${pageCount ? `<span class="meta-item">📄 ${pageCount} pages</span>` : ''}
+                        </div>
+                        <div class="status-badges">
+                            ${isVectorized
+                                ? '<span class="status-badge badge-vectorized">✓ Indexed</span>'
+                                : '<span class="status-badge badge-pending">Pending</span>'
+                            }
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            if (thumbnailUrl) {
+                html += `
+                    <div class="thumbnail-container">
+                        <img src="${escapeHtml(thumbnailUrl)}" alt="${escapeHtml(title)}" onerror="this.parentElement.style.display='none'">
+                    </div>
+                `;
+            }
+
+            if (preview) {
+                html += `
+                    <div class="preview-section">
+                        <div class="preview-label">Preview</div>
+                        <div class="preview-content">${escapeHtml(preview)}</div>
+                    </div>
+                `;
+            }
+
+            if (chunkCount > 0) {
+                html += `
+                    <div class="chunks-info">
+                        <span class="chunks-icon">🧩</span>
+                        <div class="chunks-text">
+                            <div class="chunks-count">${chunkCount} chunks</div>
+                            <div class="chunks-label">Available for semantic search</div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            html += `
+                <div class="actions">
+                    <button class="mcp-button action-btn" onclick="searchDocument(${docId}, '${escapeHtml(title)}')">
+                        🔍 Search Content
+                    </button>
+                    ${downloadUrl ? `
+                        <button class="mcp-button mcp-button-secondary action-btn" onclick="downloadDocument('${escapeHtml(downloadUrl)}')">
+                            📥 Download
+                        </button>
+                    ` : `
+                        <button class="mcp-button mcp-button-secondary action-btn" onclick="viewDetails(${docId})">
+                            📋 Details
+                        </button>
+                    `}
+                </div>
+            `;
+
+            card.innerHTML = html;
+        }
+
+        async function searchDocument(docId, title) {
+            await window.mcpApp.updateModelContext({
+                content: [{ type: 'text', text: `User wants to search within document: "${title}" (ID: ${docId})` }]
+            });
+        }
+
+        async function downloadDocument(url) {
+            window.open(url, '_blank');
+            await window.mcpApp.updateModelContext({
+                content: [{ type: 'text', text: 'User downloaded the document' }]
+            });
+        }
+
+        async function viewDetails(docId) {
+            await window.mcpApp.updateModelContext({
+                content: [{ type: 'text', text: `User wants to see full details for document ID: ${docId}` }]
+            });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text || '';
+            return div.innerHTML;
+        }
+
+        // Initialize
+        window.mcpApp.ontoolresult = renderDocumentCard;
+        window.mcpApp.connect().then(() => {
+            const data = window.mcpApp.getData();
+            if (data && Object.keys(data).length > 0) {
+                renderDocumentCard(data);
+            }
+        });
+    </script>
+</body>
+</html>

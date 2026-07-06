@@ -1,0 +1,60 @@
+{
+  "format_version": "1.0",
+  "package_id": "delegator",
+  "package_type": "job",
+  "display_name": "Delegator Job",
+  "description": "Spawn sub-agents (like Bot) to execute tasks in isolated contexts.\nEnables parallel research, context isolation, and focused task execution\nby delegating work to specialized sub-agents.\n\nThis capability follows 2026 best practices from Claude Code, LangGraph\nsubagents, and OpenAI Agents SDK for hierarchical agent orchestration.",
+  "version": "1.0.0",
+  "job_slug": "delegator",
+  "job_display_name": "Delegator",
+  "job_category": "orchestration",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "agent_control",
+    "memory"
+  ],
+  "required_capabilities": [
+    "workflow.create_task",
+    "workflow.status",
+    "collaboration.delegate",
+    "social.discover_agents"
+  ],
+  "components": {
+    "tools": 8,
+    "mcp_requirements": 2,
+    "scheduled_tasks": 1
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": false,
+  "tags": [
+    "job",
+    "orchestration"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "agent_control",
+    "memory"
+  ],
+  "target_ecosystems": [
+    "admin",
+    "brand",
+    "social"
+  ],
+  "signature": "9445290acdcda64363894a204c6e7617a54fef8ea5b2399bcf0f7948a50b0c5d3f181f72bddb6a5a83cfb79e158a93c271245b9acff5ef269ccd7422d88a4a0f",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:46.844624+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

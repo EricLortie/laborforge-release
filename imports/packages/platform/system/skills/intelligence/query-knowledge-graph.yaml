@@ -1,0 +1,226 @@
+slug: query-knowledge-graph
+name: Query Knowledge Graph
+description: Answer questions by traversing the ecosystem's knowledge graph
+category: intelligence
+version: "1.0.1"
+visibility: system
+icon: search
+author: LaborForge
+tags:
+  - ontology
+  - knowledge-graph
+  - query
+  - reasoning
+  - graph-traversal
+
+prompt_template: |
+  Answer questions by exploring the knowledge graph's entities and relationships.
+
+  ## Question
+  {{question}}
+
+  {{#if context}}
+  ## Additional Context
+  {{context}}
+  {{/if}}
+
+  {{#if max_depth}}
+  ## Traversal Depth
+  Maximum {{max_depth}} hops from starting entities
+  {{/if}}
+
+  ## Methodology
+
+  **Phase 1: Question Analysis**
+  - Parse the question to identify:
+    - Primary entities being asked about
+    - Relationship types of interest
+    - Expected answer type (entity, list, boolean, explanation)
+  - Identify starting points for graph traversal
+
+  **Phase 2: Entity Resolution**
+  - Use `resolve_term(term)` to find matching entities
+  - Handle ambiguity (multiple matches)
+  - Note if entities don't exist in graph
+
+  **Phase 3: Graph Traversal**
+  Based on question type, use `get_entity`, `search_entities`, and `get_entity_relationships` as appropriate (there is no `query_ontology` tool).
+
+  **Entity Lookup:**
+  - Retrieve entity and all attributes
+  - Get immediate relationships
+
+  **Relationship Query:**
+  - Start from known entity
+  - Traverse specified relationship type
+  - Collect connected entities
+
+  **Path Finding:**
+  - Identify start and end entities
+  - Find connecting paths
+  - Note relationship chain
+
+  **Aggregation:**
+  - Collect entities matching criteria
+  - Apply filters
+  - Compute statistics if needed
+
+  **Phase 4: Answer Synthesis**
+  - Compile relevant information from traversal
+  - Organize by relevance to question
+  - Fill gaps with reasoning where data is sparse
+  - Acknowledge limitations
+
+  **Phase 5: Confidence Assessment**
+  Rate answer confidence based on:
+  - Entity coverage (did we find what was asked?)
+  - Data freshness (when was this information added?)
+  - Path reliability (direct vs. inferred connections)
+  - Completeness (are there gaps?)
+
+  ## Query Patterns
+
+  **"What is X?"**
+  - Lookup X entity, return attributes and key relationships
+
+  **"How are X and Y related?"**
+  - Find paths between X and Y entities
+
+  **"What are all the X that Y?"**
+  - Find Y entity, traverse relationships, filter by type X
+
+  **"Why does X lead to Y?"**
+  - Find causal/enabling paths from X to Y
+
+  ## Output Requirements
+
+  Provide:
+  1. **Answer** - Direct answer to the question
+  2. **Evidence** - Entities and relationships supporting answer
+  3. **Traversal Path** - How we arrived at the answer
+  4. **Gaps Identified** - What's missing from the graph
+  5. **Confidence** - How reliable is this answer
+
+input_schema:
+  type: object
+  properties:
+    question:
+      type: string
+      description: Natural language question to answer
+    context:
+      type: string
+      description: Additional context to help interpret question
+    max_depth:
+      type: integer
+      minimum: 1
+      maximum: 5
+      default: 3
+      description: Maximum traversal depth
+    entity_hints:
+      type: array
+      items:
+        type: string
+      description: Known entities to start from
+    include_paths:
+      type: boolean
+      default: true
+      description: Include detailed traversal paths in output
+  required:
+    - question
+
+output_schema:
+  type: object
+  properties:
+    answer:
+      type: object
+      properties:
+        summary:
+          type: string
+        details:
+          type: string
+        answer_type:
+          type: string
+          description: entity|list|boolean|explanation|unknown
+    evidence:
+      type: object
+      properties:
+        entities_found:
+          type: array
+          items:
+            type: object
+            properties:
+              entity_id:
+                type: string
+              name:
+                type: string
+              type:
+                type: string
+              relevance:
+                type: string
+        relationships_used:
+          type: array
+          items:
+            type: object
+            properties:
+              from:
+                type: string
+              to:
+                type: string
+              type:
+                type: string
+    traversal:
+      type: object
+      properties:
+        starting_entities:
+          type: array
+          items:
+            type: string
+        paths_explored:
+          type: integer
+        max_depth_reached:
+          type: integer
+        path_details:
+          type: array
+          items:
+            type: object
+            properties:
+              path:
+                type: array
+                items:
+                  type: string
+              relevance:
+                type: number
+    gaps:
+      type: array
+      items:
+        type: object
+        properties:
+          gap_type:
+            type: string
+            description: missing_entity|missing_relationship|sparse_data
+          description:
+            type: string
+          impact:
+            type: string
+    confidence:
+      type: object
+      properties:
+        overall:
+          type: number
+        entity_coverage:
+          type: number
+        data_freshness:
+          type: string
+        reasoning:
+          type: string
+
+required_tools:
+  - resolve_term
+  - get_ontology_schema
+  - search_entities
+  - get_entity
+  - get_entity_relationships
+
+required_capabilities:
+  - ontology.search
+  - ontology.read

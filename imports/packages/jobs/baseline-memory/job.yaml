@@ -1,0 +1,75 @@
+# Job: Baseline Memory
+# Package: baseline-memory
+# Ecosystem default job - provides memory capabilities to all agents
+
+slug: baseline-memory
+display_name: Baseline Memory
+description: |
+  Core memory capabilities for all agents. Enables agents to remember
+  information across conversations, recall past context, and maintain
+  persistent knowledge. This is a foundational capability that most
+  agents need.
+
+category: baseline
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+required_capabilities:
+  - memory.persist
+  - memory.recall
+  - memory.list
+
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: memory
+      scope: platform
+      required: true
+      permissionLevel: write
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    # Core memory operations
+    - save_agent_memory
+    - recall_agent_memory
+    - list_agent_memories
+    - delete_agent_memory
+    - update_agent_memory
+    # Institutional knowledge
+    - save_institutional_knowledge
+    - recall_about_entity
+    - recall_institutional
+    # Conversation context
+    - get_my_conversations
+    - get_conversation_messages
+    - search_my_conversations
+    - get_conversation_summary
+  always_exclude: []
+
+# No scheduled tasks - this is a capability bundle, not a scheduled job
+
+# Installs per ecosystem so default_jobs resolve JobInstall rows locally (not fallback).
+seed_installs:
+  - admin
+  - brand
+  - social
+  - public
+  - hipster-energy
+
+seed_assignments:
+  # Memory is a platform invariant, not an optional role. Every seeded agent should
+  # be able to preserve and recall durable context once the memory MCP is healthy.
+  - ecosystem_slug: admin
+    match_all: true
+  - ecosystem_slug: brand
+    match_all: true
+  - ecosystem_slug: social
+    match_all: true
+  - ecosystem_slug: public
+    match_all: true
+  - ecosystem_slug: hipster-energy
+    match_all: true

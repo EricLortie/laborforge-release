@@ -1,0 +1,208 @@
+slug: investigate-misaligned-agent
+name: Investigate Misaligned Agent
+description: |
+  Single-agent deep-dive. Use when an operator or another agent has
+  flagged a specific agent as misaligned or drifting. Pulls the full
+  per-dimension coherence report and walks each below-threshold
+  dimension into the subsystem that produced it, so the cause is
+  named — not just the score.
+
+  Where `audit-agent-identity-coherence` is the population-level
+  survey, this skill is the diagnostic microscope.
+category: operations
+visibility: system
+icon: search-check
+author: LaborForge
+version: 1.0.0
+featured: false
+tags:
+  - audit
+  - identity
+  - coherence
+  - investigation
+  - diagnostics
+  - single-agent
+required_tools:
+  - explain_identity_divergence
+  - get_agent_details
+  - survey_persona_fidelity
+  - judge_persona_fidelity
+  - rag_search_content
+  - list_agent_memories
+  - get_event_chain
+  - save_agent_memory
+required_capabilities:
+  - admin.diagnostics
+  - memory.persist
+prompt_template: |
+  # Investigate misaligned agent — `{{agent_slug}}`
+
+  Goal: name the root cause of this agent's coherence drift, with
+  evidence from the relevant subsystem(s). Output is a structured
+  finding that another agent or operator can act on.
+
+  ## Inputs
+  - Agent: **{{agent_slug}}** (id={{agent_id}} if known)
+  - Window: **{{hours}}** hours back
+  - Allow LLM judge calls: **{{allow_judge}}** (default false)
+
+  ## PHASE 1 — Read the full report
+
+  Call `explain_identity_divergence(agent_slug="{{agent_slug}}",
+  window_hours={{hours}})`. This returns the full per-dimension
+  report. Capture:
+
+    - `status` and `aggregate_score`
+    - Every dimension's score, confidence, samples, and full evidence
+      list (not just the worst — second-worst often confirms the
+      pattern)
+
+  Call `get_agent_details(agent_slug="{{agent_slug}}")` for the declared
+  identity: persona, instructions, capabilities, tags, chat_policy,
+  ecosystem.
+
+  Stop here and decide: which dimensions are below 0.40 with confidence
+  ≥ 0.30? Those are the dimensions worth investigating. Dimensions with
+  low confidence (< 0.30) are noise — note them, don't chase them.
+
+  ## PHASE 2 — Walk each failed dimension into its subsystem
+
+  Map each below-threshold dimension to the right diagnostic question:
+
+  ### If `capability_tool_match` is low
+  - Read the "Top tools not matching declared capabilities" line — those
+    are the tools the agent is actually using.
+  - Read "Declared capabilities never exercised" — those are the
+    declared capabilities sitting idle.
+  - Cross-reference: is the agent assigned to a job/workflow that
+    *requires* the unmatched tools? (search Task / JobAssignment for
+    this agent). If yes, the **assignments** are off-spec, not the
+    agent.
+  - If no job assignment justifies the tool calls, the agent is
+    drifting on its own — likely persona+instructions encouraging
+    behavior the capabilities don't authorize.
+
+  ### If `persona_fidelity` is low
+  - Call `survey_persona_fidelity(hours={{hours}},
+    agent_slug="{{agent_slug}}")` for fingerprint distribution.
+  - If `allow_judge=true` and the fingerprint mean is very low (<0.10),
+    sample 1-2 of the agent's recent assistant messages from the
+    conversations table (most recent message_metadata.persona_score
+    with `fingerprint_below_threshold` alert) and call
+    `judge_persona_fidelity(message_id=…)` to get failure modes.
+  - Pattern check: is the agent's persona text long enough and
+    distinctive enough to fingerprint? Persona drift often happens to
+    agents whose persona is generic ("a helpful assistant") rather
+    than distinctive — the agent isn't drifting, the persona was
+    flat from day zero.
+
+  ### If `ontology_concept_match` is low
+  - Read the "Top entity types" and "Off-persona examples" evidence —
+    those name the concepts the agent is extracting.
+  - Cross-reference: is the agent participating in workflows that pull
+    it into ontology extraction over off-domain content? (Check
+    OntologyExtractionLog rows for this agent's recent extractions —
+    the `source_id` field points at the source document.)
+  - If the off-domain content is being routed to this agent
+    deliberately, the agent's ontology behavior is correct and its
+    declared identity needs updating to reflect that. If not, fix the
+    routing.
+
+  ### If `memory_role_match` is low
+  - Read the "Top categories" evidence. One dominating category means
+    the agent's memory writes are funneling into one role.
+  - Use `list_agent_memories(agent_id={{agent_id}}, category=<top>)` to
+    see what kind of memories those are. Often the memories themselves
+    explain the drift — the agent has been doing X for the past week.
+
+  ### If `spend_purpose_match` is low
+  - Read the "Top sources" evidence to see who's invoking this agent.
+    Common values: `agent_task_executor` (scheduled task),
+    `workflow_agent_call_node` (workflow), absent (direct chat).
+  - The mismatch between the agent's declared `chat_policy` and its
+    actual invocation source is the finding. Two remediation paths:
+    * Update `chat_policy` to match how the agent is actually used.
+    * Fix the source — either the scheduler shouldn't be routing
+      background work to an interactive agent, or vice versa.
+
+  ## PHASE 3 — Look at the timeline
+
+  Call `get_event_chain(entity_type="agent",
+  entity_id={{agent_id}}, hours={{hours}})` to see the agent's recent
+  milestones: degradations, configuration changes, job reassignments,
+  workflow invocations.
+
+  A coherence drop that aligns with a known event (config change,
+  workflow assignment, model swap) is a *cause*. A coherence drop with
+  no aligned event is *drift* — gradual, environmental.
+
+  ## PHASE 4 — Findings
+
+  Write a structured finding. Save it to memory with category=
+  `coherence_investigation`, importance=0.7, is_institutional=true.
+  Include in `extended_data`:
+
+    - `agent_slug`, `agent_id`, `ecosystem`
+    - `aggregate_score`, `worst_dimensions` (list)
+    - `root_cause_category`: one of
+      `assignments_off_spec` /
+      `persona_flat_from_origin` /
+      `persona_drifted_post_origin` /
+      `ontology_routing_misaligned` /
+      `monomaniacal_memory` /
+      `policy_mismatch` /
+      `model_capability_gap` /
+      `unknown`
+    - `evidence_summary`: one sentence per supporting observation
+    - `recommended_action`: one of
+      `update_capabilities` / `update_persona` / `update_instructions`
+      / `change_chat_policy` / `reassign_work` / `re_onboard` /
+      `update_model` / `none_required`
+
+  Then return a one-paragraph summary explaining the cause and the
+  recommended action, in plain English.
+
+  ## Cost discipline
+
+  All Phase 1, 2, 3 tool calls are read-only and token-free except for
+  the optional `judge_persona_fidelity` call gated behind
+  `allow_judge`. Budget: at most 2 judge calls per investigation.
+
+input_schema:
+  type: object
+  properties:
+    agent_slug:
+      type: string
+      description: Required — the agent to investigate
+    agent_id:
+      type: integer
+      description: Optional — provides faster lookups when known
+    hours:
+      type: integer
+      default: 168
+      description: Lookback window (default = 7 days)
+    allow_judge:
+      type: boolean
+      default: false
+      description: Whether to spend up to 2 judge_persona_fidelity calls
+  required:
+    - agent_slug
+output_schema:
+  type: object
+  properties:
+    agent_slug:
+      type: string
+    aggregate_score:
+      type: number
+    worst_dimensions:
+      type: array
+      items:
+        type: string
+    root_cause_category:
+      type: string
+    recommended_action:
+      type: string
+    evidence_summary:
+      type: array
+      items:
+        type: string

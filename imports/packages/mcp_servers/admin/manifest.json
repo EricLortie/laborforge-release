@@ -1,0 +1,56 @@
+{
+  "format_version": "1.0",
+  "package_id": "admin",
+  "package_type": "mcp_server",
+  "display_name": "Admin MCP Server",
+  "description": "Platform administration and model management tools. Provides system-level operations like model sync, capability management, system statistics, and provider configuration validation.",
+  "version": "1.0.0",
+  "server_name": "admin",
+  "server_display_name": "Admin",
+  "transport_type": "sse",
+  "scope": "platform",
+  "is_internal": true,
+  "is_official": false,
+  "provides_capabilities": [
+    "health-monitoring",
+    "job-scheduling",
+    "agent-management",
+    "model-sync",
+    "provider-validation",
+    "platform-stats",
+    "admin.diagnostics",
+    "admin.platform_stats",
+    "admin.logs",
+    "admin.manage_agents",
+    "capability-management"
+  ],
+  "required_secrets": [],
+  "action_cost": 1,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "repository": "https://github.com/laborforge/laborforge",
+  "tags": [
+    "mcp-server",
+    "platform"
+  ],
+  "components": {
+    "tools": 64
+  },
+  "runtime": {
+    "compose_service_name": "mcp-admin",
+    "port": 17095,
+    "category": "core",
+    "env_profiles": [
+      "core"
+    ]
+  },
+  "signature": "d6bbe55ecfebaed1b283422b9d29908489414b00d329f2b8bd225e76a27fe758acd386b6e409daa46b58635c394c1b513b88768732630c3ec0b76cd0118f5905",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:49.775244+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "format_version": "1.0",
+  "package_id": "incident-communicator",
+  "package_type": "job",
+  "job_slug": "incident-communicator",
+  "job_display_name": "Incident Communicator",
+  "job_category": "communication",
+  "display_name": "Incident Communicator Job",
+  "description": "Incident and degradation communication preset. Routes urgent updates through operator notifications first, then into reusable communication workflows (incident-degradation-comms, operator-alert-review-queue).",
+  "version": "1.0.0",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "is_published": true,
+  "required_mcp_definitions": [
+    "workflow"
+  ],
+  "required_capabilities": [
+    "communication.notify",
+    "communication.email",
+    "workflow.trigger"
+  ],
+  "signature": "be623701c646e0c38166ceb87f2c1eb283287147d0f23c6c9bc6574810ac0c488c5bef05f8aee87cb7f4158d69cfb45967e76688bb6d8785da7c7c5bce7aaa00",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:47.867926+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

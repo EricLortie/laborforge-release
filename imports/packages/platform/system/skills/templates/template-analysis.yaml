@@ -1,0 +1,184 @@
+slug: template-analysis
+name: '[Template] Data/Situation Analysis'
+description: Starter template for analysis skills. Fork this to create skills that analyze data, compare options, evaluate
+  situations, or assess outcomes.
+category: templates
+visibility: system
+icon: bar-chart
+author: LaborForge
+version: 1.0.0
+tags:
+- template
+- analysis
+- comparison
+- starter
+- forkable
+prompt_template: '# Analyze: {{subject}}
+
+
+  ## Analysis Type
+
+  {{analysis_type}}
+
+
+  ## Input Data/Context
+
+  {{#if data}}
+
+  ```
+
+  {{data}}
+
+  ```
+
+  {{/if}}
+
+
+  {{#if context}}
+
+  ## Background Context
+
+  {{context}}
+
+  {{/if}}
+
+
+  ## Analysis Framework
+
+
+  **For Comparison Analysis:**
+
+  1. Identify dimensions for comparison
+
+  2. Evaluate each option against each dimension
+
+  3. Weight dimensions by importance
+
+  4. Synthesize into recommendation
+
+
+  **For Trend Analysis:**
+
+  1. Identify baseline/starting point
+
+  2. Track changes over time/iterations
+
+  3. Identify patterns and anomalies
+
+  4. Project implications
+
+
+  **For Root Cause Analysis:**
+
+  1. Define the problem/symptom
+
+  2. Ask "Why?" 5 times (5 Whys technique)
+
+  3. Map contributing factors
+
+  4. Identify root causes vs symptoms
+
+
+  **For Risk Analysis:**
+
+  1. Identify potential risks
+
+  2. Assess likelihood and impact
+
+  3. Calculate risk scores
+
+  4. Recommend mitigations
+
+
+  {{#if criteria}}
+
+  ## Evaluation Criteria
+
+  {{criteria}}
+
+  {{/if}}
+
+
+  ## Output Requirements
+
+
+  Provide:
+
+  1. **Summary Assessment** (1-2 sentences)
+
+  2. **Key Findings** (structured by analysis type)
+
+  3. **Supporting Evidence** (data points, quotes, observations)
+
+  4. **Recommendations** (prioritized actions)
+
+  5. **Confidence Level** (high/medium/low with rationale)
+
+  '
+input_schema:
+  type: object
+  properties:
+    subject:
+      type: string
+      description: What to analyze
+    analysis_type:
+      type: string
+      enum:
+      - comparison
+      - trend
+      - root_cause
+      - risk
+      - swot
+      - gap
+      - impact
+      default: comparison
+      description: Type of analysis to perform
+    data:
+      type: string
+      description: Data or information to analyze
+    context:
+      type: string
+      description: Background context for the analysis
+    criteria:
+      type: string
+      description: Specific criteria or dimensions to evaluate
+  required:
+  - subject
+output_schema:
+  type: object
+  properties:
+    summary:
+      type: string
+    findings:
+      type: array
+      items:
+        type: object
+        properties:
+          finding:
+            type: string
+          evidence:
+            type: string
+          significance:
+            type: string
+    recommendations:
+      type: array
+      items:
+        type: object
+        properties:
+          action:
+            type: string
+          priority:
+            type: string
+          rationale:
+            type: string
+    confidence:
+      type: string
+      enum:
+      - high
+      - medium
+      - low
+    confidence_rationale:
+      type: string
+required_tools: []
+required_capabilities:
+- content.analyze

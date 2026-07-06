@@ -1,0 +1,24 @@
+{
+  "format_version": "1.0",
+  "environment": "local",
+  "description": "Local development environment configuration",
+  "base_package": "../platform",
+  "overlay_mode": "none",
+  "notes": {
+    "platform_ecosystems": [
+      "admin"
+    ],
+    "non_platform": [
+      "laborforge",
+      "the-lofts"
+    ],
+    "description": "Local dev uses base platform/ package directly. LaborForge and The Lofts are non-platform (limited capabilities) to reduce dev complexity."
+  },
+  "signature": "f3105173441e0b05ebe084c92a53fd9302961d7f7795377e5c8326850621c2b7a7f9b2ba993ea9d83ba95c042801527626340570be106ea687b00cd46a870a0b",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:45.347638+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

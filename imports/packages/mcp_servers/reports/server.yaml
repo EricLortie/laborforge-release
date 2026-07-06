@@ -1,0 +1,96 @@
+name: reports
+display_name: Reports MCP Server
+description: Generate, retrieve, and configure daily/weekly/monthly ecosystem activity reports. Reports
+  are stored as Content documents for RAG discoverability.
+transport_type: sse
+scope: platform
+is_internal: true
+is_official: false
+action_cost: 2
+config_schema:
+  type: object
+  properties:
+    schedule:
+      type: object
+      description: Report generation schedule
+    sections:
+      type: object
+      description: Enabled report sections
+  required: []
+default_permissions:
+  permission_level: user
+  rate_limit_per_minute: 10
+  rate_limit_per_hour: 50
+capability_metadata:
+  type: reporting
+  capabilities:
+    daily_reports: true
+    weekly_reports: true
+    monthly_reports: true
+    report_configuration: true
+    rag_storage: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking:
+    enabled: true
+    cost_multiplier: 1.0
+  mcp_connection:
+    url: http://mcp-reports:8080/mcp/
+    transport: sse
+    timeout: 120
+  mcp_tools:
+  - name: generate_daily_report
+    description: Generate a daily/weekly/monthly activity report for the ecosystem
+    required_params: []
+    optional_params:
+    - report_type
+    - target_date
+    - ecosystem_id
+    - agent_id
+    returns: report_result
+  - name: get_report
+    description: Get a specific report by ID, slug, or type+date
+    required_params: []
+    optional_params:
+    - report_id
+    - report_slug
+    - report_type
+    - target_date
+    - include_content
+    - ecosystem_id
+    returns: report_details
+  - name: list_reports
+    description: List generated reports for the ecosystem
+    required_params: []
+    optional_params:
+    - report_type
+    - limit
+    - offset
+    - ecosystem_id
+    returns: reports_list
+  - name: get_report_config
+    description: Get the current report configuration for the ecosystem
+    required_params: []
+    optional_params:
+    - ecosystem_id
+    returns: report_config
+  - name: configure_reports
+    description: Update report configuration for the ecosystem
+    required_params: []
+    optional_params:
+    - enabled
+    - sections
+    - schedule
+    - ecosystem_id
+    returns: updated_config
+  - name: health_check
+    description: Check the health status of the Reports server
+    required_params: []
+    optional_params: []
+    returns: health_status
+default_capability_tags:
+- reports.generate
+- reports.retrieve
+- reports.configure
+- analytics.ecosystem

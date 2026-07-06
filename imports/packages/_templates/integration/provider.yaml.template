@@ -1,0 +1,23 @@
+# Provider Configuration Template
+# Use this if your integration registers a new provider type
+
+provider_key: "{{PACKAGE_ID}}"
+display_name: "{{PACKAGE_NAME}}"
+description: "{{PACKAGE_DESCRIPTION}}"
+provider_type: "{{PROVIDER_TYPE}}"  # voice, llm, storage, email, etc.
+
+is_active: true
+is_default: false
+is_public: true
+
+connection_config:
+  api_key_source: "ecosystem_api_key"
+  base_url: "{{BASE_URL}}"
+
+capabilities:
+  # Define what this provider can do
+  example_capability: true
+
+rate_limits:
+  requests_per_minute: 60
+  requests_per_hour: 1000

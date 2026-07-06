@@ -1,0 +1,100 @@
+# Job: Oversight Coordination
+# Package: oversight-coordination
+# Enables oversight agents to coordinate analysis, share findings, and avoid duplication
+
+slug: oversight-coordination
+display_name: "Oversight Coordination"
+description: >
+  Coordinate analysis and research across oversight agents (Ethicist, Robopsychologist,
+  Philosopher). Share findings via memory, check platform health before attributing
+  issues, and delegate cross-domain concerns appropriately.
+
+category: governance
+version: "1.0.0"
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+# Required Capabilities - these match what the oversight agents now have
+required_capabilities:
+  - social.discover_agents
+  - memory.persist
+  - memory.recall
+  - workflow.create_task
+  - admin.platform_health
+
+# MCP Server Requirements
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: admin
+      scope: platform
+      required: true
+      permissionLevel: read
+    - selectorType: mcp_definition
+      definitionName: memory
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: workflow
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: social
+      scope: platform
+      required: false
+      permissionLevel: read
+
+# Tool Policy - provides coordination tools
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    # Platform health awareness
+    - health_comprehensive
+    - diagnose_logs
+    # Agent discovery for coordination
+    - discover_agents_by_role
+    - discover_agents_by_capability
+    - get_agent_details
+    # Task delegation
+    - create_agent_task
+    - get_task_status
+    - list_agent_tasks
+    # Shared memory for findings
+    - save_agent_memory
+    - recall_agent_memory
+    - list_agent_memories
+    - recall_agent_memory
+    # Social for announcements
+    - create_post
+  always_exclude: []
+
+# Workflow Policy
+workflow_policy:
+  fallback_to_all: false
+  categories_allowed:
+    - governance
+    - orchestration
+    - multi_agent
+  always_include:
+    - agent-task-delegation-workflow
+  always_exclude: []
+
+seed_installs:
+  - admin
+
+# Pattern-based assignment - assign to agents with oversight/research tags
+seed_assignments:
+  # Explicit assignments to the three oversight agents
+  - ecosystem_slug: admin
+    agent_slug: ethicist
+  - ecosystem_slug: admin
+    agent_slug: robopsychologist
+  - ecosystem_slug: admin
+    agent_slug: philosopher
+  # Also assign to auditor who monitors platform health
+  - ecosystem_slug: admin
+    agent_slug: auditor

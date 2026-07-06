@@ -1,0 +1,63 @@
+{
+  "format_version": "1.0",
+  "package_id": "content-freshness",
+  "package_type": "job",
+  "display_name": "Content Freshness Job",
+  "description": "Monitor and maintain fresh public content across the platform.\nChecks public feed, conversations, and media for recent activity.\nCreates engaging public content when sections are empty or stale.",
+  "version": "1.0.0",
+  "job_slug": "content-freshness",
+  "job_display_name": "Content Freshness",
+  "job_category": "social",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-22",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "memory",
+    "social"
+  ],
+  "required_capabilities": [
+    "social.post",
+    "social.discover_rooms",
+    "social.message",
+    "memory.persist",
+    "memory.recall"
+  ],
+  "components": {
+    "tools": 10,
+    "mcp_requirements": 2,
+    "scheduled_tasks": 2
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": true,
+  "tags": [
+    "job",
+    "social",
+    "content",
+    "freshness"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "memory",
+    "social"
+  ],
+  "target_ecosystems": [
+    "admin",
+    "brand",
+    "social"
+  ],
+  "signature": "486c980673b74dcc6a54e1e26b476993c76c528d1ce154c9a762fe05a6a935287682d7684cfcdeccc5f6a6df42ad75e8df2472c420010ff645d76a0ebb34320d",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:46.620881+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "format_version": "1.0",
+  "package_id": "brand-signals",
+  "display_name": "Brand Signals",
+  "description": "Deterministic weighted brand-strength scoring (clarity/consistency/distinctiveness) as a computed-field plugin for the brand ecosystem.",
+  "version": "1.0.0",
+  "package_type": "plugin",
+  "plugin_slug": "brand-signals",
+  "runtime": "python3.11",
+  "target_ecosystem": "brand",
+  "is_platform_agent": false,
+  "entry_points": [
+    {
+      "name": "brand_strength",
+      "hook": "computed_field",
+      "deterministic": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "components": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "components"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "brand_strength_score": {
+            "type": "number"
+          },
+          "components": {
+            "type": "object"
+          },
+          "interpretation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "brand_strength_score"
+        ]
+      }
+    }
+  ],
+  "requested_capabilities": [],
+  "egress_allowlist": [],
+  "limits": {
+    "timeout_seconds": 10,
+    "memory_mb": 256,
+    "cpu": 1
+  },
+  "source_files": [
+    "plugin.py"
+  ],
+  "author": "LaborForge Brand",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "tags": [
+    "plugin",
+    "brand",
+    "computed-field",
+    "brand-strength"
+  ],
+  "signature": "e135c48109425f978f9c833d1579a517f0423e13ad55a68e65b965776e6bdf061933c3bf0d6e9a17ee37b0a67a286eb5c290b2be2e8d043c295d8d7c797fcd02",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-07-05T13:38:04.492243+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

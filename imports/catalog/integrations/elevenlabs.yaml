@@ -1,0 +1,59 @@
+# ElevenLabs Integration Component
+#
+# Voice synthesis integration for text-to-speech capabilities.
+
+component_id: integration-elevenlabs
+component_type: integration
+display_name: "ElevenLabs Voice Integration"
+description: |
+  ElevenLabs provides high-quality voice synthesis for text-to-speech
+  capabilities. This integration enables agents to speak with natural-sounding
+  voices.
+
+version: "1.0.0"
+category: voice_provider
+
+# Source data location
+source: "packages/integrations/elevenlabs"
+
+# Requirements
+requirements:
+  api_key:
+    env_var: ELEVENLABS_API_KEY
+    required: false  # Can run without, just no voice
+    signup_url: "https://elevenlabs.io"
+
+# What this component provides
+provides:
+  voice_provider:
+    name: elevenlabs
+    type: text_to_speech
+
+  voices:
+    - id: rachel
+      name: "Rachel"
+      description: "Warm, professional female voice"
+    - id: adam
+      name: "Adam"
+      description: "Deep, authoritative male voice"
+    - id: bella
+      name: "Bella"
+      description: "Friendly, conversational female voice"
+    # Additional voices defined in provider.yaml
+
+  capabilities:
+    - text_to_speech
+    - voice_cloning  # With appropriate plan
+    - streaming_audio
+
+# Dependencies
+requires:
+  - ecosystem-admin
+
+# Installation instructions
+install:
+  order: 90
+  steps:
+    - seed_provider_config
+    - seed_voice_presets
+    - validate_api_key  # Optional check

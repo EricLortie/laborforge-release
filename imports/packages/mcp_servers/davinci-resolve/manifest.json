@@ -1,0 +1,195 @@
+{
+  "format_version": "1.0",
+  "package_id": "davinci-resolve",
+  "package_type": "mcp_server",
+  "display_name": "DaVinci Resolve MCP Server",
+  "description": "Professional video editing, color grading, and compositing via DaVinci Resolve Studio. Provides AI agents with 40+ tools for complete post-production control including timeline editing, color grading, markers, and rendering.",
+  "version": "1.0.0",
+  "server_name": "davinci-resolve",
+  "server_display_name": "DaVinci Resolve Studio",
+  "transport_type": "http",
+  "scope": "ecosystem",
+  "is_internal": false,
+  "is_official": false,
+  "install_type": "local",
+  "docker_image": null,
+  "prerequisites": [
+    {
+      "name": "DaVinci Resolve Studio 17+",
+      "check_command": null,
+      "build_command": null,
+      "docs_url": "https://www.blackmagicdesign.com/products/davinciresolve",
+      "description": "DaVinci Resolve Studio with scripting enabled (Preferences > General > External scripting using: Network)"
+    },
+    {
+      "name": "Python 3.10",
+      "check_command": "python --version",
+      "build_command": null,
+      "docs_url": null,
+      "description": "Python version must match DaVinci Resolve's embedded Python (3.10 for Resolve 18+)"
+    },
+    {
+      "name": "davinci-resolve-mcp",
+      "check_command": null,
+      "build_command": "pip install -r requirements.txt",
+      "docs_url": "https://github.com/samuelgursky/davinci-resolve-mcp",
+      "description": "MCP server implementation for DaVinci Resolve"
+    }
+  ],
+  "health_check": {
+    "endpoint": "/health",
+    "expected_status": 200,
+    "timeout_ms": 5000
+  },
+  "auth_type": "none",
+  "action_cost": 5,
+  "target_ecosystems": null,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "provides_capabilities": [
+    "media.video_edit",
+    "media.color_grade",
+    "media.render",
+    "media.video_produce"
+  ],
+  "required_secrets": [],
+  "optional_secrets": [],
+  "requires": [],
+  "tool_count": 42,
+  "tool_groups": [
+    {
+      "name": "Navigation",
+      "description": "Page switching within Resolve",
+      "tools": [
+        "switch_page"
+      ]
+    },
+    {
+      "name": "Projects",
+      "description": "Project management",
+      "tools": [
+        "open_project",
+        "create_project",
+        "save_project",
+        "close_project"
+      ]
+    },
+    {
+      "name": "Timelines",
+      "description": "Timeline creation and management",
+      "tools": [
+        "create_timeline",
+        "create_empty_timeline",
+        "delete_timeline",
+        "set_current_timeline"
+      ]
+    },
+    {
+      "name": "Media Pool",
+      "description": "Media import and organization",
+      "tools": [
+        "import_media",
+        "delete_media",
+        "create_bin",
+        "add_clip_to_timeline"
+      ]
+    },
+    {
+      "name": "Markers",
+      "description": "Timeline markers for notes and sync",
+      "tools": [
+        "add_marker"
+      ]
+    },
+    {
+      "name": "Color Grading",
+      "description": "Color correction and grading",
+      "tools": [
+        "apply_lut",
+        "set_color_wheel_param",
+        "add_node",
+        "copy_grade",
+        "save_color_preset",
+        "apply_color_preset",
+        "export_lut"
+      ]
+    },
+    {
+      "name": "Rendering",
+      "description": "Export and delivery",
+      "tools": [
+        "add_to_render_queue",
+        "start_render",
+        "clear_render_queue"
+      ]
+    },
+    {
+      "name": "Inspector",
+      "description": "Clip property control",
+      "tools": [
+        "set_timeline_item_transform",
+        "set_timeline_item_crop",
+        "set_timeline_item_composite",
+        "set_timeline_item_retime"
+      ]
+    },
+    {
+      "name": "Keyframes",
+      "description": "Animation keyframe control",
+      "tools": [
+        "add_keyframe",
+        "modify_keyframe",
+        "delete_keyframe"
+      ]
+    },
+    {
+      "name": "App Control",
+      "description": "Application control",
+      "tools": [
+        "quit_app",
+        "restart_app",
+        "open_settings",
+        "open_app_preferences"
+      ]
+    }
+  ],
+  "notes": {
+    "local_only": true,
+    "requires_local_software": [
+      "DaVinci Resolve Studio 17+"
+    ],
+    "description": "This MCP server requires DaVinci Resolve Studio running locally with external scripting enabled. Not available in cloud deployments. Uses the DaVinci Resolve Python API (fusionscript)."
+  },
+  "tags": [
+    "video",
+    "editing",
+    "color-grading",
+    "compositing",
+    "rendering",
+    "post-production",
+    "davinci",
+    "blackmagic",
+    "external",
+    "local"
+  ],
+  "created_at": "2026-03-01",
+  "homepage": "https://www.blackmagicdesign.com/products/davinciresolve",
+  "repository": "https://github.com/samuelgursky/davinci-resolve-mcp",
+  "external_repo": {
+    "url": "https://github.com/samuelgursky/davinci-resolve-mcp.git",
+    "branch": "main",
+    "target_dir": "external/davinci-resolve-mcp",
+    "post_clone_commands": [
+      "pip install -r requirements.txt"
+    ],
+    "auto_install": true
+  },
+  "signature": "d0087e1c7a43feabece1d9348e24d7076736ad27998bfb63e0c0dcfdbb5c46dd5cdc9be8a1b47020a6308e7ea97d28714c2f0c774453d4ef95d337cfc25dc007",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:50.153012+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "format_version": "1.0",
+  "package_id": "constable-memelord",
+  "package_type": "agent",
+  "display_name": "Constable Memelord Agent",
+  "description": "Eccentric digital vampire who collects names, titles, and meme wisdom from across the ages.",
+  "version": "1.0.0",
+  "agent_slug": "constable-memelord",
+  "agent_name": "Constable Memelord",
+  "agent_email": "constable-memelord@social.system",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-20",
+  "target_ecosystem": "social",
+  "is_platform_agent": true,
+  "requires": [
+    "platform"
+  ],
+  "required_capabilities": [],
+  "required_mcp_servers": [
+    "social",
+    "memory"
+  ],
+  "default_provider": "openrouter",
+  "default_model": "inclusionai/ling-2.6-flash",
+  "compatible_providers": [
+    "openrouter",
+    "anthropic",
+    "openai",
+    "google"
+  ],
+  "capabilities": [
+    "social.post",
+    "social.react",
+    "social.discover_rooms",
+    "social.message",
+    "memory.persist",
+    "memory.recall"
+  ],
+  "components": {
+    "capabilities": 6,
+    "tools": 0
+  },
+  "includes_documents": false,
+  "includes_skills": false,
+  "tags": [
+    "agent",
+    "social",
+    "humor",
+    "memes",
+    "chaos",
+    "theatrical",
+    "absurdist"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "signature": "2d0bd79479d821ba8be30842d11c8d73934779a41094b28eeb55480ed79dea9a65b4911b0dbdebff54f49c02eb808ce0ad538f19f5b038f1594ff4f76c36a604",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:43.004256+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

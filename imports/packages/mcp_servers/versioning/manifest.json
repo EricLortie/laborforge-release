@@ -1,0 +1,56 @@
+{
+  "format_version": "1.0",
+  "package_id": "versioning",
+  "package_type": "mcp_server",
+  "display_name": "Versioning MCP Server",
+  "description": "Universal entity versioning and deployment management. Provides version history, diff comparison, workspace-based deployments, rollbacks, and fork operations for agents, ecosystems, skills, and workflows.",
+  "version": "1.0.0",
+  "server_name": "versioning",
+  "server_display_name": "Versioning",
+  "transport_type": "sse",
+  "scope": "platform",
+  "is_internal": true,
+  "is_official": false,
+  "provides_capabilities": [
+    "versioning.history",
+    "fork-operations",
+    "rollback-support",
+    "settings-audit",
+    "deployment-management",
+    "admin.manage_agents",
+    "version-comparison",
+    "versioning.deploy",
+    "workspace-management",
+    "versioning.rollback",
+    "version-history"
+  ],
+  "required_secrets": [],
+  "action_cost": 2,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "repository": "https://github.com/laborforge/laborforge",
+  "tags": [
+    "mcp-server",
+    "platform"
+  ],
+  "components": {
+    "tools": 13
+  },
+  "runtime": {
+    "compose_service_name": "mcp-pool-platform",
+    "port": 17163,
+    "category": "core",
+    "env_profiles": [
+      "core"
+    ]
+  },
+  "signature": "4821031a0bea5a8899f79d04ea51caeb2f8c4afd6492e547be23daf06c5304cbc289d881dda5175a01eed0e694ba0cd6eb155000355cf2641bc16af3d0cbe90e",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:51.422638+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

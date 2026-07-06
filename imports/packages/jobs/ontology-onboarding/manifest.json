@@ -1,0 +1,69 @@
+{
+  "format_version": "1.0",
+  "package_id": "ontology-onboarding",
+  "package_type": "job",
+  "display_name": "Ontology Onboarding",
+  "description": "Bounded, self-retiring knowledge-graph build-out for a tenant with an expansive corpus. The assigned agent reads the corpus and populates the ontology (entities/relationships/glossary) using the ecosystem's curated types, then the schedule retires and hands off to the hourly extractor. Generalizes the admin-only ontology init task into a tenant-applicable, capability-assigned job.",
+  "version": "1.0.0",
+  "job_slug": "ontology-onboarding",
+  "job_display_name": "Ontology Onboarding",
+  "job_category": "knowledge",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-06-14",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "ontology",
+    "content",
+    "search",
+    "memory"
+  ],
+  "required_capabilities": [
+    "content.read",
+    "content.search",
+    "content.analyze",
+    "knowledge.entity_lookup",
+    "knowledge.graph_traverse",
+    "memory.persist",
+    "memory.recall"
+  ],
+  "components": {
+    "tools": 21,
+    "mcp_requirements": 4,
+    "scheduled_tasks": 1
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": false,
+  "tags": [
+    "job",
+    "ontology",
+    "onboarding",
+    "knowledge-graph",
+    "corpus",
+    "temporary"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "ontology",
+    "content",
+    "search",
+    "memory"
+  ],
+  "target_ecosystems": [
+    "hipster-energy"
+  ],
+  "signature": "ed91243354ee389636136ecb4ff34297673b9cdf54ce4b794b6daff773d14bbdb24d4c683f0a8654250804ff83622debc0c41bc321bcdcab2653665ddf247303",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:48.607806+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

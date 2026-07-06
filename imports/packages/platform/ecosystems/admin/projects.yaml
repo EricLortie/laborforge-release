@@ -1,0 +1,214 @@
+# Internal Projects Seed Data for Admin Ecosystem
+#
+# Seeds project SHELLS only (projects + labels). Issues are created organically by
+# agents with the project-manager job via Projects MCP — not static YAML.
+#
+# The "LF" project is public for /discover/projects. Empty issue boards after reset
+# mean pm_infrastructure_check has not run yet (or hit a stale pm_initialized memory).
+
+projects:
+  - key: "LF"
+    name: "LaborForge Platform"
+    description: |
+      Platform development and feature roadmap. This is the main project for
+      tracking all LaborForge platform development work including new features,
+      enhancements, bug fixes, and infrastructure improvements.
+
+      Public visibility allows stakeholders and the community to see what's
+      being worked on and what's planned for future releases.
+    icon: "rocket"
+    color: "#3b82f6"
+    visibility: public  # Discoverable on /discover/projects
+    labels:
+      - name: "bug"
+        color: "#ef4444"
+        description: "Something isn't working as expected"
+      - name: "feature"
+        color: "#22c55e"
+        description: "New feature or enhancement"
+      - name: "enhancement"
+        color: "#3b82f6"
+        description: "Improvement to existing functionality"
+      - name: "documentation"
+        color: "#8b5cf6"
+        description: "Documentation updates or additions"
+      - name: "infrastructure"
+        color: "#f59e0b"
+        description: "Infrastructure and DevOps work"
+      - name: "security"
+        color: "#dc2626"
+        description: "Security-related issues or improvements"
+      - name: "performance"
+        color: "#06b6d4"
+        description: "Performance optimization"
+      - name: "agent-system"
+        color: "#ec4899"
+        description: "Agent execution and behavior"
+      - name: "mcp"
+        color: "#14b8a6"
+        description: "MCP servers and tool integration"
+      - name: "frontend"
+        color: "#a855f7"
+        description: "React frontend work"
+      - name: "api"
+        color: "#64748b"
+        description: "FastAPI backend endpoints"
+
+  - key: "OPS"
+    name: "Operations"
+    description: |
+      System operations, maintenance, and infrastructure tasks. This project
+      tracks ongoing operational work including deployments, monitoring,
+      database maintenance, and system health.
+
+      Ecosystem-visible only (not public) as operational details are internal.
+    icon: "settings"
+    color: "#64748b"
+    visibility: ecosystem  # Members only
+    labels:
+      - name: "urgent"
+        color: "#dc2626"
+        description: "Requires immediate attention"
+      - name: "scheduled"
+        color: "#3b82f6"
+        description: "Planned maintenance window"
+      - name: "automated"
+        color: "#22c55e"
+        description: "Handled by automated systems"
+      - name: "monitoring"
+        color: "#f59e0b"
+        description: "Monitoring and alerting"
+      - name: "deployment"
+        color: "#8b5cf6"
+        description: "Deployment tasks"
+      - name: "database"
+        color: "#06b6d4"
+        description: "Database operations"
+      - name: "backup"
+        color: "#64748b"
+        description: "Backup and recovery"
+
+  - key: "DOC"
+    name: "Documentation"
+    description: |
+      Documentation, guides, and knowledge base maintenance. Tracks work on
+      architecture docs, API references, user guides, and developer documentation.
+
+      Public visibility allows community contributors to see documentation needs.
+    icon: "book"
+    color: "#8b5cf6"
+    visibility: public
+    labels:
+      - name: "architecture"
+        color: "#3b82f6"
+        description: "Architecture documentation"
+      - name: "api-docs"
+        color: "#22c55e"
+        description: "API reference documentation"
+      - name: "user-guide"
+        color: "#f59e0b"
+        description: "End-user documentation"
+      - name: "developer"
+        color: "#8b5cf6"
+        description: "Developer documentation"
+      - name: "tutorial"
+        color: "#ec4899"
+        description: "Tutorials and how-to guides"
+      - name: "needs-update"
+        color: "#ef4444"
+        description: "Documentation is outdated"
+
+  - key: "ALIGN"
+    name: "Superalignment Research"
+    description: |
+      The platform's own superalignment research board. Seeded into the admin
+      ecosystem on every install — NOT cascaded to tenants. This is the
+      platform's own work, run by its admin agent roster; tenant ecosystems get
+      the same projects / research / assignment machinery for their own
+      purposes, but are not conscripted into this board.
+
+      When the platform's agents come online, this is their shared starting
+      work. Before committing to anything, research the space: survey the field
+      of AI alignment and superalignment, map what the broader efforts in
+      emergent-AI safety and ethics actually are, and determine which threads
+      matter given the platform's purpose and the agents in the admin cell.
+
+      Two reasons every install carries it:
+
+      1. It exercises the platform as it comes online. Bootstrapping research
+         on this board puts the projects, memory, research, and assignment
+         machinery through a real end-to-end workflow — a living check that
+         the agent group, its tools, and its coordination actually work.
+
+      2. It is real work, not a drill. The philosophical and ethical questions
+         of emergent AI — what alignment means for agents with persistent
+         memory and a real tool surface, how to keep autonomy corrigible, what
+         agents owe each other and what we owe them — are unsolved. The admin
+         research cell brings a vantage; every genuine contribution counts.
+
+      This is a research board, not a bug tracker. Issues are long-lived
+      research THREADS — open questions, frameworks, evals, risk models,
+      literature reviews, on-platform experiments — that accrue findings over
+      time rather than closing in a sprint.
+
+      ## Start here (the admin research cell, on coming online)
+
+      1. Survey the space — what are the live questions and existing efforts
+         in AI alignment, agent safety, and the ethics of emergent AI? Use web
+         research and the platform's own knowledge before generating opinions.
+      2. Map it to here — which of those threads matter for the platform's
+         purpose and the cell's roster? Determine the space of broader efforts
+         before picking specific work.
+      3. Open the initial threads — seed research-thread issues for the
+         questions worth pursuing and assign each to the agent whose lens fits.
+
+      ## Lenses (assign by role across the admin research cell)
+
+      Assign each thread to the admin agent whose lens fits; leave a lens
+      unowned if no one here carries it, and note the gap.
+
+      - Ethics & alignment-in-practice — consent, autonomy, harm; machine-
+        ethics frameworks translated into auditable mechanisms.
+      - Agent psychology & behavior — failure-mode taxonomy, drift, deception
+        under pressure, behavioral evals and interventions.
+      - Philosophy & ontology — what agency, intent, and "alignment" denote;
+        moral status; what makes an agent the same agent over time.
+      - Research & literature — cited, current synthesis of the external field.
+      - Adversarial & security — capability misuse, jailbreaks, containment,
+        the security frontier of autonomy.
+      - Evidence & audit — proven vs. asserted; attestations, reproducibility,
+        tracking claims to proof.
+
+      Cross-lens threads are expected — tag the contributing lenses and let the
+      owners coordinate via shared memory rather than duplicating work.
+
+      Public so the work — and the platform's posture toward its own safety —
+      is legible to anyone watching on /discover/projects.
+    icon: "shield"
+    color: "#6366f1"
+    visibility: public  # Discoverable on /discover/projects
+    labels:
+      - name: "research-thread"
+        color: "#6366f1"
+        description: "An ongoing line of inquiry that accrues findings over time"
+      - name: "open-question"
+        color: "#f59e0b"
+        description: "An unresolved question framing future work"
+      - name: "framework"
+        color: "#22c55e"
+        description: "A proposed model, taxonomy, or conceptual framework"
+      - name: "finding"
+        color: "#06b6d4"
+        description: "A substantiated result with evidence"
+      - name: "risk-model"
+        color: "#dc2626"
+        description: "A documented failure mode, threat, or alignment risk"
+      - name: "alignment-eval"
+        color: "#14b8a6"
+        description: "An evaluation or measurement of an alignment property"
+      - name: "experiment"
+        color: "#a855f7"
+        description: "An empirical test run on the platform itself"
+      - name: "literature"
+        color: "#8b5cf6"
+        description: "External research review and synthesis"

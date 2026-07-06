@@ -1,0 +1,183 @@
+name: MCP Security Audit
+slug: mcp-security-audit
+description: 'Comprehensive security audit of MCP servers and tools using the Cisco
+  AI Defense Skill Scanner. Scans all registered MCP servers for vulnerabilities including
+  prompt injection, malicious install commands, and data exfiltration patterns.
+
+  '
+is_active: true
+is_public: false
+is_system: true
+schedule_cron: null
+timeout_seconds: 3600
+max_retries: 2
+version: 1
+workflow_category: automation
+can_be_called_as_subworkflow: true
+input_schema:
+  type: object
+  properties:
+    ecosystem_id:
+      type: integer
+      description: Ecosystem to scan (null for all ecosystems)
+    scan_all_servers:
+      type: boolean
+      description: Whether to scan all registered servers
+    server_ids:
+      type: array
+      description: Specific server IDs to scan
+      items:
+        type: integer
+    include_runtime_scans:
+      type: boolean
+      description: Include review of runtime argument scan results
+    generate_report:
+      type: boolean
+      description: Whether to generate a detailed audit report
+  required: []
+output_schema:
+  type: object
+  properties:
+    servers_scanned:
+      type: integer
+    tools_scanned:
+      type: integer
+    total_findings:
+      type: integer
+    critical_findings:
+      type: integer
+    high_findings:
+      type: integer
+    unsafe_servers:
+      type: array
+    report_id:
+      type: string
+reactflow_definition:
+  nodes:
+  - id: trigger_1
+    type: manual_trigger
+    position:
+      x: 100
+      y: 300
+    data:
+      label: Start Security Audit
+      config:
+        input_schema:
+          ecosystem_id: integer
+          scan_all_servers: boolean
+          server_ids: array
+          include_runtime_scans: boolean
+          generate_report: boolean
+  - id: security_scan
+    type: function_call
+    position:
+      x: 400
+      y: 300
+    data:
+      label: Run Security Scan
+      description: Scan MCP servers and tools for vulnerabilities
+      config:
+        function: modules.tasks.security_scan_tasks.workflow_run_security_scan
+        arguments:
+          ecosystem_id: '{{input.ecosystem_id | default(null)}}'
+          scan_all: '{{input.scan_all_servers | default(true)}}'
+          server_ids: '{{input.server_ids | default([])}}'
+        output_key: scan_results
+  - id: get_summary
+    type: function_call
+    position:
+      x: 700
+      y: 300
+    data:
+      label: Get Scan Summary
+      description: Aggregate scan results into summary statistics
+      config:
+        function: modules.tasks.security_scan_tasks.workflow_get_scan_summary
+        arguments:
+          ecosystem_id: '{{input.ecosystem_id | default(1)}}'
+        output_key: scan_summary
+  - id: guard_analysis
+    type: agent_call
+    position:
+      x: 1000
+      y: 300
+    data:
+      label: Guard Analysis
+      description: Security agent analyzes findings and generates recommendations
+      config:
+        agent_slug: guard
+        ecosystem_slug: admin
+        message: 'Analyze the following MCP security scan results and generate a security
+          report.
+
+
+          **Scan Results:**
+
+          {{scan_results}}
+
+
+          **Summary Statistics:**
+
+          {{scan_summary}}
+
+
+          Please provide:
+
+
+          1. **Executive Summary**: Brief overview of the security posture
+
+          2. **Critical Findings**: Any critical or high severity vulnerabilities
+          requiring immediate attention
+
+          3. **Risk Assessment**: Overall risk level (low/medium/high/critical)
+
+          4. **Recommendations**: Prioritized list of remediation actions
+
+          5. **Servers to Investigate**: List any servers that should be disabled
+          or reviewed
+
+
+          If {{input.generate_report | default(true)}} is true, save a detailed report
+          using your save_report tool.
+
+          '
+        temperature: 0.2
+        max_tokens: 3000
+        output_key: guard_analysis
+  - id: log_complete
+    type: log
+    position:
+      x: 1300
+      y: 300
+    data:
+      label: Log Completion
+      config:
+        message_template: 'MCP Security Audit completed.
+
+          Servers scanned: {{scan_summary.servers_scanned | default(0)}}
+
+          Tools scanned: {{scan_summary.tools_scanned | default(0)}}
+
+          Critical findings: {{scan_summary.critical_findings | default(0)}}
+
+          High findings: {{scan_summary.high_findings | default(0)}}
+
+          '
+        log_level: info
+        log_to_database: true
+  edges:
+  - id: e_start
+    source: start
+    target: trigger_1
+  - id: e1
+    source: trigger_1
+    target: security_scan
+  - id: e2
+    source: security_scan
+    target: get_summary
+  - id: e3
+    source: get_summary
+    target: guard_analysis
+  - id: e4
+    source: guard_analysis
+    target: log_complete

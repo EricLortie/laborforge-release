@@ -1,0 +1,118 @@
+# Resource Management Trigger Rules
+# Defines when and how cost assessments are triggered
+
+name: "Resource Management Trigger Rules"
+description: "Configures when cost assessment workflows are automatically triggered"
+version: "1.0.0"
+
+# Default trigger modes (can be overridden at ecosystem level)
+trigger_modes:
+  # Mode 1: Real-time assessment after each action
+  - rule_id: "realtime_assessment"
+    name: "Real-Time Cost Assessment"
+    description: "Trigger assessment immediately after action completes"
+    trigger_mode: "realtime"
+    event_type: "tool_call_complete"
+    workflow_slug: "agent-self-assessment"
+    priority: "high"
+    blocking: false  # Don't block agent execution
+    enabled: false
+    scope: "system"
+    
+    conditions:
+      # Only trigger for agents with quota tracking enabled
+      - field: "agent.quota.action_points_enabled"
+        operator: "=="
+        value: true
+      # Skip utility/free tools
+      - field: "tool_name"
+        operator: "not_in"
+        value: ["get_current_time", "format_string", "simple_math"]
+  
+  - rule_id: "realtime_mcp_assessment"
+    name: "Real-Time MCP Cost Assessment"
+    description: "Trigger assessment for MCP server calls"
+    trigger_mode: "realtime"
+    event_type: "mcp_call_complete"
+    workflow_slug: "agent-self-assessment"
+    priority: "high"
+    blocking: false
+    enabled: false
+    scope: "system"
+    
+    conditions:
+      - field: "mcp_instance.cost_tracking_enabled"
+        operator: "=="
+        value: true
+  
+  # Mode 2: High-cost validation (blocking)
+  - rule_id: "high_cost_validation"
+    name: "High-Cost Action Validation"
+    description: "Immediate judge validation for expensive actions"
+    trigger_mode: "realtime"
+    event_type: "tool_call_complete"
+    workflow_slug: "agent-self-assessment-with-judge"
+    priority: "critical"
+    blocking: true  # Wait for assessment before continuing
+    enabled: false
+    scope: "system"
+    
+    conditions:
+      # Trigger for estimated high-cost actions
+      - field: "estimated_cost"
+        operator: ">"
+        value: 20
+  
+  # Mode 3: Batch reconciliation (scheduled)
+  - rule_id: "hourly_batch_reconciliation"
+    name: "Hourly Batch Reconciliation"
+    description: "Review all unassessed actions from past hour"
+    trigger_mode: "batch"
+    event_type: "scheduled"
+    workflow_slug: "batch-cost-reconciliation"
+    schedule_cron: "0 * * * *"  # Every hour
+    batch_size: 100
+    priority: "medium"
+    blocking: false
+    enabled: false
+    scope: "system"
+  
+  # Mode 4: Pattern detection (scheduled)
+  - rule_id: "daily_pattern_audit"
+    name: "Daily Suspicious Pattern Audit"
+    description: "Detect and flag unusual cost assessment patterns"
+    trigger_mode: "pattern_detection"
+    event_type: "scheduled"
+    workflow_slug: "suspicious-pattern-audit"
+    schedule_cron: "0 0 * * *"  # Daily at midnight
+    priority: "low"
+    blocking: false
+    enabled: false
+    scope: "system"
+  
+  # Mode 5: Random audit sampling
+  - rule_id: "random_audit_sampling"
+    name: "Random Audit Sampling"
+    description: "Sample random actions for quality control"
+    trigger_mode: "random_sample"
+    event_type: "tool_call_complete"
+    workflow_slug: "agent-self-assessment-with-judge"
+    priority: "low"
+    blocking: false
+    enabled: false
+    scope: "system"
+    
+    sampling_rate: 0.05  # 5% of actions
+
+# Ecosystem-level override rules
+# Ecosystems can customize trigger behavior
+ecosystem_override_options:
+  allow_override: true
+  overridable_fields:
+    - "enabled"
+    - "sampling_rate"
+    - "schedule_cron"
+    - "conditions"
+    - "blocking"
+
+

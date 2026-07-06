@@ -1,0 +1,62 @@
+# Airgapped Archetype
+# Use case: Secure environment with no external network access
+
+archetype: airgapped
+name: Airgapped / Offline
+description: >
+  A secure deployment for environments with no external network access.
+  Uses only local models (Ollama) and excludes all network-dependent features.
+  Suitable for high-security or classified environments.
+
+# Ecosystem filtering
+ecosystems:
+  - secure
+
+# Agent filtering
+agent_tags:
+  - secure
+  - airgapped
+  - offline
+
+# Provider restrictions
+providers:
+  - ollama  # Local models only
+
+# MCP server configuration
+mcp_servers:
+  include:
+    - core
+    - memory
+    - vector
+  skip:
+    - federation
+    - social
+    - browser
+    - external_skills
+
+# Capability exclusions
+capabilities:
+  exclude:
+    - network.*
+    - web.*
+    - external.*
+
+# Feature flags
+features:
+  documents:
+    enabled: true  # Local document analysis
+  rag:
+    enabled: true
+  skip:
+    - federation
+    - social
+    - browser
+    - external_skills
+    - branding  # AI generation may require external APIs
+    - avatars   # AI generation may require external APIs
+
+# Resource requirements
+requirements:
+  min_memory_gb: 8
+  min_disk_gb: 50
+  local_llm_required: true

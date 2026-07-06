@@ -1,0 +1,64 @@
+# Job: Task Recovery
+# Package: task-recovery
+# Standalone job package - migrated from jobs.yaml
+# Source ecosystem: admin
+
+slug: task-recovery
+display_name: Task Recovery
+description: 'Recover from failed background tasks in your ecosystem. Review failed tasks,
+
+  investigate root causes, and retry tasks that can be recovered. Primary agents
+
+  can use this job to maintain ecosystem health and ensure automated processes
+
+  complete successfully.
+
+  '
+category: operations
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+# Required Capabilities (capability-based tool matching)
+# See: imports/packages/platform/system/capability_taxonomy.yaml
+required_capabilities:
+  - workflow.status
+  - workflow.trigger
+  - admin.diagnostics
+  - admin.logs
+
+mcp_requirements:
+  requirements:
+  - selectorType: mcp_instance
+    instanceName: admin-mcp-server
+    scope: platform
+    required: true
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: memory
+    scope: platform
+    required: false
+    permissionLevel: write
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  - list_failed_tasks
+  - retry_failed_task
+  - retry_all_ecosystem_tasks
+  - list_scheduled_jobs
+  - save_agent_memory
+  - recall_agent_memory
+  always_exclude: []
+seed_installs:
+- admin
+- brand
+- social
+seed_assignments:
+- ecosystem_slug: admin
+  agent_slug: admin
+- ecosystem_slug: brand
+  agent_slug: the-manager
+- ecosystem_slug: social
+  agent_slug: the-host

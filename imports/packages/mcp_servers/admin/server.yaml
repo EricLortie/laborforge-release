@@ -1,0 +1,679 @@
+name: admin
+display_name: Admin MCP Server
+description: Platform administration and model management tools. Provides system-level operations like
+  model sync, capability management, system statistics, and provider configuration validation.
+transport_type: sse
+scope: platform
+is_internal: true
+is_official: false
+action_cost: 1
+config_schema:
+  type: object
+  properties: {}
+  required: []
+default_permissions:
+  permission_level: admin
+  rate_limit_per_minute: 100
+capability_metadata:
+  type: system_management
+  capabilities:
+    model_sync: true
+    capability_management: true
+    platform_stats: true
+    provider_validation: true
+    job_scheduling: true
+    agent_management: true
+    health_monitoring: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking: null
+  mcp_connection:
+    url: http://mcp-admin:8080/mcp/
+    transport: sse
+    timeout: 60
+  mcp_tools:
+  - name: sync_models_from_provider
+    description: Sync available models from a provider (e.g., 'openai', 'anthropic', 'google')
+    required_params:
+    - provider
+    optional_params: []
+    returns: sync_results_with_counts
+  - name: get_platform_stats
+    description: Get comprehensive platform statistics including models, agents, conversations, and resources
+    required_params: []
+    optional_params: []
+    returns: platform_stats_object
+  - name: get_platform_urls
+    description: Discover the platform's canonical external URLs for the current install. Returns platform_url (e.g. http://laborforge.localhost in dev, https://app.example.com in prod), api_url, ecosystem_url (the caller's workspace), environment, and a configured flag. Lets agents drive the platform UI 'like a human user would' without hard-coding hostnames per deployment.
+    required_params: []
+    optional_params:
+    - ecosystem_id
+    returns: platform_urls_object
+  - name: get_consent_convergence_state
+    description: Return the current agent-consent state across the platform — total agents, active vs. inactive, by-status distribution (exempt / consented / pending / in_progress / deferred / declined), and stalled count. Cheap read for diagnostics; pairs with trigger_consent_convergence to drive recovery.
+    required_params: []
+    optional_params: []
+    returns: consent_state_breakdown
+  - name: trigger_consent_convergence
+    description: Drive all pending + stalled consent records to terminal state by running the full agent-onboarding workflow for each. APPROVAL REQUIRED — real LLM spend (one 7-stage workflow per pending agent). Bounded by time_budget_seconds + per_record_budget_seconds. Returns a structured ConvergenceReport with counters + per-record audit trail.
+    required_params: []
+    optional_params:
+    - max_concurrent
+    - time_budget_seconds
+    - per_record_budget_seconds
+    - stall_threshold_seconds
+    returns: convergence_report
+  - name: list_scheduled_jobs
+    description: List all scheduled jobs and their status
+    required_params: []
+    optional_params: []
+    returns: jobs_array
+  - name: trigger_job
+    description: Manually trigger a scheduled job
+    required_params:
+    - job_id
+    optional_params: []
+    returns: execution_result
+  - name: get_log_analysis
+    description: Get comprehensive log analysis for AI agents
+    required_params: []
+    optional_params:
+    - time_range
+    - ecosystem_id
+    - min_severity
+    - include_performance
+    - include_patterns
+    - include_traces
+    returns: log_analysis_object
+  - name: health_check
+    description: Check the health status of LaborForge services
+    required_params: []
+    optional_params: []
+    returns: health_status
+  - name: list_recent_conversations
+    description: List recent conversations for diagnostics (optionally includes messages + tool evidence)
+    required_params: []
+    optional_params:
+    - limit
+    - ecosystem_id
+    - include_messages
+    - include_debug
+    - include_mcp_tool_call_logs
+    - include_diagnostic_logs
+    - diagnostic_log_limit
+    returns: conversation_diagnostics_list
+  - name: list_recent_conversations_per_ecosystem
+    description: List recent conversations per ecosystem (admin-only diagnostics)
+    required_params: []
+    optional_params:
+    - per_ecosystem_limit
+    - include_messages
+    - include_debug
+    - include_mcp_tool_call_logs
+    - include_diagnostic_logs
+    - diagnostic_log_limit
+    returns: conversation_diagnostics_per_ecosystem
+  - name: get_conversation_diagnostics
+    description: Fetch a single conversation with full diagnostic evidence (messages + tool logs + diagnostic
+      logs)
+    required_params:
+    - target_conversation_id
+    optional_params:
+    - include_messages
+    - include_debug
+    - include_prompt_analysis
+    returns: conversation_diagnostics_detail
+  - name: get_latest_integrity_report
+    description: Get the most recent system integrity report with failed checks and warnings
+    required_params: []
+    optional_params:
+    - scope
+    - ecosystem_id
+    returns: integrity_report_with_checks
+  - name: get_integrity_report
+    description: Get a specific integrity report by ID with full details
+    required_params:
+    - report_id
+    optional_params: []
+    returns: integrity_report_with_checks
+  - name: list_integrity_reports
+    description: List recent integrity reports with status summary
+    required_params: []
+    optional_params:
+    - scope
+    - ecosystem_id
+    - limit
+    - status_filter
+    returns: integrity_report_list
+  - name: create_ecosystem
+    description: Create a new ecosystem with settings and access policy fields
+    required_params:
+    - name
+    optional_params:
+    - slug
+    - description
+    - system_prompt
+    - ecosystem_prompt
+    - logo_url
+    - cover_photo_url
+    - website_url
+    - contact_email
+    - settings
+    - settings_patch
+    - default_tools
+    - system_agent_default_tools
+    - is_active
+    - primary_agent_id
+    - is_system
+    - listed
+    - indexable
+    - featured
+    - verified
+    - access_level
+    - access_config
+    - interaction_policy
+    - rate_limits
+    - fork_policy
+    - attribution_required
+    - commercial_use_allowed
+    - forked_from_id
+    - tags
+    - categories
+    - ga_measurement_id
+    - adp_enabled
+    - adp_public_discovery
+    - adp_public_agent_ids
+    - adp_allowed_ecosystems
+    - adp_require_auth
+    - access_policy
+    returns: ecosystem_create_result
+  - name: update_ecosystem
+    description: Update an ecosystem by ID or slug
+    required_params: []
+    optional_params:
+    - target_ecosystem_id
+    - target_ecosystem_slug
+    - name
+    - slug
+    - description
+    - system_prompt
+    - ecosystem_prompt
+    - logo_url
+    - cover_photo_url
+    - website_url
+    - contact_email
+    - settings
+    - settings_patch
+    - default_tools
+    - system_agent_default_tools
+    - is_active
+    - primary_agent_id
+    - is_system
+    - listed
+    - indexable
+    - featured
+    - verified
+    - access_level
+    - access_config
+    - interaction_policy
+    - rate_limits
+    - fork_policy
+    - attribution_required
+    - commercial_use_allowed
+    - forked_from_id
+    - tags
+    - categories
+    - ga_measurement_id
+    - adp_enabled
+    - adp_public_discovery
+    - adp_public_agent_ids
+    - adp_allowed_ecosystems
+    - adp_require_auth
+    - access_policy
+    returns: ecosystem_update_result
+  - name: create_agent
+    description: Create a new agent (ecosystem-scoped or system agent)
+    required_params:
+    - name
+    optional_params:
+    - target_ecosystem_id
+    - target_ecosystem_slug
+    - slug
+    - email
+    - persona
+    - instructions
+    - model
+    - provider
+    - capabilities
+    - tools
+    - confidence
+    - memory_scope
+    - enabled
+    - is_platform_agent
+    - response_format
+    - settings
+    - settings_patch
+    - avatar_config
+    - avatar_enabled
+    - tool_prompt_template
+    - tool_usage_analytics
+    - listed
+    - featured
+    - access_level
+    - access_config
+    - chat_policy
+    - chat_rate_limits
+    - fork_policy
+    - embed_policy
+    - public_description
+    - tags
+    - access_policy
+    - lifecycle
+    returns: agent_create_result
+  - name: update_agent
+    description: Update an agent by ID or slug
+    required_params: []
+    optional_params:
+    - target_agent_id
+    - target_agent_slug
+    - target_ecosystem_id
+    - target_ecosystem_slug
+    - name
+    - slug
+    - email
+    - persona
+    - instructions
+    - model
+    - provider
+    - capabilities
+    - tools
+    - confidence
+    - memory_scope
+    - enabled
+    - is_platform_agent
+    - response_format
+    - settings
+    - settings_patch
+    - avatar_config
+    - avatar_enabled
+    - tool_prompt_template
+    - tool_usage_analytics
+    - listed
+    - featured
+    - access_level
+    - access_config
+    - chat_policy
+    - chat_rate_limits
+    - fork_policy
+    - embed_policy
+    - public_description
+    - tags
+    - access_policy
+    - lifecycle
+    returns: agent_update_result
+  - name: update_model_capabilities
+    description: Update model capability data in the database after researching official documentation
+    required_params:
+    - provider
+    - model_name
+    - capabilities
+    - verification_url
+    optional_params:
+    - pricing
+    - context_window
+    - verified_by
+    - data_source
+    returns: capability_update_result
+  - name: validate_provider_config
+    description: Validate provider configuration and check for issues
+    required_params:
+    - provider
+    optional_params:
+    - ecosystem_id
+    returns: validation_report
+  - name: audit_capability_changes
+    description: Review recent capability updates and their sources
+    required_params: []
+    optional_params:
+    - days
+    - provider
+    returns: audit_log
+  - name: get_triage_snapshot
+    description: Get a quick triage snapshot of system health for rapid diagnostics
+    required_params: []
+    optional_params:
+    - ecosystem_id
+    returns: triage_snapshot
+  - name: get_comprehensive_system_report
+    description: Generate a comprehensive system report covering all aspects of the platform
+    required_params: []
+    optional_params:
+    - include_performance
+    - include_security
+    - include_recommendations
+    returns: comprehensive_report
+  - name: update_ecosystem_focus
+    description: Update focus status for an ecosystem
+    required_params:
+    - target_ecosystem_id
+    optional_params:
+    - focus_area
+    - current_priority
+    - status_message
+    returns: focus_update_result
+  - name: get_ecosystem_focus_status
+    description: Get the current focus status for an ecosystem
+    required_params:
+    - target_ecosystem_id
+    optional_params: []
+    returns: focus_status
+  - name: list_agents_with_focus
+    description: List agents with their focus status
+    required_params: []
+    optional_params:
+    - ecosystem_id
+    - status_filter
+    returns: agents_focus_list
+  - name: get_federation_status
+    description: Get the current federation status including peer connections and sync state
+    required_params: []
+    optional_params: []
+    returns: federation_status
+  - name: activate_federation_kill_switch
+    description: Activate the federation kill switch to stop all federation activity
+    required_params:
+    - reason
+    optional_params:
+    - user_id
+    returns: kill_switch_result
+  - name: deactivate_federation_kill_switch
+    description: Deactivate the federation kill switch to resume federation activity
+    required_params: []
+    optional_params:
+    - user_id
+    returns: kill_switch_result
+  - name: enable_federation_maintenance
+    description: Enable federation maintenance mode
+    required_params:
+    - message
+    optional_params:
+    - end_time_iso
+    returns: maintenance_result
+  - name: disable_federation_maintenance
+    description: Disable federation maintenance mode
+    required_params: []
+    optional_params: []
+    returns: maintenance_result
+  - name: set_peer_trust_level
+    description: Set the trust level for a federation peer
+    required_params:
+    - peer_id
+    - trust_level
+    optional_params:
+    - notes
+    - user_id
+    returns: trust_level_result
+  - name: block_peer
+    description: Block a federation peer
+    required_params:
+    - peer_id
+    - reason
+    optional_params:
+    - user_id
+    returns: block_result
+  - name: unblock_peer
+    description: Unblock a federation peer
+    required_params:
+    - peer_id
+    optional_params:
+    - notes
+    - user_id
+    returns: unblock_result
+  - name: report_peer_abuse
+    description: Report abuse from a federation peer
+    required_params:
+    - instance_id
+    - category
+    optional_params:
+    - description
+    - severity
+    - evidence
+    returns: abuse_report_result
+  - name: resolve_abuse_report
+    description: Resolve an abuse report
+    required_params:
+    - report_id
+    - resolution
+    optional_params:
+    - notes
+    - action
+    - user_id
+    returns: resolution_result
+  - name: list_abuse_reports
+    description: List abuse reports
+    required_params: []
+    optional_params:
+    - status
+    - limit
+    returns: abuse_reports_list
+  - name: list_federation_peers
+    description: List federation peers
+    required_params: []
+    optional_params:
+    - trust_level
+    - include_stats
+    - limit
+    returns: peers_list
+  - name: refresh_federation_config
+    description: Refresh federation configuration from database
+    required_params: []
+    optional_params: []
+    returns: config_refresh_result
+  - name: get_test_health
+    description: Get the health status of the test system
+    required_params: []
+    optional_params: []
+    returns: test_health_status
+  - name: get_recent_test_failures
+    description: Get recent test failures
+    required_params: []
+    optional_params:
+    - limit
+    - suite
+    returns: test_failures_list
+  - name: run_test_suite
+    description: Run a test suite
+    required_params: []
+    optional_params:
+    - scope
+    - file_path
+    - pattern
+    - background
+    returns: test_execution_result
+  - name: get_provider_health_status
+    description: Get health status for LLM providers
+    required_params: []
+    optional_params:
+    - provider
+    returns: provider_health_status
+  - name: get_open_circuits
+    description: Get list of open circuit breakers
+    required_params: []
+    optional_params: []
+    returns: open_circuits_list
+  - name: get_provider_incidents
+    description: Get recent provider incidents
+    required_params: []
+    optional_params:
+    - provider
+    - hours
+    returns: provider_incidents_list
+  - name: reset_provider_circuit
+    description: Reset a provider's circuit breaker
+    required_params:
+    - provider
+    optional_params:
+    - model
+    - ecosystem_id
+    - reason
+    returns: circuit_reset_result
+  - name: diagnose_provider_issue
+    description: Run diagnostics on a provider to identify issues
+    required_params:
+    - provider
+    optional_params:
+    - model
+    returns: diagnostic_result
+  - name: get_schema_metadata
+    description: Get database schema metadata
+    required_params: []
+    optional_params:
+    - table
+    returns: schema_metadata
+  - name: get_table_stats
+    description: Get database table statistics
+    required_params: []
+    optional_params:
+    - table
+    returns: table_stats
+  - name: get_degradation_status
+    description: Get current degradation status of the system
+    required_params: []
+    optional_params: []
+    returns: degradation_status
+  - name: get_degradation_history
+    description: Get recent degradation and recovery history for incident review
+    required_params: []
+    optional_params:
+    - ecosystem_id
+    - agent_id
+    - since_hours
+    - limit
+    returns: degradation_history
+  - name: list_degraded_entities
+    description: List entities in degraded state
+    required_params: []
+    optional_params:
+    - entity_type
+    - severity
+    returns: degraded_entities_list
+  - name: run_threshold_evaluation
+    description: Run threshold evaluation to check for degradation
+    required_params: []
+    optional_params:
+    - entity_type
+    returns: evaluation_result
+  - name: manual_recover_entity
+    description: Manually recover an entity from degraded state
+    required_params:
+    - scope
+    optional_params:
+    - entity_id
+    - actor_id
+    returns: recovery_result
+  - name: manual_disable_entity
+    description: Manually disable an entity
+    required_params:
+    - scope
+    optional_params:
+    - entity_id
+    - reason
+    - actor_id
+    returns: disable_result
+  - name: search_available_tools
+    description: Search for available tools by query
+    required_params:
+    - query
+    optional_params:
+    - limit
+    - ecosystem_id
+    returns: tools_search_result
+  - name: get_tool_embedding_stats
+    description: Get statistics about tool embeddings
+    required_params: []
+    optional_params: []
+    returns: embedding_stats
+  - name: refresh_tool_embeddings
+    description: Refresh tool embeddings
+    required_params: []
+    optional_params:
+    - force
+    returns: refresh_result
+  - name: get_stack_diagnostic
+    description: Get the latest stack diagnostic snapshot
+    required_params: []
+    optional_params: []
+    returns: stack_diagnostic
+  - name: get_stack_diagnostic_summary
+    description: Get a summary of recent stack diagnostics
+    required_params: []
+    optional_params:
+    - hours
+    returns: diagnostic_summary
+  - name: get_stack_diagnostic_history
+    description: Get stack diagnostic history
+    required_params: []
+    optional_params:
+    - limit
+    - status
+    returns: diagnostic_history
+  - name: run_stack_diagnostic
+    description: Run a stack diagnostic
+    required_params: []
+    optional_params:
+    - scope
+    returns: diagnostic_result
+  - name: get_degradation_states
+    description: Get current degradation states for health monitoring. Returns agents, ecosystems, or
+      platform entities that are degraded or disabled.
+    required_params: []
+    optional_params:
+    - scope
+    - status
+    returns: degradation_states_list
+  - name: attempt_recovery
+    description: Attempt to recover a degraded/disabled entity by resetting its status to healthy.
+    required_params:
+    - scope
+    - entity_id
+    - reason
+    optional_params: []
+    returns: recovery_result
+  - name: get_provider_health_summary
+    description: Get health summary of all LLM providers including circuit breaker states and success
+      rates.
+    required_params: []
+    optional_params: []
+    returns: provider_health_summary
+  - name: switch_ecosystem_provider
+    description: Switch an ecosystem's agents to use a different LLM provider (for provider failover).
+    required_params:
+    - target_ecosystem_id
+    - new_provider
+    - reason
+    optional_params:
+    - failed_provider
+    returns: provider_switch_result
+  - name: run_threshold_evaluation
+    description: Run threshold evaluation to check platform health and identify entities approaching or
+      exceeding thresholds.
+    required_params: []
+    optional_params:
+    - scope
+    - dry_run
+    returns: threshold_evaluation_result
+  - name: get_agent_technical_identity
+    description: Return the declared technical identity snapshot for an agent — resolved model/provider, federation/AP actor, jobs, access flags, and integrity state. Read-only. Use before survey_identity_coherence to establish the declared baseline.
+    required_params: []
+    optional_params:
+    - target_agent_id
+    - target_agent_slug
+    - agent_id
+    - ecosystem_id
+    returns: technical_identity_json
+default_capability_tags:
+- admin.platform_stats
+- admin.logs
+- admin.diagnostics
+- admin.manage_agents

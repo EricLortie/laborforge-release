@@ -1,0 +1,57 @@
+{
+  "format_version": "1.0",
+  "package_id": "scratchpad",
+  "package_type": "mcp_server",
+  "display_name": "Scratchpad MCP Server",
+  "description": "Shared structured working state for multi-agent conversations. Lets every participating agent read and write the same conversation-local slots (outline, open_questions, citations, decisions, draft_sections, ...) with optimistic concurrency and provenance tracking.",
+  "version": "1.0.0",
+  "server_name": "scratchpad",
+  "server_display_name": "Scratchpad",
+  "transport_type": "sse",
+  "scope": "ecosystem",
+  "is_internal": true,
+  "is_official": false,
+  "provides_capabilities": [
+    "scratchpad.read",
+    "scratchpad.write",
+    "scratchpad.append",
+    "scratchpad.list",
+    "scratchpad.clear",
+    "structured-slots",
+    "optimistic-concurrency",
+    "provenance-tracking",
+    "multi-agent-coordination",
+    "conversation-scoped",
+    "multi-tenant"
+  ],
+  "required_secrets": [],
+  "action_cost": 1,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-04-27",
+  "repository": "https://github.com/EricLortie/laborforge",
+  "tags": [
+    "mcp-server",
+    "ecosystem",
+    "multi-agent"
+  ],
+  "components": {
+    "tools": 5
+  },
+  "runtime": {
+    "compose_service_name": "mcp-scratchpad",
+    "port": 17160,
+    "category": "core",
+    "env_profiles": [
+      "core"
+    ]
+  },
+  "signature": "00279802d95fac091678cb5cb65f4650983a186cdd52183fda2c1f3e7d0f2b7b21f671875a3577765250668af5b9b6c824e6d37b4b0dea5186cca021fcd14d0a",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:51.043609+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

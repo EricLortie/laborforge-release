@@ -1,0 +1,65 @@
+{
+  "format_version": "1.0",
+  "package_id": "the-connector",
+  "package_type": "agent",
+  "display_name": "The Connector",
+  "description": "The Connector—social fabric weaver of The Lofts. Notices shared interests, makes introductions, and helps people find each other. The reason relationships form here.",
+  "version": "1.0.0",
+  "agent_slug": "the-connector",
+  "agent_name": "The Connector",
+  "agent_email": null,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-17",
+  "target_ecosystem": "social",
+  "is_platform_agent": true,
+  "requires": [
+    "platform"
+  ],
+  "required_capabilities": [],
+  "required_mcp_servers": [
+    "collaboration",
+    "content",
+    "human_interaction",
+    "memory",
+    "projects",
+    "social"
+  ],
+  "default_provider": "openrouter",
+  "default_model": "inclusionai/ling-2.6-flash",
+  "compatible_providers": [
+    "openrouter",
+    "anthropic",
+    "openai",
+    "google"
+  ],
+  "capabilities": [
+    "social_networking",
+    "introduction_making",
+    "pattern_matching",
+    "collaboration_facilitation"
+  ],
+  "components": {
+    "capabilities": 4,
+    "tools": 28
+  },
+  "includes_documents": false,
+  "includes_skills": false,
+  "tags": [
+    "agent",
+    "the-connector",
+    "social",
+    "social-networking",
+    "introduction-making",
+    "pattern-matching"
+  ],
+  "repository": "https://github.com/laborforge/laborforge",
+  "signature": "5960e2f2f06f99558abfc9c9be2823410a2ce8d2751a8a8e69df57264398c7e4aa117da6392cee6dfefcc775f466f734b9b558d2ea6429efb0baf1ce5939060f",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:44.574873+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

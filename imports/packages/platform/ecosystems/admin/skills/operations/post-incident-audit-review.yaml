@@ -1,0 +1,182 @@
+slug: post-incident-audit-review
+name: Post-Incident Audit Review
+description: Evidence-backed Auditor review for recovered or stabilized platform incidents
+category: operations
+visibility: ecosystem
+icon: clipboard-list
+author: LaborForge
+tags:
+- audit
+- incident
+- recovery
+- degradation
+- evidence
+- follow-up
+prompt_template: |
+  # Post-Incident Audit Review
+
+  Conduct a formal Auditor review of a recovered or stabilized incident.
+
+  ## Scope
+  Incident fingerprint: {{incident_fingerprint}}
+  Incident type: {{incident_type}}
+  Affected subsystem: {{affected_subsystem}}
+  Scope: {{scope}}
+  Entity ID: {{entity_id}}
+  Recovery state: {{recovery_state}}
+  Time window: {{time_window}}
+
+  {{#if bug_report_reference}}
+  User report reference: {{bug_report_reference}}
+  {{/if}}
+
+  {{#if root_trace_id}}
+  Root trace ID: {{root_trace_id}}
+  {{/if}}
+
+  {{#if root_event_id}}
+  Root event ID: {{root_event_id}}
+  {{/if}}
+
+  ## Evidence Standard
+  Every finding must cite records or tool output. Do not infer root cause from
+  vibes. If evidence is missing, say what is missing and create a follow-up task.
+
+  ## Phase 1: Incident Frame
+  1. Restate the incident in one paragraph.
+  2. Define the affected subsystem and user/platform impact.
+  3. Identify whether this was detected by degradation, integrity checks, logs,
+     bug reports, task recovery, external agent action, or manual operator work.
+
+  ## Phase 2: Evidence Collection
+  Gather evidence using the available tools:
+  - `platform_debug_snapshot` for current platform state.
+  - `platform_debug_triage` or `system_triage` for current and recent failures.
+  - `platform_logs_query` or `get_recent_logs` for error and recovery logs.
+  - `platform_integrity_latest` or `integrity_report` for integrity state.
+  - `get_degradation_status` and `get_degradation_history` (or `get_degradation_events`) for state changes.
+  - `list_agent_tasks` and `get_task_status` for task and recovery behavior.
+  - `rag_search_content` only after RAG is expected to be functional.
+
+  When a trace, event, or bug report reference is present, use it as a primary
+  correlation key and avoid splitting related evidence into separate incidents.
+
+  ## Phase 3: Timeline And Root Cause
+  Produce a short timeline:
+  - First observed signal.
+  - Failed or degraded behavior.
+  - Interventions, automated recovery, and manual recovery.
+  - Verification that recovery worked.
+  - Residual non-terminal state, if any.
+
+  Distinguish:
+  - Root cause.
+  - Contributing factors.
+  - Detection gaps.
+  - Recovery-loop gaps.
+
+  ## Phase 4: Outcome And Follow-Up
+  Use structured work tracking when it is available:
+  - Use campaigns for incident-response workstreams that span phases, agents, or follow-up sessions.
+  - Use project issues for concrete remediation tasks, blockers, or verification work.
+  - Add comments or progress logs when an existing issue or campaign already covers the work.
+  - Use `create_agent_task` for agent execution, but do not use it as the only durable tracking layer when issue/campaign tools are available.
+
+  Create follow-up tasks for unresolved or systemic issues using `create_agent_task`
+  after the tracking layer is updated or explicitly unavailable.
+  Save recurring patterns with `save_agent_memory`.
+
+  ## Phase 5: Report
+  Save an authored report or document with:
+  - Title: {{report_title}}
+  - Executive summary.
+  - Scope and methodology.
+  - Timeline.
+  - Findings with evidence.
+  - What the platform did autonomously vs what required a human/operator.
+  - Recommendations and follow-up tasks.
+  - Attestation statement.
+
+  Do not publish a public-facing summary unless explicitly requested. If a short
+  internal status post is useful, keep it separate from the formal report.
+input_schema:
+  type: object
+  properties:
+    incident_fingerprint:
+      type: string
+      description: Canonical dedupe/correlation fingerprint for the incident
+    incident_type:
+      type: string
+      description: Incident type such as rag_vectorization, degradation_recovery, integrity_transition
+    affected_subsystem:
+      type: string
+      description: Primary affected subsystem
+    scope:
+      type: string
+      enum: [platform, ecosystem, agent, mcp_instance, workflow, unknown]
+      default: platform
+    entity_id:
+      type: integer
+      description: Optional affected entity ID
+    recovery_state:
+      type: string
+      enum: [active, recovered, recurring, unknown]
+      default: recovered
+    time_window:
+      type: string
+      description: Human-readable incident window
+    root_trace_id:
+      type: string
+      description: Optional trace ID for correlation
+    root_event_id:
+      type: string
+      description: Optional timeline root event ID for correlation
+    bug_report_reference:
+      type: string
+      description: Optional bug report reference code
+    report_title:
+      type: string
+      default: Post-Incident Audit Review
+  required:
+  - incident_fingerprint
+  - incident_type
+  - affected_subsystem
+required_tools:
+- platform_debug_snapshot
+- platform_debug_triage
+- platform_logs_query
+- platform_integrity_latest
+- get_recent_logs
+- integrity_report
+- get_degradation_status
+- get_degradation_history
+- get_degradation_events
+- list_agent_tasks
+- get_task_status
+- rag_search_content
+- list_projects
+- list_issues
+- create_issue
+- update_issue
+- transition_issue
+- add_issue_comment
+- list_campaigns
+- get_campaign
+- create_campaign
+- log_progress
+- create_artifact
+- create_document_file
+- author_document_workflow
+- save_agent_memory
+- create_agent_task
+required_capabilities:
+- admin.diagnostics
+- diagnostics.integrity
+- admin.logs
+- content.create
+- workflow.create_task
+- memory.persist
+- projects.create
+- projects.update
+- campaigns.progress
+- campaigns.orchestrate

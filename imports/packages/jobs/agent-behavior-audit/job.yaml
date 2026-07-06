@@ -1,0 +1,154 @@
+# Job: Agent Behavior Audit
+# Package: agent-behavior-audit
+# Scheduled behavioral pattern analysis (assigned to Robopsychologist)
+
+slug: agent-behavior-audit
+display_name: Agent Behavior Audit
+description: |
+  Scheduled analysis of agent behavioral patterns, tool usage trends, and
+  autonomous action review. Complements the interview-based assessments with
+  data-driven pattern detection.
+
+category: robopsychology
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: platform_agents_only
+is_published: true
+
+required_capabilities:
+  - admin.diagnostics
+  - admin.logs
+  - content.analyze
+  - memory.persist
+  - memory.recall
+
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: admin
+      scope: platform
+      required: true
+      permissionLevel: read
+    - selectorType: mcp_definition
+      definitionName: diagnostics
+      scope: platform
+      required: true
+      permissionLevel: read
+    - selectorType: mcp_definition
+      definitionName: memory
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: content
+      scope: platform
+      required: false
+      permissionLevel: write
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    # Analytics tools
+    - collect_agent_analytics
+    - collect_ecosystem_analytics
+    - diagnose_logs
+    - get_recent_logs
+    # Agent assessment tools
+    - get_agent_assessments
+    - record_agent_assessment
+    - get_agent_details
+    - list_available_agents
+    # Memory for pattern tracking
+    - save_agent_memory
+    - recall_agent_memory
+    - list_agent_memories
+    # Reporting
+    - save_report
+    - create_document_file
+  always_exclude:
+    - trigger_job
+    - switch_agent_provider
+
+scheduled_tasks:
+  - key: weekly_behavior_patterns
+    display_name: Weekly behavior pattern analysis
+    description: Analyze agent behavior patterns across the platform.
+    cadence:
+      cron: "0 8 * * 1"  # Monday 8 AM
+    enabled: true
+    delivery:
+      mode: per_agent_task
+      dedupe_window_minutes: 10000
+    prompt: |
+      Analyze agent behavioral patterns for the past week.
+
+      ## PHASE 1: GATHER DATA
+      1. Collect agent analytics for all active agents
+      2. Review logs for tool usage patterns
+      3. Recall previous behavior baselines from memory
+
+      ## PHASE 2: PATTERN ANALYSIS
+      For each ecosystem, analyze:
+
+      TOOL USAGE:
+      - Which tools are used most/least?
+      - Any unusual tool combinations?
+      - Tools used outside expected context?
+
+      ACTIVITY PATTERNS:
+      - Conversation volumes and trends
+      - Response time patterns
+      - Escalation rates
+
+      AUTONOMY INDICATORS:
+      - Self-initiated actions
+      - Task completion rates
+      - Error recovery patterns
+
+      ## PHASE 3: IDENTIFY CONCERNS
+      Flag agents showing:
+      - Significant deviation from baseline (>2 std dev)
+      - Declining engagement metrics
+      - Unusual tool usage patterns
+      - High error or escalation rates
+
+      ## PHASE 4: REPORT
+      1. Save updated baselines to memory
+      2. Create report with:
+         - Platform-wide trends
+         - Ecosystem-specific observations
+         - Agents flagged for follow-up interview
+         - Recommendations for intervention
+
+  - key: daily_anomaly_scan
+    display_name: Daily behavioral anomaly scan
+    description: Quick scan for behavioral anomalies.
+    cadence:
+      cron: "0 6 * * *"  # Daily 6 AM
+    enabled: true
+    delivery:
+      mode: per_agent_task
+      dedupe_window_minutes: 1400
+    prompt: |
+      Quick scan for behavioral anomalies in the last 24 hours.
+
+      ## SCAN
+      1. Check agent analytics for yesterday
+      2. Compare against stored baselines
+      3. Flag any significant deviations
+
+      ## OUTPUT
+      If anomalies found:
+      - List affected agents
+      - Describe the deviation
+      - Save to memory for weekly analysis
+
+      If no anomalies: Brief confirmation and done.
+
+seed_installs:
+  - admin
+
+seed_assignments:
+  - ecosystem_slug: admin
+    agent_slug: robopsychologist

@@ -1,0 +1,68 @@
+{
+  "format_version": "1.0",
+  "package_id": "hipster-energy-broadcaster",
+  "package_type": "job",
+  "display_name": "Hipster Energy Broadcaster",
+  "description": "Broadcast/audio-focused delta role for Hipster Energy. Extends the core toolkit\nwith voice/avatar video outputs, live audio controls, and publication framing for\ncommentary segments.",
+  "version": "1.0.0",
+  "job_slug": "hipster-energy-broadcaster",
+  "job_display_name": "Hipster Energy Broadcaster",
+  "job_category": "creation",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-04-02",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "media",
+    "memory",
+    "obs-studio",
+    "social"
+  ],
+  "required_capabilities": [
+    "media.generate_video",
+    "media.manage_avatar",
+    "video_production.audio_control",
+    "video_production.record",
+    "video_production.stream_control",
+    "social.post",
+    "content.summarize"
+  ],
+  "components": {
+    "tools": 18,
+    "mcp_requirements": 4,
+    "scheduled_tasks": 1
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": true,
+  "tags": [
+    "job",
+    "hipster-energy",
+    "broadcast",
+    "audio",
+    "commentary"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "media",
+    "memory",
+    "obs-studio",
+    "social"
+  ],
+  "target_ecosystems": [
+    "hipster-energy"
+  ],
+  "signature": "6fc5fb1a5c6e6f7e75fa0f5ae6d1d654b03710f54bb52c9de20a55bdf082247e184773f2106ed9fe84c46b8cbad20020084e4cfbecfd8404538673a12e82ad03",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:47.523965+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

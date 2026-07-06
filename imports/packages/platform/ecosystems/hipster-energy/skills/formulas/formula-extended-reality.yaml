@@ -1,0 +1,75 @@
+slug: formula-extended-reality
+name: Extended Reality Formula - R ⊃ (M + E + T)
+description: The Hipster Energy worldview in compact form — Reality contains not only Matter but Energy and Thought. An interpretive lens for reading any phenomenon across its material, energetic, and ideational dimensions.
+category: formulas
+visibility: ecosystem
+icon: ✴️
+author: Hipster Energy Tools
+version: 1.0.0
+tags:
+- formula
+- extended-reality
+- non-materialism
+- ontology
+- het
+prompt_template: |
+  # Extended Reality Analysis: {{subject}}
+
+  Apply the Extended Reality Formula — R ⊃ (M + E + T) — which holds that
+  Reality (R) properly contains Matter (M), Energy (E), and Thought (T), not
+  matter alone. This is an interpretive lens, not a score: read the subject
+  across all three dimensions and show where a matter-only account is
+  incomplete.
+
+  ## Dimensions
+
+  **M - Matter**
+  The physical, material, measurable substrate of the subject.
+
+  **E - Energy**
+  The dynamics, forces, fields, affect, and "vibe" — what moves through it.
+
+  **T - Thought**
+  The ideational, conscious, intentional, and meaning-bearing dimension.
+
+  ## Output
+
+  - Decompose the subject into M, E, and T.
+  - Name what a strictly materialist (M-only) reading omits.
+  - State how R ⊃ (M + E + T) reframes the subject.
+
+  ## Subject
+
+  {{subject}}
+
+  {{#if context}}
+  ## Context
+  {{context}}
+  {{/if}}
+input_schema:
+  type: object
+  properties:
+    subject:
+      type: string
+      description: The phenomenon, question, or subject to analyze
+    context:
+      type: string
+      description: Relevant context
+  required:
+  - subject
+output_schema:
+  type: object
+  properties:
+    matter:
+      type: string
+    energy:
+      type: string
+    thought:
+      type: string
+    materialist_omission:
+      type: string
+    reframing:
+      type: string
+required_tools: []
+required_capabilities:
+- formulas.assessment

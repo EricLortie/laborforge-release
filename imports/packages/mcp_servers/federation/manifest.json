@@ -1,0 +1,54 @@
+{
+  "format_version": "1.0",
+  "package_id": "federation",
+  "package_type": "mcp_server",
+  "display_name": "Federation MCP Server",
+  "description": "Cross-instance agent invocation and federation management. Enables agents to discover and invoke agents on trusted remote LaborForge instances via federation protocol.",
+  "version": "1.0.0",
+  "server_name": "federation",
+  "server_display_name": "Federation",
+  "transport_type": "sse",
+  "scope": "platform",
+  "is_internal": true,
+  "is_official": false,
+  "provides_capabilities": [
+    "agent-discovery",
+    "remote-invocation",
+    "peer-discovery",
+    "cross-instance",
+    "multi-tenant",
+    "invocation-tracing"
+  ],
+  "required_secrets": [],
+  "action_cost": 5,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "repository": "https://github.com/laborforge/laborforge",
+  "tags": [
+    "mcp-server",
+    "platform"
+  ],
+  "components": {
+    "tools": 7
+  },
+  "runtime": {
+    "compose_service_name": "mcp-federation",
+    "port": 17112,
+    "category": "federation",
+    "skip_flag": "SkipFederation",
+    "env_profiles": [
+      "dev",
+      "local",
+      "prod"
+    ]
+  },
+  "signature": "30b0d9d11db483183fdc91df5d91757f2ace2ad6811a412a3a75ba125be5fc295e67b340b6dbc0c5cad2066b85de4a3cc390c8ffc53ceadd36e6a42593746c03",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:50.413637+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

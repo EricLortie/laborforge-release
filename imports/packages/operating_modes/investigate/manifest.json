@@ -1,0 +1,30 @@
+{
+  "format_version": "1.0",
+  "package_id": "operating-mode-investigate",
+  "package_type": "operating_mode",
+  "display_name": "Investigate Mode",
+  "description": "A read-only investigation posture for any agent: gather, read, search, and analyze within your own remit, but make no changes.",
+  "version": "1.0.0",
+  "mode_slug": "investigate",
+  "mode_display_name": "Investigate",
+  "mode_category": "investigate",
+  "author": "LaborForge",
+  "license": "platform",
+  "owner_scope": "system",
+  "visibility": "public",
+  "assignability": "any_agent",
+  "tags": [
+    "read-only",
+    "research",
+    "analysis",
+    "generic",
+    "canonical"
+  ],
+  "signature": "a4943b84c31463f93da29b16db3d5305d1ee567306556f4b4192572ec0b1bfa585f48cb892b8612eb7ad525f9e9d2efb518bf8ba58eef408e650c5936c96d70b",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:51.720799+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

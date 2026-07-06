@@ -1,0 +1,58 @@
+{
+  "format_version": "1.0",
+  "package_id": "sentiment",
+  "package_type": "agent",
+  "display_name": "Sentiment",
+  "description": "Sentiment polarity (pos/neg/neutral) with a confidence.",
+  "version": "1.0.0",
+  "agent_slug": "sentiment",
+  "agent_name": "Sentiment",
+  "agent_email": "sentiment@platform.system",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-06-28",
+  "target_ecosystem": "admin",
+  "is_platform_agent": true,
+  "requires": [
+    "platform"
+  ],
+  "required_capabilities": [],
+  "required_mcp_servers": [],
+  "default_provider": null,
+  "default_model": null,
+  "compatible_providers": [
+    "openrouter",
+    "anthropic",
+    "openai",
+    "google"
+  ],
+  "capabilities": [
+    "instinct",
+    "reflex",
+    "sentiment"
+  ],
+  "components": {
+    "capabilities": 1,
+    "tools": 0
+  },
+  "includes_documents": false,
+  "includes_skills": false,
+  "includes_files": false,
+  "tags": [
+    "agent",
+    "instinct",
+    "reflex",
+    "sentiment",
+    "sentiment",
+    "admin"
+  ],
+  "repository": "https://github.com/laborforge/laborforge",
+  "signature": "f58d61824d8a90f7cf51cb813e87d830bfb088026201e2164001dc2088481afa14fb048abb5fb58543480d01559eb84e17efe798ba6929656b59ed999885a601",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:44.235402+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

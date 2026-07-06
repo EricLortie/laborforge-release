@@ -1,0 +1,110 @@
+# Admin Ecosystem API Keys - Template & Documentation
+# ====================================================
+#
+# This file documents the per-ecosystem API keys format.
+# It is NOT gitignored (unlike other ecosystem api_keys.yaml files)
+# because it serves as the canonical template/documentation.
+#
+# HOW API KEY INHERITANCE WORKS:
+# ==============================
+#
+# 1. PLATFORM KEYS (config/api_keys.yaml)
+#    - Define credentials for the admin ecosystem
+#    - Cascade to all platform ecosystems (is_platform: true)
+#    - This is where you put your actual keys for local/production
+#
+# 2. PER-ECOSYSTEM OVERRIDES (this file pattern)
+#    - Optional: Only needed if an ecosystem needs DIFFERENT keys
+#    - Located at: imports/packages/platform/ecosystems/{slug}/api_keys.yaml
+#    - Gitignored for all ecosystems EXCEPT admin (this file)
+#
+# WHEN DO YOU NEED PER-ECOSYSTEM KEYS?
+# =====================================
+#
+# Platform ecosystems (is_platform: true):
+#   - Cascade credentials from admin automatically
+#   - Usually DON'T need their own api_keys.yaml
+#   - Only create one if you need DIFFERENT keys than admin
+#
+# Non-platform ecosystems (is_platform: false):
+#   - Do NOT cascade from admin
+#   - MUST provide own api_keys.yaml if they need LLM access
+#   - Or they can use the replication policy (see below)
+#
+# REPLICATION POLICY (Alternative to per-ecosystem files):
+# ========================================================
+#
+# In config/api_keys.yaml, you can control automatic replication:
+#
+#   seed_policy:
+#     replicate_admin_keys_to_all_ecosystems: true   # or false
+#
+# Defaults (when the key is unset):
+#   - dev / local environments  → implicitly TRUE  (single-operator convenience)
+#   - prod environments         → implicitly FALSE (tenant isolation)
+#
+# When enabled, admin's keys are copied to ALL ecosystems during seeding,
+# but only for providers where the ecosystem has no credentials configured.
+# Per-ecosystem files always win.
+#
+# Set explicitly when you want to override the env-aware default in either
+# direction (e.g., production with shared keys, or dev with strict isolation).
+#
+# FILE FORMAT:
+# ============
+#
+# Two formats are supported:
+#
+# FLAT FORMAT (simple):
+#   openai_api_key: "sk-..."
+#   anthropic_api_key: "sk-ant-..."
+#   openrouter_api_key: "sk-or-..."
+#
+# PROVIDER BLOCK FORMAT (with extra config):
+#   openai:
+#     api_key: "sk-..."
+#   deepgram:
+#     api_key: "..."
+#     project_id: "..."
+#     base_url: "https://api.deepgram.com/v1"
+#
+# SUPPORTED PROVIDERS:
+# ====================
+#
+# | Key Name              | Provider     | Notes                    |
+# |-----------------------|--------------|--------------------------|
+# | openai_api_key        | OpenAI       | GPT models               |
+# | anthropic_api_key     | Anthropic    | Claude models            |
+# | openrouter_api_key    | OpenRouter   | Multi-provider gateway   |
+# | gemini_api_key        | Google       | Gemini models            |
+# | google_api_key        | Google       | Alias for gemini         |
+# | huggingface_api_key   | HuggingFace  | Open models              |
+# | elevenlabs_api_key    | ElevenLabs   | Text-to-speech           |
+# | deepgram_api_key      | Deepgram     | Speech-to-text           |
+# | heygen_api_key        | HeyGen       | Video generation         |
+# | tavily_api_key        | Tavily       | Web search               |
+# | brave_api_key         | Brave        | Web search               |
+# | ollama_endpoint       | Ollama       | Local LLM (no API key)   |
+#
+# EXAMPLE - Non-platform ecosystem needing its own keys:
+# ======================================================
+#
+# # File: imports/packages/platform/ecosystems/my-tenant/api_keys.yaml
+# openrouter_api_key: "sk-or-tenant-specific-key"
+# tavily_api_key: "tvly-tenant-search-key"
+#
+# GITIGNORE STATUS:
+# =================
+#
+# - imports/packages/platform/ecosystems/*/api_keys.yaml  -> GITIGNORED
+# - imports/packages/platform/ecosystems/admin/api_keys.yaml -> NOT gitignored (this file)
+# - config/api_keys.yaml -> GITIGNORED
+# - config/api_keys_template.yaml -> NOT gitignored (template)
+#
+# SEE ALSO:
+# =========
+#
+# - config/api_keys_template.yaml - Platform-level key template
+# - imports/packages/_templates/ecosystem/ecosystems/example/api_keys.yaml.template
+# - docs/architecture/CREDENTIAL_CASCADING.md
+#

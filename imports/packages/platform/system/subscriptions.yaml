@@ -1,0 +1,156 @@
+# Subscription System Configuration
+#
+# This file contains platform-wide subscription tier definitions
+# that can be purchased by ecosystem owners.
+#
+# Subscriptions and donations can coexist - instance-configurable.
+#
+# =============================================================================
+# STRIPE SETUP
+# =============================================================================
+# To enable Stripe subscriptions:
+#
+# 1. Go to Stripe Dashboard > Products
+#    - Create a product for each tier (Starter, Team, Business, Enterprise)
+#    - Set monthly and yearly prices for each product
+#
+# 2. Copy the product IDs and price IDs to stripe_config below
+#
+# 3. Set up webhook endpoint in Stripe Dashboard:
+#    - URL: https://your-domain.com/api/webhooks/stripe/subscription
+#    - Events: invoice.paid, invoice.payment_failed, customer.subscription.*
+#
+# 4. Copy webhook signing secret to STRIPE_WEBHOOK_SECRET env var
+#
+# 5. Set STRIPE_SECRET_KEY env var with your API secret key
+# =============================================================================
+
+# Instance-level settings
+instance_config:
+  subscriptions_enabled: true    # Master toggle for subscriptions
+  donations_enabled: true        # Can coexist with subscriptions
+  default_tier_for_new_ecosystems: null  # Or 'starter' for default assignment
+
+# Platform subscription tiers
+default_tiers:
+  - slug: starter
+    name: Starter
+    description: |
+      Perfect for individual creators and small projects.
+      Includes basic AI agent capabilities.
+    price_monthly_usd: 29.00
+    price_yearly_usd: 290.00
+    max_agents: 3
+    llm_budget_monthly_usd: 10.00
+    vm_hours_monthly: 5.0
+    platform_agent_calls_monthly: 100
+    max_members: 2
+    max_mcp_servers: 0
+    max_storage_gb: 1.0
+    features:
+      mcp_servers: false
+      api_access: true
+      federation: false
+      priority_support: false
+    sort_order: 1
+    is_popular: false
+    is_custom: false
+
+  - slug: team
+    name: Team
+    description: |
+      Ideal for teams and growing organizations.
+      More agents, more power, more flexibility.
+    price_monthly_usd: 99.00
+    price_yearly_usd: 990.00
+    max_agents: 10
+    llm_budget_monthly_usd: 50.00
+    vm_hours_monthly: 25.0
+    platform_agent_calls_monthly: 500
+    max_members: 10
+    max_mcp_servers: 3
+    max_storage_gb: 10.0
+    features:
+      mcp_servers: true
+      api_access: true
+      federation: false
+      priority_support: false
+    sort_order: 2
+    is_popular: true
+    is_custom: false
+
+  - slug: business
+    name: Business
+    description: |
+      For larger organizations with advanced needs.
+      Priority support and federation enabled.
+    price_monthly_usd: 299.00
+    price_yearly_usd: 2990.00
+    max_agents: 25
+    llm_budget_monthly_usd: 200.00
+    vm_hours_monthly: 100.0
+    platform_agent_calls_monthly: 2000
+    max_members: 50
+    max_mcp_servers: null  # Unlimited
+    max_storage_gb: 100.0
+    features:
+      mcp_servers: true
+      api_access: true
+      federation: true
+      priority_support: true
+    sort_order: 3
+    is_popular: false
+    is_custom: false
+
+  - slug: enterprise
+    name: Enterprise
+    description: |
+      Custom solutions for large enterprises.
+      Contact us for tailored pricing and features.
+    price_monthly_usd: null  # Custom pricing
+    price_yearly_usd: null
+    max_agents: null  # Unlimited
+    llm_budget_monthly_usd: null
+    vm_hours_monthly: null
+    platform_agent_calls_monthly: null
+    max_members: null
+    max_mcp_servers: null
+    max_storage_gb: null
+    features:
+      mcp_servers: true
+      api_access: true
+      federation: true
+      priority_support: true
+      custom_branding: true
+      sla_guarantee: "99.9%"
+      dedicated_support: true
+    sort_order: 4
+    is_popular: false
+    is_custom: true
+
+# Stripe price IDs (populated after Stripe product setup)
+# Uncomment and fill in after creating products in Stripe Dashboard
+stripe_config:
+  # Test-mode (sandbox) price IDs, created 2026-07-03. Regenerate for live mode.
+  starter:
+    product_id: "prod_UokGZyvyKlnuqZ"
+    price_monthly_id: "price_1Tp6laK3JCqcA5l6XcHB7vpR"
+    price_yearly_id: "price_1Tp6laK3JCqcA5l6ma4bvBtr"
+  team:
+    product_id: "prod_UokGrrq8ZTuUT0"
+    price_monthly_id: "price_1Tp6lbK3JCqcA5l6ChKqrSkn"
+    price_yearly_id: "price_1Tp6lcK3JCqcA5l6V6kjnbgb"
+  business:
+    product_id: "prod_UokGWjORun66w8"
+    price_monthly_id: "price_1Tp6ldK3JCqcA5l6vfpRZg5X"
+    price_yearly_id: "price_1Tp6ldK3JCqcA5l677Et3dk2"
+  enterprise:
+    product_id: null
+    price_monthly_id: null
+    price_yearly_id: null
+
+# Overage rates (for soft_cap_overage_billing policy)
+# These are multipliers on the base rate
+overage_rates:
+  llm_per_dollar: 1.5    # 150% of base rate
+  vm_per_hour: 2.0       # 200% of base rate

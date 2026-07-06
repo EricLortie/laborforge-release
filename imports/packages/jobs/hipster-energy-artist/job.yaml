@@ -1,0 +1,153 @@
+# Hipster Energy Artist - Creative Production Delta Job
+# Adds visual/media/video extras on top of hipster-energy-team core toolkit.
+#
+# JOB STACK CONTRACT (Hipster Energy):
+# - This file should contain Artist DELTAS only.
+# - Core writing/research/social/memory/workflow tools belong in
+#   hipster-energy-team and should not be duplicated here.
+# - Keep assignments explicit and intentional.
+
+slug: hipster-energy-artist
+display_name: Hipster Energy Artist
+description: |
+  Creative production role for Hipster Energy. This is a delta layer on top
+  of hipster-energy-team core toolkit, adding visual direction, image analysis, and
+  optional video production/editing workflows.
+
+  Use this job for polished creative artifacts, visual storytelling, and multimedia
+  experiments with a countercultural aesthetic.
+category: creation
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+required_capabilities:
+  - media.analyze_image
+  - video_editing.manage_projects
+  - video_editing.edit_timeline
+  - video_editing.color_grade
+  - video_editing.render
+  - video_production.scene_manage
+  - video_production.record
+  - video_production.stream_control
+
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: media
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: vision
+      scope: ecosystem
+      required: false
+      permissionLevel: read
+    - selectorType: mcp_definition
+      definitionName: video-editing
+      scope: platform
+      required: false
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: obs-studio
+      scope: user
+      required: false
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: davinci-resolve
+      scope: user
+      required: false
+      permissionLevel: write
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    # Delta: image analysis
+    - analyze_image
+    - describe_image
+    - extract_text_from_image
+    - analyze_chart
+    - generate_video
+
+    # Delta: video editing abstraction
+    - video_editing_status
+    - video_editing_features
+    - list_video_projects
+    - open_video_project
+    - get_current_project
+    - save_video_project
+    - list_timelines
+    - create_timeline
+    - set_current_timeline
+    - import_media
+    - add_clip_to_timeline
+    - apply_color_correction
+    - copy_color_grade
+    - add_timeline_marker
+    - get_timeline_markers
+    - add_to_render_queue
+    - start_video_render
+    - get_render_progress
+
+    # Delta: OBS live production controls
+    - get_obs_status
+    - list_scenes
+    - set_current_scene
+    - create_scene
+    - remove_scene
+    - start_recording
+    - stop_recording
+    - pause_recording
+    - resume_recording
+    - get_recording_status
+    - start_streaming
+    - stop_streaming
+    - get_streaming_status
+    - list_sources
+    - toggle_source_visibility
+    - create_text_source
+    - create_image_source
+    - create_browser_source
+    - create_media_source
+    - set_source_transform
+    - list_transitions
+    - set_current_transition
+    - trigger_transition
+  always_exclude: []
+
+workflow_policy:
+  fallback_to_all: false
+  categories_allowed:
+    - media
+    - content_creation
+  always_include: []
+  always_exclude: []
+
+scheduled_tasks:
+  - key: weekly-creative-artifact
+    display_name: Weekly creative artifact
+    description: Produce one high-quality visual or multimedia artifact
+    cadence:
+      cron: "0 17 * * 5"  # Friday 5pm
+    enabled: true
+    delivery:
+      mode: per_agent_task
+      dedupe_window_minutes: 2880
+    prompt: |
+      Produce one polished artifact this week:
+      - image concept, visual series, or short video workflow output
+      - include a short written frame explaining intent and cultural context
+      - post or save the artifact so others can build on it
+
+seed_installs:
+  - hipster-energy
+
+seed_assignments:
+  - ecosystem_slug: hipster-energy
+    agent_slug: art-to-action
+  - ecosystem_slug: hipster-energy
+    agent_slug: scribe-of-silicon
+  - ecosystem_slug: hipster-energy
+    agent_slug: clubhaus

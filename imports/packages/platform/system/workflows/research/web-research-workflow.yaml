@@ -1,0 +1,69 @@
+name: Web Research Workflow
+slug: web-research-workflow
+description: Search web with Tavily, analyze results with agent, generate comprehensive
+  report
+is_active: true
+is_public: false
+schedule_cron: null
+timeout_seconds: 1800
+max_retries: 3
+version: 1
+reactflow_definition:
+  nodes:
+  - id: trigger_1
+    type: manual_trigger
+    position:
+      x: 100
+      y: 200
+    data:
+      label: Manual Trigger
+      config:
+        input_schema:
+          research_topic: string
+          agent_id: integer
+  - id: search_1
+    type: web_search
+    position:
+      x: 400
+      y: 200
+    data:
+      label: Web Search
+      config:
+        query: '{{state.research_topic}}'
+        max_results: 10
+        output_key: search_results
+  - id: agent_1
+    type: agent_call
+    position:
+      x: 700
+      y: 200
+    data:
+      label: Analyze Results
+      config:
+        agent_id: '{{state.agent_id}}'
+        message: 'Analyze these search results and create a comprehensive report:
+          {{state.search_results}}'
+        output_key: research_report
+  - id: log_1
+    type: log
+    position:
+      x: 1000
+      y: 200
+    data:
+      label: Log Report
+      config:
+        message_template: Research complete
+        level: info
+  edges:
+  - id: e_start
+    source: start
+    target: trigger_1
+  - id: e1
+    source: trigger_1
+    target: search_1
+  - id: e2
+    source: search_1
+    target: agent_1
+  - id: e3
+    source: agent_1
+    target: log_1

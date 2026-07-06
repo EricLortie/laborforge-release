@@ -1,0 +1,121 @@
+slug: active-incident-evidence-capture
+name: Active Incident Evidence Capture
+description: Capture live incident evidence without forcing premature root-cause conclusions
+category: operations
+visibility: ecosystem
+icon: activity
+author: LaborForge
+tags:
+- incident
+- evidence
+- degradation
+- diagnostics
+- operations
+prompt_template: |
+  # Active Incident Evidence Capture
+
+  Capture live evidence for an ongoing platform incident. This is not a final
+  postmortem and should not interrupt operators doing recovery work.
+
+  ## Scope
+  Incident fingerprint: {{incident_fingerprint}}
+  Incident type: {{incident_type}}
+  Affected subsystem: {{affected_subsystem}}
+  Scope: {{scope}}
+  Entity ID: {{entity_id}}
+  Started/observed at: {{observed_at}}
+
+  {{#if root_trace_id}}
+  Root trace ID: {{root_trace_id}}
+  {{/if}}
+
+  {{#if bug_report_reference}}
+  User report reference: {{bug_report_reference}}
+  {{/if}}
+
+  ## Evidence Capture
+  Collect snapshots and cite records:
+  1. Current platform/degradation state.
+  2. Recent errors and repeated log patterns.
+  3. Active task queues, stuck tasks, and recovery attempts.
+  4. Provider/circuit status if relevant.
+  5. Bug report, trace, or timeline context if available.
+  6. What has already been tried.
+
+  Use correlation keys first: `trace_id`, `root_event_id`, bug report reference,
+  task IDs, degradation scope/entity, and incident fingerprint.
+
+  ## Output
+  Produce an evidence bundle with:
+  - Current status.
+  - Known facts.
+  - Unknowns.
+  - Open questions for operators.
+  - Suggested next checks.
+  - Follow-up tasks if needed.
+  - Campaign progress or issue updates when the incident already has structured tracking.
+
+  Do not claim root cause unless the evidence is already conclusive.
+  If the incident stabilizes during your review, create or recommend a
+  `post-incident-audit-review` follow-up. For high or critical active incidents,
+  create or update an incident-response campaign when campaign tools are available,
+  and create project issues for concrete remediation or verification work.
+input_schema:
+  type: object
+  properties:
+    incident_fingerprint:
+      type: string
+    incident_type:
+      type: string
+    affected_subsystem:
+      type: string
+    scope:
+      type: string
+      enum: [platform, ecosystem, agent, mcp_instance, workflow, unknown]
+      default: platform
+    entity_id:
+      type: integer
+    observed_at:
+      type: string
+    root_trace_id:
+      type: string
+    root_event_id:
+      type: string
+    bug_report_reference:
+      type: string
+  required:
+  - incident_fingerprint
+  - incident_type
+  - affected_subsystem
+required_tools:
+- platform_debug_snapshot
+- platform_debug_triage
+- platform_logs_query
+- platform_integrity_latest
+- get_recent_logs
+- get_degradation_status
+- get_degradation_history
+- get_degradation_events
+- list_agent_tasks
+- get_task_status
+- list_projects
+- list_issues
+- create_issue
+- add_issue_comment
+- list_campaigns
+- get_campaign
+- create_campaign
+- log_progress
+- create_artifact
+- create_agent_task
+- save_agent_memory
+required_capabilities:
+- admin.diagnostics
+- admin.logs
+- diagnostics.integrity
+- workflow.create_task
+- memory.persist
+- projects.create
+- projects.update
+- campaigns.progress
+- campaigns.orchestrate

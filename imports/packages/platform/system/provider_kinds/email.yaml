@@ -1,0 +1,198 @@
+# Email integration kind.
+#
+# The hardest of the four hand-rolled kinds and the one that exercises
+# the full surface of the factory's policy abstraction:
+#
+# - STRICT_ADMIN_ROLE admin policy (not LAX_MEMBERSHIP — only ecosystem
+#   owners/admins can manage email providers).
+# - Hardened sensitive-field policy: 16-element allowlist + suffix
+#   matching on _password / _secret / _token / _api_key. Hands-down the
+#   broadest of the four kinds' masks.
+# - Watch subscriptions for inbound IMAP / Gmail / Outlook.
+# - inbound_config gets its own masking pass in the extras serializer.
+# - "Cannot delete the only email provider" guard raised from the
+#   on_delete hook.
+#
+# Resolves T1.2b and T1.2c from the original slop remediation plan.
+#
+# Loaded by modules/api/_provider_kinds/registry.py::load_kind("email")
+# and consumed by modules/api/email_providers.py to mint the FastAPI
+# router via make_provider_router(...).
+
+kind: email
+display_name: Email
+description: >
+  External email providers — SMTP, SendGrid, AWS SES, Mailgun, Postmark,
+  plus first-class Gmail and Microsoft Mail OAuth providers with
+  inbound polling support.
+route_prefix: /email-providers
+tag: email_providers
+
+# Persistence
+model_cls: modules.models.EmailProvider
+binding_model_cls: modules.models.AgentEmailBinding
+binding_provider_fk_attr: email_provider_id
+binding_override_fk_attr: provider_override_id
+
+# Schema
+read_schema_cls: modules.api.email_schemas.EmailProviderRead
+create_schema_cls: modules.api.email_schemas.EmailProviderCreate
+update_schema_cls: modules.api.email_schemas.EmailProviderUpdate
+
+# Policy — STRICT means only ecosystem admins / owners can manage,
+# not bare members.
+admin_policy: strict_admin_role
+
+sensitive_fields:
+  # The hardened email masking policy: 16-element allowlist plus suffix
+  # matching for any field name ending in a password/secret/token/api_key
+  # suffix. Documented in detail in modules/api/email_extras.py — keep
+  # the lists in sync if you add a new sensitive shape.
+  allowlist:
+    # Outbound (SMTP / API-shaped providers)
+    - smtp_password
+    - api_key
+    - sendgrid_api_key
+    - aws_secret_key
+    - aws_secret_access_key
+    - mailgun_api_key
+    - postmark_server_token
+    - secret
+    - client_secret
+    # Inbound (IMAP)
+    - imap_password
+    - app_password
+    - password
+    # OAuth tokens that occasionally end up in config blobs
+    - refresh_token
+    - access_token
+    - bearer_token
+  suffix_match:
+    - _password
+    - _secret
+    - _token
+    - _api_key
+
+# Business capabilities for the dispatch service. Email's core verb
+# is send_email; the verify endpoint exposes a separate
+# verify_connection capability for non-OAuth providers.
+declared_capabilities:
+  - send_email
+  - send_test_email
+  - verify_connection
+
+# Capabilities
+supports_oauth: true
+supports_watch: false   # The /watch/{ensure,delete} endpoints are not
+                        # mounted — calendar-style hooks handle watch
+                        # sync inline on every CRUD operation instead.
+supports_test_connection: false   # Custom /{provider_id}/test endpoint
+                                  # with a TestEmailRequest payload (not
+                                  # the factory's canned health check).
+
+# Lifecycle hooks
+on_list: modules.api.email_extras.sync_provider_watch
+pre_create: modules.api.email_extras.pre_create_email_provider
+on_create: modules.api.email_extras.sync_provider_watch
+pre_update: modules.api.email_extras.pre_update_email_provider
+on_update: modules.api.email_extras.sync_provider_watch
+on_delete: modules.api.email_extras.on_delete_email_provider
+on_oauth_disconnect: modules.api.email_extras.on_oauth_disconnect_email_provider
+
+# OAuth status resolver
+oauth_status_resolver: modules.api.email_extras.resolve_oauth_status
+
+# Serializer extras (isoformat datetimes, watch rollup, inbound_config
+# masking, oauth_scopes/capabilities fallbacks)
+extra_serializer: modules.api.email_extras.serialize_email_extras
+
+# Non-CRUD endpoints
+extra_endpoints:
+  - method: PUT
+    path: /{provider_id}/default
+    handler: modules.api.email_extras.set_default_provider
+    response_model: modules.api.email_schemas.EmailProviderRead
+    summary: Set provider as default
+
+  - method: POST
+    path: /{provider_id}/test
+    handler: modules.api.email_extras.test_email_provider
+    summary: Send test email using this provider
+
+  - method: GET
+    path: /{provider_id}/stats
+    handler: modules.api.email_extras.get_provider_stats
+    response_model: modules.api.email_schemas.EmailProviderStats
+    summary: Get provider statistics
+
+  - method: GET
+    path: /available/types
+    handler: modules.api.email_extras.get_available_provider_types
+    summary: Get available provider types
+
+  - method: POST
+    path: /{provider_id}/verify
+    handler: modules.api.email_extras.verify_email_provider
+    summary: Verify a non-OAuth email provider connection
+
+# ──────────────────────────────────────────────────────────────────────
+# integration_self descriptor (Phase 1 — see
+# docs/plans/AGENT_SELF_INTEGRATION_PLAN.md)
+# ──────────────────────────────────────────────────────────────────────
+#
+# Email has two install lineages:
+#   - OAuth (Gmail, Outlook): writes EmailProvider + ConnectedAccount
+#     atomically; the ConnectedAccount can be reused for the matching
+#     Calendar install under the same Google/Microsoft account.
+#   - API key / SMTP (SendGrid, Mailgun, Postmark, traditional SMTP):
+#     no OAuth, no ConnectedAccount co-write; just credentials_stored
+#     then provider_created.
+#
+# The credential_shapes below cover both lineages; the per-install
+# proposal narrows by provider_name.
+integration_self:
+  agent_install_safe: false
+  credential_shapes:
+    - kind: oauth_token
+      slot: access_token
+      required: false
+      description: "OAuth access token (Gmail, Outlook)"
+    - kind: oauth_refresh_token
+      slot: refresh_token
+      required: false
+      description: "OAuth refresh token paired with access_token"
+    - kind: api_key
+      slot: api_key
+      required: false
+      description: "API key for SendGrid / Mailgun / Postmark / similar"
+    - kind: basic_auth_password
+      slot: smtp_password
+      required: false
+      description: "Password for traditional SMTP / IMAP providers"
+  # No single oauth_config_key — the proposal's provider_name selects
+  # between google_mail / microsoft_mail entries in INTEGRATION_OAUTH_CONFIGS.
+  oauth_config_key: null
+  # ConnectedAccount co-write applies only to OAuth lineages (Google,
+  # Microsoft). The install runner skips this co-write when the proposal's
+  # provider_name doesn't have an oauth_config_key path. For now it's
+  # declared on the kind; PR #10 (multi-row atomic install) handles
+  # the conditional skip.
+  co_writes:
+    # dedup_by mirrors the ConnectedAccount UniqueConstraint:
+    #   UniqueConstraint("ecosystem_id", "provider_type", "account_email")
+    # The runner auto-includes ecosystem_id when the column exists
+    # (modules/services/co_write_runner.py), so we only list the
+    # other two fields here.
+    - name: connected_account
+      model_cls_path: modules.models.ConnectedAccount
+      dedup_by: [provider_type, account_email]
+      link_field_on_primary: connected_account_id
+  install_ceremony:
+    - proposed
+    - awaiting_creds
+    - credentials_stored
+    - provider_created
+    - binding_created
+    - inbound_routing_configured  # IMAP polling / webhook subscription for inbound mail
+    - verified
+    - active

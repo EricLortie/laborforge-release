@@ -1,0 +1,9 @@
+# Diffusers serving engine (dev-only local image provider).
+# torch is installed separately in the Dockerfile from the CPU wheel index.
+diffusers==0.31.0
+transformers==4.46.3
+accelerate==1.1.1
+safetensors==0.4.5
+fastapi==0.115.5
+uvicorn[standard]==0.32.1
+pillow==11.0.0

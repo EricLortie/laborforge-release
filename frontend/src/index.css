@@ -1,0 +1,212 @@
+/* ─── Theme Variables ───────────────────────────────────────────────────── */
+
+/* These will be overridden by the theme system */
+:root {
+  /* Accent & semantic */
+  --danger-color:     #dc3545;
+  --info-color:       #17a2b8;
+  --primary-color:    #007bff;
+  --primary-hover:    #0056b3;
+  --secondary-color:  #6c757d;
+  --success-color:    #28a745;
+  --warning-color:    #ffc107;
+
+  /* Blockquote */
+  --blockquote-bg:     #f8f9fa;
+  --blockquote-border: #dee2e6;
+
+  /* Borders & surfaces */
+  --border-color:      #ddd;
+  --surface-1:         #f5f5f5;
+  --surface-2:         #e0e0e0;
+
+  /* Code & inputs */
+  --code-bg:           #f8f9fa;
+  --code-color:        #d63384;
+  --input-bg:          #fff;
+  --input-border:      #ced4da;
+  --kbd-bg:            #e9ecef;
+  --kbd-color:         #212529;
+
+  /* Links */
+  --link-color:        var(--primary-color);
+  --link-hover:        var(--primary-hover);
+  --link-visited:      #551a8b;
+
+  /* Typography */
+  --font-family:       system-ui, sans-serif;
+  --font-size-base:    1rem;
+  --line-height-base:  1.5;
+
+  /* Tables */
+  --table-header-bg:   #e9ecef;
+  --table-row-hover:   #f1f3f5;
+}
+
+/* Dark mode overrides */
+[data-mui-color-scheme="dark"] {
+  --blockquote-bg:     #2d2d2d;
+  --blockquote-border: #444;
+  --border-color:      #444;
+  --surface-1:         #2d2d2d;
+  --surface-2:         #3d3d3d;
+  --code-bg:           #2d2d2d;
+  --code-color:        #e83e8c;
+  --input-bg:          #2d2d2d;
+  --input-border:      #555;
+  --kbd-bg:            #444;
+  --kbd-color:         #e0e0e0;
+  --table-header-bg:   #3d3d3d;
+  --table-row-hover:   #2d2d2d;
+}
+
+/* Ensure proper color scheme attribute */
+html[data-mui-color-scheme="dark"] {
+  color-scheme: dark;
+}
+
+html[data-mui-color-scheme="light"] {
+  color-scheme: light;
+}
+
+/* ─── Global Resets & Base Styles ───────────────────────────────────────── */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  margin:       0;
+  padding:      0;
+  height:       100%;
+  font-family:  var(--font-family);
+  font-size:    var(--font-size-base);
+  line-height:  var(--line-height-base);
+}
+
+a {
+  text-decoration: none;
+}
+a:focus,
+a:hover {
+  text-decoration: underline;
+}
+/* Headings */
+h1, h2, h3, h4, h5, h6 {
+  margin:      1.5rem 0 0.5rem;
+  line-height: 1.2;
+}
+
+/* Paragraphs & Lists */
+p {
+  margin: 0 0 1rem;
+}
+ul, ol {
+  margin: 0 0 1rem 1.5rem;
+}
+dl {
+  margin: 0 0 1rem;
+}
+dt {
+  font-weight: bold;
+}
+dd {
+  margin: 0 0.5rem 0 1rem;
+}
+
+/* Horizontal Rule */
+hr {
+  border:     none;
+  border-top: 1px solid var(--border-color);
+  margin:     2rem 0;
+}
+
+/* Blockquote */
+blockquote {
+  margin:     1rem 0;
+  padding:    1rem 1.5rem;
+  background: var(--blockquote-bg);
+  border-left:4px solid var(--blockquote-border);
+}
+
+/* Code & Preformatted */
+code {
+  background: var(--code-bg);
+  color:      var(--code-color);
+  padding:    0.2em 0.4em;
+  border-radius: 3px;
+  font-family:   monospace;
+  font-size:     0.95em;
+}
+pre {
+  background:   var(--code-bg);
+  color:        var(--code-color);
+  padding:      1rem;
+  border-radius:4px;
+  overflow:     auto;
+}
+kbd {
+  background: var(--kbd-bg);
+  color:      var(--kbd-color);
+  padding:    0.1em 0.3em;
+  border-radius:3px;
+  font-size:  0.9em;
+}
+
+/* Figures */
+figure {
+  margin: 1rem 0;
+}
+figcaption {
+  font-size: 0.9em;
+  text-align: center;
+  color:     var(--border-color);
+  margin-top:0.5rem;
+}
+
+/* Media */
+img, video, canvas, svg {
+  max-width: 100%;
+  height:    auto;
+}
+audio {
+  width: 100%;
+}
+
+/* Tables
+ *
+ * Intentionally NO global background/padding/border on bare `table`/`th`/`td`.
+ * In a themed app every visible table is a styled component (e.g. GameDataTable)
+ * that owns its own surface, padding, and dividers. Painting `--surface-1`
+ * (light grey #f5f5f5) on every <table> bled through styled wrappers and made
+ * dark-theme tables render with a cream background. If raw markdown ever needs
+ * default table styling, scope it to the markdown container, not bare HTML. */
+
+/* Forms */
+label {
+  display: block;
+  margin: 0.5rem 0 0.25rem;
+}
+input, select, textarea {
+  width:        100%;
+  padding:      0.5rem;
+  margin:       0.25rem 0 1rem;
+  background:   var(--input-bg);
+  border:       1px solid var(--input-border);
+  border-radius:4px;
+}
+input:focus, select:focus, textarea:focus, button:focus {
+  outline:        2px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+/* Utility Classes */
+.hidden {
+  display: none !important;
+}
+.center {
+  text-align: center;
+}
+.text-muted {
+  color: var(--border-color);
+}

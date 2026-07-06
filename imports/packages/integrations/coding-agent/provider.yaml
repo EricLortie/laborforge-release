@@ -1,0 +1,12 @@
+# Coding Agent Integration Provider
+#
+# This references the coding_agent provider from external_agents.yaml
+# The provider handles connection to whichever backend is configured
+# (Claude Code, Aider, Cursor, etc.)
+
+provider_ref: coding_agent
+
+# Override defaults if needed
+config:
+  max_turns: 25
+  timeout_seconds: 600

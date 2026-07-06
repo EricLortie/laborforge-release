@@ -1,0 +1,22 @@
+# Platform-Default Projects
+#
+# Projects listed here are seeded into EVERY ecosystem on every LaborForge
+# instance (admin and all tenants), in addition to each ecosystem's own
+# projects.yaml. Seeded by modules/seed_complete_database.py:seed_internal_projects
+# (skip-if-exists by key per ecosystem). A tenant that doesn't want a default
+# can archive it.
+#
+# These are platform-level intent, applied uniformly — not per-tenant content.
+# Keep any descriptions generalized: address "the agents of this ecosystem"
+# functionally (by lens/role), never by specific agent slugs, because rosters
+# differ across ecosystems. The project-manager agent in each ecosystem reads
+# the description to bootstrap and assign issues to whoever is locally present.
+#
+# Currently EMPTY — on purpose. The "Superalignment Research" (ALIGN) board used
+# to live here and cascade into every tenant, but it is the PLATFORM's own work,
+# run by the admin agent roster, and does not belong in tenant ecosystems. It now
+# lives in admin/projects.yaml and seeds into admin only. This file and its
+# cascade mechanism remain for any genuinely platform-wide default project that
+# should appear in every ecosystem (currently none).
+
+projects: []

@@ -1,0 +1,93 @@
+name: media
+display_name: Media MCP Server
+description: Image generation, avatar design, and video creation tools. Enables agents to generate images,
+  design avatars, and create AI avatar videos using ecosystem-configured providers.
+transport_type: sse
+scope: platform
+is_internal: true
+is_official: false
+action_cost: 15
+config_schema:
+  type: object
+  properties: {}
+  required: []
+default_permissions:
+  permission_level: read_write
+  rate_limit_per_minute: 20
+capability_metadata:
+  type: media_generation
+  capabilities:
+    image_generation: true
+    avatar_design: true
+    avatar_management: true
+    video_generation: true
+    per_ecosystem_isolation: true
+    multi_tenant: true
+    rate_limiting: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking: null
+  mcp_connection:
+    url: http://mcp-media:8080/mcp/
+    transport: sse
+    timeout: 120
+  mcp_tools:
+  - name: generate_image
+    description: Generate an image using the ecosystem's configured image generation model
+    required_params:
+    - prompt
+    optional_params:
+    - size
+    - quality
+    - style
+    returns: image_url_and_metadata
+  - name: design_my_avatar
+    description: Design your own avatar appearance based on your persona and role
+    required_params: []
+    optional_params:
+    - style_preferences
+    - approval_required
+    returns: avatar_design_result
+  - name: update_my_avatar_expression
+    description: Update an expression mapping for your avatar
+    required_params:
+    - expression_name
+    - expression_id
+    optional_params: []
+    returns: update_status
+  - name: enable_my_avatar
+    description: Enable or disable your avatar in voice chat
+    required_params:
+    - enabled
+    optional_params: []
+    returns: status
+  - name: get_my_avatar_status
+    description: Get the current status of your avatar
+    required_params: []
+    optional_params: []
+    returns: avatar_status_information
+  - name: generate_video
+    description: Generate an AI avatar video with specified text and voice
+    required_params:
+    - text
+    optional_params:
+    - avatar_id
+    - voice_id
+    - title
+    returns: video_generation_result
+  - name: save_image_to_storage
+    description: Persist a base64-encoded image (typically a browser_screenshot) to ecosystem file storage with explicit per-file access_level. Defaults to access_level='private' so agent-saved images are author-only unless explicitly opened up. Returns the FileRecord id + canonical_key.
+    required_params:
+    - image_base64
+    - filename
+    optional_params:
+    - lf_kind
+    - access_level
+    - content_type
+    returns: file_record
+  - name: health_check
+    description: Check the health status of the Media MCP Server
+    required_params: []
+    optional_params: []
+    returns: health_status

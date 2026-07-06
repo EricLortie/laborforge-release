@@ -1,0 +1,83 @@
+name: Multi-Provider Advanced Workflow
+slug: multi-provider-workflow
+description: Advanced workflow demonstrating explicit provider overrides for file
+  storage and vector DB
+is_active: true
+is_public: false
+schedule_cron: null
+timeout_seconds: 3600
+max_retries: 3
+version: 1
+reactflow_definition:
+  nodes:
+  - id: trigger_1
+    type: manual_trigger
+    position:
+      x: 100
+      y: 200
+    data:
+      label: Manual Trigger
+      config:
+        input_schema:
+          source_file: string
+          target_file: string
+  - id: read_1
+    type: file_read
+    position:
+      x: 400
+      y: 200
+    data:
+      label: Read from Local
+      config:
+        file_path: '{{state.source_file}}'
+        provider_override: local
+        output_key: file_content
+  - id: write_1
+    type: file_write
+    position:
+      x: 700
+      y: 200
+    data:
+      label: Write to Storage
+      config:
+        file_path: '{{state.target_file}}'
+        content: '{{state.file_content}}'
+        output_key: file_info
+  - id: upsert_1
+    type: vector_upsert
+    position:
+      x: 1000
+      y: 200
+    data:
+      label: Upsert to Vector DB
+      config:
+        documents_key: file_content
+        auto_generate_collection: false
+        collection_name: advanced_demo
+        output_key: upsert_result
+  - id: log_1
+    type: log
+    position:
+      x: 1300
+      y: 200
+    data:
+      label: Log Result
+      config:
+        message_template: Multi-provider workflow complete
+        level: info
+  edges:
+  - id: e_start
+    source: start
+    target: trigger_1
+  - id: e1
+    source: trigger_1
+    target: read_1
+  - id: e2
+    source: read_1
+    target: write_1
+  - id: e3
+    source: write_1
+    target: upsert_1
+  - id: e4
+    source: upsert_1
+    target: log_1

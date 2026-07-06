@@ -1,0 +1,318 @@
+name: Content Summarization
+slug: content-summarization-workflow
+description: 'Summarizes content using intelligent strategy routing - direct summarization
+  for short content, map-reduce for medium, hierarchical for very long documents.
+  Extracts key points and sentiment. Works with documents, conversations, or threads.
+
+  '
+is_active: true
+is_public: true
+is_system: true
+can_be_called_as_subworkflow: true
+timeout_seconds: 900
+max_retries: 2
+version: 1
+workflow_category: content_processing
+input_schema:
+  type: object
+  properties:
+    content:
+      type: string
+      description: Content to summarize
+    content_type:
+      type: string
+      description: Type (document, conversation, social_thread)
+      enum:
+      - document
+      - conversation
+      - social_thread
+      default: document
+    target_length:
+      type: string
+      description: Summary length (brief, standard, comprehensive)
+      enum:
+      - brief
+      - standard
+      - comprehensive
+      default: standard
+    extract_key_points:
+      type: boolean
+      default: true
+    analyze_sentiment:
+      type: boolean
+      default: false
+    subject_type:
+      type: string
+      description: Entity type for saving (content, conversation, etc.)
+    subject_id:
+      type: integer
+      description: Entity ID for saving
+    ecosystem_id:
+      type: integer
+    agent_id:
+      type: integer
+  required:
+  - content
+  - ecosystem_id
+output_schema:
+  type: object
+  properties:
+    summary:
+      type: string
+    key_points:
+      type: array
+    sentiment:
+      type: string
+    strategy_used:
+      type: string
+reactflow_definition:
+  nodes:
+  - id: trigger_1
+    type: manual_trigger
+    position:
+      x: 100
+      y: 200
+    data:
+      label: Start Summarization
+      config:
+        input_schema:
+          content: string
+          content_type: string
+          target_length: string
+          ecosystem_id: integer
+  - id: assess_strategy
+    type: function_call
+    position:
+      x: 400
+      y: 200
+    data:
+      label: Assess Strategy
+      config:
+        function: modules.workflows.helpers.summarization.workflow_assess_summarization
+        arguments:
+          content: '{{input.content}}'
+          content_type: '{{input.content_type | default("document")}}'
+          target_length: '{{input.target_length | default("standard")}}'
+        output_key: strategy
+  - id: route_strategy
+    type: conditional
+    position:
+      x: 700
+      y: 200
+    data:
+      label: Route by Strategy
+      config:
+        conditions:
+        - condition: strategy.strategy == 'direct'
+          target: summarize_direct
+          label: Direct summarization
+        - condition: 'true'
+          target: chunk_content
+          label: Map-reduce
+  - id: summarize_direct
+    type: agent_call
+    position:
+      x: 500
+      y: 400
+    data:
+      label: Direct Summary
+      config:
+        agent_slug: summarizer
+        ecosystem_id: '{{input.ecosystem_id}}'
+        message: 'Summarize the following {{input.content_type | default("content")}}.
+
+          Target length: {{input.target_length | default("standard")}}.
+
+
+          CONTENT:
+
+          {{input.content}}
+
+
+          Provide a clear, coherent summary capturing the main points.
+
+          '
+        output_key: direct_summary
+  - id: chunk_content
+    type: function_call
+    position:
+      x: 500
+      y: 50
+    data:
+      label: Chunk Content
+      config:
+        function: modules.workflows.helpers.summarization.workflow_chunk_content
+        arguments:
+          content: '{{input.content}}'
+          chunk_count: '{{strategy.chunk_count}}'
+        output_key: chunks
+  - id: summarize_agent
+    type: agent_call
+    position:
+      x: 800
+      y: 50
+    data:
+      label: Summarize Chunks
+      config:
+        agent_slug: summarizer
+        ecosystem_id: '{{input.ecosystem_id}}'
+        message: 'Summarize each section of this document separately, then provide
+          an overall summary.
+
+
+          {% for chunk in chunks.chunks %}
+
+          === Section {{chunk.index + 1}} ===
+
+          {{chunk.content}}
+
+
+          {% endfor %}
+
+
+          For each section, provide a brief summary. Then synthesize into one cohesive
+          summary.
+
+          '
+        output_key: chunk_summaries
+  - id: merge_final
+    type: conditional
+    position:
+      x: 1100
+      y: 200
+    data:
+      label: Merge Results
+      config:
+        conditions:
+        - condition: direct_summary is defined
+          target: extract_points
+          label: From direct
+        - condition: 'true'
+          target: extract_points
+          label: From chunks
+  - id: extract_points
+    type: conditional
+    position:
+      x: 1400
+      y: 200
+    data:
+      label: Extract Key Points?
+      config:
+        conditions:
+        - condition: input.extract_key_points | default(true)
+          target: do_extract_points
+          label: true
+        - condition: 'true'
+          target: check_sentiment
+          label: Skip
+  - id: do_extract_points
+    type: function_call
+    position:
+      x: 1400
+      y: 50
+    data:
+      label: Extract Key Points
+      config:
+        function: modules.workflows.helpers.summarization.workflow_extract_key_points
+        arguments:
+          summary: '{{direct_summary.response | default(chunk_summaries.response)}}'
+          max_points: 7
+        output_key: key_points
+  - id: check_sentiment
+    type: conditional
+    position:
+      x: 1700
+      y: 200
+    data:
+      label: Analyze Sentiment?
+      config:
+        conditions:
+        - condition: input.analyze_sentiment | default(false)
+          target: do_sentiment
+          label: true
+        - condition: 'true'
+          target: log_complete
+          label: Skip
+  - id: do_sentiment
+    type: function_call
+    position:
+      x: 1700
+      y: 50
+    data:
+      label: Analyze Sentiment
+      config:
+        function: modules.workflows.helpers.summarization.workflow_analyze_sentiment
+        arguments:
+          content: '{{input.content}}'
+        output_key: sentiment
+  - id: log_complete
+    type: log
+    position:
+      x: 2000
+      y: 200
+    data:
+      label: Log Completion
+      config:
+        message_template: 'Summarization complete using {{strategy.strategy}} strategy.
+          Key points: {{key_points.point_count | default(0)}}
+
+          '
+        log_level: info
+  edges:
+  - id: e1
+    source: start
+    target: trigger_1
+  - id: e2
+    source: trigger_1
+    target: assess_strategy
+  - id: e3
+    source: assess_strategy
+    target: route_strategy
+  - id: e4a
+    source: route_strategy
+    target: summarize_direct
+    condition:
+      next_route: summarize_direct
+  - id: e4b
+    source: route_strategy
+    target: chunk_content
+    condition:
+      next_route: chunk_content
+  - id: e5
+    source: summarize_direct
+    target: merge_final
+  - id: e6
+    source: chunk_content
+    target: summarize_agent
+  - id: e7
+    source: summarize_agent
+    target: merge_final
+  - id: e8
+    source: merge_final
+    target: extract_points
+  - id: e9a
+    source: extract_points
+    target: do_extract_points
+    condition:
+      next_route: do_extract_points
+  - id: e9b
+    source: extract_points
+    target: check_sentiment
+    condition:
+      next_route: check_sentiment
+  - id: e10
+    source: do_extract_points
+    target: check_sentiment
+  - id: e11a
+    source: check_sentiment
+    target: do_sentiment
+    condition:
+      next_route: do_sentiment
+  - id: e11b
+    source: check_sentiment
+    target: log_complete
+    condition:
+      next_route: log_complete
+  - id: e12
+    source: do_sentiment
+    target: log_complete

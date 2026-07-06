@@ -1,0 +1,10 @@
+{
+  "agents": [
+    {
+      "slug": "{{PRIMARY_AGENT_SLUG}}",
+      "config_file": "{{PRIMARY_AGENT_SLUG}}.yaml",
+      "enabled": true,
+      "sort_order": 0
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "description": "{{PACKAGE_DESCRIPTION}}",
+  "servers": [
+    {
+      "slug": "{{SERVER_SLUG}}",
+      "display_name": "{{SERVER_NAME}}",
+      "description": "{{SERVER_DESCRIPTION}}",
+      "transport_type": "sse",
+      "scope": "platform",
+      "is_official": false,
+      "is_internal": false,
+      "config_file": "{{SERVER_SLUG}}.yaml",
+      "enabled": true,
+      "required_secrets": ["{{PACKAGE_ID}}_api_key"],
+      "default_capability_tags": ["{{CAPABILITY_TAG}}"],
+      "tools": [
+        {
+          "name": "{{TOOL_NAME}}",
+          "description": "{{TOOL_DESCRIPTION}}",
+          "required_params": ["param1"],
+          "optional_params": ["param2"],
+          "returns": "Result of the operation"
+        }
+      ]
+    }
+  ]
+}

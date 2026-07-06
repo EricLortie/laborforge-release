@@ -1,0 +1,204 @@
+slug: check-availability
+name: Check Availability
+description: |
+  Intelligent availability checking with conflict detection, optimal slot finding,
+  and scheduling recommendations across multiple attendees and time zones.
+category: productivity
+visibility: system
+icon: calendar
+author: LaborForge
+version: '2.0.1'
+tags:
+- calendar
+- scheduling
+- availability
+- agentic
+- time-management
+
+prompt_template: |
+  Find optimal meeting times for the requested participants.
+
+  {{#if attendees}}
+  ## Attendees
+  {{attendees}}
+  {{/if}}
+
+  ## Time Range
+  From: {{start_time}}
+  To: {{end_time}}
+
+  {{#if duration}}
+  ## Required Duration
+  {{duration}} minutes
+  {{/if}}
+
+  {{#if preferred_times}}
+  ## Preferred Times
+  {{preferred_times}}
+  {{/if}}
+
+  ## Availability Analysis Strategy
+
+  **Phase 1 - Gather Calendars**
+  - Check free/busy status for each attendee
+  - Note existing commitments and blocked times
+  - Identify timezone differences if applicable
+
+  **Phase 2 - Conflict Analysis**
+  For each potential slot:
+  - Count attendees available
+  - Identify who has conflicts
+  - Note conflict severity (hard block vs. soft preference)
+
+  **Phase 3 - Optimal Slot Finding**
+  Rank available slots by:
+  1. **Full availability**: All attendees free (score: 1.0)
+  2. **Near availability**: 80%+ attendees free (score: 0.8)
+  3. **Majority availability**: 50%+ attendees free (score: 0.6)
+  4. **Partial availability**: <50% free (score: 0.3)
+
+  Consider preferences:
+  - Morning slots (9-11 AM) often have higher energy
+  - Avoid lunch hours (12-1 PM) unless specified
+  - Late afternoon (4-5 PM) may have meeting fatigue
+  - Cross-timezone meetings: find overlap windows
+
+  **Phase 4 - Recommendations**
+  - Suggest top 3 optimal slots with reasoning
+  - For conflicts: suggest alternatives or async options
+  - For recurring meetings: check pattern consistency
+
+  ## Output Contract
+
+  ```json
+  {
+    "availability_summary": {
+      "total_slots_checked": 0,
+      "fully_available_slots": 0,
+      "partial_availability_slots": 0,
+      "no_availability_slots": 0
+    },
+    "attendee_status": [
+      {
+        "attendee": "identifier",
+        "availability": "available|busy|partial",
+        "conflicts": ["list of conflicting events"],
+        "free_windows": ["available time ranges"]
+      }
+    ],
+    "recommended_slots": [
+      {
+        "start": "ISO datetime",
+        "end": "ISO datetime",
+        "score": 0.0-1.0,
+        "attendees_available": ["list"],
+        "attendees_conflicted": ["list"],
+        "recommendation_reason": "why this slot"
+      }
+    ],
+    "conflicts_detected": [
+      {
+        "attendee": "who",
+        "conflict_time": "when",
+        "conflict_event": "what",
+        "suggested_alternative": "alternative slot or async"
+      }
+    ],
+    "scheduling_recommendation": "final recommendation with reasoning",
+    "timezone_notes": "relevant timezone considerations"
+  }
+  ```
+
+input_schema:
+  type: object
+  properties:
+    attendees:
+      type: array
+      items:
+        type: string
+      description: List of attendee identifiers (emails, agent slugs, or user IDs)
+    start_time:
+      type: string
+      description: Start of range to check (ISO format or natural language)
+    end_time:
+      type: string
+      description: End of range to check (ISO format or natural language)
+    duration:
+      type: integer
+      minimum: 15
+      maximum: 480
+      default: 30
+      description: Required meeting duration in minutes
+    preferred_times:
+      type: string
+      enum:
+        - morning
+        - afternoon
+        - evening
+        - any
+      default: any
+      description: Preferred time of day for the meeting
+    include_weekends:
+      type: boolean
+      default: false
+      description: Include weekend slots in search
+    buffer_minutes:
+      type: integer
+      minimum: 0
+      maximum: 60
+      default: 0
+      description: Buffer time required before/after meetings
+  required:
+    - start_time
+    - end_time
+
+output_schema:
+  type: object
+  properties:
+    availability_summary:
+      type: object
+      properties:
+        total_slots_checked:
+          type: integer
+        fully_available_slots:
+          type: integer
+        partial_availability_slots:
+          type: integer
+    attendee_status:
+      type: array
+      items:
+        type: object
+        properties:
+          attendee:
+            type: string
+          availability:
+            type: string
+          conflicts:
+            type: array
+          free_windows:
+            type: array
+    recommended_slots:
+      type: array
+      items:
+        type: object
+        properties:
+          start:
+            type: string
+          end:
+            type: string
+          score:
+            type: number
+          attendees_available:
+            type: array
+          recommendation_reason:
+            type: string
+    scheduling_recommendation:
+      type: string
+
+required_tools:
+  - check_free_busy
+  - find_available_slots
+  - list_events
+
+required_capabilities:
+  - integration.calendar

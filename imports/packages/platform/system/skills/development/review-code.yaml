@@ -1,0 +1,109 @@
+slug: review-code
+name: Review Code
+description: Perform a thorough code review focusing on quality, security, and best practices
+category: development
+visibility: system
+icon: search
+author: LaborForge
+tags:
+- code-review
+- quality
+- security
+prompt_template: 'Review the following code changes. Focus on:
+
+
+  1. **Correctness**: Does the code do what it''s supposed to?
+
+  2. **Security**: Are there any security vulnerabilities?
+
+  3. **Performance**: Are there obvious performance issues?
+
+  4. **Maintainability**: Is the code clean and well-structured?
+
+  5. **Best Practices**: Does it follow language/framework conventions?
+
+
+  {{#if context}}
+
+  ## Context
+
+  {{context}}
+
+  {{/if}}
+
+
+  ## Code to Review
+
+  ```{{language}}
+
+  {{code}}
+
+  ```
+
+
+  Provide specific, actionable feedback with line references where applicable.
+
+  '
+input_schema:
+  type: object
+  properties:
+    code:
+      type: string
+      description: The code to review
+    language:
+      type: string
+      description: Programming language
+    context:
+      type: string
+      description: Context about what the code does
+  required:
+  - code
+output_schema:
+  type: object
+  properties:
+    overall_assessment:
+      type: string
+      description: Summary assessment of the code quality
+    score:
+      type: integer
+      minimum: 0
+      maximum: 100
+      description: Code quality score
+    findings:
+      type: array
+      items:
+        type: object
+        properties:
+          category:
+            type: string
+            enum:
+            - correctness
+            - security
+            - performance
+            - maintainability
+            - best_practices
+          severity:
+            type: string
+            enum:
+            - info
+            - suggestion
+            - warning
+            - error
+            - critical
+          line:
+            type: integer
+          description:
+            type: string
+          recommendation:
+            type: string
+    strengths:
+      type: array
+      items:
+        type: string
+    action_items:
+      type: array
+      items:
+        type: string
+required_tools: []
+required_capabilities:
+- integration.code

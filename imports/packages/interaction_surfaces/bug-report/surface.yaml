@@ -1,0 +1,56 @@
+# Interaction Surface: bug-report
+# Doc-only manifest for launch — no runtime loader yet.
+#
+# See docs/features/BUG_REPORT_INTAKE.md
+
+slug: bug-report
+display_name: Report Issue
+version: "1.0.0"
+
+tier_1:
+  description: Deterministic intake — always works without LLM
+  ui: ReportIssueDrawer (GameTheme)
+  frontend:
+    - frontend/src/components/public/ReportIssueDrawer.tsx
+    - frontend/src/components/public/ReportBugButton.tsx
+  api:
+    submit: POST /api/public/bug-report
+    status: GET /api/public/bug-report/{reference_code}
+  capture:
+    - page_path
+    - console_errors
+    - api_errors
+    - screenshot
+    - trace_id
+    - browser_info
+
+tier_2:
+  description: Optional Admin chat enrichment when LLMs are healthy
+  optional: true
+  config: ecosystem.settings.bug_intake
+  api:
+    intake_agent: GET /api/public/bug-intake/agent
+    chat: POST /api/public/agents/{id}/chat
+  fields:
+    chat_available: degradation-aware flag on intake agent endpoint
+    allow_create_issue: default false; enforced in graph_factory tool policy
+  agent:
+    slug: admin
+    tools:
+      - find_similar_bug_reports
+      - search_issues
+      - triage_bug_report
+
+tier_3:
+  description: Async agents — triage, PM board sync, incident review
+  tasks:
+    - modules.tasks.bug_report_tasks.process_bug_report
+    - modules.tasks.bug_report_tasks.reclaim_abandoned_bug_report_intakes
+    - modules.tasks.bug_report_tasks.sync_bug_report_to_project
+  services:
+    - modules.services.bug_report_post_triage
+    - modules.services.bug_report_sync_service
+    - modules.services.incident_review_service.create_bug_report_incident_review
+  project:
+    key: LF
+    provider: internal

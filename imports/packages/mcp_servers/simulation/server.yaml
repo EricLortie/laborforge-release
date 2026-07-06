@@ -1,0 +1,67 @@
+name: simulation
+display_name: Simulation MCP Server
+description: Platform simulation and resilience testing tools. Run simulations across categories (federation,
+  providers, degradation, isolation, MCP, infrastructure, workflow, memory, conversation, security, RAG,
+  social), view status, and track history.
+transport_type: sse
+scope: platform
+is_internal: true
+is_official: false
+action_cost: 3
+config_schema:
+  type: object
+  properties: {}
+  required: []
+default_permissions:
+  permission_level: admin
+  rate_limit_per_minute: 20
+capability_metadata:
+  type: resilience_testing
+  capabilities:
+    simulation_run: true
+    simulation_list: true
+    simulation_status: true
+    simulation_history: true
+    resilience_testing: true
+    failure_injection: true
+    recovery_testing: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking: null
+  mcp_connection:
+    url: http://mcp-pool-platform:8080/simulation/mcp/
+    transport: sse
+    timeout: 300
+  mcp_tools:
+  - name: simulation_run
+    description: Run platform simulations across categories (federation, providers, degradation, isolation,
+      mcp, infrastructure, workflow, memory, conversation, security, rag, social)
+    required_params: []
+    optional_params:
+    - category
+    - scenario
+    - run_all
+    - save
+    returns: simulation_results
+  - name: simulation_list
+    description: List all available simulation categories and their scenarios
+    required_params: []
+    optional_params: []
+    returns: simulation_list
+  - name: simulation_status
+    description: Get simulation health status including last run, pass rate, and recommendations
+    required_params: []
+    optional_params: []
+    returns: simulation_health
+  - name: simulation_history
+    description: View simulation run history with pass rates and timestamps
+    required_params: []
+    optional_params:
+    - limit
+    returns: simulation_history
+default_capability_tags:
+- testing.simulate
+- testing.validate
+- testing.report
+- admin.diagnostics

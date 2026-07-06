@@ -1,0 +1,22 @@
+{
+  "$schema": "../../schemas/mcp-server-manifest.schema.json",
+  "format_version": "1.0",
+  "package_id": "{{SERVER_NAME}}",
+  "package_type": "mcp_server",
+  "server_name": "{{SERVER_NAME}}",
+  "display_name": "{{SERVER_DISPLAY_NAME}}",
+  "description": "{{SERVER_DESCRIPTION}}",
+  "version": "1.0.0",
+  "scope": "{{SCOPE}}",
+  "is_internal": true,
+  "is_official": false,
+  "provides_capabilities": [
+    "{{CATEGORY}}.{{ACTION_1}}",
+    "{{CATEGORY}}.{{ACTION_2}}"
+  ],
+  "required_secrets": [],
+  "optional_secrets": [],
+  "dependencies": [],
+  "author": "LaborForge",
+  "license": "MIT"
+}

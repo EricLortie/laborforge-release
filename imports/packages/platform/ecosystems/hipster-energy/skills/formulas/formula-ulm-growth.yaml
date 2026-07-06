@@ -1,0 +1,136 @@
+slug: formula-ulm-growth
+name: ULM GROWTH - Biological/Ecological Systems
+description: Universal Life Metrics for assessing biological organisms and ecological systems. GROWTH evaluates entities through
+  genetic, reproductive, organizational, wisdom, tolerance, and homeostatic dimensions.
+category: formulas
+visibility: ecosystem
+icon: 🌱
+author: Hipster Energy Tools
+version: 1.0.0
+tags:
+- formula
+- ulm
+- biological
+- ecological
+- het
+prompt_template: '# ULM GROWTH Assessment: {{entity}}
+
+
+  Apply the GROWTH framework to assess this biological or ecological entity.
+
+
+  ## Components (Score each 0-5)
+
+
+  **G - Genetic**
+
+  Genetic diversity, health, and adaptive potential
+
+  - 0-1: Poor genetic health or severe bottlenecks
+
+  - 2-3: Adequate genetic diversity
+
+  - 4-5: Rich genetic diversity and adaptability
+
+
+  **R - Reproduction**
+
+  Reproductive success and sustainability
+
+  - 0-1: Failing to reproduce or unsustainable
+
+  - 2-3: Stable reproduction
+
+  - 4-5: Thriving reproductive patterns
+
+
+  **O - Organization**
+
+  Structural complexity and functional integration
+
+  - 0-1: Disorganized or dysfunctional
+
+  - 2-3: Functional organization
+
+  - 4-5: Elegant, efficient organization
+
+
+  **W - Wisdom**
+
+  Accumulated adaptive knowledge and behavioral patterns
+
+  - 0-1: No evident adaptive wisdom
+
+  - 2-3: Some adaptive patterns
+
+  - 4-5: Deep accumulated wisdom
+
+
+  **T - Tolerance**
+
+  Resilience across environmental conditions
+
+  - 0-1: Highly fragile, narrow tolerance
+
+  - 2-3: Moderate tolerance range
+
+  - 4-5: Highly tolerant and adaptable
+
+
+  **H - Homeostasis**
+
+  Ability to maintain internal stability
+
+  - 0-1: Unstable, poor regulation
+
+  - 2-3: Adequate homeostatic function
+
+  - 4-5: Excellent self-regulation
+
+
+  ## Formula
+
+  GROWTH Score = (G + R + O + W + T + H) / 6
+
+
+  ## Entity to Assess
+
+  {{entity}}
+
+
+  {{#if ecosystem_context}}
+
+  ## Ecosystem Context
+
+  {{ecosystem_context}}
+
+  {{/if}}
+
+  '
+input_schema:
+  type: object
+  properties:
+    entity:
+      type: string
+      description: The organism or ecological system to assess
+    ecosystem_context:
+      type: string
+      description: The broader ecosystem context
+  required:
+  - entity
+output_schema:
+  type: object
+  properties:
+    components:
+      type: object
+    growth_score:
+      type: number
+    interpretation:
+      type: string
+    recommendations:
+      type: array
+      items:
+        type: string
+required_tools: []
+required_capabilities:
+- formulas.ulm

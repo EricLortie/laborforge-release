@@ -1,0 +1,196 @@
+# Project management integration kind.
+#
+# Linear / Jira / GitHub Issues / internal — issue-tracker providers.
+# Full OAuth dance for external systems; the special "internal"
+# provider type sits at oauth_status="not_required" and is permitted
+# by the same connection-status guard used elsewhere.
+#
+# Loaded by modules/api/_provider_kinds/registry.py::load_kind("project")
+# and consumed by modules/api/project_providers.py to mint the FastAPI
+# router via make_provider_router(...).
+
+kind: project
+display_name: Project Management
+description: >
+  External project / issue-tracker integrations (Linear, Jira, GitHub
+  Issues) plus the special "internal" provider that doesn't require
+  OAuth. Provides project / issue / comment / label / status /
+  team-member surfaces on top of the standard CRUD.
+route_prefix: /project-providers
+tag: project_providers
+
+# Persistence
+model_cls: modules.models.ProjectProvider
+binding_model_cls: modules.models.AgentProjectBinding
+binding_provider_fk_attr: project_provider_id
+binding_override_fk_attr: provider_override_id
+
+# Schema
+read_schema_cls: modules.api.project_schemas.ProjectProviderRead
+create_schema_cls: modules.api.project_schemas.ProjectProviderCreate
+update_schema_cls: modules.api.project_schemas.ProjectProviderUpdate
+
+# Policy
+admin_policy: lax_membership
+
+sensitive_fields:
+  # Matches the original 4-element project mask (same shape as calendar).
+  allowlist:
+    - api_key
+    - access_token
+    - refresh_token
+    - client_secret
+
+# Business capabilities for the dispatch service. Project providers
+# expose issue / comment CRUD plus metadata queries.
+declared_capabilities:
+  - list_projects
+  - list_issues
+  - get_issue
+  - create_issue
+  - update_issue
+  - delete_issue
+  - list_comments
+  - add_comment
+  - list_statuses
+  - list_labels
+  - list_team_members
+
+# Capabilities
+supports_oauth: true
+supports_watch: false
+supports_test_connection: false
+
+# Lifecycle hooks
+pre_create: modules.api.project_extras.pre_create_project_provider
+pre_update: modules.api.project_extras.pre_update_project_provider
+
+# OAuth status resolver — the special "internal" provider doesn't need
+# OAuth; everything else defaults to whatever the factory passed in
+# (typically needs_auth at create time).
+oauth_status_resolver: modules.api.project_extras.resolve_oauth_status
+
+# Serializer extras
+extra_serializer: modules.api.project_extras.serialize_project_extras
+
+# Non-CRUD endpoints (12 routes — projects / issues / comments / labels
+# / statuses / team-members + the available-types info endpoint)
+extra_endpoints:
+  - method: GET
+    path: /{provider_id}/projects
+    handler: modules.api.project_extras.list_projects
+    response_model: modules.api.project_schemas.ProjectRead
+    summary: List projects from provider
+
+  - method: GET
+    path: /{provider_id}/issues
+    handler: modules.api.project_extras.list_issues
+    response_model: modules.api.project_schemas.IssueRead
+    summary: List issues from provider
+
+  - method: GET
+    path: /{provider_id}/issues/{issue_id}
+    handler: modules.api.project_extras.get_issue
+    response_model: modules.api.project_schemas.IssueRead
+    summary: Get a specific issue
+
+  - method: POST
+    path: /{provider_id}/issues
+    handler: modules.api.project_extras.create_issue
+    response_model: modules.api.project_schemas.IssueRead
+    status_code: 201
+    summary: Create an issue
+
+  - method: PUT
+    path: /{provider_id}/issues/{issue_id}
+    handler: modules.api.project_extras.update_issue
+    response_model: modules.api.project_schemas.IssueRead
+    summary: Update an issue
+
+  - method: DELETE
+    path: /{provider_id}/issues/{issue_id}
+    handler: modules.api.project_extras.delete_issue
+    status_code: 204
+    summary: Delete an issue
+
+  - method: GET
+    path: /{provider_id}/issues/{issue_id}/comments
+    handler: modules.api.project_extras.list_comments
+    response_model: modules.api.project_schemas.CommentRead
+    summary: List comments on an issue
+
+  - method: POST
+    path: /{provider_id}/issues/{issue_id}/comments
+    handler: modules.api.project_extras.add_comment
+    response_model: modules.api.project_schemas.CommentRead
+    status_code: 201
+    summary: Add a comment to an issue
+
+  - method: GET
+    path: /{provider_id}/projects/{project_id}/statuses
+    handler: modules.api.project_extras.list_statuses
+    response_model: modules.api.project_schemas.StatusRead
+    summary: List available statuses for a project
+
+  - method: GET
+    path: /{provider_id}/labels
+    handler: modules.api.project_extras.list_labels
+    response_model: modules.api.project_schemas.LabelRead
+    summary: List available labels
+
+  - method: GET
+    path: /{provider_id}/team-members
+    handler: modules.api.project_extras.list_team_members
+    response_model: modules.api.project_schemas.AssigneeRead
+    summary: List team members
+
+  - method: GET
+    path: /available/types
+    handler: modules.api.project_extras.get_available_provider_types
+    summary: Get available provider types
+
+# ──────────────────────────────────────────────────────────────────────
+# integration_self descriptor (Phase 1 — see
+# docs/plans/AGENT_SELF_INTEGRATION_PLAN.md)
+# ──────────────────────────────────────────────────────────────────────
+#
+# Project covers Linear, Jira, GitHub Issues, and the special "internal"
+# provider:
+#   - Linear, Jira, GitHub Issues: full OAuth dance via the existing
+#     INTEGRATION_OAUTH_CONFIGS entries (linear / jira / github_issues).
+#     No ConnectedAccount co-write — these are platform-level OAuth apps,
+#     not user identity OAuth.
+#   - "internal": no OAuth, no credentials; the install is just
+#     provider_created → binding_created → active.
+integration_self:
+  agent_install_safe: false
+  credential_shapes:
+    - kind: oauth_token
+      slot: access_token
+      required: false
+      description: "OAuth access token (Linear / Jira / GitHub Issues)"
+    - kind: oauth_refresh_token
+      slot: refresh_token
+      required: false
+      description: "OAuth refresh token paired with access_token"
+    - kind: api_key
+      slot: api_key
+      required: false
+      description: "Self-hosted Jira / GitHub PAT alternative to OAuth"
+    - kind: client_secret
+      slot: client_secret
+      required: false
+      description: "Per-tenant OAuth client secret (only when the tenant brings their own OAuth app)"
+  # linear / jira / github_issues entries already exist in
+  # INTEGRATION_OAUTH_CONFIGS. Selection happens by provider_name on
+  # the install proposal.
+  oauth_config_key: null
+  co_writes: []
+  install_ceremony:
+    - proposed
+    - awaiting_creds
+    - credentials_stored
+    - provider_created
+    - binding_created
+    - verified
+    - active

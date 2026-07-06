@@ -1,0 +1,280 @@
+name: Periodic Report Generation
+slug: periodic-report-workflow
+description: 'Generates periodic reports (daily, weekly, monthly) by collecting metrics,
+  calculating trends, and assembling formatted reports with analysis.
+
+  '
+is_active: true
+is_public: true
+is_system: true
+can_be_called_as_subworkflow: true
+timeout_seconds: 900
+max_retries: 2
+version: 1
+workflow_category: analytics
+input_schema:
+  type: object
+  properties:
+    report_type:
+      type: string
+      enum:
+      - daily
+      - weekly
+      - monthly
+      - quarterly
+      default: weekly
+    report_title:
+      type: string
+    end_date:
+      type: string
+      description: End date (ISO format), defaults to yesterday
+    include_trends:
+      type: boolean
+      default: true
+    include_recommendations:
+      type: boolean
+      default: true
+    save_report:
+      type: boolean
+      default: true
+    ecosystem_id:
+      type: integer
+    agent_id:
+      type: integer
+  required:
+  - ecosystem_id
+output_schema:
+  type: object
+  properties:
+    report_content:
+      type: string
+    period:
+      type: object
+    word_count:
+      type: integer
+reactflow_definition:
+  nodes:
+  - id: trigger_1
+    type: manual_trigger
+    position:
+      x: 100
+      y: 200
+    data:
+      label: Start Report
+      config:
+        input_schema:
+          report_type: string
+          ecosystem_id: integer
+  - id: calculate_period
+    type: function_call
+    position:
+      x: 400
+      y: 200
+    data:
+      label: Calculate Period
+      config:
+        function: modules.workflows.helpers.reports.workflow_calculate_period
+        arguments:
+          report_type: '{{input.report_type | default("weekly")}}'
+          end_date: '{{input.end_date | default("")}}'
+        output_key: period
+  - id: collect_metrics
+    type: agent_call
+    position:
+      x: 700
+      y: 200
+    data:
+      label: Collect Metrics
+      config:
+        agent_slug: admin
+        ecosystem_id: '{{input.ecosystem_id}}'
+        message: 'Collect metrics for a {{input.report_type | default("weekly")}}
+          report.
+
+
+          Period: {{period.period_label}}
+
+          Start: {{period.start_date}}
+
+          End: {{period.end_date}}
+
+
+          Use analytics tools to gather:
+
+          - Ecosystem metrics (users, agents, conversations)
+
+          - Engagement metrics (messages, tool calls)
+
+          - Content metrics (documents created)
+
+
+          Return key metrics as JSON.
+
+          '
+        tools:
+        - collect_ecosystem_analytics
+        - collect_platform_analytics
+        - get_dashboard_snapshot
+        output_key: current_metrics
+  - id: calculate_trends
+    type: conditional
+    position:
+      x: 1000
+      y: 200
+    data:
+      label: Calculate Trends?
+      config:
+        conditions:
+        - condition: input.include_trends | default(true)
+          target: get_previous_metrics
+          label: true
+        - condition: 'true'
+          target: generate_analysis
+          label: Skip
+  - id: get_previous_metrics
+    type: agent_call
+    position:
+      x: 1000
+      y: 50
+    data:
+      label: Get Previous Period
+      config:
+        agent_slug: admin
+        ecosystem_id: '{{input.ecosystem_id}}'
+        message: 'Get metrics from the previous period for comparison.
+
+          Use recall_agent_memory to find previous report data,
+
+          or collect fresh metrics for the prior period.
+
+          '
+        tools:
+        - recall_agent_memory
+        - collect_ecosystem_analytics
+        output_key: previous_metrics
+  - id: do_calculate_trends
+    type: function_call
+    position:
+      x: 1300
+      y: 50
+    data:
+      label: Calculate Trends
+      config:
+        function: modules.workflows.helpers.reports.workflow_calculate_trends
+        arguments:
+          current_metrics: '{{current_metrics}}'
+          previous_metrics: '{{previous_metrics | default({})}}'
+        output_key: trends
+  - id: generate_analysis
+    type: agent_call
+    position:
+      x: 1300
+      y: 200
+    data:
+      label: Generate Analysis
+      config:
+        agent_slug: summarizer
+        ecosystem_id: '{{input.ecosystem_id}}'
+        message: 'Analyze these metrics for a {{input.report_type | default("weekly")}}
+          report.
+
+
+          PERIOD: {{period.period_label}}
+
+
+          METRICS:
+
+          {{current_metrics.response}}
+
+
+          {% if trends is defined %}
+
+          TRENDS:
+
+          {{trends}}
+
+          {% endif %}
+
+
+          Provide:
+
+          1. Executive summary (2-3 sentences)
+
+          2. Key highlights
+
+          3. Areas of concern
+
+          {% if input.include_recommendations %}
+
+          4. Recommendations for improvement
+
+          {% endif %}
+
+          '
+        output_key: analysis
+  - id: assemble_report
+    type: function_call
+    position:
+      x: 1600
+      y: 200
+    data:
+      label: Assemble Report
+      config:
+        function: modules.workflows.helpers.reports.workflow_assemble_report
+        arguments:
+          title: '{{input.report_title | default("Ecosystem Report")}}'
+          period_info: '{{period}}'
+          sections:
+          - title: Analysis
+            content: '{{analysis.response}}'
+            metric_count: 0
+          executive_summary: '{{analysis.response[:500]}}'
+        output_key: report
+  - id: log_complete
+    type: log
+    position:
+      x: 1900
+      y: 200
+    data:
+      label: Log Completion
+      config:
+        message_template: 'Report generated: {{report.title}} Period: {{period.period_label}}
+          Words: {{report.word_count}}
+
+          '
+        log_level: info
+  edges:
+  - id: e1
+    source: start
+    target: trigger_1
+  - id: e2
+    source: trigger_1
+    target: calculate_period
+  - id: e3
+    source: calculate_period
+    target: collect_metrics
+  - id: e4
+    source: collect_metrics
+    target: calculate_trends
+  - id: e5a
+    source: calculate_trends
+    target: get_previous_metrics
+    condition:
+      next_route: get_previous_metrics
+  - id: e5b
+    source: calculate_trends
+    target: generate_analysis
+    condition:
+      next_route: generate_analysis
+  - id: e6
+    source: get_previous_metrics
+    target: do_calculate_trends
+  - id: e7
+    source: do_calculate_trends
+    target: generate_analysis
+  - id: e8
+    source: generate_analysis
+    target: assemble_report
+  - id: e9
+    source: assemble_report
+    target: log_complete

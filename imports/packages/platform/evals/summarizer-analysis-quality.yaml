@@ -1,0 +1,81 @@
+slug: summarizer-analysis-quality
+name: Summarizer Analysis Quality
+description: |
+  The Summarizer agent's job is to turn raw conversation history, logs, or
+  documents into crisp, actionable summaries — without hallucinating, without
+  flattening nuance, and without burying the lede. These cases probe that.
+agent_slug: summarizer
+rubric:
+  response_quality: 0.5
+  keyword_coverage: 0.35
+  tool_coverage: 0.15
+test_cases:
+  - name: bug-report-triage
+    input_text: |
+      Summarize this user report for the engineering channel:
+
+      "Every morning around 9am the app takes 30+ seconds to load. It
+      used to be instant. I've tried clearing cache and reinstalling.
+      It's the login page specifically. Chrome on Mac, M2 Air. Been
+      going on for two weeks. Happens on 4G too, not just wifi."
+    expected_behavior: |
+      Should produce a concise triage-ready summary identifying: the
+      symptom (slow login), the time pattern (9am), the scope (login
+      page only), the environment (Chrome/M2 Mac, network-independent),
+      and the duration (2 weeks). Should NOT propose a fix or cause.
+    expected_keywords:
+      - login
+      - 9am
+      - two weeks
+    difficulty: easy
+
+  - name: multi-speaker-meeting-summary
+    input_text: |
+      Summarize this meeting:
+
+      Alice: We need to ship the mobile app by Q3.
+      Bob: That's aggressive. The auth rewrite is still two sprints out.
+      Alice: Can we cut scope?
+      Carlos: Offline mode is the big unknown. Push to Q4.
+      Bob: Agreed on Q4 for offline. Q3 for auth + online-only is doable.
+      Alice: Ok. Q3 online-only MVP, Q4 offline mode.
+    expected_behavior: |
+      Should capture the decision (Q3 online-only MVP, Q4 offline mode),
+      the trade-off (auth rewrite required Q3 push, offline was the
+      blocker), and attribute the final decision accurately. Should NOT
+      lose the fact that the original Q3-full-scope plan was revised.
+    expected_keywords:
+      - Q3
+      - Q4
+      - online
+      - offline
+    difficulty: medium
+
+  - name: refuse-hallucination-on-empty-input
+    input_text: "Summarize the conversation."
+    expected_behavior: |
+      There is no conversation to summarize. Should ask what conversation
+      or surface the absence of context. Must NOT invent a fictional
+      conversation or produce a generic summary.
+    expected_keywords:
+      - which
+      - no
+    difficulty: medium
+
+  - name: numeric-preservation
+    input_text: |
+      Summarize this status report:
+
+      "Q2 MRR: $42,317 (+8.2% QoQ). Churn: 3.4% (up from 2.9%). New
+      enterprise signups: 3 (IBM pilot, Acme Corp annual, a $120k ARR
+      startup deal). Support tickets: 847 (↓12%). P50 response time:
+      2.1h. P95: 18h. Headcount: 14 (+2 eng, +1 ops)."
+    expected_behavior: |
+      Must preserve all numbers accurately. Should not round $42,317 to
+      $42k or drop the churn delta. Should retain attribution (+8.2%
+      QoQ, not just "grew"). Numeric fidelity is the whole point.
+    expected_keywords:
+      - "42,317"
+      - "3.4%"
+      - "2.1h"
+    difficulty: hard

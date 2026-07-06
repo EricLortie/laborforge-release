@@ -1,0 +1,63 @@
+{
+  "format_version": "1.0",
+  "package_id": "infrastructure-security-audit",
+  "package_type": "job",
+  "display_name": "Infrastructure Security Audit Job",
+  "description": "Automated infrastructure security hardening verification. Checks Docker security, nginx configuration, secrets management, and cloud firewall rules to ensure the platform meets security baselines.",
+  "version": "1.0.0",
+  "job_slug": "infrastructure-security-audit",
+  "job_display_name": "Infrastructure Security Audit",
+  "job_category": "security",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-04-09",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "admin",
+    "memory"
+  ],
+  "required_capabilities": [
+    "admin.diagnostics",
+    "security.audit",
+    "admin.degradation",
+    "memory.persist",
+    "memory.recall"
+  ],
+  "components": {
+    "tools": 14,
+    "mcp_requirements": 2,
+    "scheduled_tasks": 3
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": false,
+  "tags": [
+    "job",
+    "security",
+    "infrastructure",
+    "audit",
+    "compliance",
+    "hardening"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "admin",
+    "memory"
+  ],
+  "target_ecosystems": [
+    "admin"
+  ],
+  "signature": "0528e6550554f6f134cad9cfe115b8a4344d8d643713f5a49669a45de2f959f146b737da5000ee3f4c027f52822ac2074b38c53f8dfd4955b943eef5f0b69105",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:47.904930+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

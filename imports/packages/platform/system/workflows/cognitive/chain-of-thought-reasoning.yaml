@@ -1,0 +1,314 @@
+name: Chain of Thought Reasoning
+slug: chain-of-thought-reasoning
+description: |
+  Structured reasoning workflow for complex problems.
+  Breaks down problems, researches context, applies logical reasoning,
+  verifies conclusions, and formats responses.
+is_active: true
+is_public: true
+is_system: true
+can_be_called_as_subworkflow: true
+timeout_seconds: 600
+max_retries: 2
+version: 1
+workflow_category: cognitive
+
+input_schema:
+  type: object
+  properties:
+    problem:
+      type: string
+      description: The problem or question to reason about
+    context:
+      type: string
+      description: Optional additional context
+    reasoning_depth:
+      type: string
+      description: How deep to analyze
+      enum:
+        - quick
+        - standard
+        - thorough
+      default: standard
+    include_sources:
+      type: boolean
+      description: Whether to include source citations
+      default: true
+  required:
+    - problem
+
+output_schema:
+  type: object
+  properties:
+    conclusion:
+      type: string
+    reasoning_chain:
+      type: array
+    confidence:
+      type: number
+    sources:
+      type: array
+
+reactflow_definition:
+  nodes:
+    - id: trigger_1
+      type: manual_trigger
+      position:
+        x: 100
+        y: 100
+      data:
+        label: Start Reasoning
+        description: Begin chain of thought analysis
+        config:
+          input_schema:
+            type: object
+            properties:
+              problem:
+                type: string
+              context:
+                type: string
+              reasoning_depth:
+                type: string
+              include_sources:
+                type: boolean
+
+    - id: decompose_problem
+      type: agent_call
+      position:
+        x: 100
+        y: 200
+      data:
+        label: Decompose Problem
+        description: Break down the problem into sub-questions
+        config:
+          agent_slug: analyst
+          message: |
+            Analyze and decompose this problem into logical sub-questions:
+
+            Problem: {{input.problem}}
+
+            {% if input.context %}
+            Context: {{input.context}}
+            {% endif %}
+
+            Break this down into 3-5 key sub-questions that need to be answered to solve the main problem.
+            Output as a JSON array of questions.
+          output_key: sub_questions
+
+    - id: gather_context
+      type: parallel
+      position:
+        x: 100
+        y: 300
+      data:
+        label: Gather Context
+        description: Search for relevant information
+        config:
+          branches:
+            - name: memory_search
+              node_type: memory_recall
+              config:
+                query: "{{input.problem}}"
+                limit: 5
+                output_key: memory_results
+            - name: vector_search
+              node_type: vector_search
+              config:
+                query: "{{input.problem}}"
+                top_k: 5
+                output_key: vector_results
+          output_key: context_results
+
+    - id: reason_chain
+      type: agent_call
+      position:
+        x: 100
+        y: 400
+      data:
+        label: Apply Reasoning
+        description: Step-by-step logical reasoning
+        config:
+          agent_slug: analyst
+          message: |
+            Apply chain-of-thought reasoning to answer this problem:
+
+            Problem: {{input.problem}}
+
+            Sub-questions to address:
+            {{state.sub_questions}}
+
+            Relevant context:
+            {{state.context_results}}
+
+            Think step by step:
+            1. Consider each sub-question
+            2. Apply logical reasoning
+            3. Connect the answers
+            4. Draw a conclusion
+
+            Be explicit about your reasoning at each step.
+          output_key: reasoning_output
+
+    - id: verify_logic
+      type: llm_evaluate
+      position:
+        x: 100
+        y: 500
+      data:
+        label: Verify Logic
+        description: Evaluate the reasoning quality
+        config:
+          content_key: reasoning_output
+          criteria:
+            - name: logical_validity
+              description: The reasoning follows valid logical steps
+              weight: 0.3
+            - name: completeness
+              description: All sub-questions are addressed
+              weight: 0.25
+            - name: evidence_support
+              description: Conclusions are supported by evidence
+              weight: 0.25
+            - name: clarity
+              description: The reasoning is clear and understandable
+              weight: 0.2
+          rubric: "1-5"
+          include_explanation: true
+          include_suggestions: true
+          output_key: verification
+
+    - id: check_quality
+      type: conditional
+      position:
+        x: 100
+        y: 600
+      data:
+        label: Check Quality
+        description: Determine if reasoning passes quality threshold
+        config:
+          conditions:
+            - condition: "{{state.verification.overall_score >= 0.7}}"
+              target: format_response
+            - condition: "true"
+              target: improve_reasoning
+
+    - id: improve_reasoning
+      type: agent_call
+      position:
+        x: 300
+        y: 600
+      data:
+        label: Improve Reasoning
+        description: Refine reasoning based on feedback
+        config:
+          agent_slug: analyst
+          message: |
+            Your reasoning needs improvement. Here's the feedback:
+
+            Original reasoning:
+            {{state.reasoning_output}}
+
+            Evaluation feedback:
+            {{state.verification.suggestions | join('\n')}}
+
+            Please improve your reasoning addressing the feedback.
+          output_key: reasoning_output
+
+    - id: format_response
+      type: template_render
+      position:
+        x: 100
+        y: 700
+      data:
+        label: Format Response
+        description: Create final formatted response
+        config:
+          template: |
+            ## Conclusion
+
+            {{state.reasoning_output.conclusion | default(state.reasoning_output)}}
+
+            ## Reasoning Chain
+
+            {{state.reasoning_output.steps | default('See detailed analysis above.')}}
+
+            ## Confidence Level
+
+            {{state.verification.overall_score | round(2)}} ({{state.verification.overall_grade}})
+
+            {% if input.include_sources and state.context_results %}
+            ## Sources
+
+            {% for source in state.context_results.vector_results %}
+            - {{source.metadata.title | default(source.id)}}
+            {% endfor %}
+            {% endif %}
+          output_key: formatted_response
+
+    - id: cache_result
+      type: cache_set
+      position:
+        x: 100
+        y: 800
+      data:
+        label: Cache Result
+        description: Cache the reasoning result for future reference
+        config:
+          key: "reasoning:{{input.problem | hash}}"
+          value_key: formatted_response
+          ttl: 86400
+          output_key: cache_result
+
+    - id: log_completion
+      type: log
+      position:
+        x: 100
+        y: 900
+      data:
+        label: Log Completion
+        description: Log reasoning completion
+        config:
+          message_template: "Chain-of-thought reasoning complete. Confidence: {{state.verification.overall_score}}"
+          log_level: info
+
+  edges:
+    - id: e1
+      source: start
+      target: trigger_1
+    - id: e2
+      source: trigger_1
+      target: decompose_problem
+    - id: e3
+      source: decompose_problem
+      target: gather_context
+    - id: e4
+      source: gather_context
+      target: reason_chain
+    - id: e5
+      source: reason_chain
+      target: verify_logic
+    - id: e6
+      source: verify_logic
+      target: check_quality
+    - id: e7
+      source: check_quality
+      target: format_response
+      condition:
+        next_route: format_response
+    - id: e8
+      source: check_quality
+      target: improve_reasoning
+      condition:
+        next_route: improve_reasoning
+    - id: e9
+      source: improve_reasoning
+      target: verify_logic
+    - id: e10
+      source: format_response
+      target: cache_result
+    - id: e11
+      source: cache_result
+      target: log_completion
+    - id: e12
+      source: log_completion
+      target: end

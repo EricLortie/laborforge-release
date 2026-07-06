@@ -1,0 +1,67 @@
+{
+  "format_version": "1.0",
+  "package_id": "frontier-researcher",
+  "package_type": "job",
+  "display_name": "Frontier Researcher Job",
+  "description": "Complete research workflow: investigate, theorize, author, visualize, publish.\nUses multi-pass document drafting to create polished research artifacts over\nmultiple sessions. Supports research project namespaces for organizing notes,\niterative section editing with version history, and image generation for\nvisualizing concepts.",
+  "version": "1.0.0",
+  "job_slug": "frontier-researcher",
+  "job_display_name": "Frontier Researcher",
+  "job_category": "research",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "content",
+    "media",
+    "memory",
+    "search",
+    "social"
+  ],
+  "required_capabilities": [
+    "knowledge.web_search",
+    "content.create",
+    "content.analyze",
+    "content.search",
+    "media.generate_image",
+    "memory.persist",
+    "memory.recall"
+  ],
+  "components": {
+    "tools": 21,
+    "mcp_requirements": 5,
+    "scheduled_tasks": 2
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": false,
+  "tags": [
+    "job",
+    "research"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "content",
+    "media",
+    "memory",
+    "search",
+    "social"
+  ],
+  "target_ecosystems": [
+    "admin"
+  ],
+  "signature": "4cc9b30eb14971a0563417212dbbd114711030148db77825de39193fe55757b6d6db61752350fc8d1f0d062ca33885ae723c38cd5ea295aea156db6b40fa9a01",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:47.241731+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

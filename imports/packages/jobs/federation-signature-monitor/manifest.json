@@ -1,0 +1,61 @@
+{
+  "format_version": "1.0",
+  "package_id": "federation-signature-monitor",
+  "package_type": "job",
+  "job_slug": "federation-signature-monitor",
+  "job_name": "Federation Signature Monitor",
+  "display_name": "Federation Signature Monitor",
+  "job_display_name": "Federation Signature Monitor",
+  "description": "Monitor federation signature verification patterns and alert on anomalies.\n\nDetects potential security issues including:\n- Signature verification failures from specific instances\n- Replay attack attempts (duplicate trace IDs)\n- Unusual patterns suggesting spoofing attempts\n- High failure rates from trusted peers (potential key compromise)\n\nPart of the tiered federation security system (Tier 2 - Automated Monitoring).",
+  "version": "1.0.0",
+  "category": "security",
+  "required_mcp_servers": [
+    "admin",
+    "human_interaction",
+    "memory",
+    "security"
+  ],
+  "author": "LaborForge Platform",
+  "created_at": "2026-02-20",
+  "job_category": "security",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_definitions": [
+    "admin",
+    "human_interaction",
+    "memory",
+    "security"
+  ],
+  "required_capabilities": [
+    "admin.logs",
+    "admin.diagnostics",
+    "testing.validate",
+    "memory.persist",
+    "memory.recall"
+  ],
+  "components": {
+    "tools": 12,
+    "mcp_requirements": 4,
+    "scheduled_tasks": 1
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": false,
+  "target_ecosystems": [
+    "admin"
+  ],
+  "tags": [
+    "job",
+    "security"
+  ],
+  "signature": "1cbb362529b71884e054603e9416c6d5f99d2eab297d21bbe01d04e3bdcd21448df68fe1c78390380910456cfea8508501c0b6692199536030f11417b90a1701",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:47.167661+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

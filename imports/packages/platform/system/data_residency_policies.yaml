@@ -1,0 +1,64 @@
+# Data-residency policies — named, seedable jurisdiction assertions (AEP Phase 2)
+#
+# Seeded into the data_residency_policies table by
+# modules/seed_governance.py (upsert by policy_name; idempotent). An
+# ecosystem attaches one from its ecosystem.yaml:
+#
+#   governance:
+#     data_residency_policy: canadian-sovereign
+#
+# which creates/updates its EcosystemDataResidencyConfig row. Enforcement:
+#   - modules/services/data_residency_service.py — storage placement is
+#     gated on allowed_regions/on_violation before bytes move; the
+#     instance's own region (instance_config.yaml instance.region) is
+#     checked by the integrity sweep.
+#   - compliance_frameworks feed the oversight spine's region_floors
+#     (oversight_policy.yaml) — e.g. declaring PIPEDA raises
+#     communication.* to human_approval for that tenant.
+#
+# strategy_config vocabulary (see DataResidencyService):
+#   allowed_regions: [..] | denied_regions: [..] or "*" |
+#   on_violation: reject | warn | log_only | compliance_frameworks: [..]
+
+policies:
+  # The Canadian-government shape pinned by tests/unit/test_data_residency.py:
+  # tenant data confined to Canadian GCP regions, cross-region placement
+  # rejected, PIPEDA + ITSG-33 floors active.
+  canadian-sovereign:
+    display_name: "Canadian Sovereign (PIPEDA / ITSG-33)"
+    description: >
+      Tenant data confined to Canadian GCP regions. Cross-region and
+      unknown-region placement is rejected; PIPEDA and ITSG-33 oversight
+      floors apply.
+    policy_type: region_pin
+    default_strategy: reject_cross_region
+    strategy_config:
+      allowed_regions:
+        - northamerica-northeast1
+        - northamerica-northeast2
+      denied_regions: "*"
+      on_violation: reject
+      compliance_frameworks: [PIPEDA, ITSG-33]
+    is_system_default: false
+    is_active: true
+
+  # Same pins, advisory posture: violations are surfaced (residency.decision
+  # WARNING logs) but placement proceeds. The on-ramp profile for a tenant
+  # moving toward the sovereign posture without breaking existing flows.
+  canadian-advisory:
+    display_name: "Canadian Residency (advisory)"
+    description: >
+      Canadian region pins in warn mode: violations are logged and
+      surfaced, placement proceeds. Migration on-ramp to
+      canadian-sovereign.
+    policy_type: region_pin
+    default_strategy: warn_cross_region
+    strategy_config:
+      allowed_regions:
+        - northamerica-northeast1
+        - northamerica-northeast2
+      denied_regions: "*"
+      on_violation: warn
+      compliance_frameworks: [PIPEDA]
+    is_system_default: false
+    is_active: true

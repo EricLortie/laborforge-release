@@ -1,0 +1,92 @@
+slug: ecosystem-audit
+name: Ecosystem Audit
+description: Perform a comprehensive audit of an ecosystem's configuration and usage
+category: operations
+visibility: ecosystem
+icon: clipboard-check
+author: LaborForge
+tags:
+- audit
+- ecosystem
+- configuration
+prompt_template: "Perform a comprehensive audit of the specified ecosystem.\n\n{{#if ecosystem_id}}\n## Target Ecosystem\n\
+  Ecosystem ID: {{ecosystem_id}}\n{{/if}}\n\n{{#if focus}}\n## Focus Area\n{{focus}}\n{{/if}}\n\n## Audit Methodology\n\n\
+  **1. Configuration Review**\n- Model configuration and provider settings\n- Access policies and visibility settings\n- Cascading\
+  \ config inheritance\n- Feature flags and capabilities enabled\n\n**2. Agent Health Assessment**\n- Agent enabled/disabled\
+  \ status and reasons\n- Recent conversation success/failure rates\n- Model availability and circuit breaker status\n- MCP\
+  \ tool access and permissions\n\n**3. Resource & Cost Analysis**\n- Token usage by agent and model\n- Cost trends over time\n\
+  - High-cost conversations or patterns\n- Budget utilization if configured\n\n**4. Security Posture**\n- Access policy effectiveness\n\
+  - Rate limit configurations\n- Sensitive data handling\n- Audit log coverage\n\n**5. Integration Status**\n- MCP server\
+  \ connectivity\n- External provider health\n- Workflow execution status\n- Scheduled task performance\n\n## Output Contract\n\
+  \n```json\n{\n  \"ecosystem_summary\": {\n    \"name\": \"ecosystem name\",\n    \"agents_total\": 0,\n    \"agents_healthy\"\
+  : 0,\n    \"agents_degraded\": 0\n  },\n  \"audit_score\": 0-100,\n  \"findings\": [\n    {\n      \"area\": \"configuration|agents|costs|security|integrations\"\
+  ,\n      \"severity\": \"critical|high|medium|low|info\",\n      \"finding\": \"description\",\n      \"evidence\": \"supporting\
+  \ data\",\n      \"recommendation\": \"what to do\"\n    }\n  ],\n  \"metrics\": {\n    \"conversations_30d\": 0,\n    \"\
+  success_rate\": 0.0,\n    \"total_cost_30d\": 0.0,\n    \"avg_response_time_ms\": 0\n  },\n  \"risk_factors\": [\"list of\
+  \ risks\"],\n  \"recommendations_prioritized\": [\n    {\"priority\": 1, \"action\": \"description\", \"impact\": \"high|medium|low\"\
+  }\n  ]\n}\n```\n"
+input_schema:
+  type: object
+  properties:
+    ecosystem_id:
+      type: integer
+      description: ID of the ecosystem to audit
+    focus:
+      type: string
+      description: Specific area to focus the audit on
+  required:
+  - ecosystem_id
+output_schema:
+  type: object
+  properties:
+    ecosystem_summary:
+      type: object
+      properties:
+        name:
+          type: string
+        agents_total:
+          type: integer
+        agents_healthy:
+          type: integer
+        agents_degraded:
+          type: integer
+    audit_score:
+      type: integer
+    findings:
+      type: array
+      items:
+        type: object
+        properties:
+          area:
+            type: string
+          severity:
+            type: string
+          finding:
+            type: string
+          evidence:
+            type: string
+          recommendation:
+            type: string
+    metrics:
+      type: object
+    risk_factors:
+      type: array
+      items:
+        type: string
+    recommendations_prioritized:
+      type: array
+      items:
+        type: object
+        properties:
+          priority:
+            type: integer
+          action:
+            type: string
+          impact:
+            type: string
+required_tools:
+- get_system_stats
+- list_recent_conversations
+- get_conversation_diagnostics
+required_capabilities:
+- admin.audit

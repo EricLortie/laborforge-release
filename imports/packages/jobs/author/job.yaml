@@ -1,0 +1,143 @@
+# Job: Author
+# Package: author
+# Standalone job package - migrated from jobs.yaml
+# Source ecosystem: laborforge
+
+slug: author
+display_name: Author
+description: 'Research-backed document authoring with integrated research phase.
+
+  Combines RAG search, web search, and memory for citation-backed documents.
+
+  Supports 14 document types including tutorials, whitepapers, and case studies.
+
+  '
+category: creation
+version: 2.1.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+# Required Capabilities (capability-based tool matching)
+# See: imports/packages/platform/system/capability_taxonomy.yaml
+required_capabilities:
+  - content.create
+  - content.search
+  - content.summarize
+  - content.read
+  - knowledge.web_search
+  - knowledge.wikipedia
+  - memory.persist
+  - memory.recall
+  - workflow.trigger
+
+mcp_requirements:
+  requirements:
+  - selectorType: mcp_definition
+    definitionName: content
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: search
+    scope: platform
+    required: true
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: vector
+    scope: platform
+    required: true
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: memory
+    scope: platform
+    required: false
+    permissionLevel: read
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  - author_document_workflow
+  - list_my_authored_documents
+  - get_authored_document_content
+  - rag_search_content
+  - vector_search_documents
+  - vector_get_similar_documents
+  - list_ecosystem_content
+  - get_public_content
+  - web_search
+  - tavily_search
+  - wikipedia_search
+  - recall_agent_memory
+  - list_agent_memories
+  - create_document_file
+  - save_report
+  - create_summary
+  - get_summary
+  always_exclude: []
+workflow_policy:
+  fallback_to_all: false
+  categories_allowed:
+  - content_creation
+  - content_processing
+  - research
+  always_include:
+  - content-creation-workflow
+  - content-qa-workflow
+  - document-processing-pipeline
+  always_exclude: []
+scheduled_tasks:
+- key: weekly_research_article
+  display_name: Weekly research-backed article
+  description: Create a well-researched article relevant to this ecosystem.
+  cadence:
+    cron: 0 14 * * 3
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 360
+  prompt: 'Create a research-backed article relevant to THIS ecosystem.
+
+
+    Process:
+
+    1. Choose a topic that creates value for this ecosystem
+
+    2. Use author_document_workflow to create the document
+
+    3. Select appropriate document_type
+
+    4. Choose a style_profile that matches your audience
+
+
+    Requirements:
+
+    - At least 800 words
+
+    - Include citations from research
+
+    - Topic should differ from recent articles
+
+
+    One document per run.
+
+    '
+seed_installs:
+- admin
+- brand
+- social
+seed_assignments:
+- ecosystem_slug: brand
+  agent_slug: the-manager
+- ecosystem_slug: brand
+  agent_slug: the-communicator
+- ecosystem_slug: social
+  agent_slug: the-host
+- ecosystem_slug: admin
+  agent_slug: orchestrator
+- ecosystem_slug: admin
+  agent_slug: robopsychologist
+- ecosystem_slug: admin
+  agent_slug: ethicist
+- ecosystem_slug: admin
+  agent_slug: summarizer

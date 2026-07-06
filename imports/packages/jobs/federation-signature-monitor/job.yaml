@@ -1,0 +1,120 @@
+# Job: Federation Signature Monitor
+# Package: federation-signature-monitor
+# Purpose: Monitor federation signature verification patterns and alert on anomalies
+# Part of Federation Privacy Hardening Plan - Phase 3
+
+slug: federation-signature-monitor
+display_name: Federation Signature Monitor
+description: |
+  Monitor federation signature verification patterns and alert on anomalies.
+
+  Detects potential security issues including:
+  - Signature verification failures from specific instances
+  - Replay attack attempts (duplicate trace IDs)
+  - Unusual patterns suggesting spoofing attempts
+  - High failure rates from trusted peers (potential key compromise)
+
+  Part of the tiered federation security system (Tier 2 - Automated Monitoring).
+category: security
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+# MCP server requirements
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: security
+      scope: platform
+      required: true
+      permissionLevel: admin
+    - selectorType: mcp_definition
+      definitionName: admin
+      scope: platform
+      required: true
+      permissionLevel: read
+    - selectorType: mcp_definition
+      definitionName: human_interaction
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: memory
+      scope: platform
+      required: false
+      permissionLevel: write
+
+# Required capabilities for this job
+required_capabilities:
+  - admin.logs
+  - admin.diagnostics
+  - testing.validate
+  - memory.persist
+  - memory.recall
+
+# Tool policy - specific tools needed for this job
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    # Security analysis tools
+    - analyze_federation_signatures
+    - check_threat_patterns
+    - get_security_stats
+    - create_security_incident
+    # Admin tools
+    - diagnose_logs
+    - get_recent_logs
+    - get_platform_federation_status
+    - get_federation_rate_stats
+    # Human interaction for alerts
+    - contact_human
+    - notify_ecosystem_admin
+    # Memory for tracking patterns
+    - save_agent_memory
+    - recall_agent_memory
+  always_exclude:
+    - trigger_job
+    - activate_federation_kill_switch
+    - switch_agent_provider
+
+# Installation targets
+seed_installs:
+  - admin
+
+# Agent assignments - assign to Guard agent in admin ecosystem
+seed_assignments:
+  - ecosystem_slug: admin
+    agent_slug: guard
+
+scheduled_tasks:
+- key: federation_signature_check
+  display_name: Federation signature check
+  description: Monitor federation signature verification patterns and alert on anomalies.
+  cadence:
+    cron: "0 */4 * * *"
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 210
+  prompt: |
+    Perform federation signature monitoring check.
+
+    ## PHASE 1: ANALYZE SIGNATURES
+    Use analyze_federation_signatures to review recent verification patterns.
+
+    ## PHASE 2: CHECK FOR ANOMALIES
+    Look for:
+    - Repeated signature failures from specific instances
+    - Duplicate trace IDs (potential replay attacks)
+    - Unusual patterns suggesting spoofing
+    - High failure rates from trusted peers
+
+    ## PHASE 3: RESPOND
+    If anomalies detected:
+    - Use create_security_incident for serious issues
+    - Use contact_human for potential compromises
+    - Save patterns to memory for trend tracking
+
+    If all clear, save summary to memory.

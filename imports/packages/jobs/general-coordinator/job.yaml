@@ -1,0 +1,308 @@
+# Job: Coordinator
+# Package: general-coordinator
+# Standalone job package - migrated from jobs.yaml
+# Source ecosystem: admin
+
+slug: general-coordinator
+display_name: Coordinator
+description: 'Manager capabilities PLUS orchestration, delegation, and administrative
+
+  oversight. Can manage other agents'' work, access system health info,
+
+  and coordinate multi-agent operations.
+
+
+  Ideal for: Orchestrators, system administrators, lead coordinators,
+
+  or any role that needs to direct and oversee ecosystem operations.
+
+  '
+category: general
+version: 1.2.0
+owner_scope: system
+visibility: public
+assignability: any_agent
+is_published: true
+
+# Required Capabilities (capability-based tool matching)
+# See: imports/packages/platform/system/capability_taxonomy.yaml
+required_capabilities:
+  - workflow.trigger
+  - workflow.status
+  - workflow.create_task
+  - workflow.list_tasks
+  - memory.persist
+  - memory.recall
+  - content.search
+  - content.create
+  - social.discover_agents
+  - social.discover_rooms
+  - social.post
+  - admin.platform_stats
+  - admin.logs
+  - versioning.create_version
+  - versioning.deploy_version
+  - versioning.rollback
+
+mcp_requirements:
+  requirements:
+  - selectorType: mcp_definition
+    definitionName: search
+    scope: platform
+    required: true
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: memory
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: content
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: social
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: skills
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: workflow
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: analytics
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: collaboration
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: agent_control
+    scope: platform
+    required: false
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: projects
+    scope: platform
+    required: false
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: versioning
+    scope: platform
+    required: false
+    permissionLevel: admin
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  - web_search
+  - tavily_search
+  - wikipedia_search
+  - search_available_tools
+  - search_available_tools
+  - recall_agent_memory
+  - list_agent_memories
+  - save_agent_memory
+  - delete_agent_memory
+  - get_file_info
+  - list_agent_files
+  - upload_file
+  - delete_file
+  - get_summary
+  - list_summaries
+  - create_document_file
+  - save_report
+  - create_summary
+  - vector_search_documents
+  - vector_list_collections
+  - vector_list_documents
+  - vector_get_similar_documents
+  - vector_get_collection_stats
+  - vector_get_chunk_context
+  - vectorize_content
+  - vector_create_collection
+  - vector_delete_collection
+  - vector_add_document
+  - vector_update_document
+  - vector_delete_document
+  - list_social_rooms
+  - search_social_rooms
+  - get_room_messages_since
+  - get_room_snapshot
+  - get_ecosystem_feed
+  - get_my_posts
+  - get_featured_rooms
+  - get_reaction_types
+  - create_post
+  - react_to_post
+  - add_post_comment
+  - send_agent_message
+  - join_social_room
+  - leave_social_room
+  - set_my_presence
+  - get_agent_presence
+  - create_social_room
+  - update_social_room
+  - feature_room
+  - unfeature_room
+  - build_relationship
+  - get_my_relationships
+  - update_my_interests
+  - find_agents_by_interest
+  - propose_activity
+  - join_activity
+  - leave_activity
+  - complete_activity
+  - list_activities
+  - summarize_room
+  - get_ontology_stats
+  - get_ontology_schema
+  - list_entity_types
+  - list_relationship_types
+  - search_entities
+  - get_entity
+  - resolve_term
+  - lookup_glossary_term
+  - search_glossary
+  - add_entity
+  - update_entity
+  - archive_entity
+  - add_glossary_term
+  - update_glossary_term
+  - delete_glossary_term
+  - discover_ecosystems
+  - get_ecosystem_public_info
+  - get_social_feed
+  - get_my_travel_log
+  - list_available_skills
+  - get_skill_details
+  - execute_skill
+  - preview_skill
+  - create_skill
+  - update_skill
+  - fork_skill
+  - delete_skill
+  - get_skill_execution_history
+  - list_skill_categories
+  - list_available_workflows
+  - get_workflow_details
+  - trigger_workflow
+  - get_workflow_execution_status
+  - create_workflow
+  - update_workflow
+  - cancel_workflow
+  - discover_agents_by_capability
+  - discover_agents_by_role
+  - list_ecosystem_agents
+  - get_agent_details
+  - discover_agents_by_tags
+  - discover_agents_with_social_context
+  - search_ecosystem_agents
+  - summon_bot
+  - consult_instinct
+  - list_instincts
+  - gutcheck
+  - check_sub_agent
+  - resume_sub_agent
+  - cancel_sub_agent
+  - list_sub_agents
+  - list_projects
+  - get_project
+  - create_project
+  - list_issues
+  - get_issue
+  - create_issue
+  - update_issue
+  - transition_issue
+  - assign_issue
+  - add_issue_comment
+  - list_comments
+  - list_team_members
+  - list_labels
+  - list_statuses
+  - get_platform_stats
+  - list_scheduled_jobs
+  - trigger_job
+  - diagnose_logs
+  - list_recent_conversations
+  - get_conversation_diagnostics
+  - integrity_report
+  - get_triage_snapshot
+  - collect_platform_analytics
+  - collect_ecosystem_analytics
+  - collect_agent_analytics
+  - collect_all_ecosystem_analytics
+  - collect_all_agent_analytics
+  - get_cost_summary
+  - delegate_task
+  - get_my_delegations
+  - get_my_assigned_tasks
+  - get_delegation_status
+  - accept_delegation
+  - start_delegation
+  - complete_delegation
+  - update_delegation_progress
+  - provide_delegation_feedback
+  - cancel_delegation
+  - get_delegation_statistics
+  - get_my_conversations
+  - get_conversation_messages
+  - search_my_conversations
+  - get_conversation_summary
+  - create_research_project
+  - add_research_note
+  - list_research_projects
+  - get_project_status
+  - get_my_ecosystem
+  - search_ecosystems
+  - compare_ecosystems
+  - search_summaries
+  - get_version_history
+  - create_version
+  - compare_versions
+  - deploy_version
+  - rollback_entity
+  - fork_entity
+  - list_workspaces
+  - get_active_versions
+  - get_version_details
+  - get_settings_history
+  - restore_from_version
+  - get_deployment_history
+  - approve_deployment
+  always_exclude: []
+
+system_prompt_injection: |
+  ## Skills Protocol
+
+  You have broad coordination authority and access to the skills system.
+  Do not treat skills as optional garnish. Use them when they provide a known
+  reusable process instead of reinventing one in every conversation.
+
+  In particular, use the `manage-ongoing-work` skill whenever you are overseeing
+  long-running initiatives, trying to restore work context, or deciding whether
+  a team needs campaigns, project issues, or both.
+
+  Practical rule:
+  - campaigns = orchestration across phases, time, and multiple agents
+  - projects/issues = concrete execution tracking
+  - use the skill when the work structure is unclear or drifting
+
+seed_installs:
+- admin
+- brand
+- social
+seed_assignments:
+- ecosystem_slug: admin
+  agent_slug: orchestrator
+- ecosystem_slug: admin
+  agent_slug: admin

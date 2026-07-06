@@ -1,0 +1,102 @@
+slug: extract-entities
+name: Extract Entities
+description: Extract entities and relationships from text for the knowledge graph
+category: intelligence
+visibility: system
+icon: network
+author: LaborForge
+tags:
+- ontology
+- entities
+- knowledge-graph
+prompt_template: "Extract entities and relationships from this content to build the knowledge graph.\n\n## Content\n{{content}}\n\
+  \n{{#if entity_types}}\n## Entity Types to Focus On\n{{entity_types}}\n{{/if}}\n\n## Extraction Methodology\n\n**Phase 1:\
+  \ Entity Recognition**\n- Identify named entities: people, organizations, systems, concepts, locations\n- Normalize names\
+  \ (handle aliases, abbreviations)\n- Classify by entity type from taxonomy\n- Assign confidence based on context clarity\n\
+  \n**Phase 2: Relationship Detection**\n- Identify explicit relationships (stated in text)\n- Infer implicit relationships\
+  \ (contextual)\n- Classify relationship types (works_for, depends_on, etc.)\n- Note relationship direction and strength\n\
+  \n**Phase 3: Attribute Extraction**\n- Extract properties for each entity\n- Capture temporal context (when was this true?)\n\
+  - Note source/provenance for verification\n\n**Phase 4: Confidence Scoring**\n- High (0.8-1.0): Explicitly stated, unambiguous\n\
+  - Medium (0.5-0.8): Inferred with good evidence\n- Low (0.3-0.5): Possible but uncertain\n\n## Output Contract\n\n```json\n\
+  {\n  \"entities\": [\n    {\n      \"name\": \"canonical entity name\",\n      \"type\": \"person|organization|system|concept|location|other\"\
+  ,\n      \"aliases\": [\"alternate names\"],\n      \"attributes\": {\"key\": \"value\"},\n      \"confidence\": 0.0-1.0,\n\
+  \      \"source_text\": \"quote from content\"\n    }\n  ],\n  \"relationships\": [\n    {\n      \"source\": \"entity name\"\
+  ,\n      \"target\": \"entity name\",\n      \"type\": \"relationship type\",\n      \"direction\": \"directed|bidirectional\"\
+  ,\n      \"confidence\": 0.0-1.0,\n      \"evidence\": \"supporting text\"\n    }\n  ],\n  \"extraction_stats\": {\n   \
+  \ \"entities_found\": 0,\n    \"relationships_found\": 0,\n    \"high_confidence_count\": 0,\n    \"coverage_estimate\"\
+  : \"what portion of content was entity-rich\"\n  }\n}\n```\n\nUse extract_from_document or extract_from_conversation, then\
+  \ add_entity and add_relationship to persist findings.\n"
+input_schema:
+  type: object
+  properties:
+    content:
+      type: string
+      description: Text to extract entities from
+    entity_types:
+      type: array
+      items:
+        type: string
+      description: Specific entity types to extract
+    min_confidence:
+      type: number
+      minimum: 0
+      maximum: 1
+      default: 0.5
+      description: Minimum confidence threshold to include
+  required:
+  - content
+output_schema:
+  type: object
+  properties:
+    entities:
+      type: array
+      items:
+        type: object
+        properties:
+          name:
+            type: string
+          type:
+            type: string
+          aliases:
+            type: array
+          attributes:
+            type: object
+          confidence:
+            type: number
+          source_text:
+            type: string
+    relationships:
+      type: array
+      items:
+        type: object
+        properties:
+          source:
+            type: string
+          target:
+            type: string
+          type:
+            type: string
+          direction:
+            type: string
+          confidence:
+            type: number
+          evidence:
+            type: string
+    extraction_stats:
+      type: object
+      properties:
+        entities_found:
+          type: integer
+        relationships_found:
+          type: integer
+        high_confidence_count:
+          type: integer
+        coverage_estimate:
+          type: string
+required_tools:
+- extract_from_document
+- add_entity
+- add_relationship
+required_capabilities:
+- ontology.create
+- content.analyze

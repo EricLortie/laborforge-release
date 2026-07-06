@@ -1,0 +1,82 @@
+# OAuth2 Default Clients Configuration
+# This file defines default OAuth2 clients that should be seeded during system initialization
+
+oauth2_clients:
+  # LaborForge Admin Tools Client
+  - client_id: "laborforge_admin"
+    name: "LaborForge Admin Tools"
+    # Do not seed static secrets. Provide via env var or configure in UI.
+    client_secret: "${OAUTH2_LABORFORGE_ADMIN_SECRET}"
+    redirect_uris:
+      - "http://localhost:3000/admin/callback"
+      - "http://localhost:8080/admin/callback"
+    scopes:
+      - "read"
+      - "write"
+      - "ecosystem"
+      - "admin"
+    is_active: true
+    environment: "development"
+    description: "Admin tools OAuth2 client for system administration"
+
+  # LaborForge Test Client
+  - client_id: "laborforge_test"
+    name: "LaborForge Test Client"
+    # Do not seed static secrets. Provide via env var or configure in UI.
+    client_secret: "${OAUTH2_LABORFORGE_TEST_SECRET}"
+    redirect_uris:
+      - "http://localhost:3000/test/callback"
+      - "http://localhost:8080/test/callback"
+    scopes:
+      - "read"
+      - "write"
+    is_active: true
+    environment: "development"
+    description: "Test OAuth2 client for development and testing"
+
+  # LaborForge API Client
+  - client_id: "laborforge_api"
+    name: "LaborForge API Client"
+    # Do not seed static secrets. Provide via env var or configure in UI.
+    client_secret: "${OAUTH2_LABORFORGE_API_SECRET}"
+    redirect_uris:
+      - "http://localhost:3000/api/callback"
+      - "http://localhost:8080/api/callback"
+    scopes:
+      - "read"
+      - "write"
+      - "ecosystem"
+    is_active: true
+    environment: "all"
+    description: "General API OAuth2 client for external integrations"
+
+# OAuth2 Configuration Defaults
+oauth2_config:
+  authorization_code_expire_minutes: 10
+  access_token_expire_minutes: 60
+  refresh_token_expire_days: 30
+  default_scopes:
+    - "read"
+    - "write"
+  admin_scopes:
+    - "read"
+    - "write"
+    - "ecosystem"
+    - "admin"
+  
+# Environment-specific overrides
+environment_overrides:
+  production:
+    oauth2_clients:
+      - client_id: "laborforge_oauth2"
+        client_secret: "${OAUTH2_CLIENT_SECRET}"
+        redirect_uris:
+          - "${OAUTH2_REDIRECT_URI}"
+        environment: "production"
+  
+  staging:
+    oauth2_clients:
+      - client_id: "laborforge_oauth2"
+        redirect_uris:
+          - "https://staging-oauth.laborforge.com/callback"
+        environment: "staging"

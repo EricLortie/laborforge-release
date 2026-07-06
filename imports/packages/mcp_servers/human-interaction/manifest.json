@@ -1,0 +1,52 @@
+{
+  "format_version": "1.0",
+  "package_id": "human-interaction",
+  "package_type": "mcp_server",
+  "display_name": "Human Interaction MCP Server",
+  "description": "Agent-to-human workflow tools including user discovery, contact, and escalation. Enables human-in-the-loop workflows, approval requests, and proactive agent communication with users.",
+  "version": "1.0.0",
+  "server_name": "human_interaction",
+  "server_display_name": "Human Interaction",
+  "transport_type": "sse",
+  "scope": "ecosystem",
+  "is_internal": true,
+  "is_official": false,
+  "provides_capabilities": [
+    "contact-human",
+    "escalations",
+    "approval-requests",
+    "user-discovery",
+    "profile-access",
+    "member-listing",
+    "multi-tenant"
+  ],
+  "required_secrets": [],
+  "action_cost": 3,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "repository": "https://github.com/laborforge/laborforge",
+  "tags": [
+    "mcp-server",
+    "ecosystem"
+  ],
+  "components": {
+    "tools": 7
+  },
+  "runtime": {
+    "compose_service_name": "mcp-human-interaction",
+    "port": 17104,
+    "category": "core",
+    "env_profiles": [
+      "core"
+    ]
+  },
+  "signature": "ed919d51127c3669c52c82c1a0638efc1a020f4620d4affc10c9fa53ae363fe709c75ec2cbb31982989fc42a6bfee7eb76fa9978a7344cdadc735e0d16718002",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:50.484986+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

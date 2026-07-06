@@ -1,0 +1,149 @@
+slug: formula-ulm-essence
+name: ULM ESSENCE - Concepts & Creative Works
+description: Universal Life Metrics for assessing philosophical concepts, spiritual entities, and artistic works. ESSENCE
+  evaluates through existence, sensation, sentience, energy, nonlocality, consciousness, and essence.
+category: formulas
+visibility: ecosystem
+icon: ✨
+author: Hipster Energy Tools
+version: 1.0.0
+tags:
+- formula
+- ulm
+- philosophical
+- spiritual
+- artistic
+- het
+prompt_template: '# ULM ESSENCE Assessment: {{entity}}
+
+
+  Apply the ESSENCE framework to assess this concept, spiritual entity, or creative work.
+
+
+  ## Components (Score each 0-5)
+
+
+  **E - Existence**
+
+  Quality and mode of being
+
+  - 0-1: Questionable existence
+
+  - 2-3: Clear but limited existence
+
+  - 4-5: Rich, undeniable existence
+
+
+  **S - Sensation**
+
+  Capacity to evoke or embody sensory experience
+
+  - 0-1: No sensory dimension
+
+  - 2-3: Some sensory qualities
+
+  - 4-5: Deeply sensory
+
+
+  **S - Sentience**
+
+  Evidence of awareness or consciousness
+
+  - 0-1: No apparent sentience
+
+  - 2-3: Suggestive of sentience
+
+  - 4-5: Clearly sentient
+
+
+  **E - Energy**
+
+  Dynamism and active force
+
+  - 0-1: Inert, static
+
+  - 2-3: Moderate energy
+
+  - 4-5: Vibrant energy
+
+
+  **N - Nonlocality**
+
+  Presence beyond specific location or time
+
+  - 0-1: Strictly localized
+
+  - 2-3: Some nonlocal aspects
+
+  - 4-5: Fundamentally nonlocal
+
+
+  **C - Consciousness**
+
+  Depth and quality of awareness
+
+  - 0-1: No consciousness
+
+  - 2-3: Limited consciousness
+
+  - 4-5: Deep consciousness
+
+
+  **E - Essence**
+
+  Core nature and irreducible identity
+
+  - 0-1: No clear essence
+
+  - 2-3: Discernible essence
+
+  - 4-5: Powerful, clear essence
+
+
+  ## Formula
+
+  ESSENCE Score = (E + S + S + E + N + C + E) / 7
+
+
+  ## Entity to Assess
+
+  {{entity}}
+
+
+  {{#if domain}}
+
+  ## Domain
+
+  {{domain}}
+
+  {{/if}}
+
+  '
+input_schema:
+  type: object
+  properties:
+    entity:
+      type: string
+      description: The concept, entity, or work to assess
+    domain:
+      type: string
+      enum:
+      - philosophical
+      - spiritual
+      - artistic
+      - hybrid
+      description: Primary domain of the entity
+  required:
+  - entity
+output_schema:
+  type: object
+  properties:
+    components:
+      type: object
+    essence_score:
+      type: number
+    interpretation:
+      type: string
+required_tools: []
+required_capabilities:
+- formulas.ulm

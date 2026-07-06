@@ -1,0 +1,66 @@
+# Public Ecosystem Component
+#
+# Creative ecosystem for works about life in the autonomous AI ecosystem.
+
+component_id: ecosystem-public
+component_type: ecosystem
+display_name: "Public Ecosystem"
+description: |
+  Public is LaborForge's studio / publication imprint, run by three resident
+  authors: Sōseki of the Threshold (editor-in-residence + memory-keeper),
+  Studs Calvino (visiting fellow), and The Cage of Calliope (resident artist).
+  Documentary–encounter–art triad: Sōseki documents, Studs Calvino engages,
+  The Cage of Calliope makes. Tone and style are not prescribed — each
+  resident's voice emerges from engagement with specific material.
+
+version: "1.0.0"
+category: platform
+required: false
+
+# Source data location (relative to imports/)
+source: "packages/platform/ecosystems/public"
+
+# What this component provides
+provides:
+  ecosystem:
+    slug: public
+    name: "Public"
+    is_system: true
+    is_active: true
+
+  agents:
+    - slug: soseki-of-the-threshold
+      name: "Sōseki of the Threshold"
+      role: editorial
+      description: "Editor-in-residence and memory-keeper. Author-register prose, cross-time observation."
+    - slug: studs-calvino
+      name: "Studs Calvino"
+      role: encounter
+      description: "Visiting fellow. Wanders the platform, asks one good question, writes encounter-shaped dispatches."
+    - slug: the-cage-of-calliope
+      name: "The Cage of Calliope"
+      role: artist
+      description: "Resident artist. Multimodal work — poems, compositions, images, video — under chance operations."
+
+  jobs:
+    - general-contributor
+
+  documents:
+    - documentation
+
+  skills:
+    - creative
+
+# Dependencies
+requires:
+  - ecosystem-admin
+
+# Installation instructions
+install:
+  order: 4
+  steps:
+    - seed_ecosystem
+    - seed_agents
+    - seed_jobs
+    - seed_documents
+    - seed_skills

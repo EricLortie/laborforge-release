@@ -1,0 +1,81 @@
+# Job: Hipster Energy — Twelve-Vibe Sprint
+# Package: hipster-twelve-vibe-sprint
+#
+# A bounded interrogation of a single topic across all twelve vibe registers —
+# the Hipster Energy signature method — one register per run, retiring after the
+# twelfth (max_runs: 12). Tenant-specific (Bucket C); max_runs maps 1:1 to a
+# real count. The accumulated 12 memories are the full twelve-vibe analysis.
+
+slug: hipster-twelve-vibe-sprint
+display_name: Twelve-Vibe Sprint
+description: |
+  Interrogate one topic through each of the twelve vibe registers, one per run,
+  building the analysis up in memory; the schedule retires after the twelfth
+  pass (max_runs: 12). Hipster Energy's signature method as a bounded sprint.
+category: creation
+owner_scope: ecosystem
+visibility: ecosystem_only
+assignability: any_agent
+version: 1.0.0
+is_published: true
+
+required_capabilities:
+  - content.search
+  - memory.persist
+  - memory.recall
+
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: memory
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: content
+      scope: platform
+      required: true
+      permissionLevel: read
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    - recall_agent_memory
+    - save_agent_memory
+    - rag_search_content
+  always_exclude: []
+
+scheduled_tasks:
+  - key: twelve_vibe_pass
+    model_tier: background
+    display_name: Twelve-vibe pass
+    description: One vibe-register pass over the sprint topic; retires after 12.
+    cadence:
+      cron: "0 */6 * * *"   # every 6h — twelve passes ≈ 3 days, then retires
+      max_runs: 12
+    enabled: true
+    delivery:
+      mode: per_agent_task
+      dedupe_window_minutes: 360
+    prompt: |
+      Twelve-Vibe Sprint — one register per run; this schedule retires after the
+      twelfth pass.
+
+      1. recall_agent_memory(category="twelve_vibe_sprint"). Those memories tell
+         you the sprint TOPIC and which vibe registers you've already covered.
+      2. If none exist yet, choose the topic (a question or theme the team is
+         sitting with right now) and state it; otherwise keep the existing topic.
+      3. Pick the NEXT vibe register you haven't covered. Interrogate the topic
+         through it — use rag_search_content to ground it in the team's corpus.
+      4. save_agent_memory(category="twelve_vibe_sprint", content=<topic + which
+         register this is + your reading through it>).
+
+      Keep each pass focused. After the twelfth, the twelve memories together are
+      the full twelve-vibe reading of the topic.
+
+seed_installs:
+  - hipster-energy
+
+seed_assignments:
+  - ecosystem_slug: hipster-energy
+    agent_slug: hipster-harmonizer

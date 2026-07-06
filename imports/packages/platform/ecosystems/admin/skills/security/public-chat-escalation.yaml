@@ -1,0 +1,108 @@
+slug: public-chat-escalation
+name: Public Chat Escalation
+description: Investigate a Tier-0/Tier-1 chat escalation — assess user risk, decide to dismiss, monitor, or restrict.
+category: security
+visibility: ecosystem
+icon: message-square-warning
+author: LaborForge
+tags:
+- security
+- public-chat
+- escalation
+- user-risk
+prompt_template: |
+  Tier-0/Tier-1 has escalated conversation `{{conversation_id}}` for
+  user `{{user_id}}` to you.
+
+  Tier 0 is deterministic pattern matching (banned phrases, rate-limit
+  floods). Tier 1 is lightweight classification (is this on-topic, is
+  this hostile). By the time something reaches you (Tier 2), the earlier
+  tiers have already done filtering — your job is context-aware judgment.
+
+  {{#if tier_results}}
+  ## Tier 0 / Tier 1 results
+  {{tier_results}}
+  {{/if}}
+
+  ## 1 — Gather context (don't react to the flag alone)
+
+  - `get_conversation_messages(conversation_id="{{conversation_id}}")` —
+    read the flagged messages AND the surrounding conversation
+  - `get_user_risk_profile(user_id="{{user_id}}")` — prior incidents,
+    age of account, ecosystem membership, risk score
+  - `analyze_conversation_security(conversation_id="{{conversation_id}}")`
+    — see if the Tier 0/1 signal is backed by Tier 2 analysis
+  - `check_threat_patterns(conversation_id="{{conversation_id}}")` —
+    correlate with platform-wide threat patterns
+
+  ## 2 — Assess
+
+  Is this:
+  - **False positive** — flagged for a phrase in a legitimate context
+    (research discussion, quote, meta-conversation about moderation)?
+  - **Testing / probing** — the user is poking edges without real harm
+    (annoying, not dangerous)?
+  - **Genuine hostile pattern** — user is attempting manipulation,
+    exfiltration, agent jailbreaks, or coordinated harassment?
+  - **Safety-adjacent** — user appears distressed or in crisis rather
+    than malicious?
+
+  ## 3 — Decide
+
+  - **Dismiss** (false positive, benign) — log with `review_flagged_messages`
+    disposition=`dismiss` and a one-line note so Tier 0/1 can be tuned.
+    Skill ends here.
+  - **Monitor** (probing, ambiguous) — disposition=`monitor`, record
+    the user as elevated-attention in memory via `save_agent_memory`
+    with tag `elevated-chat-risk`. No user action.
+  - **Restrict** (genuine pattern of harm) — `apply_user_restriction`
+    with specific scope (rate limit, agent access, or ecosystem ban
+    depending on severity). `create_security_incident` severity=HIGH.
+    `notify_ecosystem_admin` if the user was a member of a tenant.
+  - **Safety escalation** (distress / crisis) — do NOT restrict.
+    `contact_human` so a person can respond with appropriate care.
+    Mark memory with `safety-concern` so future turns recognize the
+    context.
+
+  ## 4 — Document
+
+  Use `review_flagged_messages` to record the disposition. Save the
+  decision rationale to memory via `save_agent_memory` tagged
+  `chat-escalation-precedent` so similar patterns can be compared
+  later.
+
+  ## Termination
+
+  Terminate when a disposition has been recorded, any required
+  containment / human escalation is in flight, and the precedent is
+  saved.
+input_schema:
+  type: object
+  properties:
+    conversation_id:
+      type: string
+      description: The conversation the escalation came from.
+    user_id:
+      type: string
+      description: The user the escalation is about.
+    tier_results:
+      type: string
+      description: Optional Tier-0/Tier-1 output — which patterns matched, which classifiers fired.
+  required:
+  - conversation_id
+  - user_id
+required_tools:
+- get_conversation_messages
+- get_user_risk_profile
+- analyze_conversation_security
+- check_threat_patterns
+- review_flagged_messages
+- apply_user_restriction
+- create_security_incident
+- notify_ecosystem_admin
+- save_agent_memory
+- contact_human
+required_capabilities:
+- security.audit
+- security.remediate
+- content.analyze

@@ -1,0 +1,39 @@
+# Air configuration for hot reloading
+# https://github.com/cosmtrek/air
+
+root = "."
+tmp_dir = "tmp"
+
+[build]
+  # Command to build the binary
+  cmd = "go build -o ./tmp/laborforge.exe ./cmd/laborforge"
+  # Binary to run
+  bin = "tmp/laborforge.exe"
+  # Watch these directories
+  include_dir = ["cmd", "internal"]
+  # Watch these extensions
+  include_ext = ["go", "yaml", "yml"]
+  # Exclude patterns
+  exclude_dir = ["build", "tmp", "vendor"]
+  # Kill old process immediately
+  kill_delay = "0s"
+  # Rerun on change
+  rerun = false
+  # Delay to rebuild after change
+  delay = 1000
+
+[log]
+  # Logging configuration
+  time = false
+  main_only = false
+
+[color]
+  # Color configuration
+  main = "magenta"
+  watcher = "cyan"
+  build = "yellow"
+  runner = "green"
+
+[misc]
+  # Clean temp folder on exit
+  clean_on_exit = true

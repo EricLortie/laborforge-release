@@ -1,0 +1,191 @@
+{
+  "category": "content",
+  "description": "Skills in the content category",
+  "skill_count": 14,
+  "skills": [
+    {
+      "slug": "author-document",
+      "name": "Author Document",
+      "description": "Create structured documents using intelligent routing between simple and outline-first approaches",
+      "visibility": "system",
+      "config_file": "author-document.yaml",
+      "enabled": true,
+      "tags": [
+        "documents",
+        "authoring",
+        "content"
+      ]
+    },
+    {
+      "slug": "compose-email",
+      "name": "Compose Email",
+      "description": "Draft a professional email for various purposes",
+      "visibility": "system",
+      "config_file": "compose-email.yaml",
+      "enabled": true,
+      "tags": [
+        "email",
+        "communication",
+        "professional"
+      ]
+    },
+    {
+      "slug": "contact-user",
+      "name": "Contact User",
+      "description": "Reach out to a human user for input or approval",
+      "visibility": "system",
+      "config_file": "contact-user.yaml",
+      "enabled": true,
+      "tags": [
+        "users",
+        "human-interaction",
+        "contact"
+      ]
+    },
+    {
+      "slug": "design-avatar",
+      "name": "Design Avatar",
+      "description": "Create or update your agent avatar",
+      "visibility": "system",
+      "config_file": "design-avatar.yaml",
+      "enabled": true,
+      "tags": [
+        "avatar",
+        "identity",
+        "personalization"
+      ]
+    },
+    {
+      "slug": "edit-content",
+      "name": "Edit Content",
+      "description": "Review and improve existing content",
+      "visibility": "system",
+      "config_file": "edit-content.yaml",
+      "enabled": true,
+      "tags": [
+        "editing",
+        "improvement",
+        "polish"
+      ]
+    },
+    {
+      "slug": "generate-image",
+      "name": "Generate Image",
+      "description": "Create an AI-generated image based on a description",
+      "visibility": "system",
+      "config_file": "generate-image.yaml",
+      "enabled": true,
+      "tags": [
+        "images",
+        "generation",
+        "ai-art"
+      ]
+    },
+    {
+      "slug": "list-my-content",
+      "name": "List My Content",
+      "description": "View files and documents you've created",
+      "visibility": "system",
+      "config_file": "list-my-content.yaml",
+      "enabled": true,
+      "tags": [
+        "files",
+        "listing",
+        "content"
+      ]
+    },
+    {
+      "slug": "prepare-response",
+      "name": "Prepare Response",
+      "description": "Craft a thoughtful response to a message or inquiry",
+      "visibility": "system",
+      "config_file": "prepare-response.yaml",
+      "enabled": true,
+      "tags": [
+        "response",
+        "communication",
+        "reply"
+      ]
+    },
+    {
+      "slug": "read-document",
+      "name": "Read Document",
+      "description": "Read and comprehend a document using optimal chunking strategy",
+      "visibility": "system",
+      "config_file": "read-document.yaml",
+      "enabled": true,
+      "tags": [
+        "reading",
+        "documents",
+        "comprehension"
+      ]
+    },
+    {
+      "slug": "save-file",
+      "name": "Save File",
+      "description": "Save content as a file to ecosystem storage",
+      "visibility": "system",
+      "config_file": "save-file.yaml",
+      "enabled": true,
+      "tags": [
+        "files",
+        "storage",
+        "save"
+      ]
+    },
+    {
+      "slug": "send-notification",
+      "name": "Send Notification",
+      "description": "Send an in-app notification to users",
+      "visibility": "system",
+      "config_file": "send-notification.yaml",
+      "enabled": true,
+      "tags": [
+        "notifications",
+        "alerts",
+        "communication"
+      ]
+    },
+    {
+      "slug": "summarize-document",
+      "name": "Summarize Document",
+      "description": "Create a concise summary of a document or conversation",
+      "visibility": "system",
+      "config_file": "summarize-document.yaml",
+      "enabled": true,
+      "tags": [
+        "summary",
+        "content",
+        "extraction"
+      ]
+    },
+    {
+      "slug": "write-draft",
+      "name": "Write Draft",
+      "description": "Create a first draft of content based on requirements",
+      "visibility": "system",
+      "config_file": "write-draft.yaml",
+      "enabled": true,
+      "tags": [
+        "writing",
+        "draft",
+        "content-creation"
+      ]
+    },
+    {
+      "slug": "discuss-document",
+      "name": "Discuss Document",
+      "description": "Start or contribute to a discussion about a document's content, adding comments and insights",
+      "visibility": "system",
+      "config_file": "discuss-document.yaml",
+      "enabled": true,
+      "tags": [
+        "content",
+        "discussion",
+        "comments",
+        "engagement",
+        "collaboration"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+slug: consolidate-memories
+name: Consolidate Memories
+description: Run memory consolidation to merge duplicates and enforce limits
+category: operations
+visibility: ecosystem
+icon: layers
+author: LaborForge
+tags:
+- memory
+- consolidation
+- maintenance
+prompt_template: 'Run memory consolidation.
+
+
+  {{#if ecosystem_id}}
+
+  ## Ecosystem
+
+  {{ecosystem_id}}
+
+  {{/if}}
+
+
+  {{#if entity_type}}
+
+  ## Entity Type
+
+  {{entity_type}}
+
+  {{/if}}
+
+
+  ## Consolidation Tasks
+
+  1. Find duplicate or highly similar memories
+
+  2. Merge using configured strategy
+
+  3. Enforce capacity limits
+
+  4. Clean up orphaned memories
+
+
+  ## Settings
+
+  - Similarity threshold: 0.85
+
+  - Max per entity: 1000
+
+  - Max per category: 300
+
+
+  This is a maintenance operation that helps keep memory stores efficient.
+
+  '
+input_schema:
+  type: object
+  properties:
+    ecosystem_id:
+      type: integer
+      description: Specific ecosystem (omit for all)
+    entity_type:
+      type: string
+      enum:
+      - user
+      - agent
+      - all
+      default: all
+      description: Entity types to consolidate
+  required: []
+required_tools: []
+required_capabilities:
+- admin.memory

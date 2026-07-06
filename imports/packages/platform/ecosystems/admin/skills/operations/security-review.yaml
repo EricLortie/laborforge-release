@@ -1,0 +1,78 @@
+slug: security-review
+name: Security Review
+description: Analyze a conversation or content for security issues
+category: operations
+visibility: ecosystem
+icon: shield
+author: LaborForge
+tags:
+- security
+- analysis
+- compliance
+prompt_template: 'Perform a security review.
+
+
+  {{#if conversation_id}}
+
+  ## Conversation
+
+  Analyze conversation: {{conversation_id}}
+
+  {{/if}}
+
+
+  {{#if content}}
+
+  ## Content
+
+  {{content}}
+
+  {{/if}}
+
+
+  ## Review Criteria
+
+  1. Sensitive data exposure (PII, credentials, secrets)
+
+  2. Prompt injection attempts
+
+  3. Policy violations
+
+  4. Unusual patterns or behaviors
+
+
+  {{#if severity_threshold}}
+
+  ## Severity Threshold
+
+  Report issues at or above: {{severity_threshold}}
+
+  {{/if}}
+
+
+  Use analyze_conversation_security and provide a structured security report.
+
+  '
+input_schema:
+  type: object
+  properties:
+    conversation_id:
+      type: integer
+      description: Conversation to analyze
+    content:
+      type: string
+      description: Content to review if not a conversation
+    severity_threshold:
+      type: string
+      enum:
+      - low
+      - medium
+      - high
+      - critical
+      default: medium
+      description: Minimum severity to report
+  required: []
+required_tools:
+- analyze_conversation_security
+required_capabilities:
+- security.analyze

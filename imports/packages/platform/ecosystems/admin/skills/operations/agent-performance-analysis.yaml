@@ -1,0 +1,72 @@
+slug: agent-performance-analysis
+name: Agent Performance Analysis
+description: Analyze performance metrics for agents
+category: operations
+visibility: ecosystem
+icon: trending-up
+author: LaborForge
+tags:
+- analytics
+- agents
+- performance
+prompt_template: 'Analyze agent performance metrics.
+
+
+  {{#if agent_id}}
+
+  ## Specific Agent
+
+  Agent: {{agent_id}}
+
+  {{else}}
+
+  Analyze all agents in the ecosystem.
+
+  {{/if}}
+
+
+  {{#if time_range}}
+
+  ## Time Range
+
+  {{time_range}}
+
+  {{/if}}
+
+
+  ## Performance Metrics
+
+  1. Conversation count and completion rate
+
+  2. Response times
+
+  3. Token usage and costs
+
+  4. Tool usage patterns
+
+  5. Error rates
+
+
+  Use collect_agent_analytics or collect_all_agent_analytics.
+
+  '
+input_schema:
+  type: object
+  properties:
+    agent_id:
+      type: integer
+      description: Specific agent to analyze (omit for all)
+    time_range:
+      type: string
+      enum:
+      - 1d
+      - 7d
+      - 30d
+      default: 7d
+      description: Time range for analysis
+  required: []
+required_tools:
+- collect_agent_analytics
+- collect_all_agent_analytics
+required_capabilities:
+- analytics.agents

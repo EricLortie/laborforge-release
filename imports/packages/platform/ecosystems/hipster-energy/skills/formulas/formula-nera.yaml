@@ -1,0 +1,176 @@
+slug: formula-nera
+name: NERA - Non-Empirical Reality Assessment
+description: Assess concepts not primarily grounded in empirical data. NERA evaluates metaphysical theories, spiritual beliefs,
+  and philosophical frameworks through coherence across multiple dimensions.
+category: formulas
+visibility: ecosystem
+icon: 🔮
+author: Hipster Energy Tools
+version: 1.0.0
+tags:
+- formula
+- assessment
+- metaphysical
+- non-empirical
+- het
+prompt_template: '# NERA Assessment: {{subject}}
+
+
+  Apply the Non-Empirical Reality Assessment to evaluate this subject.
+
+
+  ## Components (Score each 0-5)
+
+
+  **NC - Non-Materialist Coherence**
+
+  How internally consistent is this within non-materialist frameworks?
+
+  - 0-1: Contradictory or incoherent
+
+  - 2-3: Some coherence with notable gaps
+
+  - 4-5: Highly coherent within its framework
+
+
+  **PC - Philosophical Coherence**
+
+  How well does this integrate with established philosophical traditions?
+
+  - 0-1: Conflicts with or ignores philosophical discourse
+
+  - 2-3: Partial integration with tensions
+
+  - 4-5: Deep philosophical grounding and integration
+
+
+  **TC - Transcendental Coherence**
+
+  How consistently does this relate to transcendental experiences?
+
+  - 0-1: No transcendental dimension
+
+  - 2-3: Connects to some transcendental traditions
+
+  - 4-5: Rich transcendental integration
+
+
+  **CC - Cultural Coherence**
+
+  How does this resonate across cultural contexts?
+
+  - 0-1: Culture-specific with no broader applicability
+
+  - 2-3: Resonates across related cultures
+
+  - 4-5: Cross-cultural validity and recognition
+
+
+  ## Formula
+
+  NERA Score = (NC + PC + TC + CC) / 4
+
+
+  ## Interpretation
+
+  - 0-1: Weak coherence, needs significant development
+
+  - 2-3: Moderate coherence, viable with caveats
+
+  - 4-5: Strong coherence, well-grounded concept
+
+
+  ## Subject to Assess
+
+  {{subject}}
+
+
+  {{#if framework}}
+
+  ## Primary Framework
+
+  {{framework}}
+
+  {{/if}}
+
+
+  {{#if traditions}}
+
+  ## Related Traditions
+
+  {{traditions}}
+
+  {{/if}}
+
+
+  Provide your assessment with component scores, reasoning, and interpretation.
+
+  '
+input_schema:
+  type: object
+  properties:
+    subject:
+      type: string
+      description: The non-empirical concept to assess
+    framework:
+      type: string
+      description: The primary philosophical or spiritual framework
+    traditions:
+      type: string
+      description: Related traditions to consider
+  required:
+  - subject
+output_schema:
+  type: object
+  properties:
+    components:
+      type: object
+      properties:
+        non_materialist_coherence:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 5
+            reasoning:
+              type: string
+        philosophical_coherence:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 5
+            reasoning:
+              type: string
+        transcendental_coherence:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 5
+            reasoning:
+              type: string
+        cultural_coherence:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 5
+            reasoning:
+              type: string
+    nera_score:
+      type: number
+      description: Calculated NERA score (0-5)
+    interpretation:
+      type: string
+    insights:
+      type: array
+      items:
+        type: string
+required_tools: []
+required_capabilities:
+- formulas.assessment

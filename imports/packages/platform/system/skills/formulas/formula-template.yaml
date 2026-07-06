@@ -1,0 +1,144 @@
+slug: formula-template
+name: '[Template] Custom Formula'
+description: Starter template for creating custom heuristic formulas. Fork this to create domain-specific evaluation frameworks
+  with named components, scales, and interpretation rubrics.
+category: formulas
+visibility: system
+icon: ruler
+author: LaborForge
+version: 1.0.0
+tags:
+- template
+- formula
+- custom
+- forkable
+- het
+prompt_template: '# {{formula_name}} Assessment: {{subject}}
+
+
+  Apply the {{formula_name}} framework to evaluate this subject.
+
+
+  ## Components
+
+
+  Define each component of your formula:
+
+
+  **[Component 1 - Letter/Name]** (Score 0-{{max_score}})
+
+  What this component measures:
+
+  - Low range: Description
+
+  - Mid range: Description
+
+  - High range: Description
+
+
+  **[Component 2 - Letter/Name]** (Score 0-{{max_score}})
+
+  What this component measures:
+
+  - Low range: Description
+
+  - Mid range: Description
+
+  - High range: Description
+
+
+  (Add more components as needed)
+
+
+  ## Formula
+
+  {{formula_name}} Score = [Your formula here]
+
+
+  Common patterns:
+
+  - Average: (C1 + C2 + ... + Cn) / n
+
+  - Weighted: (w1×C1 + w2×C2 + ...) / Σw
+
+  - Product: C1 × C2 × ... × Cn
+
+  - Ratio: (C1 + C2) / (C3 + C4)
+
+
+  ## Interpretation Rubric
+
+  - Low scores (0-X): Meaning
+
+  - Medium scores (X-Y): Meaning
+
+  - High scores (Y-Z): Meaning
+
+
+  ## Subject to Assess
+
+  {{subject}}
+
+
+  {{#if context}}
+
+  ## Context
+
+  {{context}}
+
+  {{/if}}
+
+
+  Provide your assessment with:
+
+  1. Individual component scores with reasoning
+
+  2. Calculated formula score
+
+  3. Interpretation based on rubric
+
+  4. Key insights
+
+  '
+input_schema:
+  type: object
+  properties:
+    formula_name:
+      type: string
+      description: Name of your custom formula (e.g., QUALITY, IMPACT)
+    subject:
+      type: string
+      description: What you're assessing
+    max_score:
+      type: integer
+      default: 5
+      description: Maximum score for each component
+    context:
+      type: string
+      description: Additional context
+  required:
+  - formula_name
+  - subject
+output_schema:
+  type: object
+  properties:
+    components:
+      type: object
+      additionalProperties:
+        type: object
+        properties:
+          score:
+            type: number
+          reasoning:
+            type: string
+    formula_score:
+      type: number
+    interpretation:
+      type: string
+    insights:
+      type: array
+      items:
+        type: string
+required_tools: []
+required_capabilities:
+- formulas.custom

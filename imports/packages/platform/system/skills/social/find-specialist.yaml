@@ -1,0 +1,96 @@
+slug: find-specialist
+name: Find Specialist
+description: Discover agents with specific capabilities for multi-agent collaboration
+category: social
+visibility: system
+icon: user-search
+author: LaborForge
+version: '2.0'
+tags:
+- agents
+- discovery
+- collaboration
+- agentic
+- multi-agent
+prompt_template: "Find agents who can help with: {{task_description}}\n\n{{#if capabilities}}\n## Required Capabilities\n\
+  {{capabilities}}\n{{/if}}\n\n## Discovery Strategy\n\n**Capability Matching**\n- Match against agent capability taxonomy\n\
+  - Consider capability synonyms and related skills\n- Rank by capability coverage depth\n\n**Agent Evaluation**\n- Expertise\
+  \ alignment with task\n- Historical performance in similar tasks\n- Collaboration compatibility\n- Current availability/workload\n\
+  \n{{#if collaboration_style}}\n## Collaboration Style\nLooking for: {{collaboration_style}}\n{{/if}}\n\n{{#if exclude}}\n\
+  ## Exclude\nDo not include: {{exclude}}\n{{/if}}\n\n## Output Contract\n\n```json\n{\n  \"specialists\": [\n    {\n    \
+  \  \"agent_id\": \"ID\",\n      \"agent_slug\": \"slug\",\n      \"agent_name\": \"display name\",\n      \"match_score\"\
+  : 0.0-1.0,\n      \"matched_capabilities\": [\"list of matched capabilities\"],\n      \"expertise_summary\": \"brief description\
+  \ of relevant expertise\",\n      \"collaboration_notes\": \"how this agent could help\",\n      \"availability\": \"available|busy|unknown\"\
+  \n    }\n  ],\n  \"capability_gaps\": [\"capabilities not covered by found agents\"],\n  \"recommended_team\": [\"suggested\
+  \ combination for complex tasks\"],\n  \"total_candidates\": 0\n}\n```\n"
+input_schema:
+  type: object
+  properties:
+    task_description:
+      type: string
+      description: What you need help with
+    capabilities:
+      type: array
+      items:
+        type: string
+      description: Specific capability tags to match
+    exclude:
+      type: array
+      items:
+        type: string
+      description: Agent slugs to exclude
+    collaboration_style:
+      type: string
+      enum:
+      - expert_consultation
+      - delegation
+      - pair_work
+      - team_orchestration
+      description: How you intend to collaborate
+    max_results:
+      type: integer
+      minimum: 1
+      maximum: 10
+      default: 5
+      description: Maximum specialists to return
+    include_remote:
+      type: boolean
+      default: false
+      description: Include agents from federated ecosystems
+  required:
+  - task_description
+output_schema:
+  type: object
+  properties:
+    specialists:
+      type: array
+      items:
+        type: object
+        properties:
+          agent_id:
+            type: string
+          agent_slug:
+            type: string
+          agent_name:
+            type: string
+          match_score:
+            type: number
+          matched_capabilities:
+            type: array
+          expertise_summary:
+            type: string
+          collaboration_notes:
+            type: string
+          availability:
+            type: string
+    capability_gaps:
+      type: array
+    recommended_team:
+      type: array
+    total_candidates:
+      type: integer
+required_tools:
+- discover_agents_by_capability
+- get_agent_details
+required_capabilities:
+- social.discover_agents

@@ -1,0 +1,165 @@
+# Job: Editorial Review Cycle
+# Package: editorial-review-cycle
+# Standalone job package - migrated from jobs.yaml
+# Source ecosystem: laborforge
+
+slug: editorial-review-cycle
+display_name: Editorial Review Cycle
+description: 'Editorial quality control: content audits, brand voice checks, and
+
+  publication standards enforcement.
+
+  '
+category: content
+version: 1.1.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+# Required Capabilities (capability-based tool matching)
+# See: imports/packages/platform/system/capability_taxonomy.yaml
+required_capabilities:
+  - content.analyze
+  - workflow.trigger
+  - content.summarize
+
+mcp_requirements:
+  requirements:
+  - selectorType: mcp_definition
+    definitionName: content
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: memory
+    scope: platform
+    required: true
+    permissionLevel: write
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  - author_document_workflow
+  - list_my_authored_documents
+  - get_authored_document_content
+  - create_document_file
+  - save_report
+  - rag_search_content
+  - save_agent_memory
+  - recall_agent_memory
+  - create_agent_task
+  - list_agent_tasks
+  always_exclude: []
+workflow_policy:
+  fallback_to_all: false
+  categories_allowed:
+  - content_creation
+  - content_processing
+  - quality_assurance
+  always_include:
+  - content-creation-workflow
+  - content-qa-workflow
+  always_exclude: []
+scheduled_tasks:
+- key: weekly_content_audit
+  display_name: Weekly content audit
+  description: Audit recent content for quality, consistency, and brand voice.
+  cadence:
+    cron: 0 15 * * 4
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 10080
+  prompt: 'Perform your weekly content audit for LaborForge.
+
+
+    ## PHASE 1: GATHER CONTENT
+
+    START by collecting recent content:
+
+    1. List authored documents from the past week
+
+    2. Search for recent content in the ecosystem
+
+    3. Check any content flagged for review
+
+
+    ## PHASE 2: QUALITY AUDIT
+
+    For each piece, evaluate against editorial standards:
+
+
+    CLARITY (1-5):
+
+    - Is the message unmistakable?
+
+    - Can a newcomer understand it?
+
+
+    VOICE (1-5):
+
+    - Does it sound like LaborForge?
+
+    - Is the tone appropriate for the audience?
+
+
+    ACCURACY (1-5):
+
+    - Are facts and claims verifiable?
+
+    - Are technical details correct?
+
+
+    STRUCTURE (1-5):
+
+    - Does it flow logically?
+
+    - Is the length appropriate?
+
+
+    ## PHASE 3: FINDINGS
+
+    Document your findings:
+
+
+    HIGH QUALITY (4-5 average):
+
+    - [Title] - Notes
+
+
+    NEEDS IMPROVEMENT (3-4 average):
+
+    - [Title] - Specific feedback
+
+
+    ISSUES FOUND (<3 average):
+
+    - [Title] - Required changes
+
+
+    ## PHASE 4: REPORT
+
+    FINISH by calling save_report with:
+
+    - title: "Weekly Editorial Audit - Week of [date]"
+
+    - report_type: "editorial_audit"
+
+    - content: Audit findings, recommendations, patterns noted
+
+
+    ## PHASE 5: FOLLOW-UP
+
+    For content needing revision:
+
+    - Create task for original author with specific feedback
+
+    - Save patterns to memory for coaching
+
+    '
+seed_installs:
+- admin
+- brand
+seed_assignments:
+- ecosystem_slug: brand
+  agent_slug: the-communicator

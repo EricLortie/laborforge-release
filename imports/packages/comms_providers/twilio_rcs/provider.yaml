@@ -1,0 +1,65 @@
+name: twilio_rcs
+channel: rcs
+display_name: "RCS Business Messaging via Twilio"
+status: incomplete
+missing:
+  - rich_card_carousels                # Twilio Content API; same template-approval pattern as WhatsApp
+  - suggested_reply_chips              # RCS's killer interactive feature
+  - sms_fallback_visibility            # Twilio handles fallback automatically; agent can't tell
+  - delivery_receipt_status_callback   # status callback wiring is per-tenant
+  - rcs_sender_onboarding_workflow_ui  # admin UI for the Twilio RCS sender registration
+
+provider_class: modules.messaging_providers.twilio_rcs.TwilioRCSProvider
+
+capabilities:
+  - messaging.send
+  - messaging.send_media
+  - messaging.receive_webhook
+  - messaging.delivery_receipts
+
+required_secrets:
+  - twilio_account_sid
+  - twilio_auth_token
+  - twilio_messaging_service_sid       # Twilio routes RCS through this
+
+config_schema:
+  webhook_url:
+    type: string
+    description: "Public URL Twilio posts inbound + status callbacks to."
+    optional: true
+
+supported_purposes:
+  - transactional
+  - notifications
+  - bulk
+
+cost_model:
+  unit: per_message
+  estimated_cost_usd:
+    rcs_basic: 0.005                   # rough Twilio RCS pricing; varies by carrier
+    sms_fallback: 0.0079               # if Twilio falls back to SMS
+    media: 0.0094
+
+rate_limits:
+  per_second: 80                       # Twilio default; tenants tune up via Messaging Service config
+  per_day: 100000
+
+compliance:
+  - tcpa                               # US TCPA applies — same windows as SMS / voice
+  - gdpr
+  - hipaa_baa_eligible                 # Twilio offers BAAs; tenants confirm during onboarding
+
+health_check:
+  endpoint: /Accounts/{account_sid}.json
+  expected_status: 200
+
+operational_notes: |
+  Apple iOS does NOT receive RCS — it uses iMessage (when configured)
+  or falls back to SMS. For an Android-heavy audience, RCS is great;
+  for mixed audiences, configure both this provider AND iMessage (when
+  the iMessage provider lands), or rely on Twilio's SMS-fallback within
+  the same Messaging Service.
+
+  Tenants must register an RCS-capable sender with Twilio outside the
+  platform — this is a Twilio onboarding workflow that involves brand
+  + use-case verification. See Twilio docs.

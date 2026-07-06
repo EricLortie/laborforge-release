@@ -1,0 +1,56 @@
+{
+  "format_version": "1.0",
+  "package_id": "hipster-twelve-vibe-sprint",
+  "package_type": "job",
+  "display_name": "Twelve-Vibe Sprint Job",
+  "description": "Interrogate one topic through each of the twelve vibe registers, one per run,\nbuilding the analysis up in memory; the schedule retires after the twelfth\npass (max_runs: 12). Hipster Energy's signature method as a bounded sprint.",
+  "job_slug": "hipster-twelve-vibe-sprint",
+  "version": "1.0.0",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-06-14",
+  "requires": [
+    "platform"
+  ],
+  "repository": "https://github.com/laborforge/laborforge",
+  "job_display_name": "Twelve-Vibe Sprint",
+  "job_category": "creation",
+  "owner_scope": "ecosystem",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "required_mcp_servers": [
+    "content",
+    "memory"
+  ],
+  "required_mcp_definitions": [
+    "content",
+    "memory"
+  ],
+  "required_capabilities": [
+    "content.search",
+    "memory.persist",
+    "memory.recall"
+  ],
+  "components": {
+    "tools": 3,
+    "mcp_requirements": 2,
+    "scheduled_tasks": 1
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": false,
+  "target_ecosystems": [
+    "hipster-energy"
+  ],
+  "tags": [
+    "job",
+    "creation"
+  ],
+  "signature": "b0ea8f0a6ca7e5ef1c2bffeb1c2a87e8c6c5f677fa3ee3ca8f85284243e86724c72b7ca38a75a1aa39f90f46da6091bd43e2ea81f89e81b8420a950f3db72f0a",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:47.703739+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

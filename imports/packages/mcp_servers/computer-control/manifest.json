@@ -1,0 +1,48 @@
+{
+  "format_version": "1.0",
+  "package_id": "computer-control",
+  "package_type": "mcp_server",
+  "display_name": "Computer Control MCP Server",
+  "description": "Remote computer control via connected CLI clients with screenshot, mouse, keyboard, and session management tools.",
+  "version": "1.0.0",
+  "server_name": "computer_control",
+  "server_display_name": "Computer Control",
+  "transport_type": "sse",
+  "scope": "platform",
+  "is_internal": false,
+  "is_official": true,
+  "provides_capabilities": [
+    "screenshot-capture",
+    "mouse-control",
+    "keyboard-control",
+    "session-management"
+  ],
+  "required_secrets": [],
+  "action_cost": 5,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-04-09",
+  "repository": "https://github.com/laborforge/laborforge",
+  "tags": [
+    "mcp-server",
+    "platform"
+  ],
+  "tool_count": 4,
+  "components": {
+    "tools": 4
+  },
+  "runtime": {
+    "compose_service_name": "mcp-computer-control",
+    "port": 17150,
+    "category": "infrastructure",
+    "env_profiles": []
+  },
+  "signature": "9d0a87fbe81239a450c8ed319ce1707fa87c98f498fe6453f2450bee78164086a31ff325df6b79eb962b0defe556a6cbe9cb192482bd5179ce48ebb5268c6e09",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:50.078947+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

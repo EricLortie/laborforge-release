@@ -1,0 +1,66 @@
+{
+  "format_version": "1.0",
+  "package_id": "internal-operations",
+  "package_type": "job",
+  "display_name": "Internal Operations Job",
+  "description": "Backstage operations for personal ecosystems. Admin diagnostics, platform stats, log analysis, task delegation, and agent collaboration. The power half of the duo-handles what the front-facing assistant delegates or what requires elevated access.",
+  "version": "1.0.0",
+  "job_slug": "internal-operations",
+  "job_display_name": "Internal Operations",
+  "job_category": "productivity",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-04-09",
+  "owner_scope": "system",
+  "visibility": "ecosystem_only",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "admin",
+    "collaboration",
+    "content",
+    "memory",
+    "workflow"
+  ],
+  "required_capabilities": [
+    "admin.platform_stats",
+    "admin.logs",
+    "admin.diagnostics",
+    "workflow.create_task",
+    "workflow.trigger",
+    "memory.persist",
+    "memory.recall",
+    "content.create"
+  ],
+  "components": {
+    "tools": 42,
+    "mcp_requirements": 5,
+    "scheduled_tasks": 0
+  },
+  "has_scheduled_tasks": false,
+  "has_workflow_policy": false,
+  "tags": [
+    "job",
+    "productivity"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "admin",
+    "collaboration",
+    "content",
+    "memory",
+    "workflow"
+  ],
+  "target_ecosystems": [],
+  "signature": "5f4c521726a396348fec991b323d0eb669044c64e2334a0428535430ce55e71879f20061c0c2f67a74d3188b8f6160539e893816348b259e2e004b1dc112cd0f",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-07-05T17:45:39.290259+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

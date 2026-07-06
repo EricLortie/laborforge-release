@@ -1,0 +1,155 @@
+slug: persona-fidelity-audit
+name: Persona Fidelity Audit
+description: |
+  Audit how well agents' actual output matches their persona text.
+  Pairs the mechanical scorer (fingerprint + embedding similarity,
+  populated on every assistant message at insert time) with the
+  LLM-as-judge rubric for spot-checks on outliers. Produces an
+  evidence-based report: which agents have flattened into generic
+  LLM telemetry, which schemas are doing the flattening, and what
+  to fix.
+category: operations
+visibility: system
+icon: scan-eye
+author: LaborForge
+version: 1.0.0
+featured: false
+tags:
+  - audit
+  - persona
+  - fidelity
+  - voice
+  - quality
+  - llm-as-judge
+required_tools:
+  - survey_persona_fidelity
+  - judge_persona_fidelity
+  - save_agent_memory
+  - recall_agent_memory
+  - save_report
+  - create_document_file
+prompt_template: |
+  # Persona fidelity audit — {{scope}}
+
+  Goal: produce an actionable per-agent verdict on persona fidelity
+  for the window. Output should be tight enough that an operator can
+  decide which agents need a prompt tune, which schemas need a
+  rewrite, and which agents are healthy.
+
+  ## Inputs
+  - Window: **{{hours}}** hours back
+  - Scope: **{{scope}}** (platform / ecosystem:<slug> / agent:<slug>)
+  {{#if ecosystem_slug}}
+  - Ecosystem filter: **{{ecosystem_slug}}**
+  {{/if}}
+  {{#if agent_slug}}
+  - Agent filter: **{{agent_slug}}**
+  {{/if}}
+  - Judge budget: **{{judge_budget}}** messages (default 5)
+
+  ## PHASE 1 — Mechanical survey (free, no tokens)
+
+  Call `survey_persona_fidelity(hours={{hours}}, ecosystem_id=…,
+  agent_slug=…)`. The response ranks agents by lowest fingerprint
+  mean — that's your candidate list.
+
+  Capture per agent:
+    - fingerprint_mean, fingerprint_p10
+    - embedding_mean (or null when embeddings disabled)
+    - alert counts (fingerprint_below_threshold, embedding_below_threshold)
+    - messages_scored / messages_skipped
+
+  Recall the baseline from memory (search category=persona_audit,
+  agent_id=<id>). Compute drift: if today's fingerprint_mean is
+  >2σ below the agent's baseline mean, flag the agent.
+
+  ## PHASE 2 — LLM judge on the worst messages (costs tokens)
+
+  Budget: at most {{judge_budget}} `judge_persona_fidelity` calls
+  per audit run. Pick:
+    1. Up to 2 messages from the bottom-fingerprint agent
+    2. Up to 2 from the runner-up
+    3. 1 random sampled message from a healthy agent (for sanity)
+
+  For each, call `judge_persona_fidelity(message_id=…)` and capture
+  the verdict's `failure_modes` and `reasoning`.
+
+  ## PHASE 3 — Pattern detection
+
+  Across the judge verdicts, look for:
+    - Same `failure_modes` across multiple agents (e.g.
+      "generic_llm_template" everywhere) → platform-level cause,
+      probably a prompt or schema
+    - One agent persistently bad while peers are fine →
+      agent-specific issue (persona text is too thin, instructions
+      contradict persona, model size unable to carry their voice)
+    - Tenant ecosystem median collapsed → ecosystem-level schema /
+      workflow is overpowering persona
+
+  ## PHASE 4 — Report
+
+  Use `save_report` with the audit shape:
+
+    - **Executive summary** (1 paragraph): what's the headline?
+    - **Scope & methodology**: window, agents surveyed, judge spend
+    - **Findings** (evidence-based):
+        * Healthy agents (fingerprint_mean > 0.20, no judge concerns)
+        * Drifting agents (>2σ below baseline, with the judge's
+          failure_modes)
+        * Stuck-flat agents (fingerprint_mean < 0.10 sustained)
+    - **Pattern findings**: shared failure modes across the
+      population
+    - **Recommendations**:
+        * Per-agent: tune the persona text / instructions /
+          structured output schema
+        * Per-ecosystem: surface schemas that are flattening voice
+        * Per-platform: prompt updates if the failure mode is
+          system-wide
+    - **Attestation statement**
+
+  Save audit findings to memory under category=`persona_audit` with
+  importance >= 0.6 so subsequent runs can compute drift.
+
+  Independence note: do not audit yourself in this skill. If the
+  scope includes the Auditor agent, defer that case to a separate
+  audit-of-the-auditor run with a different judge agent slug.
+input_schema:
+  type: object
+  properties:
+    scope:
+      type: string
+      default: platform
+      description: platform | ecosystem:<slug> | agent:<slug>
+    hours:
+      type: integer
+      default: 168
+      description: Lookback window (default = 7 days)
+    ecosystem_slug:
+      type: string
+      description: Optional — filter survey to one ecosystem
+    agent_slug:
+      type: string
+      description: Optional — filter survey to one agent
+    judge_budget:
+      type: integer
+      default: 5
+      description: Max number of LLM-judge calls in this run
+output_schema:
+  type: object
+  properties:
+    window_hours:
+      type: integer
+    agents_surveyed:
+      type: integer
+    agents_drifting:
+      type: integer
+    agents_stuck_flat:
+      type: integer
+    judge_calls_made:
+      type: integer
+    top_failure_modes:
+      type: array
+      items:
+        type: string
+    report_id:
+      type: integer

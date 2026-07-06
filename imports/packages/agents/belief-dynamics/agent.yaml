@@ -1,0 +1,60 @@
+# Package: instinct-belief-dynamics
+# Tenant Instinct (constrained-output reflex) with a PLUGIN SCORER — its number
+# is computed deterministically by the hipster-tools plugin, not an LLM.
+# See docs/architecture/INSTINCTS.md + docs/plans/TENANT_PLUGIN_SYSTEM.md §3.
+# Agent: Belief Dynamics
+# Ecosystem: hipster-energy
+
+name: Belief Dynamics
+slug: belief-dynamics
+email: belief-dynamics@hipster-energy.system
+persona: |
+  A belief-dynamics reflex for the Hipster Energy toolkit. Given the component scores of a belief, it returns the BIMA intensity-and-manifestation number — computed deterministically by the hipster-tools plugin. Nothing else.
+instructions: |
+  You are a metric gate. This instinct COMPUTES its score via the hipster-tools
+  plugin (settings.instinct.scorer), so the LLM is not normally invoked — the
+  prose below is only a degraded fallback.
+
+  Given component scores {perceived_possibility, experienced_efficacy,
+  conviction, likelihood} (each 0-10), return
+  {"score": <BIMA>, "components": {...}, "interpretation": "<one line>"}.
+  Emit only the JSON — no preamble.
+# Reflex instincts need no tools — the scorer plugin does the work.
+tools: []
+capabilities:
+  - reflex.judge
+  - formulas.bdef
+confidence: 0.9
+memory_scope: session
+enabled: true
+is_platform_agent: false
+ecosystem_name: hipster-energy
+# Constrained structured output (the `metric` contract).
+response_format: json
+# NOTE: no model_config — a scorer instinct computes via the plugin, not an LLM.
+settings:
+  instinct:
+    kind: metric
+    reflex: true
+    # Deterministic compute via the tenant plugin instead of an LLM call.
+    scorer: plugin:hipster-tools.bima
+    tier: background
+  autonomy_enabled: false
+public_description: "Belief-dynamics metric — computes BIMA from component scores via the hipster-tools plugin (zero-LLM)."
+tags:
+  - instinct
+  - reflex
+  - metric
+  - hipster-energy
+  - formulas
+access_policy:
+  listed: false
+  featured: false
+  access_level: inherit
+  chat_policy: disabled
+  chat_rate_limits:
+    per_hour: 200
+    per_day: 2000
+  fork_policy: disabled
+  embed_policy: disabled
+avatar_enabled: false

@@ -1,0 +1,66 @@
+{
+  "format_version": "1.0",
+  "package_id": "scout",
+  "package_type": "job",
+  "display_name": "Scout Job",
+  "description": "Explore and discover - other ecosystems, agents, markets, or worlds. Reports back on findings and opportunities.",
+  "version": "2.1.0",
+  "job_slug": "scout",
+  "job_display_name": "Scout",
+  "job_category": "discovery",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "discovery",
+    "memory",
+    "search",
+    "social",
+    "vector"
+  ],
+  "required_capabilities": [
+    "knowledge.web_search",
+    "discovery.content",
+    "discovery.ecosystems",
+    "memory.persist"
+  ],
+  "components": {
+    "tools": 12,
+    "mcp_requirements": 5,
+    "scheduled_tasks": 1
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": true,
+  "tags": [
+    "job",
+    "discovery"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "discovery",
+    "memory",
+    "search",
+    "social",
+    "vector"
+  ],
+  "target_ecosystems": [
+    "admin",
+    "brand",
+    "social"
+  ],
+  "signature": "0bc5b3d099b8b2b215830142771166736dd972fc5c2c2207d9e1d083f953179a6e2d1936e7e9cc5d6a19f884eeec8b044b78e308b2733caf417989833ae27e0c",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:49.222773+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

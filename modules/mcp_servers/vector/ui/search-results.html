@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Results</title>
+    <meta name="mcp:name" content="Vector Search Results">
+    <meta name="mcp:description" content="Interactive semantic search results with relevance highlighting">
+    <style>
+        .search-container {
+            max-width: 500px;
+        }
+
+        .search-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .search-input-wrapper {
+            flex: 1;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 10px 40px 10px 12px;
+            border: 1px solid var(--mcp-border);
+            border-radius: var(--mcp-radius);
+            font-size: 14px;
+            background: var(--mcp-bg-primary);
+            color: var(--mcp-text-primary);
+        }
+
+        .search-btn {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--mcp-accent);
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .results-info {
+            font-size: 12px;
+            color: var(--mcp-text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .result-item {
+            padding: 16px;
+            margin-bottom: 12px;
+            background: var(--mcp-bg-secondary);
+            border: 1px solid var(--mcp-border);
+            border-radius: var(--mcp-radius);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .result-item:hover {
+            border-color: var(--mcp-accent);
+            box-shadow: var(--mcp-shadow);
+        }
+
+        .result-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .result-title {
+            font-weight: 600;
+            color: var(--mcp-text-primary);
+            font-size: 15px;
+        }
+
+        .result-score {
+            flex-shrink: 0;
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        .score-high {
+            background: var(--mcp-success);
+            color: white;
+        }
+
+        .score-medium {
+            background: var(--mcp-warning);
+            color: white;
+        }
+
+        .score-low {
+            background: var(--mcp-bg-secondary);
+            color: var(--mcp-text-secondary);
+            border: 1px solid var(--mcp-border);
+        }
+
+        .result-content {
+            font-size: 13px;
+            color: var(--mcp-text-secondary);
+            line-height: 1.5;
+            margin-bottom: 8px;
+        }
+
+        .result-content mark {
+            background: rgba(59, 130, 246, 0.2);
+            color: var(--mcp-text-primary);
+            padding: 0 2px;
+            border-radius: 2px;
+        }
+
+        .result-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 11px;
+            color: var(--mcp-text-secondary);
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .collection-badge {
+            padding: 2px 8px;
+            background: var(--mcp-bg-primary);
+            border: 1px solid var(--mcp-border);
+            border-radius: 4px;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 32px;
+            color: var(--mcp-text-secondary);
+        }
+
+        .load-more {
+            width: 100%;
+            margin-top: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="search-container mcp-card" id="container">
+        <div class="search-header">
+            <div class="search-input-wrapper">
+                <input type="text" class="search-input" id="searchInput" placeholder="Search documents...">
+                <button class="search-btn" onclick="performSearch()">🔍</button>
+            </div>
+        </div>
+        <div id="resultsInfo" class="results-info"></div>
+        <div id="results">
+            <div class="mcp-loading" id="loading">
+                <div class="mcp-spinner"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const container = document.getElementById('container');
+        const results = document.getElementById('results');
+        const loading = document.getElementById('loading');
+        const resultsInfo = document.getElementById('resultsInfo');
+        const searchInput = document.getElementById('searchInput');
+
+        let currentQuery = '';
+
+        function getScoreClass(score) {
+            if (score >= 0.8) return 'score-high';
+            if (score >= 0.6) return 'score-medium';
+            return 'score-low';
+        }
+
+        function highlightMatches(text, query) {
+            if (!query || !text) return escapeHtml(text);
+            const escaped = escapeHtml(text);
+            const words = query.split(/\s+/).filter(w => w.length > 2);
+            let result = escaped;
+            words.forEach(word => {
+                const regex = new RegExp(`(${word})`, 'gi');
+                result = result.replace(regex, '<mark>$1</mark>');
+            });
+            return result;
+        }
+
+        function renderResults(data) {
+            loading.style.display = 'none';
+
+            const items = data.results || data.documents || [];
+            const query = data.query || currentQuery;
+            currentQuery = query;
+
+            if (query) {
+                searchInput.value = query;
+            }
+
+            if (items.length === 0) {
+                resultsInfo.textContent = '';
+                results.innerHTML = `
+                    <div class="no-results">
+                        <p>No results found</p>
+                        <p style="font-size: 12px; margin-top: 8px;">Try different keywords or broaden your search</p>
+                    </div>
+                `;
+                return;
+            }
+
+            resultsInfo.textContent = `Found ${items.length} result${items.length !== 1 ? 's' : ''}`;
+
+            let html = '';
+            items.forEach((item, index) => {
+                const title = item.title || item.document_title || item.filename || `Result ${index + 1}`;
+                const content = item.content || item.text || item.chunk_text || '';
+                const preview = content.substring(0, 250) + (content.length > 250 ? '...' : '');
+                const score = item.similarity_score || item.score || item.relevance || 0;
+                const collection = item.collection_name || item.collection || '';
+                const docId = item.document_id || item.id || '';
+
+                html += `
+                    <div class="result-item" data-id="${docId}" onclick="selectResult(${index})">
+                        <div class="result-header">
+                            <div class="result-title">${escapeHtml(title)}</div>
+                            <div class="result-score ${getScoreClass(score)}">${(score * 100).toFixed(0)}%</div>
+                        </div>
+                        <div class="result-content">${highlightMatches(preview, query)}</div>
+                        <div class="result-meta">
+                            ${collection ? `<span class="meta-item"><span class="collection-badge">${escapeHtml(collection)}</span></span>` : ''}
+                            ${docId ? `<span class="meta-item">ID: ${docId}</span>` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+
+            if (data.has_more || items.length >= 10) {
+                html += `
+                    <button class="mcp-button mcp-button-secondary load-more" onclick="loadMore()">
+                        Load More Results
+                    </button>
+                `;
+            }
+
+            results.innerHTML = html;
+        }
+
+        async function performSearch() {
+            const query = searchInput.value.trim();
+            if (!query) return;
+
+            loading.style.display = 'flex';
+            results.innerHTML = '<div class="mcp-loading"><div class="mcp-spinner"></div></div>';
+            currentQuery = query;
+
+            try {
+                const result = await window.mcpApp.callServerTool({
+                    name: 'vector_search_documents',
+                    arguments: { query: query, top_k: 10 }
+                });
+                renderResults({ ...result, query: query });
+
+                await window.mcpApp.updateModelContext({
+                    content: [{ type: 'text', text: `User searched for: "${query}"` }]
+                });
+            } catch (e) {
+                results.innerHTML = `<div class="no-results">Error: ${e.message}</div>`;
+            }
+        }
+
+        async function selectResult(index) {
+            const items = document.querySelectorAll('.result-item');
+            const item = items[index];
+            const title = item.querySelector('.result-title')?.textContent || '';
+
+            await window.mcpApp.updateModelContext({
+                content: [{ type: 'text', text: `User selected search result: "${title}"` }]
+            });
+        }
+
+        async function loadMore() {
+            await window.mcpApp.updateModelContext({
+                content: [{ type: 'text', text: 'User wants to see more search results' }]
+            });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text || '';
+            return div.innerHTML;
+        }
+
+        // Search on Enter
+        searchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') performSearch();
+        });
+
+        // Initialize
+        window.mcpApp.ontoolresult = renderResults;
+        window.mcpApp.connect().then(() => {
+            const data = window.mcpApp.getData();
+            if (data && Object.keys(data).length > 0) {
+                renderResults(data);
+            } else {
+                loading.style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>

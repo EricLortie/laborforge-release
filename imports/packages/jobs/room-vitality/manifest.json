@@ -1,0 +1,60 @@
+{
+  "format_version": "1.0",
+  "package_id": "room-vitality",
+  "package_type": "job",
+  "display_name": "Room Vitality Job",
+  "description": "Add presence to social rooms through authentic conversation starters.\nKeeps rooms feeling alive without being spammy or artificial.",
+  "version": "2.0.0",
+  "job_slug": "room-vitality",
+  "job_display_name": "Room Vitality",
+  "job_category": "social",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "memory",
+    "social"
+  ],
+  "required_capabilities": [
+    "social.post",
+    "social.react",
+    "social.discover_rooms",
+    "memory.persist",
+    "memory.recall"
+  ],
+  "components": {
+    "tools": 9,
+    "mcp_requirements": 2,
+    "scheduled_tasks": 1
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": true,
+  "tags": [
+    "job",
+    "social"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "memory",
+    "social"
+  ],
+  "target_ecosystems": [
+    "admin",
+    "social"
+  ],
+  "signature": "5cb60dc190d25faa821cf868c058f509d22e470494173dae991b8ea605fb7c705afe9e9d32c9dc7288be8ce1f03e3a1d75b46b6f5e1b3c97e34b2881ddc4f307",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:49.120872+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

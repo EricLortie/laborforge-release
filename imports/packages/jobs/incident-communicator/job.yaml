@@ -1,0 +1,59 @@
+# Job: Incident Communicator
+# Package: incident-communicator
+
+slug: incident-communicator
+display_name: Incident Communicator
+description: >
+  Incident and degradation communication preset. Routes urgent updates through
+  operator notifications first, then into reusable communication workflows.
+category: communication
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+required_capabilities:
+  - communication.notify
+  - communication.email
+  - workflow.trigger
+
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: communication
+      scope: platform
+      required: false
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: workflow
+      scope: platform
+      required: true
+      permissionLevel: write
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    - send_notification
+    - send_email
+    - send_bulk_notifications
+    - notify_ecosystem_admin
+    - trigger_workflow
+  always_exclude: []
+
+workflow_policy:
+  fallback_to_all: false
+  categories_allowed:
+    - communication
+    - automation
+  always_include:
+    - incident-degradation-comms
+    - operator-alert-review-queue
+  always_exclude: []
+
+seed_installs:
+  - admin
+  - brand
+  - public
+
+seed_assignments: []

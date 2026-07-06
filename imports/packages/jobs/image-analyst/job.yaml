@@ -1,0 +1,61 @@
+# Job: Image Analyst
+# Package: image-analyst
+# Standalone job package - migrated from jobs.yaml
+# Source ecosystem: admin
+
+slug: image-analyst
+display_name: Image Analyst
+description: 'Analyze images, extract text via OCR, interpret charts, and process documents.
+
+  Uses vision-capable LLMs (GPT-4o, Claude 3.5 Sonnet, Gemini Vision).
+
+  '
+category: analysis
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+# Required Capabilities (capability-based tool matching)
+# See: imports/packages/platform/system/capability_taxonomy.yaml
+required_capabilities:
+  - media.analyze_image
+  - media.extract_text
+  - content.create
+  - memory.persist
+
+mcp_requirements:
+  requirements:
+  - selectorType: mcp_definition
+    definitionName: vision
+    scope: platform
+    required: true
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: memory
+    scope: platform
+    required: false
+    permissionLevel: write
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  - analyze_image
+  - extract_text_from_image
+  - describe_image
+  - analyze_document
+  - analyze_chart
+  - save_agent_memory
+  - recall_agent_memory
+  always_exclude: []
+seed_installs:
+- admin
+- brand
+- social
+seed_assignments:
+- ecosystem_slug: admin
+  agent_slug: admin
+- ecosystem_slug: admin
+  agent_slug: curator
+- ecosystem_slug: admin
+  agent_slug: auditor

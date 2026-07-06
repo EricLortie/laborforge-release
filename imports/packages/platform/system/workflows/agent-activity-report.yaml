@@ -1,0 +1,349 @@
+name: Agent Activity Report Generation
+slug: agent-activity-report
+description: |
+  Generates comprehensive activity reports for agents.
+
+  This workflow provides detailed insights into agent performance and behavior:
+  - Agent profile and configuration
+  - Conversation and message metrics
+  - Tool usage patterns
+  - Memory creation stats
+  - Cost breakdown by provider
+  - Error and health metrics
+  - Skill execution stats
+  - Workflow trigger stats
+  - Degradation history
+
+  Reports can be scoped to:
+  - Single agent (agent_id parameter)
+  - All agents in an ecosystem
+  - Platform-wide (all agents across all ecosystems)
+
+  Output is stored as a Content document with RAG indexing for discoverability.
+  Useful for performance audits, debugging, and operational insights.
+
+workflow_category: reporting
+is_active: true
+is_public: false
+is_system: true
+can_be_called_as_subworkflow: true
+timeout_seconds: 300
+max_retries: 1
+
+input_schema:
+  type: object
+  properties:
+    agent_id:
+      type: integer
+      description: Specific agent to generate report for (null for all agents)
+    ecosystem_id:
+      type: integer
+      description: Target ecosystem for the report
+    report_type:
+      type: string
+      description: Type of report to generate (affects time period)
+      enum:
+        - daily
+        - weekly
+        - monthly
+        - custom
+      default: daily
+    period_start:
+      type: string
+      format: date-time
+      description: Start of report period (ISO format). Defaults based on report_type.
+    period_end:
+      type: string
+      format: date-time
+      description: End of report period (ISO format). Defaults to now.
+    platform_scope:
+      type: boolean
+      description: If true, generates platform-wide report (requires superuser)
+      default: false
+    include_llm_summary:
+      type: boolean
+      description: Use LLM to generate performance insights and recommendations
+      default: false
+    save_as_content:
+      type: boolean
+      description: Save report as Content document for RAG discoverability
+      default: true
+    notify_on_completion:
+      type: boolean
+      description: Send notification when report is ready
+      default: false
+  required:
+    - report_type
+
+output_schema:
+  type: object
+  properties:
+    success:
+      type: boolean
+      description: Whether report generation completed successfully
+    report_id:
+      type: integer
+      description: ID of the ReportGeneration record
+    content_id:
+      type: integer
+      description: ID of the Content document (if save_as_content=true)
+    agent_id:
+      type: integer
+      description: Agent the report was generated for (null if aggregated)
+    ecosystem_id:
+      type: integer
+      description: Ecosystem the report was generated for
+    period_start:
+      type: string
+      description: Report period start
+    period_end:
+      type: string
+      description: Report period end
+    totals:
+      type: object
+      description: Aggregate totals from the report
+    error:
+      type: string
+      description: Error message if generation failed
+
+reactflow_definition:
+  nodes:
+    - id: calculate_period
+      type: function_call
+      position:
+        x: 350
+        y: 400
+      data:
+        label: Calculate Report Period
+        description: Determine start/end dates based on report type
+        config:
+          function: modules.services.report_generation_service.calculate_report_period
+          arguments:
+            report_type: "{{input.report_type}}"
+            period_start: "{{input.period_start}}"
+            period_end: "{{input.period_end}}"
+          output_key: period
+
+    - id: validate_agent
+      type: conditional
+      position:
+        x: 700
+        y: 400
+      data:
+        label: Validate Agent
+        description: Check if agent exists and is accessible
+        config:
+          conditions:
+            - condition: "{{input.agent_id is none}}"
+              target: generate_report
+              label: All agents
+            - condition: "true"
+              target: check_agent_exists
+              label: Specific agent
+
+    - id: check_agent_exists
+      type: function_call
+      position:
+        x: 700
+        y: 550
+      data:
+        label: Check Agent Exists
+        description: Verify the agent exists and is accessible
+        config:
+          function: modules.services.agent_activity_service.validate_agent_access
+          arguments:
+            agent_id: "{{input.agent_id}}"
+            ecosystem_id: "{{input.ecosystem_id}}"
+          output_key: agent_check
+
+    - id: generate_report
+      type: function_call
+      position:
+        x: 1050
+        y: 400
+      data:
+        label: Generate Agent Activity Report
+        description: Render all sections and aggregate data
+        config:
+          function: modules.services.agent_activity_service.generate_agent_activity_report
+          arguments:
+            agent_id: "{{input.agent_id}}"
+            ecosystem_id: "{{input.ecosystem_id}}"
+            period_start: "{{period.start}}"
+            period_end: "{{period.end}}"
+            platform_scope: "{{input.platform_scope}}"
+          output_key: report_data
+
+    - id: save_as_content
+      type: conditional
+      position:
+        x: 1400
+        y: 400
+      data:
+        label: Save Report?
+        description: Check if report should be saved as Content
+        config:
+          condition: "{{input.save_as_content}}"
+          true_target: persist_content
+          false_target: finalize
+
+    - id: persist_content
+      type: function_call
+      position:
+        x: 1400
+        y: 550
+      data:
+        label: Save Report as Content
+        description: Persist report markdown as Content document
+        config:
+          function: modules.services.agent_activity_service.save_agent_report_as_content
+          arguments:
+            agent_id: "{{input.agent_id}}"
+            ecosystem_id: "{{input.ecosystem_id}}"
+            report_data: "{{report_data}}"
+            report_type: "{{input.report_type}}"
+            period_start: "{{period.start}}"
+            period_end: "{{period.end}}"
+          output_key: content_result
+
+    - id: llm_summary
+      type: conditional
+      position:
+        x: 1750
+        y: 400
+      data:
+        label: Generate LLM Summary?
+        description: Check if LLM-powered insights are requested
+        config:
+          condition: "{{input.include_llm_summary}}"
+          true_target: call_analyst
+          false_target: finalize
+
+    - id: call_analyst
+      type: agent_call
+      position:
+        x: 1750
+        y: 550
+      data:
+        label: Generate Performance Insights
+        description: Use Researcher to analyze agent performance
+        config:
+          agent_slug: researcher
+          ecosystem_id: "{{input.ecosystem_id}}"
+          output_key: llm_summary
+          tools:
+            - rag_search_content
+            - get_summary
+          message: |
+            Analyze this agent activity report and generate performance insights.
+            Focus on:
+            1. Key strengths and areas of excellence
+            2. Potential areas for improvement
+            3. Anomalies or concerning patterns
+            4. Recommendations for optimization
+
+            Agent Report:
+            {{report_data.markdown}}
+
+            Format your response with clear sections and actionable insights.
+          timeout_seconds: 120
+
+    - id: finalize
+      type: function_call
+      position:
+        x: 2100
+        y: 400
+      data:
+        label: Finalize Report
+        description: Record generation metadata and prepare output
+        config:
+          function: modules.services.agent_activity_service.finalize_agent_report
+          arguments:
+            agent_id: "{{input.agent_id}}"
+            ecosystem_id: "{{input.ecosystem_id}}"
+            report_data: "{{report_data}}"
+            content_id: "{{content_result.content_id}}"
+            llm_summary: "{{llm_summary.response}}"
+            period_start: "{{period.start}}"
+            period_end: "{{period.end}}"
+            report_type: "{{input.report_type}}"
+          output_key: final_result
+
+  edges:
+    - id: e1
+      source: start
+      target: calculate_period
+    - id: e2
+      source: calculate_period
+      target: validate_agent
+    - id: e3_all
+      source: validate_agent
+      target: generate_report
+      condition: "none"
+    - id: e3_specific
+      source: validate_agent
+      target: check_agent_exists
+      condition: "specific"
+    - id: e4
+      source: check_agent_exists
+      target: generate_report
+    - id: e5
+      source: generate_report
+      target: save_as_content
+    - id: e6_true
+      source: save_as_content
+      target: persist_content
+      condition: "true"
+    - id: e6_false
+      source: save_as_content
+      target: llm_summary
+      condition: "false"
+    - id: e7
+      source: persist_content
+      target: llm_summary
+    - id: e8_true
+      source: llm_summary
+      target: call_analyst
+      condition: "true"
+    - id: e8_false
+      source: llm_summary
+      target: finalize
+      condition: "false"
+    - id: e9
+      source: call_analyst
+      target: finalize
+    - id: e10
+      source: finalize
+      target: end
+
+langgraph_definition:
+  entry_point: start
+  nodes:
+    - start
+    - calculate_period
+    - validate_agent
+    - check_agent_exists
+    - generate_report
+    - save_as_content
+    - persist_content
+    - llm_summary
+    - call_analyst
+    - finalize
+    - end
+  edges:
+    - [start, calculate_period]
+    - [calculate_period, validate_agent]
+    - [validate_agent, generate_report]
+    - [validate_agent, check_agent_exists]
+    - [check_agent_exists, generate_report]
+    - [generate_report, save_as_content]
+    - [save_as_content, persist_content]
+    - [save_as_content, llm_summary]
+    - [persist_content, llm_summary]
+    - [llm_summary, call_analyst]
+    - [llm_summary, finalize]
+    - [call_analyst, finalize]
+    - [finalize, end]
+
+created_by_user_id: null
+version: 1

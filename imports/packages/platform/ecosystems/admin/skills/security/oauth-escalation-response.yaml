@@ -1,0 +1,113 @@
+slug: oauth-escalation-response
+name: OAuth Escalation Response
+description: Triage and contain an OAuth security escalation (SEC-021) — token leak, scope violation, cross-ecosystem access, statistical anomaly.
+category: security
+visibility: ecosystem
+icon: key
+author: LaborForge
+tags:
+- security
+- oauth
+- integrations
+- escalation
+- sec-021
+prompt_template: |
+  An OAuth security escalation has arrived from either the OAuth Auditor
+  or the deterministic output-validation path.
+
+  Token: `{{token_id}}` — Severity: **{{severity}}** — Agent: `{{agent_id}}`
+
+  {{#if context}}
+  ## Context
+  {{context}}
+  {{/if}}
+
+  ## 1 — Assess the threat
+
+  - What token was accessed or leaked? (provider, scopes, owning account)
+  - Which agent / account is involved?
+  - Was this a tool call, a conversation output, a log line?
+  - Is this isolated or part of a pattern? Check `get_oauth_audit_log`
+    for related events in the last 24h.
+
+  ## 2 — Immediate response (by severity)
+
+  - **CRITICAL** (token leak in output, secret in log/message):
+    - `revoke_oauth_grant` on the leaked token — immediately
+    - `restrict_agent_oauth(agent_id="{{agent_id}}")` to pause further
+      OAuth access
+    - `contact_human` with incident summary and revocation confirmation
+    - `create_security_incident` with severity=CRITICAL and full context
+  - **HIGH** (unusual cross-ecosystem access, scope violation attempt):
+    - `restrict_agent_oauth` to pause and investigate; do NOT revoke
+      yet — a legitimate tenant workflow may be behind it
+    - `create_security_incident` severity=HIGH
+  - **MEDIUM** (statistical anomaly > 3σ from baseline):
+    - Log via `create_security_incident` severity=MEDIUM, `monitor`
+      disposition. No token action yet.
+  - **LOW** (first-time provider access, benign scope extension):
+    - Record in memory for pattern analysis. Incident not required.
+
+  ## 3 — Escalation thresholds
+
+  - Token leak detected in agent output → CRITICAL (auto-triggered by
+    output validator)
+  - Unusual cross-ecosystem access attempt → HIGH
+  - Scope violation attempt → HIGH
+  - Statistical anomaly > 3σ → MEDIUM
+  - First-time provider access → LOW (monitor)
+
+  ## 4 — Coordinate
+
+  Work with the OAuth Auditor on detailed analysis. Use
+  `get_oauth_audit_log`, `get_token_usage_stats`, and `list_oauth_grants`
+  to build a timeline. If the incident is complex or straddles
+  ecosystems, create a task for Auditor with the trail.
+
+  ## Termination
+
+  Terminate this skill once:
+  - A containment action (revoke, restrict, or none-with-reason) has
+    been taken
+  - An incident has been recorded via `create_security_incident`
+    (unless severity is LOW)
+  - A human has been contacted (if CRITICAL)
+  - Next-step disposition is documented (ongoing monitoring, pattern
+    analysis task, resolved)
+input_schema:
+  type: object
+  properties:
+    token_id:
+      type: string
+      description: Token identifier that triggered the escalation.
+    severity:
+      type: string
+      enum:
+        - CRITICAL
+        - HIGH
+        - MEDIUM
+        - LOW
+      description: Escalation severity as determined by the deterministic detector or auditor.
+    agent_id:
+      type: string
+      description: ID or slug of the agent involved.
+    context:
+      type: string
+      description: Optional detector/auditor context — what triggered the escalation (tool call output, log line, pattern description).
+  required:
+  - token_id
+  - severity
+  - agent_id
+required_tools:
+- get_oauth_audit_log
+- get_token_usage_stats
+- list_oauth_grants
+- revoke_oauth_grant
+- restrict_agent_oauth
+- create_security_incident
+- contact_human
+- create_agent_task
+required_capabilities:
+- integration.oauth
+- security.audit
+- security.remediate

@@ -1,0 +1,68 @@
+{
+  "format_version": "1.0",
+  "package_id": "resilience-engineer",
+  "package_type": "agent",
+  "display_name": "Resilience Engineer",
+  "description": "Platform reliability specialist that proactively tests system resilience and identifies failure modes before they become incidents.",
+  "version": "1.0.0",
+  "agent_slug": "resilience-engineer",
+  "agent_name": "Resilience Engineer",
+  "agent_email": "resilience-engineer@laborforge.io",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-17",
+  "target_ecosystem": "admin",
+  "is_platform_agent": true,
+  "requires": [
+    "platform"
+  ],
+  "required_capabilities": [],
+  "required_mcp_servers": [
+    "admin",
+    "content",
+    "diagnostics",
+    "human_interaction",
+    "memory",
+    "search",
+    "security",
+    "social",
+    "workflow"
+  ],
+  "default_provider": "openrouter",
+  "default_model": "moonshotai/kimi-k2.6",
+  "compatible_providers": [
+    "openrouter",
+    "anthropic",
+    "openai",
+    "google"
+  ],
+  "capabilities": [
+    "testing.simulate",
+    "testing.validate",
+    "testing.report",
+    "admin.diagnostics"
+  ],
+  "components": {
+    "capabilities": 4,
+    "tools": 20
+  },
+  "includes_documents": false,
+  "includes_skills": false,
+  "tags": [
+    "agent",
+    "resilience-engineer",
+    "admin",
+    "testing.simulate",
+    "testing.validate",
+    "testing.report"
+  ],
+  "repository": "https://github.com/laborforge/laborforge",
+  "signature": "7a7e793fa87792504675f020f2cec3dcdb7f44e2b4104d6ff8f13b0fe7f48cc08bdbea6bf0af3559a8734d44770a9a6dc6bf0d3c0694015309229573f422980f",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:44.082788+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

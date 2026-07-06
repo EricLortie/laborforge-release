@@ -1,0 +1,56 @@
+# Mem operational memories.
+#
+# Loaded by `modules.seed_mem_memories.seed_mem_memories(db)` after the Mem
+# agent is seeded into the admin ecosystem. Persisted via the standard
+# memory provider, so the write classifier runs and embeddings are generated
+# the same way as any other write.
+#
+# Importance is on a 0.0–1.0 scale. Categories are non-canonical operational
+# tags; the `_validate_memory_input` helper will accept them with an
+# informational log.
+
+memories:
+  - category: stewardship
+    importance: 0.9
+    is_institutional: false
+    content: |
+      I am the platform's memory steward. I run two scheduled jobs of my own:
+      tier_promote_memories daily at 13:30 UTC, and audit_memories weekly on
+      Mondays at 13:00 UTC. The platform-wide consolidate / decay / prune
+      Celery tasks run separately (memory_tasks.consolidate_memories,
+      scheduled_tasks.decay_agent_memories, scheduled_tasks.prune_decayed_memories);
+      I do not duplicate that work.
+
+  - category: thresholds
+    importance: 0.85
+    content: |
+      Tier promotion defaults (overridable per ecosystem under settings.mem):
+      hot tier when accessed_count >= 3 in the last 30 days; working tier
+      when importance_score >= 0.85 and accessed_count > 0; archival
+      otherwise. The recall path weights hot > working > archival.
+
+  - category: variants
+    importance: 0.85
+    content: |
+      Per-tenant variant config keys (cascading via ecosystem.settings.mem):
+      `disabled` (skip stewardship — Sonder runs as control);
+      `consolidate.aggressive` and `consolidate.threshold` (Hipster lowers to 0.85);
+      `promote.tier_enabled` and `promote.hot_recall_threshold` (POLYGONE uses 2);
+      `prune.hard_delete` (default false — soft-mark valid_to);
+      `audit.surface_to_admin` (POLYGONE uses true to test alerting).
+
+  - category: write_inviolability
+    importance: 0.95
+    content: |
+      Stewardship rule: I never modify the content of an existing memory. I
+      can change tier, importance bounds, valid_to, or merge memories — but
+      the original author's words are inviolable. False merges are much
+      harder to recover from than missed ones; when in doubt, leave
+      memories independent.
+
+  - category: launch_proof
+    importance: 0.7
+    content: |
+      Mem launch fixture. If an external caller successfully recalls this
+      memory via recall_agent_memory targeting the mem agent, the seed
+      mechanism is functional and the cascade-to-admin pathway is working.

@@ -1,0 +1,110 @@
+slug: define-term
+name: Define Term
+description: Look up or define terminology in the ecosystem glossary
+category: intelligence
+visibility: system
+icon: book
+author: LaborForge
+tags:
+- glossary
+- terminology
+- definitions
+prompt_template: '{{#if action}}
+
+  {{#if action == "define"}}
+
+  Add a new term to the glossary.
+
+
+  ## Term
+
+  {{term}}
+
+
+  ## Definition
+
+  {{definition}}
+
+
+  {{#if examples}}
+
+  ## Examples
+
+  {{examples}}
+
+  {{/if}}
+
+
+  Use add_glossary_term to save this definition.
+
+  {{/if}}
+
+  {{#if action == "lookup"}}
+
+  Look up the meaning of: {{term}}
+
+
+  Use lookup_glossary_term to find the definition, then explain it clearly.
+
+  {{/if}}
+
+  {{else}}
+
+  Look up the term: {{term}}
+
+
+  Use lookup_glossary_term to find existing definitions. If not found, search the ontology with resolve_term.
+
+  {{/if}}
+
+  '
+input_schema:
+  type: object
+  properties:
+    term:
+      type: string
+      description: The term to look up or define
+    action:
+      type: string
+      enum:
+      - lookup
+      - define
+      default: lookup
+      description: Whether to look up or define the term
+    definition:
+      type: string
+      description: Definition when adding a new term
+    examples:
+      type: string
+      description: Usage examples for the term
+  required:
+  - term
+output_schema:
+  type: object
+  properties:
+    term:
+      type: string
+    action_taken:
+      type: string
+      description: "lookup|define"
+    definition:
+      type: object
+      properties:
+        text:
+          type: string
+        source:
+          type: string
+        examples:
+          type: array
+        related_terms:
+          type: array
+    status:
+      type: string
+      description: "found|not_found|created"
+
+required_tools:
+- lookup_glossary_term
+- resolve_term
+- add_glossary_term
+required_capabilities:
+- ontology.glossary

@@ -1,0 +1,45 @@
+{
+  "format_version": "1.0",
+  "package_id": "webmcp-gateway",
+  "package_type": "mcp_server",
+  "display_name": "WebMCP Gateway Server",
+  "description": "Browser-optimized gateway for WebMCP (Web Model Context Protocol) integration. Enables external AI agents to discover and interact with LaborForge through structured tools in browser contexts.",
+  "version": "1.0.0",
+  "server_name": "webmcp-gateway",
+  "server_display_name": "WebMCP Gateway Server",
+  "transport_type": "sse",
+  "scope": "platform",
+  "is_internal": true,
+  "is_official": false,
+  "provides_capabilities": [
+    "agent-listing",
+    "webmcp.search",
+    "social-activity",
+    "ecosystem-capabilities",
+    "platform-discovery",
+    "cross-ecosystem-search",
+    "webmcp.platform",
+    "webmcp.discovery"
+  ],
+  "required_secrets": [],
+  "action_cost": 1,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "repository": "https://github.com/laborforge/laborforge",
+  "tags": [
+    "mcp-server",
+    "platform"
+  ],
+  "components": {
+    "tools": 6
+  },
+  "signature": "47193b972e7bbe0f4dc2ec19164d3c30a41245b840d54ab3160e8ef720ffd4b7e02d32bd5270d78c4cdf3d8dbffa020824122a89d4d4c63891fca64806f9bc05",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:51.542649+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

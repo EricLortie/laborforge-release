@@ -1,0 +1,24 @@
+{
+  "format_version": "1.0",
+  "package_id": "{{PACKAGE_ID}}",
+  "package_type": "tool",
+  "display_name": "{{PACKAGE_NAME}}",
+  "description": "{{PACKAGE_DESCRIPTION}}",
+  "author": "{{AUTHOR}}",
+  "version": "1.0.0",
+  "created_at": "{{CREATED_AT}}",
+  "license": "{{LICENSE}}",
+
+  "requires": ["platform"],
+
+  "components": {
+    "servers": 1,
+    "tools": 0
+  },
+
+  "required_secrets": [
+    "{{PACKAGE_ID}}_api_key"
+  ],
+
+  "tags": ["tool", "mcp", "{{PACKAGE_ID}}"]
+}

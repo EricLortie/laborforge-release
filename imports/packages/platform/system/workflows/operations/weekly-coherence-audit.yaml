@@ -1,0 +1,188 @@
+name: Weekly Coherence Audit
+slug: weekly-coherence-audit
+description: |
+  Schedules the Auditor agent to run a population-wide identity coherence audit
+  every Monday morning. Surveys every active agent against its declared identity
+  (persona, capabilities, instructions, ecosystem) across messages, tool calls,
+  ontology extractions, memories, and token spend; deep-dives the worst
+  offenders; compares against the prior week's baseline saved in memory; and
+  writes a formal report document.
+
+  This is the operating cadence for `survey_identity_coherence` /
+  `explain_identity_divergence` — see the Auditor's
+  `audit-agent-identity-coherence` skill for the playbook this prompt mirrors.
+  Resets/deploys trigger their own ad-hoc audit via
+  `triage-post-reset-agent-coherence`; this workflow is the steady-state cadence.
+
+is_active: true
+is_public: false
+is_system: true
+schedule_cron: "0 9 * * 1"   # Monday 09:00 UTC
+timeout_seconds: 1800        # 30 min — bounded by Auditor LLM budget, not work
+max_retries: 1
+version: 1
+workflow_category: operations
+can_be_called_as_subworkflow: true
+
+input_schema:
+  type: object
+  properties:
+    window_hours:
+      type: integer
+      description: Lookback window for the survey (default 168 = 1 week)
+      default: 168
+    min_samples:
+      type: integer
+      description: Skip agents with fewer total signals than this
+      default: 5
+    deep_dive_count:
+      type: integer
+      description: Number of worst-scoring agents to drill into with explain_identity_divergence
+      default: 5
+    ecosystem_id:
+      type: integer
+      description: Optional scope to a single ecosystem; null = all ecosystems
+  required: []
+
+output_schema:
+  type: object
+  properties:
+    auditor_result:
+      type: object
+      description: Raw Auditor agent_call result (tool_calls, response, etc.)
+
+reactflow_definition:
+  nodes:
+    - id: trigger_1
+      type: manual_trigger
+      position: { x: 100, y: 200 }
+      data:
+        label: Start Weekly Coherence Audit
+        config:
+          input_schema:
+            window_hours: integer
+            min_samples: integer
+            deep_dive_count: integer
+            ecosystem_id: integer
+    - id: auditor_audit
+      type: agent_call
+      position: { x: 420, y: 200 }
+      data:
+        label: Auditor — Run Coherence Audit
+        config:
+          agent_slug: auditor
+          ecosystem_id: 1   # admin ecosystem; Auditor crosses tenant boundaries from here
+          tool_choice: required
+          tools:
+            # Coherence audit core
+            - survey_identity_coherence
+            - explain_identity_divergence
+            # Baseline comparison
+            - save_agent_memory
+            - recall_agent_memory
+            - list_agent_memories
+            # Report write
+            - save_report
+            - create_document_file
+            # Persona-fidelity handoff (in case coherence flags persona dim)
+            - survey_persona_fidelity
+          message: |
+            Run this week's identity coherence audit.
+
+            ## Step 1 — Recall last week's baseline
+            ```
+            recall_agent_memory(category="coherence_baseline", limit=1)
+            ```
+            Note the prior medians per dimension; you'll compare against them.
+
+            ## Step 2 — Survey the population
+            ```
+            survey_identity_coherence(
+              window_hours={{input.window_hours | default(168)}},
+              min_samples={{input.min_samples | default(5)}},
+              ecosystem_id={{input.ecosystem_id}}
+            )
+            ```
+            This is read-only and free. Result is ranked worst-first.
+
+            ## Step 3 — Drill into the worst N agents
+            For the lowest-scoring ~{{input.deep_dive_count | default(5)}} agents
+            (status="misaligned" first, then status="warning"), call:
+            ```
+            explain_identity_divergence(agent_slug=<slug>, window_hours={{input.window_hours | default(168)}})
+            ```
+            For each, capture which dimension is the worst and what evidence the
+            scorer surfaced. If `persona_fidelity` dominates, run
+            `survey_persona_fidelity(hours={{input.window_hours | default(168)}})`
+            to corroborate via the fingerprint signal — the two views should agree.
+
+            ## Step 4 — Detect uniform regressions
+            Compare this week's per-dimension medians to last week's baseline.
+            Flag anything that dropped by >0.1 across the population as a
+            "uniform regression" — that's usually a platform-level change
+            (new schema, new injection, capability taxonomy update) rather than
+            a per-agent issue.
+
+            ## Step 5 — Save the new baseline
+            ```
+            save_agent_memory(
+              key="coherence_baseline_<YYYY-MM-DD>",
+              category="coherence_baseline",
+              content="<per-dimension medians + population counts + notable misaligned agents>",
+              importance=0.8
+            )
+            ```
+
+            ## Step 6 — Write the formal report
+            ```
+            save_report(
+              title="Weekly Coherence Audit — <YYYY-MM-DD>",
+              report_type="agent_identity_coherence",
+              ...
+            )
+            ```
+            Sections (Auditor voice — formal, evidence-cited, constructive):
+            1. **Executive summary** (1 paragraph): overall posture, count
+               misaligned / warning / healthy / insufficient_data, any uniform
+               regression.
+            2. **Population snapshot**: medians per dimension this week vs.
+               last week (delta arrows).
+            3. **Misaligned agents**: per agent, worst dimension + root-cause
+               category from explain_identity_divergence + recommended action.
+            4. **Uniform regressions**: if any dimension's population median
+               dropped >0.1, name it and the most likely cause.
+            5. **Remediation queue**: prioritized action items, owner where
+               possible.
+            6. **Attestation**: scope, method (reference-free, confidence-
+               weighted), tools used, period covered.
+
+            ## Constraints
+            - No findings without citations — every claim points at a record
+              the coherence scorer surfaced.
+            - Insufficient-data agents are NOT misaligned; report them as a
+              separate cohort with "needs more activity" not "misaligned".
+            - Don't audit yourself (Auditor agent) — your own coherence is
+              measured by a separate human review path.
+            - If the population is tiny (< 10 active agents), say so and keep
+              the report short rather than padding.
+          output_key: auditor_result
+          timeout_seconds: 1500
+    - id: log_complete
+      type: log
+      position: { x: 740, y: 200 }
+      data:
+        label: Log Audit Complete
+        config:
+          log_level: info
+          log_to_database: true
+          message_template: 'Weekly coherence audit complete. Window={{input.window_hours | default(168)}}h ecosystem_id={{input.ecosystem_id | default("all")}}'
+  edges:
+    - id: e_start
+      source: start
+      target: trigger_1
+    - id: e1
+      source: trigger_1
+      target: auditor_audit
+    - id: e2
+      source: auditor_audit
+      target: log_complete

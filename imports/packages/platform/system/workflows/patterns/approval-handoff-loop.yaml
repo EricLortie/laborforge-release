@@ -1,0 +1,142 @@
+name: Approval Handoff Loop
+slug: approval-handoff-loop
+description: |
+  Canonical human-in-the-loop handoff pattern.
+
+  Plans a work package, pauses for approval with an explicit handoff artifact,
+  then resumes into execution and final review.
+is_active: true
+is_public: true
+is_system: true
+can_be_called_as_subworkflow: true
+timeout_seconds: 900
+max_retries: 2
+version: 1
+workflow_category: patterns
+
+input_schema:
+  type: object
+  properties:
+    objective:
+      type: string
+    approvers:
+      type: array
+      items:
+        type: string
+      default:
+        - role:admin
+  required:
+    - objective
+
+output_schema:
+  type: object
+  properties:
+    handoff_plan:
+      type: object
+    approval:
+      type: object
+    execution_result:
+      type: object
+
+reactflow_definition:
+  nodes:
+    - id: trigger_1
+      type: manual_trigger
+      position: { x: 80, y: 220 }
+      data:
+        label: Start
+        config:
+          input_schema:
+            objective: string
+            approvers: array
+
+    - id: plan_handoff
+      type: agent_call
+      position: { x: 340, y: 220 }
+      data:
+        label: Plan Handoff
+        config:
+          agent_slug: admin
+          message: |
+            Create a clear handoff package for this work.
+
+            Objective: {{input.objective}}
+
+            Return:
+            - scope
+            - risks
+            - execution_steps
+            - acceptance_checks
+          output_key: handoff_plan
+
+    - id: approval_gate
+      type: approval_gate
+      position: { x: 660, y: 220 }
+      data:
+        label: Approval
+        config:
+          message: Approve the proposed work package before execution
+          approvers: '{{input.approvers | default(["role:admin"])}}'
+          output_key: approval
+
+    - id: execute_package
+      type: agent_call
+      position: { x: 960, y: 220 }
+      data:
+        label: Execute Package
+        config:
+          agent_slug: admin
+          message: |
+            Execute this approved work package.
+
+            Objective: {{input.objective}}
+            Approved plan: {{handoff_plan}}
+            Approval result: {{approval}}
+          output_key: execution_result
+
+    - id: final_review
+      type: agent_call
+      position: { x: 1260, y: 220 }
+      data:
+        label: Final Review
+        config:
+          agent_slug: admin
+          message: |
+            Review the completed result against the original handoff contract.
+
+            Objective: {{input.objective}}
+            Handoff plan: {{handoff_plan}}
+            Execution result: {{execution_result}}
+          output_key: final_review
+
+    - id: complete
+      type: log
+      position: { x: 1540, y: 220 }
+      data:
+        label: Complete
+        config:
+          message_template: Approval handoff loop completed for {{input.objective}}
+          log_level: info
+
+  edges:
+    - id: e_start
+      source: start
+      target: trigger_1
+    - id: e1
+      source: trigger_1
+      target: plan_handoff
+    - id: e2
+      source: plan_handoff
+      target: approval_gate
+    - id: e3
+      source: approval_gate
+      target: execute_package
+    - id: e4
+      source: execute_package
+      target: final_review
+    - id: e5
+      source: final_review
+      target: complete
+    - id: e_end
+      source: complete
+      target: end

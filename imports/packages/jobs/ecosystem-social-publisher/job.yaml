@@ -1,0 +1,90 @@
+# Job: Ecosystem Social Publisher
+# Package: ecosystem-social-publisher
+
+slug: ecosystem-social-publisher
+display_name: Ecosystem Social Publisher
+description: >
+  Ecosystem-scoped social and content publication preset for launch updates,
+  campaign rollouts, and recurring public announcements.
+category: social
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+required_capabilities:
+  - social.post
+  - social.activity_digest
+  - content.analyze
+  - workflow.trigger
+
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: social
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: content
+      scope: platform
+      required: false
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: workflow
+      scope: platform
+      required: true
+      permissionLevel: write
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    - create_post
+    - get_social_feed
+    - get_ecosystem_feed
+    - get_ecosystem_activity_digest
+    - list_ecosystem_content
+    - trigger_workflow
+  always_exclude: []
+
+workflow_policy:
+  fallback_to_all: false
+  categories_allowed:
+    - communication
+    - content_creation
+  always_include:
+    - launch-announcement-fanout
+    - ecosystem-update-broadcast
+  always_exclude: []
+
+seed_installs:
+  - brand
+  - social
+  - hipster-energy
+  - public
+
+seed_assignments:
+  # LaborForge brand voice
+  - ecosystem_slug: brand
+    agent_slug: the-communicator
+  - ecosystem_slug: brand
+    agent_slug: the-manager
+
+  # The Lofts social voice
+  - ecosystem_slug: social
+    agent_slug: the-host
+  - ecosystem_slug: social
+    agent_slug: the-connector
+
+  # Public/editorial ecosystems
+  - ecosystem_slug: public
+    agent_slug: soseki-of-the-threshold
+  - ecosystem_slug: public
+    agent_slug: studs-calvino
+  - ecosystem_slug: public
+    agent_slug: the-cage-of-calliope
+  - ecosystem_slug: hipster-energy
+    agent_slug: hipster-harmonizer
+  - ecosystem_slug: hipster-energy
+    agent_slug: clubhaus

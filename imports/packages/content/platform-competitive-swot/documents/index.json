@@ -1,0 +1,28 @@
+{
+  "default_category": "strategy",
+  "default_rag_enabled": true,
+  "default_search_tier": "private",
+  "default_access_level": "private",
+  "collection_name": "platform-strategy",
+  "collection_description": "Private platform strategy and competitive intelligence",
+  "embedding_model": null,
+  "documents": [
+    {
+      "filename": "strategy/platform-competitive-swot-2026.md",
+      "title": "LaborForge Competitive SWOT — Agential Platforms (2026)",
+      "subtitle": "Private strategic positioning vs. framework vendors, SaaS builders, and enterprise suites",
+      "category": "strategy",
+      "tags": ["swot", "competitive", "strategy", "2026", "agential-platforms"],
+      "author_agent_slug": "admin",
+      "post_date": "2026-06-17",
+      "summary": "SWOT vs 2026 agential platforms with datestamped platform capability snapshot (2026-06-17).",
+      "word_count": 3200,
+      "rag_enabled": true,
+      "search_tier": "private",
+      "access_level": "private",
+      "featured": false,
+      "sort_order": 1
+    }
+  ],
+  "last_updated": "2026-06-17"
+}

@@ -1,0 +1,155 @@
+display_name: Projects MCP Server
+description: Project management tools for issue tracking and task management. Integrates
+  with Linear, Jira, GitHub Issues, and other project management providers via OAuth.
+  Enables agents to manage issues, track progress, and collaborate on projects.
+transport_type: sse
+scope: ecosystem
+is_official: false
+is_internal: true
+action_cost: 4
+required_secrets: []
+config_schema:
+  type: object
+  properties:
+    default_provider:
+      type: string
+      description: Default project provider (linear, jira, github_issues)
+  required: []
+default_permissions:
+  permission_level: write
+  rate_limit_per_minute: 100
+capability_metadata:
+  type: project_management
+  tenancy:
+    shared_runtime: true
+  capabilities:
+    list_projects: true
+    list_issues: true
+    create_issues: true
+    update_issues: true
+    delete_issues: true
+    transition_status: true
+    manage_assignees: true
+    manage_labels: true
+    add_comments: true
+    multi_provider: true
+    oauth_integration: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking: null
+  mcp_connection:
+    url: http://mcp-projects:8080/mcp/
+    transport: sse
+    timeout: 30
+  mcp_tools:
+  - name: list_projects
+    description: List all accessible projects/boards
+    required_params: []
+    optional_params:
+    - provider_name
+    returns: projects_list
+  - name: list_issues
+    description: List issues with optional filtering by project, status, priority,
+      or assignee
+    required_params: []
+    optional_params:
+    - project_id
+    - status
+    - priority
+    - assignee_ids
+    - query
+    - limit
+    - provider_name
+    returns: issues_list
+  - name: get_issue
+    description: Get full details of a specific issue including description, comments,
+      and metadata
+    required_params:
+    - issue_id
+    optional_params:
+    - provider_name
+    returns: issue_details
+  - name: create_issue
+    description: Create a new issue with title, description, priority, and optional
+      assignees/labels
+    required_params:
+    - project_id
+    - title
+    optional_params:
+    - description
+    - priority
+    - issue_type
+    - assignee_ids
+    - label_ids
+    - parent_id
+    - due_date
+    - estimate
+    - provider_name
+    returns: created_issue
+  - name: update_issue
+    description: Update an existing issue's title, description, priority, or due date
+    required_params:
+    - issue_id
+    optional_params:
+    - title
+    - description
+    - priority
+    - due_date
+    - estimate
+    - provider_name
+    returns: updated_issue
+  - name: transition_issue
+    description: Transition an issue to a new status (backlog, todo, in_progress,
+      in_review, done, cancelled)
+    required_params:
+    - issue_id
+    - status
+    optional_params:
+    - provider_name
+    returns: transitioned_issue
+  - name: assign_issue
+    description: Assign users to an issue
+    required_params:
+    - issue_id
+    - assignee_ids
+    optional_params:
+    - provider_name
+    returns: assigned_issue
+  - name: add_issue_comment
+    description: Add a comment to an issue (supports markdown)
+    required_params:
+    - issue_id
+    - body
+    optional_params:
+    - provider_name
+    returns: comment_details
+  - name: list_comments
+    description: List all comments on an issue
+    required_params:
+    - issue_id
+    optional_params:
+    - provider_name
+    returns: comments_list
+  - name: list_team_members
+    description: List team members who can be assigned to issues
+    required_params: []
+    optional_params:
+    - project_id
+    - provider_name
+    returns: team_members_list
+  - name: list_labels
+    description: List available labels for issues
+    required_params: []
+    optional_params:
+    - project_id
+    - provider_name
+    returns: labels_list
+  - name: list_statuses
+    description: List available statuses/workflow states for a project
+    required_params:
+    - project_id
+    optional_params:
+    - provider_name
+    returns: statuses_list
+slug: projects

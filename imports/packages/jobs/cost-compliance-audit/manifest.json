@@ -1,0 +1,62 @@
+{
+  "format_version": "1.0",
+  "package_id": "cost-compliance-audit",
+  "package_type": "job",
+  "display_name": "Cost & Compliance Audit Job",
+  "description": "Scheduled review of API costs, resource usage, and budget compliance.",
+  "version": "1.0.0",
+  "job_slug": "cost-compliance-audit",
+  "job_display_name": "Cost & Compliance Audit",
+  "job_category": "audit",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-04-05",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "platform_agents_only",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "admin",
+    "diagnostics",
+    "memory"
+  ],
+  "required_capabilities": [
+    "admin.diagnostics",
+    "admin.logs",
+    "admin.platform_stats",
+    "memory.persist",
+    "memory.recall",
+    "communication.notify"
+  ],
+  "components": {
+    "scheduled_tasks": 1
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": false,
+  "tags": [
+    "job",
+    "audit",
+    "cost",
+    "compliance"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "admin",
+    "diagnostics",
+    "memory"
+  ],
+  "target_ecosystems": [
+    "admin"
+  ],
+  "signature": "d508d27e20fab32a74878994dfece02671c0bcb71dc60cbd3201a0e3bd5f2d30d7039ecbf9911969844fb583887d139fb055f93affbafc48020bec5c6360db06",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:46.740523+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

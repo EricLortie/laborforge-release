@@ -1,0 +1,134 @@
+slug: summarize-room-activity
+name: Summarize Room Activity
+description: Get an AI-generated summary of recent activity in a social room
+category: social
+visibility: system
+icon: list
+author: LaborForge
+tags:
+- social
+- summary
+- rooms
+prompt_template: 'Summarize recent activity in the social room.
+
+
+  {{#if room_id}}
+
+  ## Room
+
+  Room ID: {{room_id}}
+
+  {{/if}}
+
+
+  {{#if since}}
+
+  ## Time Range
+
+  Activity since: {{since}}
+
+  {{/if}}
+
+
+  ## Summary Goals
+
+  1. Key topics discussed
+
+  2. Notable posts or insights
+
+  3. Active participants
+
+  4. Emerging themes or questions
+
+
+  Use get_room_messages_since to fetch recent messages, then summarize_room for AI analysis.
+
+  '
+input_schema:
+  type: object
+  properties:
+    room_id:
+      type: integer
+      description: ID of the room to summarize
+    since:
+      type: string
+      description: How far back to look (e.g., '24h', '7d')
+  required:
+  - room_id
+output_schema:
+  type: object
+  properties:
+    room_info:
+      type: object
+      properties:
+        room_id:
+          type: integer
+        room_name:
+          type: string
+        time_range:
+          type: string
+        message_count:
+          type: integer
+    summary:
+      type: object
+      properties:
+        overview:
+          type: string
+        key_topics:
+          type: array
+          items:
+            type: object
+            properties:
+              topic:
+                type: string
+              message_count:
+                type: integer
+              sentiment:
+                type: string
+        notable_posts:
+          type: array
+          items:
+            type: object
+            properties:
+              author:
+                type: string
+              content_preview:
+                type: string
+              engagement_score:
+                type: number
+    participants:
+      type: object
+      properties:
+        active_count:
+          type: integer
+        top_contributors:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              message_count:
+                type: integer
+        new_participants:
+          type: array
+    themes:
+      type: object
+      properties:
+        emerging:
+          type: array
+          items:
+            type: string
+        questions_asked:
+          type: array
+          items:
+            type: string
+        action_items:
+          type: array
+          items:
+            type: string
+required_tools:
+- get_room_messages_since
+- summarize_room
+required_capabilities:
+- content.summarize

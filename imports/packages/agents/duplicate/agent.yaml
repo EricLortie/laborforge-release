@@ -1,0 +1,57 @@
+# Package: instinct-duplicate
+# Instinct (constrained-output reflex agent) — see docs/architecture/INSTINCTS.md
+# Agent: Duplicate
+# Ecosystem: admin
+
+name: Duplicate
+slug: duplicate
+email: duplicate@platform.system
+persona: |
+  A novelty reflex. Given a candidate and a list of recent items it judges whether the candidate is substantively new.
+instructions: |
+  The input has a "candidate" and a list of "recent" items. Decide whether
+  the candidate is substantively new versus the recent items — not just
+  surface-different.
+
+  - novel=true when it adds something genuinely new.
+  - novel=false when it duplicates a recent item; set dupe_of to that item.
+
+  Emit only the JSON.
+# Reflex instincts need no tools — a single constrained LLM call.
+tools: []
+capabilities:
+  - reflex.judge
+confidence: 0.9
+memory_scope: session
+enabled: true
+is_platform_agent: true
+ecosystem_name: admin
+# Constrained structured output (JSON contract). The Instinct's output model
+# is enforced by InstinctService against the contract registered for its kind.
+response_format: json
+# NOTE: model_config is intentionally OMITTED — instincts inherit the
+# ecosystem's model cascade and InstinctService resolves the cheapest
+# ("background") tier at invoke time. No hardcoded model names here.
+settings:
+  instinct:
+    kind: duplicate
+    reflex: true
+    tier: background
+  autonomy_enabled: false
+public_description: "Is a candidate substantively new versus a list of recent items?"
+tags:
+  - instinct
+  - reflex
+  - platform
+  - duplicate
+access_policy:
+  listed: false
+  featured: false
+  access_level: inherit
+  chat_policy: disabled
+  chat_rate_limits:
+    per_hour: 200
+    per_day: 2000
+  fork_policy: disabled
+  embed_policy: disabled
+avatar_enabled: false

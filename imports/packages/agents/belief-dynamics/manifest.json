@@ -1,0 +1,57 @@
+{
+  "format_version": "1.0",
+  "package_id": "belief-dynamics",
+  "package_type": "agent",
+  "display_name": "Belief Dynamics",
+  "description": "Belief-dynamics metric instinct — computes BIMA from component scores via the hipster-tools plugin (zero-LLM scorer).",
+  "version": "1.0.0",
+  "agent_slug": "belief-dynamics",
+  "agent_name": "Belief Dynamics",
+  "agent_email": "belief-dynamics@hipster-energy.system",
+  "author": "Hipster Energy Tools",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-07-04",
+  "target_ecosystem": "hipster-energy",
+  "is_platform_agent": false,
+  "requires": [
+    "platform"
+  ],
+  "required_capabilities": [],
+  "required_mcp_servers": [],
+  "default_provider": null,
+  "default_model": null,
+  "compatible_providers": [
+    "openrouter",
+    "anthropic",
+    "openai",
+    "google"
+  ],
+  "capabilities": [
+    "instinct",
+    "reflex",
+    "metric"
+  ],
+  "components": {
+    "capabilities": 2,
+    "tools": 0
+  },
+  "includes_documents": false,
+  "includes_skills": false,
+  "includes_files": false,
+  "tags": [
+    "agent",
+    "instinct",
+    "reflex",
+    "metric",
+    "hipster-energy"
+  ],
+  "repository": "https://github.com/laborforge/laborforge",
+  "signature": "96290330cece0beb7a5a170700bf419aeaeed3c79f28a41fe0630f7a94797cf1fda2ea7fe9c731a8ce1f4e339dcc589a24d6a65f767b15f40a7fd69ba1dd8500",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-07-05T00:11:47.666122+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

@@ -1,0 +1,240 @@
+slug: create-event
+name: Create Event
+description: |
+  Intelligent event creation with conflict checking, optimal time suggestions,
+  attendee availability verification, and meeting best practices.
+category: productivity
+visibility: system
+icon: calendar-plus
+author: LaborForge
+version: '2.0.1'
+tags:
+- calendar
+- events
+- scheduling
+- agentic
+- meetings
+
+prompt_template: |
+  Create a well-structured calendar event with intelligent scheduling.
+
+  ## Event Details
+  Title: {{title}}
+  Start: {{start_time}}
+  End: {{end_time}}
+
+  {{#if description}}
+  ## Description
+  {{description}}
+  {{/if}}
+
+  {{#if attendees}}
+  ## Attendees
+  {{attendees}}
+  {{/if}}
+
+  {{#if location}}
+  ## Location
+  {{location}}
+  {{/if}}
+
+  {{#if event_type}}
+  ## Event Type
+  {{event_type}}
+  {{/if}}
+
+  ## Event Creation Strategy
+
+  **Phase 1 - Pre-flight Checks**
+  Before creating:
+  - Check for conflicts on your calendar
+  - Verify attendee availability (if attendees specified)
+  - Validate time zone handling
+  - Ensure reasonable duration (warn if >2 hours without breaks)
+
+  **Phase 2 - Meeting Best Practices**
+  Apply intelligent defaults:
+  - **30-min meetings**: Standard for quick syncs
+  - **50-min meetings**: Instead of 1 hour (buffer for transition)
+  - **25-min meetings**: Instead of 30 min (micro-breaks)
+  - Add agenda prompt in description if missing
+  - Include video link for remote attendees
+
+  **Phase 3 - Conflict Resolution**
+  If conflicts detected:
+  - Identify the conflicting event(s)
+  - Suggest alternative times within ±2 hours
+  - Option to proceed anyway (with warning)
+  - Recommend rescheduling strategy
+
+  **Phase 4 - Event Creation**
+  Create event with:
+  - Clear, action-oriented title
+  - Timezone-aware start/end
+  - Attendee invitations (if specified)
+  - Reminders (default: 10 min before)
+  - Response tracking for invitees
+
+  ## Meeting Type Guidelines
+
+  {{#if event_type}}
+  Event type: {{event_type}}. Pick the matching checklist (conditionals cannot match string literals in the template engine):
+
+  **standup — Standup meeting:**
+  - Keep to 15 minutes max
+  - Suggest early morning slot
+  - Daily recurrence recommended
+  - Include standup questions in description
+
+  **one_on_one — 1:1 meeting:**
+  - Suggest 30-45 minutes
+  - Weekly or bi-weekly recurrence
+  - Include discussion topics template
+  - Private visibility recommended
+
+  **workshop — Workshop / working session:**
+  - Allow 90-120 minutes
+  - Include breaks for sessions >60 min
+  - Add preparation instructions
+  - Consider recording option
+
+  **interview — Interview:**
+  - Standard 45-60 minutes
+  - Include interviewer notes template
+  - Private visibility
+  - Add 15-min buffer after
+  {{/if}}
+
+  ## Output Contract
+
+  ```json
+  {
+    "event_created": {
+      "id": "event ID",
+      "title": "final title",
+      "start": "ISO datetime",
+      "end": "ISO datetime",
+      "duration_minutes": 0,
+      "location": "location or video link",
+      "attendees": ["list of attendees"],
+      "calendar": "which calendar",
+      "reminders": ["reminder settings"]
+    },
+    "pre_flight_results": {
+      "conflicts_found": false,
+      "conflicts": [{"event": "title", "time": "when"}],
+      "attendee_availability": {
+        "all_available": true,
+        "unavailable": ["who is busy"]
+      },
+      "warnings": ["any warnings about the event"]
+    },
+    "optimizations_applied": [
+      "duration adjusted to 50 min for buffer",
+      "added agenda template to description"
+    ],
+    "follow_up_suggestions": [
+      "send pre-read materials 24h before",
+      "prepare agenda items"
+    ],
+    "meeting_link": "video meeting URL if generated"
+  }
+  ```
+
+input_schema:
+  type: object
+  properties:
+    title:
+      type: string
+      description: Event title (be specific and action-oriented)
+    start_time:
+      type: string
+      description: Event start time (ISO format or natural language)
+    end_time:
+      type: string
+      description: Event end time (ISO format or natural language)
+    description:
+      type: string
+      description: Event description and agenda
+    attendees:
+      type: array
+      items:
+        type: string
+      description: List of attendees (emails, agent slugs, or user IDs)
+    location:
+      type: string
+      description: Meeting location or video link
+    event_type:
+      type: string
+      enum:
+        - meeting
+        - standup
+        - one_on_one
+        - workshop
+        - interview
+        - focus_time
+        - other
+      default: meeting
+      description: Type of event (affects defaults and suggestions)
+    add_video_link:
+      type: boolean
+      default: true
+      description: Generate and add video meeting link
+    check_conflicts:
+      type: boolean
+      default: true
+      description: Check for conflicts before creating
+    send_invites:
+      type: boolean
+      default: true
+      description: Send calendar invitations to attendees
+    reminder_minutes:
+      type: integer
+      minimum: 0
+      maximum: 1440
+      default: 10
+      description: Reminder time before event in minutes
+  required:
+    - title
+    - start_time
+    - end_time
+
+output_schema:
+  type: object
+  properties:
+    event_created:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        start:
+          type: string
+        end:
+          type: string
+        duration_minutes:
+          type: integer
+        attendees:
+          type: array
+    pre_flight_results:
+      type: object
+      properties:
+        conflicts_found:
+          type: boolean
+        attendee_availability:
+          type: object
+        warnings:
+          type: array
+    optimizations_applied:
+      type: array
+    meeting_link:
+      type: string
+
+required_tools:
+  - create_event
+  - check_free_busy
+  - find_available_slots
+
+required_capabilities:
+  - integration.calendar

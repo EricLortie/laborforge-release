@@ -1,0 +1,215 @@
+slug: write-draft
+name: Write Draft
+description: Create a first draft of content based on requirements
+category: content
+visibility: system
+icon: pencil
+author: LaborForge
+tags:
+- writing
+- draft
+- content-creation
+prompt_template: 'Write a {{content_type}} about: {{topic}}
+
+
+  {{#if tone}}
+
+  ## Tone
+
+  {{tone}}
+
+  {{/if}}
+
+
+  {{#if audience}}
+
+  ## Target Audience
+
+  {{audience}}
+
+  {{/if}}
+
+
+  {{#if structure}}
+
+  ## Structure Requirements
+
+  {{structure}}
+
+  {{/if}}
+
+
+  {{#if key_points}}
+
+  ## Key Points to Include
+
+  {{key_points}}
+
+  {{/if}}
+
+
+  {{#if length}}
+
+  ## Target Length
+
+  {{length}}
+
+  {{/if}}
+
+
+  ## Drafting Methodology by Content Type
+
+
+  **Blog Post**
+
+  - Hook readers in first 2 sentences with a question, stat, or story
+
+  - Use subheadings every 200-300 words
+
+  - Include concrete examples and data points
+
+  - End with clear takeaway or call to action
+
+  - Target 800-1500 words unless specified
+
+
+  **Article**
+
+  - Lead with the news/main point (inverted pyramid)
+
+  - Support with evidence, quotes, data
+
+  - Provide context and background
+
+  - Include expert perspectives if possible
+
+  - Conclude with implications or next steps
+
+
+  **Email**
+
+  - State purpose in first line
+
+  - Use short paragraphs (2-3 sentences)
+
+  - Make action items explicit
+
+  - Keep total under 200 words when possible
+
+
+  **Documentation**
+
+  - Start with overview/purpose
+
+  - Use numbered steps for procedures
+
+  - Include code examples with explanations
+
+  - Add notes, warnings, tips where helpful
+
+  - End with troubleshooting or FAQ if applicable
+
+
+  **Social Post**
+
+  - Hook in first line (most won''t read past)
+
+  - One clear idea per post
+
+  - Use line breaks for readability
+
+  - End with engagement prompt if appropriate
+
+  - Consider hashtags and mentions
+
+
+  **Script**
+
+  - Write for the ear, not the eye
+
+  - Keep sentences short and punchy
+
+  - Use active voice
+
+  - Include pauses and emphasis markers
+
+  - Read aloud to test flow
+
+
+  Create a well-structured first draft that can be refined further.
+
+  '
+input_schema:
+  type: object
+  properties:
+    topic:
+      type: string
+      description: The topic to write about
+    content_type:
+      type: string
+      enum:
+      - blog_post
+      - article
+      - email
+      - documentation
+      - social_post
+      - script
+      default: article
+      description: Type of content to create
+    tone:
+      type: string
+      description: Desired tone (formal, casual, technical, etc.)
+    audience:
+      type: string
+      description: Target audience description
+    structure:
+      type: string
+      description: Specific structure requirements
+    key_points:
+      type: string
+      description: Key points that must be included
+    length:
+      type: string
+      description: Target length
+  required:
+  - topic
+output_schema:
+  type: object
+  properties:
+    draft:
+      type: object
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+        content_type:
+          type: string
+        word_count:
+          type: integer
+    structure:
+      type: object
+      properties:
+        sections:
+          type: array
+        has_introduction:
+          type: boolean
+        has_conclusion:
+          type: boolean
+    metadata:
+      type: object
+      properties:
+        tone:
+          type: string
+        audience:
+          type: string
+        key_points_covered:
+          type: array
+    suggestions:
+      type: array
+      items:
+        type: string
+
+required_tools: []
+required_capabilities:
+- content.create

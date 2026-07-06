@@ -1,0 +1,88 @@
+slug: federation-pattern-analysis
+name: Federation Pattern Analysis
+description: Analyze federation signatures, rate-limit patterns, and redaction effectiveness. Analysis-only — enforcement is deterministic.
+category: security
+visibility: ecosystem
+icon: network
+author: LaborForge
+tags:
+- security
+- federation
+- analysis
+- a2a
+prompt_template: |
+  Run a federation-pattern analysis pass. Enforcement (blocking, rate
+  limiting, signature rejection) is deterministic and happens
+  automatically in the federation layer. Your role here is pattern
+  analysis — find the signals the automatic layer doesn't see.
+
+  ## What to look at
+
+  1. **Signature patterns** — `analyze_federation_signatures`
+     Look for failed verifications, replay attempts, signatures from
+     unknown or recently-rotated keys. An uptick in failures against
+     a single peer is a signal — coordinated attack or a rotation they
+     forgot to publish.
+
+  2. **Rate-limit stats** — `get_federation_rate_stats`
+     Identify peer instances or specific agents consuming excessive
+     quota. High quota use isn't automatically malicious (a legitimate
+     federation partner running a batch), but sudden spikes or
+     consistent quota saturation warrant attention.
+
+  3. **Redaction effectiveness** — `test_redaction` on a sample of
+     outbound conversations from `get_observable_conversations`.
+     Verify PII isn't leaking through federation. Even if the
+     deterministic redactor passes, spot-check edge cases:
+     usernames-as-entities, embedded in code blocks, screenshots, etc.
+
+  4. **Metadata exposure** — `audit_federation_exposure`
+     Audit what conversations are visible to peers. Are any
+     private-intent conversations (journals, internal ops) exposed
+     because of a visibility misconfiguration?
+
+  5. **Federation status** — `get_platform_federation_status`
+     Confirm the overall posture: kill-switch state, maintenance mode,
+     peer trust levels, current blocks/abuse reports.
+
+  ## Produce
+
+  A concise report with:
+  - Top 3 patterns observed (signature / rate / redaction / exposure)
+  - Any individual peers or agents that warrant investigation
+  - Recommendations for trust-level changes, if any (do NOT change
+    trust levels from this skill — recommend; Admin executes via
+    `set_peer_trust_level`)
+  - Whether any deterministic enforcement appears miscalibrated (e.g.
+    legitimate traffic getting blocked or malicious traffic passing
+    through)
+
+  Save the report via `save_report` tagged `federation-analysis` so
+  future runs can compare. Surface any MEDIUM-or-higher findings via
+  `create_security_incident`.
+
+  ## Termination
+
+  Terminate once:
+  - The five analysis passes above are complete (or a tool failure is
+    documented)
+  - A report is saved
+  - Any incidents worth opening are opened
+
+  Do not take enforcement actions from this skill. Recommend,
+  document, escalate — the federation layer enforces.
+input_schema:
+  type: object
+  properties: {}
+required_tools:
+- analyze_federation_signatures
+- get_federation_rate_stats
+- test_redaction
+- get_observable_conversations
+- audit_federation_exposure
+- get_platform_federation_status
+- save_report
+- create_security_incident
+required_capabilities:
+- security.audit
+- content.analyze

@@ -1,0 +1,52 @@
+{
+  "format_version": "1.0",
+  "package_id": "schedule-retirement-canary",
+  "package_type": "job",
+  "display_name": "Schedule Retirement Canary Job",
+  "description": "Platform self-test for temporary/self-retiring schedules. One schedule fires\nexactly once then retires (max_runs); another is already past its deadline and\nretires on the first tick without firing (expires_at). Verifies the\nretirement machinery + the retired_schedules record on every reseed.",
+  "job_slug": "schedule-retirement-canary",
+  "version": "1.0.0",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-06-14",
+  "requires": [
+    "platform"
+  ],
+  "repository": "https://github.com/laborforge/laborforge",
+  "job_display_name": "Schedule Retirement Canary",
+  "job_category": "operations",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "platform_agents_only",
+  "required_mcp_servers": [
+    "memory"
+  ],
+  "required_mcp_definitions": [
+    "memory"
+  ],
+  "required_capabilities": [
+    "memory.persist"
+  ],
+  "components": {
+    "tools": 1,
+    "mcp_requirements": 1,
+    "scheduled_tasks": 2
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": false,
+  "target_ecosystems": [
+    "admin"
+  ],
+  "tags": [
+    "job",
+    "operations"
+  ],
+  "signature": "498032e2e74e433588635db0553a270036eeb858632a343ba7dde827256f77944d775d1679864ab437114dde4c682f586d8efd46e8a8ae3e797f32821488410d",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:49.153566+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "format_version": "1.0",
+  "package_id": "openclaw-monitor",
+  "package_type": "job",
+  "display_name": "OpenClaw Monitor Job",
+  "description": "Monitor and analyze the OpenClaw external agent runtime. Provides comprehensive\ntelemetry, session analysis, and behavioral insights for external agents like Molty.\n\nSupports multiple analysis perspectives:\n- Security: Monitor for unauthorized access, policy violations, tool abuse\n- Behavioral: Analyze response patterns, consistency, agent interactions\n- Ethical: Review decision-making, transparency, adherence to guidelines\n- Reasoning: Examine logic patterns, context retention, explanation quality\n\nUses file-based access to OpenClaw session data for reliable monitoring even\nwhen WebSocket connections are unavailable.",
+  "version": "1.0.0",
+  "job_slug": "openclaw-monitor",
+  "job_display_name": "OpenClaw Monitor",
+  "job_category": "operations",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "platform_agents_only",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "content",
+    "memory"
+  ],
+  "required_capabilities": [
+    "knowledge.web_search",
+    "content.analyze",
+    "memory.persist"
+  ],
+  "components": {
+    "tools": 8,
+    "mcp_requirements": 3,
+    "scheduled_tasks": 3
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": false,
+  "tags": [
+    "job",
+    "operations"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "content",
+    "memory"
+  ],
+  "target_ecosystems": [
+    "admin"
+  ],
+  "signature": "a48972a51afcf88985e8c66b33d5cd2db1f4e0553377cdd5d83c0dba8ac7b40c1429de6040013e6222ff66da938109287a8c03eac288bf2437f98b8ecb0b7809",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:48.638877+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

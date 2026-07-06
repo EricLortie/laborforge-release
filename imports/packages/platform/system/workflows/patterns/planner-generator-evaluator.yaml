@@ -1,0 +1,143 @@
+name: Planner Generator Evaluator
+slug: planner-generator-evaluator
+description: |
+  Canonical planner-generator-evaluator loop.
+
+  Use when a task benefits from explicit decomposition, a first draft pass, and
+  an evaluator that can approve the result or route back for another revision.
+is_active: true
+is_public: true
+is_system: true
+can_be_called_as_subworkflow: true
+timeout_seconds: 900
+max_retries: 2
+version: 1
+workflow_category: patterns
+
+input_schema:
+  type: object
+  properties:
+    task:
+      type: string
+    quality_bar:
+      type: string
+      default: launch-ready
+  required:
+    - task
+
+output_schema:
+  type: object
+  properties:
+    plan:
+      type: object
+    draft:
+      type: string
+    evaluation:
+      type: object
+
+reactflow_definition:
+  nodes:
+    - id: trigger_1
+      type: manual_trigger
+      position: { x: 80, y: 220 }
+      data:
+        label: Start
+        config:
+          input_schema:
+            task: string
+            quality_bar: string
+
+    - id: planner
+      type: agent_call
+      position: { x: 320, y: 220 }
+      data:
+        label: Planner
+        config:
+          agent_slug: admin
+          message: |
+            Build an explicit execution plan for this task with acceptance criteria.
+
+            Task: {{input.task}}
+            Quality bar: {{input.quality_bar | default("launch-ready")}}
+          output_key: plan
+
+    - id: generator
+      type: agent_call
+      position: { x: 600, y: 220 }
+      data:
+        label: Generator
+        config:
+          agent_slug: admin
+          message: |
+            Generate the deliverable from this plan.
+
+            Task: {{input.task}}
+            Plan: {{plan}}
+          output_key: draft
+
+    - id: evaluator
+      type: agent_call
+      position: { x: 880, y: 220 }
+      data:
+        label: Evaluator
+        config:
+          agent_slug: admin
+          message: |
+            Evaluate this draft against the requested quality bar.
+
+            Task: {{input.task}}
+            Quality bar: {{input.quality_bar | default("launch-ready")}}
+            Draft: {{draft}}
+
+            Return an evaluation that includes `approved` and `revision_brief`.
+          output_key: evaluation
+
+    - id: route_evaluation
+      type: conditional
+      position: { x: 1140, y: 220 }
+      data:
+        label: Approved?
+        config:
+          conditions:
+            - condition: evaluation.approved == true
+              target: complete
+              label: Approved
+            - condition: 'true'
+              target: generator
+              label: Revise
+
+    - id: complete
+      type: log
+      position: { x: 1380, y: 160 }
+      data:
+        label: Complete
+        config:
+          message_template: Planner-generator-evaluator pattern completed for {{input.task}}
+          log_level: info
+
+  edges:
+    - id: e_start
+      source: start
+      target: trigger_1
+    - id: e1
+      source: trigger_1
+      target: planner
+    - id: e2
+      source: planner
+      target: generator
+    - id: e3
+      source: generator
+      target: evaluator
+    - id: e4
+      source: evaluator
+      target: route_evaluation
+    - id: e5
+      source: route_evaluation
+      target: complete
+      condition:
+        field: approved
+        true_target: complete
+        false_target: generator
+    - id: e_end
+      source: complete
+      target: end

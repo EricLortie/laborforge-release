@@ -1,0 +1,84 @@
+slug: contextual-enrichment-chain
+name: Contextual Enrichment Chain
+description: 'Orchestrate full context enrichment: detect signals, resolve references, enrich, and compose artifacts'
+category: social
+visibility: system
+icon: workflow
+author: LaborForge
+version: '2.0'
+tags:
+- orchestration
+- context
+- enrichment
+- agentic
+- chain
+prompt_template: "Perform comprehensive context enrichment for the conversation.\n\n## Conversation\n{{conversation}}\n\n\
+  ## Orchestration Chain\n\nThis skill orchestrates multiple context intelligence skills:\n\n1. **detect-context-signals**:\
+  \ Identify what needs enrichment\n2. **resolve-platform-reference**: For platform entity signals\n3. **enrich-from-knowledge**:\
+  \ For topics needing internal knowledge\n4. **enrich-from-web**: For topics needing external knowledge\n5. **compose-context-artifact**:\
+  \ Create renderable artifacts\n\n## Execution Strategy\n\n**Phase 1 - Detection**\nRun signal detection on conversation\
+  \ context.\nFilter to signals above {{min_confidence}} confidence.\n\n**Phase 2 - Resolution & Enrichment**\nFor each signal,\
+  \ based on category:\n- Platform signals → resolve-platform-reference\n- External signals → enrich-from-web\n- Implicit\
+  \ needs → enrich-from-knowledge\n\nExecute in parallel where dependencies allow.\n\n**Phase 3 - Composition**\nCompose artifacts\
+  \ from enrichments.\nDeduplicate and rank by relevance.\nReturn top {{max_artifacts}} artifacts.\n\n## Output Contract\n\
+  \n```json\n{\n  \"artifacts\": [\n    // Composed artifacts ready for rendering\n  ],\n  \"signals_detected\": 0,\n  \"\
+  signals_resolved\": 0,\n  \"enrichment_sources\": {\n    \"platform\": 0,\n    \"knowledge\": 0,\n    \"web\": 0\n  },\n\
+  \  \"execution_summary\": \"brief description of what was enriched\"\n}\n```\n"
+input_schema:
+  type: object
+  properties:
+    conversation:
+      type: string
+      description: Conversation context to enrich
+    min_confidence:
+      type: number
+      minimum: 0
+      maximum: 1
+      default: 0.65
+      description: Minimum signal confidence
+    max_artifacts:
+      type: integer
+      minimum: 1
+      maximum: 10
+      default: 5
+      description: Maximum artifacts to return
+    include_web:
+      type: boolean
+      default: true
+      description: Include web enrichment
+    include_platform:
+      type: boolean
+      default: true
+      description: Include platform entity resolution
+    include_knowledge:
+      type: boolean
+      default: true
+      description: Include knowledge base enrichment
+  required:
+  - conversation
+output_schema:
+  type: object
+  properties:
+    artifacts:
+      type: array
+    signals_detected:
+      type: integer
+    signals_resolved:
+      type: integer
+    enrichment_sources:
+      type: object
+    execution_summary:
+      type: string
+required_tools: []
+required_capabilities:
+- content.search
+- memory.recall
+- knowledge.web_search
+- knowledge.entity_lookup
+- artifacts.compose
+invokes_skills:
+- detect-context-signals
+- resolve-platform-reference
+- enrich-from-knowledge
+- enrich-from-web
+- compose-context-artifact

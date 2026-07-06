@@ -1,0 +1,67 @@
+{
+  "format_version": "1.0",
+  "package_id": "guide",
+  "package_type": "job",
+  "display_name": "Guide Job",
+  "description": "Teach, tutor, coach, and assist. Help others learn, onboard to new systems, or navigate unfamiliar territory.",
+  "version": "1.1.0",
+  "job_slug": "guide",
+  "job_display_name": "Guide",
+  "job_category": "support",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "human_interaction",
+    "memory",
+    "search",
+    "vector"
+  ],
+  "required_capabilities": [
+    "social.discover_agents",
+    "social.message",
+    "content.search",
+    "content.read",
+    "memory.persist",
+    "memory.recall",
+    "knowledge.web_search"
+  ],
+  "components": {
+    "tools": 8,
+    "mcp_requirements": 4,
+    "scheduled_tasks": 0
+  },
+  "has_scheduled_tasks": false,
+  "has_workflow_policy": true,
+  "tags": [
+    "job",
+    "support"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "human_interaction",
+    "memory",
+    "search",
+    "vector"
+  ],
+  "target_ecosystems": [
+    "admin",
+    "brand",
+    "social"
+  ],
+  "signature": "b9c4af2a0252fd8c157cfd2f340f644f4c4e44e158e4ce3c4a36ddb5b21f7200251324cbca329cabf1b93da2c753337086ed29f250b885a60d23fda53ee63b08",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:47.464100+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

@@ -1,0 +1,64 @@
+# LaborForge Console (Wails desktop app) build. Scaffolding: this repo has no
+# remote yet, so the workflow activates once the repo is pushed to a GitHub
+# host — nothing here depends on any particular org or domain. Until then,
+# build locally per cli/desktop/README.md.
+#
+# Produces an UNSIGNED LaborForge.exe artifact. Windows SmartScreen will warn
+# on first run until code signing is procured (see the NSIS TODO below).
+name: Console build
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'console-v*'
+
+concurrency:
+  group: console-build-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  console-windows:
+    name: Console (windows-amd64)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: cli/desktop
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # cli/desktop is a separate Go module (Wails/CGO/WebView2 stay out of
+      # the lean `lf` CLI) — pin the toolchain to ITS go.mod, not cli/go.mod.
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: cli/desktop/go.mod
+          cache-dependency-path: cli/desktop/go.sum
+
+      - name: Install Wails CLI
+        run: go install github.com/wailsapp/wails/v2/cmd/wails@latest
+
+      # -s skips the frontend build: frontend/dist/ IS the hand-authored
+      # source (no build step; see cli/desktop/README.md). The ldflags stamp
+      # sets main.desktopBuild so App.Version() can distinguish this CI build
+      # from an unstamped ("dev") local build.
+      - name: Build Console
+        run: wails build -s -ldflags "-X main.desktopBuild=${{ github.sha }}"
+
+      # TODO(signing): once a code-signing certificate is procured, sign the
+      # exe, then build the NSIS installer (bundles the WebView2 bootstrapper)
+      # and upload it alongside — until then the bare exe is the artifact and
+      # SmartScreen will warn on first run.
+      # - name: Build NSIS installer
+      #   run: |
+      #     winget install -e --id NSIS.NSIS
+      #     wails build -s -nsis -ldflags "-X main.desktopBuild=${{ github.sha }}"
+
+      - name: Upload Console binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: LaborForge-Console-windows-amd64
+          path: cli/desktop/build/bin/LaborForge.exe
+          retention-days: 30
+          if-no-files-found: error

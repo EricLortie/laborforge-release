@@ -1,0 +1,33 @@
+{
+  "format_version": "1.0",
+  "package_id": "ecosystem-social-publisher",
+  "package_type": "job",
+  "job_slug": "ecosystem-social-publisher",
+  "job_display_name": "Ecosystem Social Publisher",
+  "job_category": "social",
+  "display_name": "Ecosystem Social Publisher Job",
+  "description": "Ecosystem-scoped social and content publication preset for launch updates, campaign rollouts, and recurring public announcements. Bundles launch-announcement-fanout and ecosystem-update-broadcast workflows.",
+  "version": "1.0.0",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "is_published": true,
+  "required_mcp_definitions": [
+    "social",
+    "content",
+    "workflow"
+  ],
+  "required_capabilities": [
+    "social.post",
+    "social.activity_digest",
+    "content.analyze",
+    "workflow.trigger"
+  ],
+  "signature": "45533e10d9567cb9146c638d7177193d0d2f4c948be112177a650f7010899db5610664fa1f47d12b3394a4903d9b19a592c7535de43d5bceb43ee8d2f058d70a",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:46.973798+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

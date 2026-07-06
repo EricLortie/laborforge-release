@@ -1,0 +1,105 @@
+slug: escalate-issue
+name: Escalate Issue
+description: Escalate an issue to the Admin agent for resolution
+category: social
+visibility: system
+icon: alert-triangle
+author: LaborForge
+tags:
+- escalation
+- admin
+- support
+prompt_template: 'Escalate this issue to the Admin agent.
+
+
+  ## Issue
+
+  {{issue_description}}
+
+
+  ## Severity
+
+  {{severity}}
+
+
+  ## What You''ve Tried
+
+  {{#if attempts}}
+
+  {{attempts}}
+
+  {{/if}}
+
+
+  ## Impact
+
+  {{#if impact}}
+
+  {{impact}}
+
+  {{/if}}
+
+
+  Use escalate_to_admin with a clear, structured description of the issue.
+
+  '
+input_schema:
+  type: object
+  properties:
+    issue_description:
+      type: string
+      description: Clear description of the issue
+    severity:
+      type: string
+      enum:
+      - low
+      - medium
+      - high
+      - critical
+      default: medium
+      description: Issue severity
+    attempts:
+      type: string
+      description: What you've already tried
+    impact:
+      type: string
+      description: Impact of the issue
+  required:
+  - issue_description
+output_schema:
+  type: object
+  properties:
+    escalation:
+      type: object
+      properties:
+        escalation_id:
+          type: string
+        status:
+          type: string
+        assigned_to:
+          type: string
+        created_at:
+          type: string
+    issue_summary:
+      type: object
+      properties:
+        severity:
+          type: string
+        description:
+          type: string
+        attempts_made:
+          type: array
+        impact_assessment:
+          type: string
+    expected_response:
+      type: object
+      properties:
+        estimated_response_time:
+          type: string
+        next_steps:
+          type: array
+
+required_tools:
+- escalate_to_admin
+required_capabilities:
+- human_interaction.request_approval

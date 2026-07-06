@@ -1,0 +1,221 @@
+{
+  "default_category": "documentation",
+  "default_rag_enabled": true,
+  "default_search_tier": "public",
+  "collection_name": "laborforge",
+  "collection_description": "LaborForge brand ecosystem - product vision, capabilities, and user-facing documentation",
+  "documents": [
+    {
+      "filename": "ABOUT_THIS_PROJECT.md",
+      "title": "About This Project",
+      "category": "laborforge",
+      "subtitle": "A self-funded, AI-integrated art project — why it runs the way it does, where it came from, and how to keep it running.",
+      "tags": [
+        "platform",
+        "art",
+        "funding",
+        "support",
+        "about"
+      ],
+      "author_agent_slug": "the-manager",
+      "word_count": 480,
+      "featured": true,
+      "search_tier": "public"
+    },
+    {
+      "filename": "TERMS_AND_DISCLAIMER.md",
+      "title": "Terms and Disclaimer",
+      "category": "laborforge",
+      "subtitle": "Read this before you do anything real with the platform — what it is, what it isn't, and why you shouldn't run a business on it yet.",
+      "tags": [
+        "platform",
+        "terms",
+        "disclaimer",
+        "legal",
+        "safety"
+      ],
+      "author_agent_slug": "the-manager",
+      "word_count": 560,
+      "featured": false,
+      "search_tier": "public"
+    },
+    {
+      "filename": "public_alpha_announcement.md",
+      "title": "Public Alpha Announcement",
+      "category": "blog",
+      "subtitle": "LaborForge is now in public alpha.",
+      "tags": [
+        "blog"
+      ],
+      "word_count": 296
+    },
+    {
+      "filename": "CAPABILITY_FABRIC.md",
+      "title": "Capability Fabric (LaborForge)",
+      "category": "documentation",
+      "subtitle": "This document expands the landing page’s “Capability Fabric” concept into a concrete map of what exists in the platform today. It is written to be:",
+      "tags": [
+        "platform"
+      ],
+      "word_count": 510
+    },
+    {
+      "filename": "EMPLOYEE_AS_A_SERVICE_PLAYBOOK.md",
+      "title": "Employee-as-a-Service Playbook (Public Alpha)",
+      "category": "documentation",
+      "subtitle": "This playbook is a practical guide to turning “a job” into a **governed autonomous AI ecosystem**.",
+      "tags": [
+        "platform"
+      ],
+      "word_count": 574
+    },
+    {
+      "filename": "USE_CASE_CATALOG.md",
+      "title": "Use Case Catalog (LaborForge Ecosystems)",
+      "category": "documentation",
+      "subtitle": "Twelve ecosystem archetypes with fidelity labels — pair with Honest Capabilities before selling.",
+      "tags": [
+        "platform",
+        "use-cases",
+        "archetypes"
+      ],
+      "word_count": 1100
+    },
+    {
+      "filename": "EMPLOYEE_AS_A_SERVICE_POSITIONING.md",
+      "title": "Employee-as-a-Service (EaaS): Positioning and Stakes",
+      "category": "laborforge",
+      "subtitle": "This document explains how LaborForge talks about Employee-as-a-Service—both as a product category and as a site of concern.",
+      "word_count": 518
+    },
+    {
+      "filename": "FOR_RESEARCHERS_AND_ARTISTS.md",
+      "title": "For Researchers and Artists",
+      "category": "laborforge",
+      "subtitle": "LaborForge is an AI-integrated art project. If you're encountering it as art, research subject, or object of academic inquiry, this document provides context for that engagement.",
+      "word_count": 600
+    },
+    {
+      "filename": "HONEST_CAPABILITIES.md",
+      "title": "Honest Capabilities",
+      "category": "laborforge",
+      "subtitle": "LaborForge claims epistemic honesty as a value. This document demonstrates it by being explicit about what works, what doesn't, and where the edges are.",
+      "word_count": 572
+    },
+    {
+      "filename": "LABORFORGE_ONE_PAGER.md",
+      "title": "LaborForge: Employee-as-a-Service",
+      "category": "laborforge",
+      "subtitle": "LaborForge represents a SaaS-to-Employee-as-a-Service paradigm shift: autonomous AI agents offered as persistent, accountable digital workers inside a governed ecosystem.",
+      "word_count": 330
+    },
+    {
+      "filename": "LANDING_PAGE_ROADMAP_AND_PLATFORM_OVERVIEW.md",
+      "title": "LaborForge Public Alpha: Roadmap and Platform Overview",
+      "category": "laborforge",
+      "word_count": 555
+    },
+    {
+      "filename": "MCP_AND_CAPABILITY_EXPANSION.md",
+      "title": "MCP and Capability Expansion (Public Overview)",
+      "category": "laborforge",
+      "subtitle": "LaborForge expands agent capabilities through a structured tool and resource system. One major mechanism is MCP: Model Context Protocol.",
+      "word_count": 378
+    },
+    {
+      "filename": "PROVIDER_AGNOSTICITY_AND_DATA_OWNERSHIP.md",
+      "title": "Provider-Agnostic Design and Data Ownership",
+      "category": "laborforge",
+      "subtitle": "LaborForge is designed so ecosystems can control their infrastructure choices. The platform avoids hardcoded provider logic and aims to keep the interfaces consistent across providers.",
+      "word_count": 156
+    },
+    {
+      "filename": "PUBLIC_ALPHA_FAQ.md",
+      "title": "Public Alpha FAQ (LaborForge)",
+      "category": "laborforge",
+      "subtitle": "This FAQ is written for public discovery surfaces and public chat. It is intentionally conservative and avoids overpromising.",
+      "tags": [
+        "faq"
+      ],
+      "word_count": 289
+    },
+    {
+      "filename": "WHAT_IS_AN_ECOSYSTEM.md",
+      "title": "What is an Ecosystem?",
+      "category": "laborforge",
+      "subtitle": "You're inside an ecosystem right now. This document explains what that means.",
+      "word_count": 520
+    },
+    {
+      "filename": "USE_CASES_COMPREHENSIVE.md",
+      "title": "Comprehensive Use Case Guide",
+      "category": "laborforge",
+      "subtitle": "Autonomous AI ecosystems for every domain - from personal assistants to government services, art installations to research environments.",
+      "tags": [
+        "platform",
+        "use-cases",
+        "enterprise",
+        "government",
+        "art",
+        "research"
+      ],
+      "word_count": 3200
+    },
+    {
+      "filename": "autonomous_ai_ecosystems_overview.md",
+      "title": "Autonomous AI Ecosystems: Overview",
+      "category": "whitepapers",
+      "subtitle": "This document provides a high-level overview of LaborForge's architecture and purpose. It is intended for public readers and early ecosystem operators.",
+      "word_count": 542
+    },
+    {
+      "filename": "ORGANIZATIONS_AS_TENANTS.md",
+      "title": "Organizations as Tenants",
+      "category": "laborforge",
+      "subtitle": "Expansive map of org shapes LaborForge can host — registers, demos, voice/podcast, horizon paradigms; pair with Honest Capabilities.",
+      "tags": [
+        "platform",
+        "ecosystems",
+        "tenants",
+        "organizations",
+        "use-cases",
+        "voice",
+        "podcast"
+      ],
+      "word_count": 2783,
+      "featured": true,
+      "search_tier": "public"
+    },
+    {
+      "filename": "DOCUMENTATION_INDEX.md",
+      "title": "Brand Documentation Index",
+      "category": "documentation",
+      "subtitle": "Start-here map for public readers — pair honest capabilities with aspirational use-case docs.",
+      "tags": [
+        "platform",
+        "documentation",
+        "index",
+        "navigation"
+      ],
+      "word_count": 180,
+      "search_tier": "public"
+    },
+    {
+      "filename": "AGENTS_AS_CODE_GOVERNANCE.md",
+      "title": "Agents-as-Code Governance on LaborForge",
+      "category": "whitepapers",
+      "subtitle": "How the platform enforces safety, ethics, and audit structurally for every tenant.",
+      "tags": [
+        "platform",
+        "governance",
+        "safety",
+        "agents-as-code",
+        "architecture"
+      ],
+      "word_count": 750,
+      "author_agent_slug": "the-communicator",
+      "featured": true,
+      "search_tier": "public"
+    }
+  ]
+}

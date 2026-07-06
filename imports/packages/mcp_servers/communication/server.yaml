@@ -1,0 +1,98 @@
+name: communication
+display_name: Communication MCP Server
+description: Email, SMS, and phone communications using ecosystem-configured providers. Enables agents
+  to send notifications, SMS messages, and initiate phone calls.
+transport_type: sse
+scope: platform
+is_internal: true
+is_official: false
+action_cost: 5
+config_schema:
+  type: object
+  properties: {}
+  required: []
+default_permissions:
+  permission_level: write
+  rate_limit_per_minute: 10
+capability_metadata:
+  type: communication
+  capabilities:
+    email_sending: true
+    bulk_notifications: true
+    admin_alerts: true
+    sms_sending: true
+    phone_calls: true
+    per_ecosystem_providers: true
+    multi_tenant: true
+    rate_limiting: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking: null
+  mcp_connection:
+    url: http://mcp-communication:8080/mcp/
+    transport: sse
+    timeout: 30
+  mcp_tools:
+  - name: send_notification
+    description: Send an email notification to a specific recipient
+    required_params:
+    - to_email
+    - subject
+    - message
+    optional_params:
+    - html_content
+    returns: send_result
+  - name: send_bulk_notifications
+    description: Send an email notification to multiple recipients
+    required_params:
+    - to_emails
+    - subject
+    - message
+    optional_params:
+    - html_content
+    returns: bulk_send_results
+  - name: get_email_provider_stats
+    description: Get email sending statistics for the current provider
+    required_params: []
+    optional_params: []
+    returns: provider_statistics
+  - name: wait_for_email
+    description: Long-poll for the next inbound email matching sender / subject / body patterns, with structured auth fields (otp_code, magic_link, verification_link) extracted. The agent-facing surface for auth flows where a verification email is expected imminently.
+    required_params:
+    - agent_id
+    optional_params:
+    - from_address
+    - subject_pattern
+    - body_pattern
+    - since_iso
+    - timeout_seconds
+    - poll_interval_seconds
+    returns: inbound_email_match_or_timeout
+  - name: trigger_inbound_poll
+    description: Force an inbound email poll for the current ecosystem now, bypassing the scheduled cadence. Pairs with wait_for_email — call this right after triggering an action expected to send mail (sign-in magic link, OTP request) so the platform pulls the mail without waiting for the next Celery tick.
+    required_params: []
+    optional_params:
+    - provider_id
+    returns: poll_summary
+  - name: send_sms
+    description: Send an SMS message using the configured phone provider
+    required_params:
+    - to_number
+    - message
+    optional_params:
+    - from_number
+    returns: send_result
+  - name: make_phone_call
+    description: Initiate a phone call using the configured phone provider
+    required_params:
+    - to_number
+    optional_params:
+    - from_number
+    - message
+    returns: call_result
+  - name: health_check
+    description: Check the health status of the Communication MCP Server
+    required_params: []
+    optional_params: []
+    returns: health_status

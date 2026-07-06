@@ -1,0 +1,39 @@
+# Cloud Operations configuration (template)
+#
+# Copy to `config/cloud_ops.yaml` (gitignored) and fill in values as needed.
+#
+# This file is used by the local launcher to talk to a remote LaborForge Ops API
+# (which can be hosted on Google Cloud now, and other providers later).
+#
+# Security notes:
+# - Keep secrets out of git. `config/cloud_ops.yaml` should remain local-only.
+# - Prefer short-lived auth (OIDC/service accounts) when available.
+# - If using an API key, rotate regularly.
+cloud_ops:
+  # IMPORTANT: base_url should point to the SAME origin as the running LaborForge app,
+  # because the Ops API is served by the main API under:
+  # - GET  /api/ops/status
+  # - POST /api/ops/actions/request
+  # - POST /api/ops/actions/confirm
+  #
+  # Example (prod):
+  #   base_url: "https://laborforge.io"
+  base_url: "https://laborforge.io"
+  api_key: "placeholder"
+  # Optional: identify which provider/target this is (informational for now)
+  provider: "gcp"
+  target_type: "gce_compose"
+  # Optional: display name in launcher UI
+  display_name: "GCP Dev Instance"
+
+  # Notes:
+  # - The Ops API supports read-only actions like triage/log tail by default.
+  # - "git deploy" is guarded server-side by CLOUD_OPS_ENABLE_GIT_DEPLOY=true,
+  #   and requires the production stack to be configured with the internal ops-runner sidecar.
+  #
+  # Recommended production wiring (set on the VM in docker/.env, not here):
+  #   CLOUD_OPS_TARGET_TYPE=runner_sidecar
+  #   CLOUD_OPS_RUNNER_URL=http://ops-runner:8099
+  #   CLOUD_OPS_RUNNER_SHARED_SECRET=<same value as LABORFORGE_CLOUD_OPS_API_KEY or a separate secret>
+
+

@@ -1,0 +1,76 @@
+# Job: Email Manager
+# Package: email-manager
+# Standalone job package - migrated from jobs.yaml
+# Source ecosystem: admin
+
+slug: email-manager
+display_name: Email Manager
+description: 'Email integration for inbox management and correspondence.
+
+  Connects to Gmail, Outlook, SendGrid, and other email providers.
+
+
+  NOTE: Requires email MCP server to be configured.
+
+  '
+category: integration
+version: 2.0.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: false
+
+# Required Capabilities (capability-based tool matching)
+# See: imports/packages/platform/system/capability_taxonomy.yaml
+required_capabilities:
+  - communication.email
+  - content.summarize
+  - memory.persist
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  - list_emails
+  - get_email
+  - send_email
+  - reply_to_email
+  - forward_email
+  - move_email
+  - label_email
+  - search_emails
+  - get_email_thread
+  - mark_as_read
+  - mark_as_unread
+  - archive_email
+  - create_draft
+  - send_draft
+  always_exclude: []
+scheduled_tasks:
+- key: daily_inbox_review
+  display_name: Daily inbox review
+  description: Review new emails and prioritize.
+  cadence:
+    cron: 0 8 * * *
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 720
+  prompt: 'Review your email inbox.
+
+
+    1. `list_emails` - Check unread messages
+
+    2. Prioritize by sender and content
+
+    3. Identify emails requiring response
+
+    4. Note threads needing follow-up
+
+
+    Output: Count, high-priority messages, flagged threads, suggested actions.
+
+    '
+seed_installs:
+- admin
+- brand
+seed_assignments: []

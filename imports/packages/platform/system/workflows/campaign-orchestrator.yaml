@@ -1,0 +1,869 @@
+name: Campaign Orchestrator
+slug: campaign-orchestrator
+description: |
+  System workflow that coordinates multi-phase campaign execution.
+
+  Manages the lifecycle of campaigns from start to completion, handling:
+  - Phase sequencing and transitions
+  - Gate conditions (manual, auto, scheduled, approval)
+  - Agent check-ins and progress tracking
+  - Handoff data between phases
+  - Phase workflow execution
+
+  This workflow is triggered when a campaign is started via the API or MCP tool.
+  It runs continuously until all phases are completed or the campaign is cancelled.
+
+workflow_category: orchestration
+is_active: true
+is_public: false
+is_system: true
+can_be_called_as_subworkflow: true
+timeout_seconds: 86400  # 24 hours max runtime per execution cycle
+max_retries: 3
+
+input_schema:
+  type: object
+  properties:
+    campaign_id:
+      type: integer
+      description: ID of the campaign to orchestrate
+    ecosystem_id:
+      type: integer
+      description: Ecosystem this campaign belongs to
+    execution_id:
+      type: integer
+      description: ID of the campaign execution record (optional, created if not provided)
+    trigger_type:
+      type: string
+      description: How this orchestration was triggered
+      enum:
+        - manual
+        - scheduled
+        - event
+        - resume
+      default: manual
+    triggered_by_user_id:
+      type: integer
+      description: User who triggered the campaign (optional)
+    triggered_by_agent_id:
+      type: integer
+      description: Agent who triggered the campaign (optional)
+    resume_from_phase_id:
+      type: integer
+      description: Phase ID to resume from (for interrupted executions)
+  required:
+    - campaign_id
+    - ecosystem_id
+
+output_schema:
+  type: object
+  properties:
+    success:
+      type: boolean
+      description: Whether orchestration completed successfully
+    campaign_id:
+      type: integer
+      description: ID of the orchestrated campaign
+    execution_id:
+      type: integer
+      description: ID of the execution record
+    final_status:
+      type: string
+      description: Final campaign status
+      enum:
+        - completed
+        - paused
+        - cancelled
+        - failed
+    phases_completed:
+      type: integer
+      description: Number of phases completed
+    total_phases:
+      type: integer
+      description: Total number of phases
+    error_message:
+      type: string
+      description: Error message if failed
+
+reactflow_definition:
+  nodes:
+    - id: load_campaign
+      type: function_call
+      position:
+        x: 350
+        y: 400
+      data:
+        label: Load Campaign
+        description: Load campaign, phases, and execution state from database
+        config:
+          function: modules.campaign_providers.internal.load_campaign_for_orchestration
+          arguments:
+            campaign_id: '{{input.campaign_id}}'
+            ecosystem_id: '{{input.ecosystem_id}}'
+            execution_id: '{{input.execution_id}}'
+          output_key: campaign_data
+
+    - id: validate_campaign
+      type: conditional
+      position:
+        x: 650
+        y: 400
+      data:
+        label: Campaign Valid?
+        description: Check if campaign can be orchestrated
+        config:
+          conditions:
+            - condition: '{{campaign_data.campaign is none}}'
+              target: campaign_not_found
+              label: Not found
+            - condition: '{{campaign_data.campaign.status == "cancelled"}}'
+              target: campaign_cancelled
+              label: Cancelled
+            - condition: '{{campaign_data.campaign.status == "completed"}}'
+              target: campaign_already_complete
+              label: Already complete
+            - condition: '{{campaign_data.phases | length == 0}}'
+              target: no_phases_error
+              label: No phases defined
+            - condition: 'true'
+              target: initialize_execution
+              label: Valid
+
+    - id: campaign_not_found
+      type: function_call
+      position:
+        x: 900
+        y: 200
+      data:
+        label: Campaign Not Found
+        description: Return error for missing campaign
+        config:
+          function: modules.workflows.helpers.create_error_result
+          arguments:
+            error_type: campaign_not_found
+            campaign_id: '{{input.campaign_id}}'
+            message: Campaign not found or not accessible
+          output_key: error_result
+          next_node: end
+
+    - id: campaign_cancelled
+      type: function_call
+      position:
+        x: 900
+        y: 300
+      data:
+        label: Campaign Cancelled
+        description: Return status for cancelled campaign
+        config:
+          function: modules.workflows.helpers.create_skip_result
+          arguments:
+            campaign_id: '{{input.campaign_id}}'
+            skip_reason: Campaign has been cancelled
+            final_status: cancelled
+          output_key: skip_result
+          next_node: end
+
+    - id: campaign_already_complete
+      type: function_call
+      position:
+        x: 900
+        y: 400
+      data:
+        label: Already Complete
+        description: Return status for already completed campaign
+        config:
+          function: modules.workflows.helpers.create_skip_result
+          arguments:
+            campaign_id: '{{input.campaign_id}}'
+            skip_reason: Campaign is already complete
+            final_status: completed
+          output_key: skip_result
+          next_node: end
+
+    - id: no_phases_error
+      type: function_call
+      position:
+        x: 900
+        y: 500
+      data:
+        label: No Phases Error
+        description: Return error for campaign with no phases
+        config:
+          function: modules.workflows.helpers.create_error_result
+          arguments:
+            error_type: no_phases
+            campaign_id: '{{input.campaign_id}}'
+            message: Campaign has no phases defined
+          output_key: error_result
+          next_node: end
+
+    - id: initialize_execution
+      type: function_call
+      position:
+        x: 950
+        y: 600
+      data:
+        label: Initialize Execution
+        description: Create or update execution record
+        config:
+          function: modules.campaign_providers.internal.initialize_campaign_execution
+          arguments:
+            campaign_id: '{{input.campaign_id}}'
+            ecosystem_id: '{{input.ecosystem_id}}'
+            execution_id: '{{input.execution_id}}'
+            trigger_type: '{{input.trigger_type}}'
+            triggered_by_user_id: '{{input.triggered_by_user_id}}'
+            triggered_by_agent_id: '{{input.triggered_by_agent_id}}'
+          output_key: execution
+
+    - id: update_campaign_status
+      type: function_call
+      position:
+        x: 1200
+        y: 600
+      data:
+        label: Update Campaign Status
+        description: Set campaign status to active
+        config:
+          function: modules.campaign_providers.internal.update_campaign_status
+          arguments:
+            campaign_id: '{{input.campaign_id}}'
+            ecosystem_id: '{{input.ecosystem_id}}'
+            new_status: active
+            execution_id: '{{execution.id}}'
+          output_key: campaign_status_result
+
+    - id: get_current_phase
+      type: function_call
+      position:
+        x: 1450
+        y: 600
+      data:
+        label: Get Current Phase
+        description: Determine which phase to process next
+        config:
+          function: modules.campaign_providers.internal.get_next_phase_to_process
+          arguments:
+            campaign_id: '{{input.campaign_id}}'
+            ecosystem_id: '{{input.ecosystem_id}}'
+            execution_id: '{{execution.id}}'
+            resume_from_phase_id: '{{input.resume_from_phase_id}}'
+          output_key: current_phase
+
+    - id: check_phase_exists
+      type: conditional
+      position:
+        x: 1700
+        y: 600
+      data:
+        label: More Phases?
+        description: Check if there are more phases to process
+        config:
+          conditions:
+            - condition: '{{current_phase is none}}'
+              target: complete_campaign
+              label: All phases done
+            - condition: 'true'
+              target: check_phase_gate
+              label: Process phase
+
+    - id: check_phase_gate
+      type: conditional
+      position:
+        x: 1950
+        y: 600
+      data:
+        label: Check Phase Gate
+        description: Evaluate gate condition for current phase
+        config:
+          conditions:
+            - condition: '{{current_phase.gate_type == "manual"}}'
+              target: wait_for_manual_approval
+              label: Manual gate
+            - condition: '{{current_phase.gate_type == "approval_required"}}'
+              target: wait_for_approval
+              label: Approval required
+            - condition: '{{current_phase.gate_type == "scheduled"}}'
+              target: check_schedule
+              label: Scheduled
+            - condition: 'true'
+              target: start_phase
+              label: Auto/No gate
+
+    - id: wait_for_manual_approval
+      type: function_call
+      position:
+        x: 2200
+        y: 400
+      data:
+        label: Wait for Manual Approval
+        description: Pause execution waiting for manual phase start
+        config:
+          function: modules.campaign_providers.internal.pause_for_gate
+          arguments:
+            campaign_id: '{{input.campaign_id}}'
+            phase_id: '{{current_phase.id}}'
+            execution_id: '{{execution.id}}'
+            gate_type: manual
+            message: Phase requires manual approval to proceed
+          output_key: gate_wait_result
+          next_node: pause_execution
+
+    - id: wait_for_approval
+      type: function_call
+      position:
+        x: 2200
+        y: 500
+      data:
+        label: Request Approval
+        description: Request approval from designated approvers
+        config:
+          function: modules.campaign_providers.internal.request_phase_approval
+          arguments:
+            campaign_id: '{{input.campaign_id}}'
+            phase_id: '{{current_phase.id}}'
+            execution_id: '{{execution.id}}'
+            approvers: '{{current_phase.gate_config.approval_required_from}}'
+          output_key: approval_request
+          next_node: pause_execution
+
+    - id: check_schedule
+      type: conditional
+      position:
+        x: 2200
+        y: 600
+      data:
+        label: Schedule Ready?
+        description: Check if scheduled time has passed
+        config:
+          conditions:
+            - condition: '{{current_phase.gate_config.scheduled_at <= now()}}'
+              target: start_phase
+              label: Time reached
+            - condition: 'true'
+              target: pause_for_schedule
+              label: Not yet
+
+    - id: pause_for_schedule
+      type: function_call
+      position:
+        x: 2450
+        y: 500
+      data:
+        label: Pause for Schedule
+        description: Pause execution until scheduled time
+        config:
+          function: modules.campaign_providers.internal.pause_for_gate
+          arguments:
+            campaign_id: '{{input.campaign_id}}'
+            phase_id: '{{current_phase.id}}'
+            execution_id: '{{execution.id}}'
+            gate_type: scheduled
+            scheduled_at: '{{current_phase.gate_config.scheduled_at}}'
+            message: Phase scheduled to start at specified time
+          output_key: schedule_wait_result
+          next_node: pause_execution
+
+    - id: start_phase
+      type: function_call
+      position:
+        x: 2450
+        y: 700
+      data:
+        label: Start Phase
+        description: Transition phase to in_progress status
+        config:
+          function: modules.campaign_providers.internal.start_phase
+          arguments:
+            campaign_id: '{{input.campaign_id}}'
+            phase_id: '{{current_phase.id}}'
+            execution_id: '{{execution.id}}'
+            ecosystem_id: '{{input.ecosystem_id}}'
+          output_key: phase_start_result
+
+    - id: check_phase_workflow
+      type: conditional
+      position:
+        x: 2700
+        y: 700
+      data:
+        label: Has Workflow?
+        description: Check if phase has an associated workflow
+        config:
+          conditions:
+            - condition: '{{current_phase.workflow_id is not none}}'
+              target: execute_phase_workflow
+              label: Has workflow
+            - condition: 'true'
+              target: notify_assigned_agents
+              label: No workflow
+
+    - id: execute_phase_workflow
+      type: call_subworkflow
+      position:
+        x: 2950
+        y: 600
+      data:
+        label: Execute Phase Workflow
+        description: Run the workflow associated with this phase
+        config:
+          workflow_id: '{{current_phase.workflow_id}}'
+          input_mapping:
+            campaign_id: '{{input.campaign_id}}'
+            phase_id: '{{current_phase.id}}'
+            ecosystem_id: '{{input.ecosystem_id}}'
+            execution_id: '{{execution.id}}'
+            phase_input: '{{current_phase.workflow_input_template}}'
+          timeout_seconds: 3600
+
+    - id: notify_assigned_agents
+      type: function_call
+      position:
+        x: 2950
+        y: 800
+      data:
+        label: Notify Assigned Agents
+        description: Notify agents assigned to this phase that work has started
+        config:
+          function: modules.campaign_providers.internal.notify_phase_agents
+          arguments:
+            campaign_id: '{{input.campaign_id}}'
+            phase_id: '{{current_phase.id}}'
+            ecosystem_id: '{{input.ecosystem_id}}'
+            notification_type: phase_started
+          output_key: notification_result
+
+    - id: monitor_phase_progress
+      type: function_call
+      position:
+        x: 3200
+        y: 700
+      data:
+        label: Check Phase Progress
+        description: Check if phase has been manually completed or if workflow finished
+        config:
+          function: modules.campaign_providers.internal.check_phase_completion
+          arguments:
+            campaign_id: '{{input.campaign_id}}'
+            phase_id: '{{current_phase.id}}'
+            execution_id: '{{execution.id}}'
+            workflow_result: '{{subworkflow_result}}'
+          output_key: phase_progress
+
+    - id: check_phase_complete
+      type: conditional
+      position:
+        x: 3450
+        y: 700
+      data:
+        label: Phase Complete?
+        description: Check if phase is ready to transition
+        config:
+          conditions:
+            - condition: '{{phase_progress.status == "completed"}}'
+              target: complete_phase
+              label: Completed
+            - condition: '{{phase_progress.status == "failed"}}'
+              target: handle_phase_failure
+              label: Failed
+            - condition: 'true'
+              target: pause_execution
+              label: Still in progress
+
+    - id: handle_phase_failure
+      type: function_call
+      position:
+        x: 3700
+        y: 600
+      data:
+        label: Handle Phase Failure
+        description: Log failure and determine if campaign should continue
+        config:
+          function: modules.campaign_providers.internal.handle_phase_failure
+          arguments:
+            campaign_id: '{{input.campaign_id}}'
+            phase_id: '{{current_phase.id}}'
+            execution_id: '{{execution.id}}'
+            failure_reason: '{{phase_progress.failure_reason}}'
+          output_key: failure_handling
+          next_node: pause_execution
+
+    - id: complete_phase
+      type: function_call
+      position:
+        x: 3700
+        y: 800
+      data:
+        label: Complete Phase
+        description: Mark phase as completed and create handoff
+        config:
+          function: modules.campaign_providers.internal.complete_phase
+          arguments:
+            campaign_id: '{{input.campaign_id}}'
+            phase_id: '{{current_phase.id}}'
+            execution_id: '{{execution.id}}'
+            ecosystem_id: '{{input.ecosystem_id}}'
+            completion_data: '{{phase_progress.completion_data}}'
+          output_key: phase_completion
+
+    - id: create_handoff
+      type: function_call
+      position:
+        x: 3950
+        y: 800
+      data:
+        label: Create Handoff
+        description: Create handoff record for next phase
+        config:
+          function: modules.campaign_providers.internal.create_phase_handoff
+          arguments:
+            campaign_id: '{{input.campaign_id}}'
+            source_phase_id: '{{current_phase.id}}'
+            execution_id: '{{execution.id}}'
+            handoff_data: '{{phase_completion.handoff_data}}'
+          output_key: handoff_result
+
+    - id: log_phase_activity
+      type: function_call
+      position:
+        x: 4200
+        y: 800
+      data:
+        label: Log Activity
+        description: Record phase completion in activity log
+        config:
+          function: modules.campaign_providers.internal.log_campaign_activity
+          arguments:
+            campaign_id: '{{input.campaign_id}}'
+            phase_id: '{{current_phase.id}}'
+            execution_id: '{{execution.id}}'
+            activity_type: phase_completed
+            metadata:
+              phase_name: '{{current_phase.name}}'
+              sequence_order: '{{current_phase.sequence_order}}'
+              handoff_created: '{{handoff_result.id is not none}}'
+          output_key: activity_log
+
+    - id: loop_to_next_phase
+      type: function_call
+      position:
+        x: 4450
+        y: 800
+      data:
+        label: Prepare Next Phase
+        description: Update state and loop back to process next phase
+        config:
+          function: modules.campaign_providers.internal.advance_to_next_phase
+          arguments:
+            campaign_id: '{{input.campaign_id}}'
+            execution_id: '{{execution.id}}'
+            completed_phase_id: '{{current_phase.id}}'
+          output_key: next_phase_prep
+          next_node: get_current_phase
+
+    - id: pause_execution
+      type: function_call
+      position:
+        x: 3950
+        y: 500
+      data:
+        label: Pause Execution
+        description: Pause campaign execution (will be resumed later)
+        config:
+          function: modules.campaign_providers.internal.pause_execution
+          arguments:
+            campaign_id: '{{input.campaign_id}}'
+            execution_id: '{{execution.id}}'
+            pause_reason: '{{gate_wait_result.message or schedule_wait_result.message or "Waiting for phase completion"}}'
+            current_phase_id: '{{current_phase.id}}'
+          output_key: pause_result
+
+    - id: create_pause_result
+      type: function_call
+      position:
+        x: 4200
+        y: 500
+      data:
+        label: Create Pause Result
+        description: Build output for paused execution
+        config:
+          function: modules.workflows.helpers.create_campaign_result
+          arguments:
+            success: true
+            campaign_id: '{{input.campaign_id}}'
+            execution_id: '{{execution.id}}'
+            final_status: paused
+            phases_completed: '{{execution.phases_completed or 0}}'
+            total_phases: '{{campaign_data.phases | length}}'
+            current_phase_id: '{{current_phase.id}}'
+            pause_reason: '{{pause_result.reason}}'
+          output_key: final_result
+          next_node: end
+
+    - id: complete_campaign
+      type: function_call
+      position:
+        x: 1950
+        y: 800
+      data:
+        label: Complete Campaign
+        description: Mark campaign as completed
+        config:
+          function: modules.campaign_providers.internal.complete_campaign
+          arguments:
+            campaign_id: '{{input.campaign_id}}'
+            execution_id: '{{execution.id}}'
+            ecosystem_id: '{{input.ecosystem_id}}'
+          output_key: completion_result
+
+    - id: create_success_result
+      type: function_call
+      position:
+        x: 2200
+        y: 800
+      data:
+        label: Create Success Result
+        description: Build successful completion output
+        config:
+          function: modules.workflows.helpers.create_campaign_result
+          arguments:
+            success: true
+            campaign_id: '{{input.campaign_id}}'
+            execution_id: '{{execution.id}}'
+            final_status: completed
+            phases_completed: '{{campaign_data.phases | length}}'
+            total_phases: '{{campaign_data.phases | length}}'
+          output_key: final_result
+          next_node: end
+
+  edges:
+    - id: e1
+      source: start
+      target: load_campaign
+    - id: e2
+      source: load_campaign
+      target: validate_campaign
+    - id: e3
+      source: validate_campaign
+      target: campaign_not_found
+      condition: not_found
+    - id: e4
+      source: validate_campaign
+      target: campaign_cancelled
+      condition: cancelled
+    - id: e5
+      source: validate_campaign
+      target: campaign_already_complete
+      condition: already_complete
+    - id: e6
+      source: validate_campaign
+      target: no_phases_error
+      condition: no_phases
+    - id: e7
+      source: validate_campaign
+      target: initialize_execution
+      condition: valid
+    - id: e8
+      source: campaign_not_found
+      target: end
+    - id: e9
+      source: campaign_cancelled
+      target: end
+    - id: e10
+      source: campaign_already_complete
+      target: end
+    - id: e11
+      source: no_phases_error
+      target: end
+    - id: e12
+      source: initialize_execution
+      target: update_campaign_status
+    - id: e13
+      source: update_campaign_status
+      target: get_current_phase
+    - id: e14
+      source: get_current_phase
+      target: check_phase_exists
+    - id: e15
+      source: check_phase_exists
+      target: complete_campaign
+      condition: all_done
+    - id: e16
+      source: check_phase_exists
+      target: check_phase_gate
+      condition: process
+    - id: e17
+      source: check_phase_gate
+      target: wait_for_manual_approval
+      condition: manual
+    - id: e18
+      source: check_phase_gate
+      target: wait_for_approval
+      condition: approval
+    - id: e19
+      source: check_phase_gate
+      target: check_schedule
+      condition: scheduled
+    - id: e20
+      source: check_phase_gate
+      target: start_phase
+      condition: auto
+    - id: e21
+      source: wait_for_manual_approval
+      target: pause_execution
+    - id: e22
+      source: wait_for_approval
+      target: pause_execution
+    - id: e23
+      source: check_schedule
+      target: start_phase
+      condition: ready
+    - id: e24
+      source: check_schedule
+      target: pause_for_schedule
+      condition: not_ready
+    - id: e25
+      source: pause_for_schedule
+      target: pause_execution
+    - id: e26
+      source: start_phase
+      target: check_phase_workflow
+    - id: e27
+      source: check_phase_workflow
+      target: execute_phase_workflow
+      condition: has_workflow
+    - id: e28
+      source: check_phase_workflow
+      target: notify_assigned_agents
+      condition: no_workflow
+    - id: e29
+      source: execute_phase_workflow
+      target: monitor_phase_progress
+    - id: e30
+      source: notify_assigned_agents
+      target: monitor_phase_progress
+    - id: e31
+      source: monitor_phase_progress
+      target: check_phase_complete
+    - id: e32
+      source: check_phase_complete
+      target: complete_phase
+      condition: completed
+    - id: e33
+      source: check_phase_complete
+      target: handle_phase_failure
+      condition: failed
+    - id: e34
+      source: check_phase_complete
+      target: pause_execution
+      condition: in_progress
+    - id: e35
+      source: handle_phase_failure
+      target: pause_execution
+    - id: e36
+      source: complete_phase
+      target: create_handoff
+    - id: e37
+      source: create_handoff
+      target: log_phase_activity
+    - id: e38
+      source: log_phase_activity
+      target: loop_to_next_phase
+    - id: e39
+      source: loop_to_next_phase
+      target: get_current_phase
+    - id: e40
+      source: pause_execution
+      target: create_pause_result
+    - id: e41
+      source: create_pause_result
+      target: end
+    - id: e42
+      source: complete_campaign
+      target: create_success_result
+    - id: e43
+      source: create_success_result
+      target: end
+
+langgraph_definition:
+  entry_point: start
+  nodes:
+    - start
+    - load_campaign
+    - validate_campaign
+    - campaign_not_found
+    - campaign_cancelled
+    - campaign_already_complete
+    - no_phases_error
+    - initialize_execution
+    - update_campaign_status
+    - get_current_phase
+    - check_phase_exists
+    - check_phase_gate
+    - wait_for_manual_approval
+    - wait_for_approval
+    - check_schedule
+    - pause_for_schedule
+    - start_phase
+    - check_phase_workflow
+    - execute_phase_workflow
+    - notify_assigned_agents
+    - monitor_phase_progress
+    - check_phase_complete
+    - handle_phase_failure
+    - complete_phase
+    - create_handoff
+    - log_phase_activity
+    - loop_to_next_phase
+    - pause_execution
+    - create_pause_result
+    - complete_campaign
+    - create_success_result
+    - end
+  edges:
+    - [start, load_campaign]
+    - [load_campaign, validate_campaign]
+    - [validate_campaign, campaign_not_found, not_found]
+    - [validate_campaign, campaign_cancelled, cancelled]
+    - [validate_campaign, campaign_already_complete, already_complete]
+    - [validate_campaign, no_phases_error, no_phases]
+    - [validate_campaign, initialize_execution, valid]
+    - [campaign_not_found, end]
+    - [campaign_cancelled, end]
+    - [campaign_already_complete, end]
+    - [no_phases_error, end]
+    - [initialize_execution, update_campaign_status]
+    - [update_campaign_status, get_current_phase]
+    - [get_current_phase, check_phase_exists]
+    - [check_phase_exists, complete_campaign, all_done]
+    - [check_phase_exists, check_phase_gate, process]
+    - [check_phase_gate, wait_for_manual_approval, manual]
+    - [check_phase_gate, wait_for_approval, approval]
+    - [check_phase_gate, check_schedule, scheduled]
+    - [check_phase_gate, start_phase, auto]
+    - [wait_for_manual_approval, pause_execution]
+    - [wait_for_approval, pause_execution]
+    - [check_schedule, start_phase, ready]
+    - [check_schedule, pause_for_schedule, not_ready]
+    - [pause_for_schedule, pause_execution]
+    - [start_phase, check_phase_workflow]
+    - [check_phase_workflow, execute_phase_workflow, has_workflow]
+    - [check_phase_workflow, notify_assigned_agents, no_workflow]
+    - [execute_phase_workflow, monitor_phase_progress]
+    - [notify_assigned_agents, monitor_phase_progress]
+    - [monitor_phase_progress, check_phase_complete]
+    - [check_phase_complete, complete_phase, completed]
+    - [check_phase_complete, handle_phase_failure, failed]
+    - [check_phase_complete, pause_execution, in_progress]
+    - [handle_phase_failure, pause_execution]
+    - [complete_phase, create_handoff]
+    - [create_handoff, log_phase_activity]
+    - [log_phase_activity, loop_to_next_phase]
+    - [loop_to_next_phase, get_current_phase]
+    - [pause_execution, create_pause_result]
+    - [create_pause_result, end]
+    - [complete_campaign, create_success_result]
+    - [create_success_result, end]
+
+created_by_user_id: null
+version: 1

@@ -1,0 +1,157 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+# Cancel in-flight runs when a PR is updated.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # --------------------------------------------------------------------------
+  # Frontend unit tests (Vitest). Fast, no external services required.
+  # --------------------------------------------------------------------------
+  frontend-unit:
+    name: Frontend unit (vitest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      # --legacy-peer-deps is required: pixi.js is pinned to v6 for Live2D
+      # compatibility (see frontend/CLAUDE.md).
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+
+      - name: Run vitest
+        run: npm test
+
+      # Typecheck with a ratcheting error budget. `vite build` never
+      # typechecks, and tsc was unrunnable until June 2026 (missing
+      # @types/node), so 814 pre-existing errors accumulated. This step fails
+      # only when the count EXCEEDS frontend/typecheck-budget.json — i.e. when
+      # a PR introduces NEW type errors — and the budget ratchets down as the
+      # pile shrinks. Burn-down: docs/development/FRONTEND_TYPECHECK_BURNDOWN.md
+      - name: Typecheck (ratcheting budget)
+        run: npm run typecheck:budget
+
+  # --------------------------------------------------------------------------
+  # Go CLI tests. Fast, no external services required.
+  # --------------------------------------------------------------------------
+  cli-tests:
+    name: CLI tests (go)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cli
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24'
+          cache-dependency-path: cli/go.sum
+
+      - name: Run go tests
+        run: go test -v ./...
+
+  # --------------------------------------------------------------------------
+  # Convergence guardrail: flag direct-ORM writes for converged entities.
+  # Pure AST walk; no external services required. Fails the PR if a new
+  # `db.add(Agent(...))`-style call lands outside the documented allow-list.
+  # See docs/architecture/WRITE_SPINE_CONVERGENCE.md +
+  #     docs/architecture/ENTITY_SERVICE_PATTERN.md.
+  # --------------------------------------------------------------------------
+  convergence-analyzer:
+    name: Convergence analyzer (direct-ORM writes)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Scan for direct-ORM writes outside the allow-list
+        run: python scripts/maintenance/check_direct_orm_writes.py
+
+  # --------------------------------------------------------------------------
+  # Backend unit tests (pytest). Needs Postgres + pgvector + RLS roles.
+  # TEST_MODE=true keeps the LLM stub on; no external network required.
+  # See docs/testing/TESTING_LAUNCH_PLAN.md for the plan that introduced this.
+  # --------------------------------------------------------------------------
+  backend-unit:
+    name: Backend unit (pytest)
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg15
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: app_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # The conftest uses ADMIN_DATABASE_URL for DDL (per-run schema isolation)
+      # and DATABASE_URL for the RLS-enforced app role. Both roles are created
+      # by docker/initdb/01-rls-roles.sh below.
+      DATABASE_URL: postgresql+psycopg2://laborforge_app:laborforge_app_dev@localhost:5432/app_db
+      ADMIN_DATABASE_URL: postgresql+psycopg2://laborforge_admin:laborforge_admin_dev@localhost:5432/app_db
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: '5432'
+      # TEST_MODE makes modules/providers/litellm_unified.py return the stub
+      # response instead of calling external LLMs. Required for any test that
+      # touches the chat path.
+      TEST_MODE: 'true'
+      # Pytest safety gates default to off; these stay unset here so any test
+      # marked requires_network / requires_llm / requires_docker is skipped.
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: docker/requirements.txt
+
+      - name: Install psql client
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends postgresql-client
+
+      - name: Install Python dependencies
+        run: pip install -r docker/requirements.txt
+
+      - name: Bootstrap RLS roles (laborforge_app, laborforge_admin)
+        env:
+          PGPASSWORD: postgres
+          POSTGRES_USER: postgres
+          POSTGRES_DB: app_db
+        run: bash docker/initdb/01-rls-roles.sh
+
+      - name: Run Alembic migrations against admin role
+        run: alembic upgrade head
+
+      - name: Run unit tests
+        run: pytest tests/unit/ -v --tb=short --maxfail=20

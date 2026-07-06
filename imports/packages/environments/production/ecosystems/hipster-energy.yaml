@@ -1,0 +1,11 @@
+# Production override for Hipster Energy ecosystem
+# This file is merged with the base ecosystem.yaml during GCP deployment
+
+slug: hipster-energy  # Must match base to enable merge
+
+access_policy:
+  listed: true      # Publicly discoverable
+  featured: false   # Not featured (appears in Just Launched, not Featured carousel)
+  is_platform: false
+
+# Production-safe agent capabilities (no local-only tools)

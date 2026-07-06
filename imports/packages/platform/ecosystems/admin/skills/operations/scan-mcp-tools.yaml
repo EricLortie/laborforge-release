@@ -1,0 +1,66 @@
+slug: scan-mcp-tools
+name: Scan MCP Tools
+description: Run security scans on MCP tool definitions
+category: operations
+visibility: ecosystem
+icon: scan
+author: LaborForge
+tags:
+- security
+- mcp
+- scanning
+prompt_template: 'Run security scans on MCP tools.
+
+
+  {{#if target}}
+
+  ## Target
+
+  {{target}}
+
+  {{/if}}
+
+
+  {{#if scan_type}}
+
+  ## Scan Type
+
+  {{scan_type}}
+
+  {{/if}}
+
+
+  ## Scan Areas
+
+  1. Tool schema validation
+
+  2. Install command security
+
+  3. Runtime argument analysis
+
+  4. Server configuration review
+
+
+  Note: Requires Cisco AI Defense Skill Scanner to be enabled.
+
+  '
+input_schema:
+  type: object
+  properties:
+    target:
+      type: string
+      description: Specific tool or server to scan
+    scan_type:
+      type: string
+      enum:
+      - tool_schema
+      - install_command
+      - runtime_args
+      - server_config
+      - all
+      default: all
+      description: Type of security scan
+  required: []
+required_tools: []
+required_capabilities:
+- security.scan

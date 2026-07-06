@@ -1,0 +1,96 @@
+name: Supervised Agent Team
+slug: supervised-agent-team
+description: Multi-agent conversation with orchestrator coordinating specialist agents
+is_active: true
+is_public: false
+schedule_cron: null
+timeout_seconds: 3600
+max_retries: 3
+version: 1
+workflow_category: multi_agent
+conversation_integration: true
+participant_config:
+  min_participants: 2
+  max_participants: 10
+  orchestration_mode: supervised
+  requires_orchestrator: true
+reactflow_definition:
+  nodes:
+  - id: trigger_1
+    type: manual_trigger
+    position:
+      x: 100
+      y: 200
+    data:
+      label: Start Conversation
+      config:
+        input_schema:
+          task_description: string
+          participant_agent_ids: array
+          conversation_objective: string
+  - id: orchestrator_1
+    type: multi_agent_orchestrator
+    position:
+      x: 400
+      y: 200
+    data:
+      label: Orchestrator
+      config:
+        conversation_type: supervised_group
+        mode: supervised
+        max_iterations: 20
+  - id: participant_1
+    type: multi_agent_participant
+    position:
+      x: 700
+      y: 200
+    data:
+      label: Agent Participant
+      config:
+        agent_id: '{{state.next_agent_id}}'
+        conversation_type: supervised_group
+        include_routing: false
+        output_key: agent_response
+  - id: log_1
+    type: log
+    position:
+      x: 1000
+      y: 200
+    data:
+      label: Log Turn
+      config:
+        message_template: Turn completed by agent {{state.next_agent_id}}
+        level: info
+  - id: end_1
+    type: log
+    position:
+      x: 1000
+      y: 360
+    data:
+      label: End Conversation
+      config:
+        message_template: Conversation complete
+        level: info
+  edges:
+  - id: e_start
+    source: start
+    target: trigger_1
+  - id: e1
+    source: trigger_1
+    target: orchestrator_1
+  - id: e2
+    source: orchestrator_1
+    target: participant_1
+    condition:
+      field: is_complete
+      true_target: end_1
+      false_target: participant_1
+  - id: e3
+    source: participant_1
+    target: log_1
+  - id: e4
+    source: log_1
+    target: orchestrator_1
+  - id: e_end
+    source: end_1
+    target: end

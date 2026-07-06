@@ -1,0 +1,464 @@
+# Data Source Registry
+# Known public APIs and datasets for agent data access
+#
+# Sources are matched by agents using discover_data_source(topic)
+# and queried via fetch_page(source_id, endpoint, params)
+
+sources:
+  # ============================================================================
+  # ACADEMIC / RESEARCH
+  # ============================================================================
+
+  - id: openalex
+    name: OpenAlex
+    category: academic
+    description: Open catalog of scholarly papers, authors, institutions. 250M+ works.
+    base_url: https://api.openalex.org
+    spec_url: https://api.openalex.org/openapi.json
+    auth:
+      type: none  # Polite pool uses email in User-Agent
+    pagination:
+      style: cursor
+      limit_param: per_page
+      cursor_param: cursor
+      max_per_page: 200
+    rate_limit: "10/sec unauthenticated, 100k/day"
+    tags:
+      - research
+      - papers
+      - citations
+      - academic
+      - science
+      - publications
+    endpoints:
+      - /works
+      - /authors
+      - /institutions
+      - /concepts
+      - /venues
+      - /publishers
+
+  - id: pubmed
+    name: PubMed / NCBI
+    category: academic
+    description: Biomedical literature from MEDLINE and life science journals.
+    base_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils
+    auth:
+      type: api_key
+      header: api_key
+      signup_url: https://www.ncbi.nlm.nih.gov/account/
+      credential_slot: ncbi_api_key
+    pagination:
+      style: offset
+      limit_param: retmax
+      offset_param: retstart
+      max_per_page: 10000
+    rate_limit: "3/sec without key, 10/sec with key"
+    tags:
+      - medical
+      - biology
+      - research
+      - papers
+      - health
+      - pubmed
+    endpoints:
+      - /esearch.fcgi
+      - /efetch.fcgi
+      - /esummary.fcgi
+
+  - id: arxiv
+    name: arXiv
+    category: academic
+    description: Open access preprints in physics, math, CS, and more.
+    base_url: https://export.arxiv.org/api
+    auth:
+      type: none
+    pagination:
+      style: offset
+      limit_param: max_results
+      offset_param: start
+      max_per_page: 1000
+    rate_limit: "1 req/3sec"
+    tags:
+      - research
+      - preprints
+      - physics
+      - math
+      - computer-science
+      - arxiv
+    endpoints:
+      - /query
+
+  # ============================================================================
+  # GOVERNMENT / PUBLIC DATA
+  # ============================================================================
+
+  - id: data-gov
+    name: Data.gov (CKAN)
+    category: government
+    description: US federal government open data portal. 300k+ datasets.
+    base_url: https://catalog.data.gov/api/3
+    auth:
+      type: none
+    pagination:
+      style: offset
+      limit_param: rows
+      offset_param: start
+      max_per_page: 1000
+    rate_limit: "No hard limit, be respectful"
+    tags:
+      - government
+      - usa
+      - datasets
+      - federal
+      - open-data
+    endpoints:
+      - /action/package_search
+      - /action/package_show
+      - /action/tag_list
+      - /action/organization_list
+
+  - id: noaa-climate
+    name: NOAA Climate Data Online
+    category: environment
+    description: Historical weather and climate data from NOAA.
+    base_url: https://www.ncei.noaa.gov/cdo-web/api/v2
+    auth:
+      type: api_key
+      header: token
+      signup_url: https://www.ncdc.noaa.gov/cdo-web/token
+      credential_slot: noaa_api_key
+    pagination:
+      style: offset
+      limit_param: limit
+      offset_param: offset
+      max_per_page: 1000
+    rate_limit: "5 req/sec, 10k/day"
+    tags:
+      - climate
+      - weather
+      - environment
+      - historical
+      - noaa
+      - temperature
+    endpoints:
+      - /datasets
+      - /datacategories
+      - /datatypes
+      - /locationcategories
+      - /locations
+      - /stations
+      - /data
+
+  - id: census-bureau
+    name: US Census Bureau
+    category: government
+    description: US demographic and economic data.
+    base_url: https://api.census.gov/data
+    auth:
+      type: api_key
+      header: key
+      signup_url: https://api.census.gov/data/key_signup.html
+      credential_slot: census_api_key
+    pagination:
+      style: none  # Returns all matching data
+    rate_limit: "500 req/day without key"
+    tags:
+      - demographics
+      - census
+      - usa
+      - population
+      - economics
+    endpoints:
+      - /2020/acs/acs5
+      - /2020/dec/pl
+      - /timeseries/poverty/histpov2
+
+  - id: world-bank
+    name: World Bank Open Data
+    category: international
+    description: Global development indicators and statistics.
+    base_url: https://api.worldbank.org/v2
+    auth:
+      type: none
+    pagination:
+      style: page
+      limit_param: per_page
+      page_param: page
+      max_per_page: 1000
+    rate_limit: "No hard limit"
+    tags:
+      - international
+      - development
+      - economics
+      - global
+      - indicators
+      - world-bank
+    endpoints:
+      - /country
+      - /indicator
+      - /topic
+      - /sources
+
+  - id: un-data
+    name: UN Data API
+    category: international
+    description: United Nations statistical databases.
+    base_url: https://data.un.org/ws/rest
+    auth:
+      type: none
+    pagination:
+      style: offset
+      limit_param: pageSize
+      offset_param: startRow
+      max_per_page: 1000
+    rate_limit: "Be respectful"
+    tags:
+      - international
+      - united-nations
+      - statistics
+      - global
+      - demographics
+    endpoints:
+      - /data
+      - /codelist
+      - /datastructure
+
+  # ============================================================================
+  # GEOGRAPHIC / MAPPING
+  # ============================================================================
+
+  - id: nominatim
+    name: OpenStreetMap Nominatim
+    category: geographic
+    description: Geocoding and reverse geocoding using OpenStreetMap data.
+    base_url: https://nominatim.openstreetmap.org
+    auth:
+      type: none  # Requires User-Agent
+    pagination:
+      style: offset
+      limit_param: limit
+      max_per_page: 50
+    rate_limit: "1 req/sec absolute max"
+    tags:
+      - geographic
+      - geocoding
+      - maps
+      - openstreetmap
+      - locations
+    endpoints:
+      - /search
+      - /reverse
+      - /lookup
+
+  - id: overpass
+    name: Overpass API (OSM)
+    category: geographic
+    description: Query OpenStreetMap data with complex filters.
+    base_url: https://overpass-api.de/api
+    auth:
+      type: none
+    pagination:
+      style: none  # Query-based
+    rate_limit: "Heavy queries limited"
+    tags:
+      - geographic
+      - openstreetmap
+      - maps
+      - poi
+      - infrastructure
+    endpoints:
+      - /interpreter
+
+  # ============================================================================
+  # ECONOMICS / FINANCE
+  # ============================================================================
+
+  - id: fred
+    name: FRED (Federal Reserve)
+    category: economics
+    description: Economic data from the Federal Reserve Bank of St. Louis.
+    base_url: https://api.stlouisfed.org/fred
+    auth:
+      type: api_key
+      header: api_key
+      signup_url: https://fred.stlouisfed.org/docs/api/api_key.html
+      credential_slot: fred_api_key
+    pagination:
+      style: offset
+      limit_param: limit
+      offset_param: offset
+      max_per_page: 1000
+    rate_limit: "120 req/min"
+    tags:
+      - economics
+      - finance
+      - federal-reserve
+      - usa
+      - indicators
+      - fred
+    endpoints:
+      - /series
+      - /series/observations
+      - /series/search
+      - /category
+      - /releases
+
+  - id: sec-edgar
+    name: SEC EDGAR
+    category: finance
+    description: US Securities and Exchange Commission filings.
+    base_url: https://data.sec.gov
+    auth:
+      type: none  # Requires User-Agent with email
+    pagination:
+      style: offset
+      limit_param: count
+      offset_param: from
+      max_per_page: 100
+    rate_limit: "10 req/sec"
+    tags:
+      - finance
+      - sec
+      - filings
+      - companies
+      - stocks
+      - usa
+    endpoints:
+      - /submissions
+      - /cik-lookup
+
+  # ============================================================================
+  # SCIENCE / ENVIRONMENT
+  # ============================================================================
+
+  - id: nasa-api
+    name: NASA Open APIs
+    category: science
+    description: NASA data including imagery, asteroids, Mars weather.
+    base_url: https://api.nasa.gov
+    auth:
+      type: api_key
+      header: api_key
+      signup_url: https://api.nasa.gov/
+      credential_slot: nasa_api_key
+    pagination:
+      style: page
+      page_param: page
+      max_per_page: 100
+    rate_limit: "1000/hour with key"
+    tags:
+      - space
+      - nasa
+      - science
+      - imagery
+      - astronomy
+    endpoints:
+      - /planetary/apod
+      - /neo/rest/v1/feed
+      - /mars-photos/api/v1/rovers
+      - /EPIC/api/natural
+
+  - id: usgs-earthquake
+    name: USGS Earthquake Hazards
+    category: science
+    description: Real-time and historical earthquake data.
+    base_url: https://earthquake.usgs.gov/fdsnws/event/1
+    auth:
+      type: none
+    pagination:
+      style: offset
+      limit_param: limit
+      offset_param: offset
+      max_per_page: 20000
+    rate_limit: "No hard limit"
+    tags:
+      - earthquakes
+      - geology
+      - science
+      - hazards
+      - usgs
+    endpoints:
+      - /query
+      - /count
+      - /version
+
+  - id: gbif
+    name: GBIF (Biodiversity)
+    category: science
+    description: Global biodiversity occurrence data. 2B+ records.
+    base_url: https://api.gbif.org/v1
+    auth:
+      type: none
+    pagination:
+      style: offset
+      limit_param: limit
+      offset_param: offset
+      max_per_page: 300
+    rate_limit: "No hard limit, be respectful"
+    tags:
+      - biodiversity
+      - species
+      - ecology
+      - nature
+      - science
+    endpoints:
+      - /occurrence/search
+      - /species/search
+      - /dataset
+      - /organization
+
+  # ============================================================================
+  # TECHNOLOGY / INTERNET
+  # ============================================================================
+
+  - id: github-api
+    name: GitHub API
+    category: technology
+    description: GitHub repositories, users, issues, and more.
+    base_url: https://api.github.com
+    auth:
+      type: bearer
+      header: Authorization
+      credential_slot: github_token
+    pagination:
+      style: page
+      limit_param: per_page
+      page_param: page
+      max_per_page: 100
+    rate_limit: "60/hour unauthenticated, 5000/hour authenticated"
+    tags:
+      - github
+      - code
+      - repositories
+      - developers
+      - open-source
+    endpoints:
+      - /search/repositories
+      - /search/code
+      - /search/issues
+      - /users
+      - /repos
+
+  - id: npm-registry
+    name: npm Registry
+    category: technology
+    description: Node.js package registry metadata.
+    base_url: https://registry.npmjs.org
+    auth:
+      type: none
+    pagination:
+      style: offset
+      limit_param: size
+      offset_param: from
+      max_per_page: 250
+    rate_limit: "No hard limit"
+    tags:
+      - npm
+      - javascript
+      - packages
+      - nodejs
+      - developers
+    endpoints:
+      - /-/v1/search
+      - /-/all

@@ -1,0 +1,42 @@
+{
+  "format_version": "1.0",
+  "package_type": "integration",
+  "package_id": "federation",
+  "display_name": "LaborForge Federation",
+  "description": "A2A-native federation between LaborForge instances for cross-instance agent collaboration",
+  "author": "LaborForge",
+  "version": "1.0.0",
+  "created_at": "2026-02-08",
+  "provider_type": "a2a_native",
+  "requires": [],
+  "components": {
+    "policies": 1,
+    "peers": 0
+  },
+  "capabilities": {
+    "a2a_protocol": true,
+    "instance_cards": true,
+    "peer_discovery": true,
+    "gossip_protocol": true,
+    "federated_search": true,
+    "content_sharing": true,
+    "trust_management": true
+  },
+  "security": {
+    "require_instance_card": true,
+    "verify_signatures": true,
+    "support_trust_levels": [
+      "unknown",
+      "verified",
+      "trusted",
+      "blocked"
+    ]
+  },
+  "signature": "cc1c0f3ca4f8ece23b66c70f77d8785858d75929cd7bfe127e3b141576cec214ef411c7679c54b47a24d6f7ce42966861e28119e2800cfed7644a0aec695b906",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:45.587182+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

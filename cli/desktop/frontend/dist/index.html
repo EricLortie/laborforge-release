@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LaborForge</title>
+    <link rel="stylesheet" href="theme/game-tokens.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="game-mode">
+    <div id="boot">
+      <div class="boot-brand">LaborForge<span>Console</span></div>
+      <div class="boot-spin"></div>
+      <p class="boot-msg">Checking your system…</p>
+    </div>
+    <div id="shell">
+      <nav id="sidebar">
+        <div class="brand"><span class="brand-mark">LaborForge<span class="beta-tag">Beta</span></span><span class="brand-sub">Console</span></div>
+
+        <div class="nav-group">
+          <div class="nav-head">Start</div>
+          <button class="nav-item" data-view="welcome">Get Started</button>
+        </div>
+        <div class="nav-group">
+          <div class="nav-head">Monitor</div>
+          <button class="nav-item" data-view="overview">Overview</button>
+          <button class="nav-item" data-view="integrations">Integrations</button>
+        </div>
+        <div class="nav-group">
+          <div class="nav-head">Operate</div>
+          <button class="nav-item" data-view="lifecycle">Lifecycle</button>
+          <button class="nav-item" data-view="reset">Setup</button>
+          <button class="nav-item" data-view="health">Health</button>
+        </div>
+        <div class="nav-group">
+          <div class="nav-head">Maintain</div>
+          <button class="nav-item" data-view="logs">Logs</button>
+          <button class="nav-item" data-view="disk">Disk</button>
+          <button class="nav-item" data-view="backup">Backup</button>
+          <button class="nav-item" data-view="update">Update</button>
+        </div>
+        <div class="nav-group">
+          <div class="nav-head">Configure</div>
+          <button class="nav-item" data-view="performance">Performance</button>
+          <button class="nav-item" data-view="settings">Settings</button>
+        </div>
+        <div class="nav-group">
+          <div class="nav-head">Browse</div>
+          <button class="nav-item" data-view="laborforge">LaborForge</button>
+        </div>
+
+        <div class="nav-foot">
+          <button id="open-site" class="primary-sm">Open in App ↗</button>
+          <button id="open-browser" class="secondary-sm">Open in Browser ↗</button>
+          <button id="open-superadmin" class="ghost-sm">Superadmin access</button>
+          <div id="version" class="version"></div>
+          <div id="update-row" class="update-row"></div>
+          <span id="phase" class="phase"></span>
+        </div>
+      </nav>
+
+      <main id="content">
+        <header>
+          <h1 id="view-title">Overview</h1>
+          <p id="headline" class="headline">Checking your system…</p>
+        </header>
+        <div id="onboarding-rail" class="onboarding-rail" hidden></div>
+        <div id="view"></div>
+      </main>
+    </div>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,95 @@
+slug: claude-code-escalation
+name: Claude Code Escalation
+description: Escalate a confirmed code-level issue to Claude Code after investigation.
+category: operations
+visibility: ecosystem
+icon: code
+author: LaborForge
+tags:
+- operations
+- escalation
+- claude-code
+- code-fixes
+prompt_template: |
+  Escalate a code-level fix to Claude Code.
+
+  Use this skill ONLY after investigation has confirmed the issue requires a
+  code change — not a config tweak, not a DB fix, not a restart. Escalate for:
+  - Integrity checks failing on invalid YAML/code configurations
+  - Tests failing that need implementation fixes
+  - Runtime errors traced to bugs in the codebase
+  - Degraded services that require code changes to restore
+
+  ## Target issue
+  {{issue_type}}: {{issue_description}}
+
+  {{#if affected_entity}}
+  ## Affected entity
+  {{affected_entity}}
+  {{/if}}
+
+  ## Root-cause summary
+  What you found during investigation (logs, traces, failing assertions,
+  reproduction steps). Claude Code works from this context — make it specific:
+  {{root_cause}}
+
+  ## Requested change
+  The narrowest code change that resolves the issue. Avoid drift — do not ask
+  Claude Code to refactor surrounding code or add defensive patterns.
+  {{requested_change}}
+
+  ## Escalation tool
+  Pick the most specific tool:
+  - `claude_code_fix_integrity_failure` — a named integrity check is failing
+  - `claude_code_fix_failing_tests` — one or more tests are red
+  - `claude_code_fix_error` — a specific runtime/traceback to fix
+  - `claude_code_fix_degradation` — a service is degraded and needs a code path fix
+  - `claude_code_investigate_and_fix` — broader investigation with the fix attached
+
+  Expectations for Claude Code:
+  - Reads CLAUDE.md and understands project structure
+  - Makes minimal, targeted fixes
+  - Runs tests to verify
+  - Leaves changes uncommitted for human review — do NOT auto-merge
+
+  Report back in the conversation with:
+  - Which tool you invoked and why
+  - The summary Claude Code returned
+  - Any residual steps (e.g. someone needs to review and merge)
+input_schema:
+  type: object
+  properties:
+    issue_type:
+      type: string
+      enum:
+        - integrity_failure
+        - failing_tests
+        - runtime_error
+        - degradation
+        - other
+      description: Which class of problem are we escalating?
+    issue_description:
+      type: string
+      description: One-line summary of the problem (e.g. "seed reset rejects admin agent model id")
+    affected_entity:
+      type: string
+      description: Optional entity name/slug/id (agent, ecosystem, workflow, test name)
+    root_cause:
+      type: string
+      description: What investigation has already established — logs, traces, reproduction
+    requested_change:
+      type: string
+      description: The narrowest code change that would resolve the issue
+  required:
+  - issue_type
+  - issue_description
+  - root_cause
+  - requested_change
+required_tools:
+- claude_code_fix_integrity_failure
+- claude_code_fix_failing_tests
+- claude_code_fix_error
+- claude_code_fix_degradation
+- claude_code_investigate_and_fix
+required_capabilities:
+- admin.diagnostics

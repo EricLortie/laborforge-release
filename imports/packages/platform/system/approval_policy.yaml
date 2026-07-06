@@ -1,0 +1,109 @@
+# Tool-approval gate — platform default policy
+#
+# This file defines the platform-default behavior of the tool approval
+# gate, the bottom layer of the cascading-config stack:
+#
+#   1. Platform default                  (this file)
+#   2. Ecosystem rules                   (ecosystem_tool_approval_rules)
+#   3. Conversation-level overrides      (conversations.session_config)
+#   4. Agent capability bypass           (capability_taxonomy:
+#                                         approval.bypass.<tag>)
+#
+# Loaded by modules/services/approval_policy_service.py at gate
+# evaluation time. Caches the parsed dict per process; changes here
+# take effect on the next process restart.
+#
+# Vocabulary:
+#   - "gated tool": one whose discovered metadata has
+#     approval_required=True.
+#   - "tags": free-form labels declared by tool authors in
+#     @mcp_tool(approval_tags=[...]) and/or auto-applied by this file's
+#     ``platform_tags_always_required`` list.
+#   - "decision": one of approved | denied | timed_out | auto_approved.
+
+# -----------------------------------------------------------------------------
+# Enforcement mode
+# -----------------------------------------------------------------------------
+# Three modes:
+#   - "disabled"   : the dispatcher does not consult the gate at all.
+#                    Useful only for emergency mute; defeats the purpose.
+#   - "log_only"   : the dispatcher consults the gate, the gate decides
+#                    what *would* happen, but the call proceeds unblocked.
+#                    Logs an INFO line per decision so we can see what the
+#                    gate would do in production before flipping to enforced.
+#                    Default for v1 rollout.
+#   - "enforced"   : the gate's decision is binding. Pending → tool call
+#                    interrupts the conversation; denied → returns an error
+#                    payload to the agent.
+enforcement: log_only
+
+# -----------------------------------------------------------------------------
+# Defaults
+# -----------------------------------------------------------------------------
+defaults:
+  # When a tool is approval_required=True and no ecosystem rule matches,
+  # what does the gate do? Always one of:
+  #   - "require_human"  : create a ToolApprovalRequest and await an operator.
+  #   - "auto_approve"   : skip the gate entirely (escape hatch for
+  #                        ecosystems that have wired their own ambient
+  #                        approval; not recommended).
+  #   - "auto_deny"      : refuse the call without prompting. Conservative.
+  action_for_required: require_human
+
+  # How long the gate will wait for an operator before timing out.
+  # Hard cap at the ToolApprovalRequest row's expires_at column.
+  approval_timeout_seconds: 300
+
+  # Reason recorded on auto_approve / auto_deny decisions when no
+  # ecosystem rule supplied its own reason_template.
+  reason_template_auto_approve: "Platform default auto_approve"
+  reason_template_auto_deny: "Platform default auto_deny"
+
+# -----------------------------------------------------------------------------
+# Read-only bypass
+# -----------------------------------------------------------------------------
+# When a discovered tool's MCP annotations declare readOnlyHint=True
+# AND no approval_tags are present on the discovered tool, the gate
+# treats the call as auto_approved without persisting a row. Reads
+# don't carry side effects we need to gate.
+#
+# Disable this if your tenant insists every gated read is logged.
+read_only_bypass: true
+
+# -----------------------------------------------------------------------------
+# Tag-level platform policy
+# -----------------------------------------------------------------------------
+# Tags evaluated in order: deny first, then require, then auto.
+# A call matches a tag if any of its approval_tags appears in the list.
+# A list may be empty; that's the "no platform tag policy" case.
+tags:
+  # Calls carrying any of these tags are always denied, regardless of
+  # tool flag or ecosystem rules. Treat as a kill switch.
+  auto_deny: []
+
+  # Calls carrying any of these tags must be gated, even if the tool
+  # author forgot to set approval_required=True. Belt-and-braces for
+  # categories the platform considers sensitive by policy.
+  always_require: ["destructive", "credential", "external_send"]
+
+  # Calls carrying any of these tags are auto_approved at the platform
+  # layer (still subject to ecosystem-level overrides if more restrictive).
+  # Keep this empty by default — ecosystem rules are the right surface
+  # for "allow X for tenant Y" carve-outs.
+  auto_approve: []
+
+# -----------------------------------------------------------------------------
+# Agent capability bypass
+# -----------------------------------------------------------------------------
+# Agents that hold a capability of the shape ``approval.bypass.<tag>``
+# (e.g. ``approval.bypass.destructive``) auto-approve gated calls
+# carrying that tag, without notification. Used for trusted system
+# agents (auditor, guard) whose actions are already audited via other
+# surfaces.
+#
+# A wildcard capability ``approval.bypass.*`` clears any tag and is
+# reserved for the platform-superuser-equivalent system agent. Use
+# sparingly.
+agent_capability_bypass:
+  enabled: true
+  reason_template: "Agent {agent_slug} holds capability {capability}"

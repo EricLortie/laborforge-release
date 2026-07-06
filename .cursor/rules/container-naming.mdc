@@ -1,0 +1,227 @@
+# Container Naming Conventions
+
+## ⚠️ CRITICAL: Actual Container Names
+
+The Docker Compose stack is named `laborforge-dev`. Individual containers have **predictable names** based on the pattern:
+
+```
+{project_name}-{service_name}-{replica_number}
+```
+
+### Current Container Names
+
+| Service | Container Name | Shell | Common Use |
+|---------|---------------|-------|------------|
+| **Backend API** | `laborforge-dev-api-1` | `bash` | Python scripts, alembic migrations |
+| **Frontend** | `laborforge-dev-frontend-1` | `sh` | npm commands, builds |
+| **PostgreSQL** | `laborforge-dev-postgres-1` | `bash` | Database access |
+| **ChromaDB** | `laborforge-dev-chroma-1` | `bash` | Vector database |
+| **Redis** | `laborforge-dev-redis-1` | `sh` | Cache/session store |
+| **MinIO** | `laborforge-dev-minio-1` | `sh` | S3-compatible storage |
+| **Voice** | `laborforge-dev-voice-1` | `bash` | ElevenLabs voice service |
+| **Nginx** | `laborforge-dev-nginx-1` | `sh` | Reverse proxy |
+| **MCP Admin** | `laborforge-dev-mcp-admin-1` | `bash` | Model Context Protocol admin |
+| **MCP Runtime** | `laborforge-dev-mcp-runtime-1` | `bash` | Model Context Protocol runtime |
+
+## Docker Command Patterns
+
+### Using `docker exec` (Container Name Required)
+
+When using `docker exec`, you MUST use the **full container name**:
+
+```bash
+# ✅ CORRECT
+docker exec laborforge-dev-api-1 python scripts/introspection/schema_inspector.py
+docker exec laborforge-dev-api-1 alembic upgrade head
+docker exec laborforge-dev-frontend-1 npm run build
+docker exec laborforge-dev-postgres-1 psql -U postgres -d app_db
+
+# ❌ WRONG - These will fail with "No such container"
+docker exec api-1 python scripts/introspection/schema_inspector.py
+docker exec api python scripts/introspection/schema_inspector.py
+docker exec laborforge-api-1 python scripts/introspection/schema_inspector.py
+```
+
+### Using `docker compose exec` (Service Name)
+
+When using `docker compose exec`, use the **service name** (from docker-compose.yml):
+
+```bash
+# ✅ CORRECT
+docker compose -f docker/docker-compose.dev.yml exec api python scripts/introspection/schema_inspector.py
+docker compose -f docker/docker-compose.dev.yml exec api alembic upgrade head
+docker compose -f docker/docker-compose.dev.yml exec frontend npm run build
+docker compose -f docker/docker-compose.dev.yml exec postgres psql -U postgres -d app_db
+
+# Service names: api, frontend, postgres, chroma, redis, minio, voice, nginx, mcp-admin, mcp-runtime
+```
+
+## How to Find Container Names
+
+### Method 1: List All Containers
+```bash
+docker ps --format "table {{.Names}}\t{{.Image}}\t{{.Status}}"
+```
+
+### Method 2: Filter by Service
+```bash
+# Find API container
+docker ps --format "{{.Names}}" | Select-String "api"
+
+# Find all laborforge containers
+docker ps --filter "name=laborforge-dev"
+```
+
+### Method 3: Use Docker Compose
+```bash
+# List all services in the stack
+docker compose -f docker/docker-compose.dev.yml ps
+```
+
+## Common Mistakes
+
+### ❌ Mistake 1: Using Short Names
+```bash
+# WRONG
+docker exec api-1 python script.py
+docker exec frontend-1 npm run build
+```
+
+**Why it fails**: Docker requires the full container name when using `docker exec`.
+
+**Fix**: Use the full name:
+```bash
+docker exec laborforge-dev-api-1 python script.py
+docker exec laborforge-dev-frontend-1 npm run build
+```
+
+### ❌ Mistake 2: Mixing Service Names with `docker exec`
+```bash
+# WRONG
+docker exec api python script.py
+```
+
+**Why it fails**: `api` is the service name, not the container name.
+
+**Fix**: Either use the full container name OR use `docker compose exec`:
+```bash
+# Option 1: Use container name
+docker exec laborforge-dev-api-1 python script.py
+
+# Option 2: Use docker compose with service name
+docker compose -f docker/docker-compose.dev.yml exec api python script.py
+```
+
+### ❌ Mistake 3: Assuming Container Names
+```bash
+# WRONG
+docker exec laborforge-api-1 python script.py  # Missing "-dev"
+docker exec dev-api-1 python script.py         # Wrong prefix
+```
+
+**Why it fails**: Container names follow the exact pattern `{project}-{service}-{number}`.
+
+**Fix**: Always verify with `docker ps` or use the documented names above.
+
+## Project-Specific Naming
+
+### Why `laborforge-dev`?
+
+The prefix comes from:
+1. **Project name**: `laborforge` (from the directory name or compose project name)
+2. **Environment**: `-dev` (from the compose file name: `docker-compose.dev.yml`)
+3. **Service**: Service name from `docker-compose.dev.yml`
+4. **Replica**: `-1` (first replica)
+
+### Production vs Development
+
+- **Development**: `laborforge-dev-{service}-1` (uses `docker-compose.dev.yml`)
+- **Production**: `laborforge-{service}-1` (uses `docker-compose.yml`)
+
+## Troubleshooting
+
+### "No such container: api-1"
+
+**Cause**: Using short name instead of full container name.
+
+**Solution**:
+```bash
+# Check actual container name
+docker ps --format "{{.Names}}" | Select-String "api"
+
+# Use the full name shown (e.g., laborforge-dev-api-1)
+docker exec laborforge-dev-api-1 python script.py
+```
+
+### Container Name Changed After Rebuild
+
+**Cause**: Docker Compose may increment the replica number if containers weren't properly cleaned up.
+
+**Solution**:
+```bash
+# Stop and remove all containers
+docker compose -f docker/docker-compose.dev.yml down
+
+# Start fresh
+docker compose -f docker/docker-compose.dev.yml up -d
+
+# Verify names
+docker ps --format "{{.Names}}"
+```
+
+### Script Uses Wrong Container Name
+
+**Cause**: Hardcoded container names in scripts or cached Python files.
+
+**Solution**:
+1. Update the script to use the correct container name
+2. Clear Python cache: `find . -type d -name __pycache__ -exec rm -rf {} +`
+3. Restart the script/launcher
+
+## Best Practices
+
+1. **Always verify container names** before running commands:
+   ```bash
+   docker ps --format "{{.Names}}"
+   ```
+
+2. **Use variables** in scripts to avoid hardcoding:
+   ```bash
+   API_CONTAINER=$(docker ps --format "{{.Names}}" | grep "api")
+   docker exec $API_CONTAINER python script.py
+   ```
+
+3. **Prefer `docker compose exec`** when possible (uses service names):
+   ```bash
+   docker compose -f docker/docker-compose.dev.yml exec api python script.py
+   ```
+
+4. **Document container names** in scripts and READMEs
+
+5. **Test commands** before adding them to automation
+
+## Quick Reference Card
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                  CONTAINER NAME REFERENCE                    │
+├─────────────────────────────────────────────────────────────┤
+│                                                              │
+│  API:        laborforge-dev-api-1                           │
+│  Frontend:   laborforge-dev-frontend-1                      │
+│  PostgreSQL: laborforge-dev-postgres-1                      │
+│  ChromaDB:   laborforge-dev-chroma-1                        │
+│  Redis:      laborforge-dev-redis-1                         │
+│                                                              │
+│  Pattern:    {project}-{env}-{service}-{number}             │
+│              laborforge-dev-api-1                           │
+│              └─────┬────┘ └┬┘ └─┬─┘ └┬┘                    │
+│                project   env  svc  replica                  │
+│                                                              │
+└─────────────────────────────────────────────────────────────┘
+```
+
+---
+
+**Last Updated**: 2025-10-31  
+**Verified Against**: Docker Compose v2.x, LaborForge v1.0.0

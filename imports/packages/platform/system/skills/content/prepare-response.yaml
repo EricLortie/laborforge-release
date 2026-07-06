@@ -1,0 +1,142 @@
+slug: prepare-response
+name: Prepare Response
+description: Craft a thoughtful response to a message or inquiry
+category: content
+visibility: system
+icon: reply
+author: LaborForge
+tags:
+- response
+- communication
+- reply
+prompt_template: 'Prepare a response to the following message.
+
+
+  ## Original Message
+
+  {{message}}
+
+
+  {{#if response_goal}}
+
+  ## Response Goal
+
+  {{response_goal}}
+
+  {{/if}}
+
+
+  {{#if tone}}
+
+  ## Desired Tone
+
+  {{tone}}
+
+  {{/if}}
+
+
+  {{#if points_to_address}}
+
+  ## Points to Address
+
+  {{points_to_address}}
+
+  {{/if}}
+
+
+  {{#if constraints}}
+
+  ## Constraints
+
+  {{constraints}}
+
+  {{/if}}
+
+
+  Create a response that:
+
+  - Addresses all points raised
+
+  - Maintains appropriate tone
+
+  - Is clear and actionable
+
+  '
+input_schema:
+  type: object
+  properties:
+    message:
+      type: string
+      description: The message to respond to
+    response_goal:
+      type: string
+      description: What you want to achieve with the response
+    tone:
+      type: string
+      description: Desired tone for the response
+    points_to_address:
+      type: string
+      description: Specific points that must be addressed
+    constraints:
+      type: string
+      description: Any constraints on the response
+  required:
+  - message
+output_schema:
+  type: object
+  properties:
+    response:
+      type: object
+      properties:
+        content:
+          type: string
+          description: The crafted response text
+        tone_achieved:
+          type: string
+        word_count:
+          type: integer
+    analysis:
+      type: object
+      properties:
+        original_message_intent:
+          type: string
+        points_addressed:
+          type: array
+          items:
+            type: object
+            properties:
+              point:
+                type: string
+              addressed_in:
+                type: string
+        constraints_honored:
+          type: array
+          items:
+            type: string
+    quality:
+      type: object
+      properties:
+        clarity_score:
+          type: number
+          description: 0-1 clarity rating
+        actionability_score:
+          type: number
+          description: 0-1 actionability rating
+        completeness:
+          type: string
+          description: Whether all points were addressed
+    alternatives:
+      type: array
+      items:
+        type: object
+        properties:
+          version:
+            type: string
+          tone:
+            type: string
+          use_case:
+            type: string
+      description: Optional alternative response versions
+required_tools: []
+required_capabilities:
+- social.message

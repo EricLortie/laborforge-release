@@ -1,0 +1,443 @@
+# Memory Type Definitions
+#
+# Defines available memory types, their schemas, and default configurations.
+# Ecosystems enable/configure these types via settings.memory.enabled_types
+#
+# Architecture:
+# - Each memory type has formation triggers, injection config, and storage settings
+# - Ecosystems can override per-type settings via settings.memory.type_overrides
+# - Agents can further override via agent.settings.memory
+
+memory_types:
+
+  # ===========================================================================
+  # SEMANTIC MEMORY TYPES (Long-term factual knowledge)
+  # ===========================================================================
+
+  - slug: semantic_fact
+    display_name: "Facts"
+    description: "General facts about entities - people, places, things, concepts."
+    category: semantic
+    version: "1.0"
+    is_default: true  # Enabled by default for all ecosystems
+
+    formation:
+      triggers:
+        - type: explicit_statement
+          description: "Statements of fact"
+          patterns: ["is", "are", "was", "were", "has", "have"]
+        - type: personal_fact
+          description: "Personal information about the user"
+          patterns: ["I am", "my name", "I work", "I live", "my email", "my phone"]
+      min_importance: 0.4
+      batch_eligible: true
+      realtime_eligible: true
+
+    injection:
+      max_per_prompt: 5
+      recency_weight: 0.3
+      importance_weight: 0.7
+
+    storage:
+      default_tier: archival
+      decay_enabled: true
+      decay_rate_per_day: 0.001
+      prune_threshold: 0.2
+      prune_age_days: 365
+
+  - slug: semantic_preference
+    display_name: "Preferences"
+    description: "User likes, dislikes, styles, and preferences."
+    category: semantic
+    version: "1.0"
+    is_default: true
+
+    formation:
+      triggers:
+        - type: preference_expression
+          description: "Expressions of like/dislike"
+          patterns: ["I like", "I love", "I hate", "I prefer", "I don't like", "I enjoy"]
+        - type: style_preference
+          description: "Style and habit preferences"
+          patterns: ["my style", "I usually", "I always", "I never", "I tend to"]
+      min_importance: 0.5
+      batch_eligible: true
+      realtime_eligible: true
+      realtime_importance_boost: 0.2
+
+    injection:
+      max_per_prompt: 3
+      recency_weight: 0.2
+      importance_weight: 0.8
+
+    storage:
+      default_tier: archival
+      decay_enabled: false  # Preferences don't decay
+      prune_threshold: 0.1
+
+  - slug: semantic_relationship
+    display_name: "Relationships"
+    description: "How entities relate to each other."
+    category: semantic
+    version: "1.0"
+    is_default: false  # Opt-in per ecosystem
+
+    formation:
+      triggers:
+        - type: relationship_statement
+          description: "Statements about relationships between entities"
+          patterns: ["works with", "is my", "reports to", "manages", "knows"]
+      min_importance: 0.6
+      batch_eligible: true
+      realtime_eligible: true
+
+    injection:
+      max_per_prompt: 3
+      recency_weight: 0.3
+      importance_weight: 0.7
+
+    storage:
+      default_tier: archival
+      decay_enabled: true
+      decay_rate_per_day: 0.0005
+
+  # ===========================================================================
+  # EPISODIC MEMORY TYPES (Long-term experiential)
+  # ===========================================================================
+
+  - slug: episodic_event
+    display_name: "Events"
+    description: "Specific memorable events, conversations, milestones."
+    category: episodic
+    version: "1.0"
+    is_default: false  # Opt-in per ecosystem
+
+    formation:
+      triggers:
+        - type: workflow_checkpoint
+          description: "Workflow completion events"
+          events:
+            - workflow_completed
+            - major_decision_made
+            - error_recovered
+        - type: milestone
+          description: "Achievement markers"
+          patterns: ["achieved", "completed", "finished", "reached", "accomplished"]
+        - type: significant_conversation
+          description: "Long or important conversations"
+          min_messages: 10
+          min_duration_minutes: 5
+      min_importance: 0.6
+      batch_eligible: false  # Episodic memories formed in realtime only
+      realtime_eligible: true
+
+    injection:
+      max_per_prompt: 2
+      recency_weight: 0.5
+      importance_weight: 0.5
+
+    storage:
+      default_tier: archival
+      decay_enabled: true
+      decay_rate_per_day: 0.0005  # Very slow decay
+      prune_threshold: 0.1
+      prune_age_days: 730  # 2 years
+
+  - slug: episodic_milestone
+    display_name: "Milestones"
+    description: "Achievements, decisions, turning points."
+    category: episodic
+    version: "1.0"
+    is_default: false
+
+    formation:
+      triggers:
+        - type: explicit_milestone
+          description: "User explicitly marks something as a milestone"
+          patterns: ["milestone", "achievement", "turning point", "breakthrough"]
+      min_importance: 0.7
+      batch_eligible: false
+      realtime_eligible: true
+
+    injection:
+      max_per_prompt: 2
+      importance_weight: 0.9
+      recency_weight: 0.1
+
+    storage:
+      default_tier: archival
+      decay_enabled: false  # Milestones don't decay
+
+  # ===========================================================================
+  # PROCEDURAL MEMORY TYPES (Long-term behavioral)
+  # ===========================================================================
+
+  - slug: procedural_workflow
+    display_name: "Workflows"
+    description: "How to perform multi-step tasks, learned behaviors."
+    category: procedural
+    version: "1.0"
+    is_default: false  # Opt-in per ecosystem
+
+    formation:
+      triggers:
+        - type: workflow_success
+          description: "After successfully completing a multi-step task"
+        - type: explicit_learning
+          description: "User teaches the agent how to do something"
+          patterns: ["here's how", "the steps are", "to do this", "follow these steps"]
+      min_importance: 0.7
+      batch_eligible: false
+      realtime_eligible: true
+
+    injection:
+      max_per_prompt: 2
+      context_match_required: true  # Only inject if current task matches
+
+    storage:
+      default_tier: archival
+      decay_enabled: false  # Procedural memories persist
+
+  - slug: procedural_preference
+    display_name: "Preferred Approaches"
+    description: "Preferred ways of doing things in specific domains."
+    category: procedural
+    version: "1.0"
+    is_default: false
+
+    formation:
+      triggers:
+        - type: approach_preference
+          description: "User expresses preference for a method"
+          patterns: ["I prefer to", "I usually do", "my approach is", "the way I like"]
+      min_importance: 0.6
+      batch_eligible: true
+      realtime_eligible: true
+
+    injection:
+      max_per_prompt: 2
+      context_match_required: true
+
+    storage:
+      default_tier: archival
+      decay_enabled: false
+
+  # ===========================================================================
+  # ECOSYSTEM MEMORY TYPES (Shared knowledge)
+  # ===========================================================================
+
+  - slug: ecosystem_knowledge
+    display_name: "Ecosystem Knowledge"
+    description: "Shared knowledge for all agents in an ecosystem."
+    category: ecosystem
+    version: "1.0"
+    is_default: true
+    entity_type: ecosystem  # Not per-user/agent
+
+    formation:
+      triggers:
+        - type: admin_seeded
+          description: "Seeded from ecosystem YAML or admin action"
+        - type: ecosystem_event
+          description: "Significant ecosystem-level events"
+      min_importance: 0.8
+      batch_eligible: false
+      realtime_eligible: false  # Only via seeding/admin
+
+    injection:
+      max_per_prompt: 3
+      all_agents: true  # Inject for all agents in ecosystem
+
+    storage:
+      default_tier: archival
+      decay_enabled: false
+      prune_threshold: 0.0  # Never prune ecosystem knowledge
+
+  # ===========================================================================
+  # WORKING MEMORY TYPES (Short-term, transient)
+  # ===========================================================================
+
+  - slug: working_context
+    display_name: "Working Context"
+    description: "Current conversation context, active task state."
+    category: working
+    version: "1.0"
+    is_default: true
+
+    formation:
+      triggers:
+        - type: conversation_turn
+          description: "Each conversation interaction"
+      min_importance: 0.0  # All context can be saved
+      batch_eligible: false
+      realtime_eligible: true
+
+    injection:
+      max_per_prompt: 10
+      recency_weight: 1.0  # Only recency matters
+
+    storage:
+      default_tier: working
+      decay_enabled: true
+      decay_rate_per_hour: 0.1
+      prune_after_hours: 24
+      promote_on_access: true  # Move to recent tier if accessed after conversation
+
+# ===========================================================================
+# MEMORY FORMATION TRIGGERS (Global Configuration)
+# ===========================================================================
+
+formation_triggers:
+
+  - slug: explicit_request
+    display_name: "Explicit Memory Request"
+    description: "User explicitly asks agent to remember something."
+    enabled: true
+    patterns:
+      - "remember that"
+      - "remember this"
+      - "don't forget"
+      - "keep in mind"
+      - "note that"
+      - "make a note"
+    importance_boost: 1.0
+    memory_types:
+      - semantic_fact
+      - semantic_preference
+
+  - slug: correction
+    display_name: "Correction"
+    description: "User corrects a misunderstanding or updates information."
+    enabled: true
+    patterns:
+      - "actually"
+      - "I meant"
+      - "that's not right"
+      - "let me correct"
+      - "no, I said"
+      - "I was wrong"
+    importance_boost: 0.9
+    memory_types:
+      - semantic_fact
+    action: supersede_existing  # Mark old memory as outdated
+
+  - slug: strong_preference
+    display_name: "Strong Preference"
+    description: "User expresses strong like/dislike."
+    enabled: true
+    patterns:
+      - "I really love"
+      - "I really hate"
+      - "I absolutely"
+      - "I definitely"
+      - "I strongly"
+    importance_boost: 0.85
+    memory_types:
+      - semantic_preference
+
+  - slug: workflow_checkpoint
+    display_name: "Workflow Checkpoint"
+    description: "Significant point in a multi-step workflow."
+    enabled: true
+    events:
+      - workflow_started
+      - major_decision_made
+      - error_recovered
+      - workflow_completed
+      - user_feedback_received
+    importance_boost: 0.5
+    memory_types:
+      - episodic_event
+      - procedural_workflow
+
+  - slug: personal_info
+    display_name: "Personal Information"
+    description: "User shares personal information."
+    enabled: true
+    patterns:
+      - "my name is"
+      - "I'm called"
+      - "I work at"
+      - "I live in"
+      - "my email is"
+      - "my number is"
+    importance_boost: 0.9
+    memory_types:
+      - semantic_fact
+
+# ===========================================================================
+# MEMORY LINKING CONFIGURATION (Phase 5)
+# ===========================================================================
+
+linking:
+  enabled: false  # Enable in Phase 5
+
+  link_types:
+    - slug: related
+      description: "Semantically similar content"
+      bidirectional: true
+    - slug: supports
+      description: "This memory provides evidence for another"
+      bidirectional: false
+    - slug: contradicts
+      description: "This memory conflicts with another"
+      bidirectional: true
+      action: decay_older  # Reduce importance of older memory
+    - slug: follows
+      description: "Temporal/causal sequence"
+      bidirectional: false
+    - slug: refines
+      description: "This memory updates/clarifies another"
+      bidirectional: false
+
+  auto_linking:
+    enabled: false
+    similarity_threshold: 0.7
+    max_links_per_memory: 10
+    link_on_creation: true
+
+# ===========================================================================
+# DEFAULT CONFIGURATION
+# ===========================================================================
+
+defaults:
+  # Default enabled types for new ecosystems
+  enabled_types:
+    - semantic_fact
+    - semantic_preference
+    - ecosystem_knowledge
+    - working_context
+    # Legacy types for backward compatibility
+    - preferences
+    - facts
+    - context
+    - goals
+    - general
+
+  # Default formation settings
+  formation:
+    realtime_enabled: true
+    batch_enabled: true
+    batch_interval_minutes: 15
+    min_messages_for_batch: 3
+    novelty_threshold: 0.7
+
+  # Default injection settings
+  injection:
+    enabled: true
+    max_total_memories: 10
+    cross_type_search: true
+    include_ecosystem_knowledge: true
+
+  # Default storage settings
+  storage:
+    limits:
+      max_memories_per_entity: 1000
+      max_memories_per_type: 300
+    decay:
+      enabled: true
+      run_interval_hours: 24
+    prune:
+      enabled: true
+      importance_threshold: 0.2
+      age_days: 180

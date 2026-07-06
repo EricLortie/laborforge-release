@@ -1,0 +1,313 @@
+name: Activity Report Generation
+slug: activity-report
+description: |
+  Generates comprehensive timeline activity reports for ecosystems or the entire platform.
+
+  This workflow aggregates activity data across all platform modules:
+  - Content/documents created
+  - Social posts and engagement
+  - Agent memories
+  - Conversations and messages
+  - Workflow executions
+  - Tool calls (MCP usage)
+  - Ontology/knowledge graph updates
+  - Cost metrics
+
+  Reports can be triggered:
+  - Daily via Celery beat schedule
+  - Weekly/monthly on configured schedules
+  - Ad-hoc via MCP admin tool
+  - Manual trigger via workflow API
+
+  Output is stored as a Content document with RAG indexing for discoverability.
+  Privacy is respected via ecosystem scoping and configurable search tiers.
+
+workflow_category: reporting
+is_active: true
+is_public: false
+is_system: true
+can_be_called_as_subworkflow: true
+timeout_seconds: 300
+max_retries: 1
+
+input_schema:
+  type: object
+  properties:
+    ecosystem_id:
+      type: integer
+      description: Target ecosystem for the report (null for platform-wide)
+    report_type:
+      type: string
+      description: Type of report to generate
+      enum:
+        - daily
+        - weekly
+        - monthly
+        - custom
+      default: daily
+    period_start:
+      type: string
+      format: date-time
+      description: Start of report period (ISO format). Defaults to 24h ago for daily.
+    period_end:
+      type: string
+      format: date-time
+      description: End of report period (ISO format). Defaults to now.
+    platform_scope:
+      type: boolean
+      description: If true, generates platform-wide report (requires superuser)
+      default: false
+    include_llm_highlights:
+      type: boolean
+      description: Use LLM to generate narrative highlights section
+      default: false
+    save_as_content:
+      type: boolean
+      description: Save report as Content document for RAG discoverability
+      default: true
+    notify_on_completion:
+      type: boolean
+      description: Send notification when report is ready
+      default: false
+  required:
+    - report_type
+
+output_schema:
+  type: object
+  properties:
+    success:
+      type: boolean
+      description: Whether report generation completed successfully
+    report_id:
+      type: integer
+      description: ID of the ReportGeneration record
+    content_id:
+      type: integer
+      description: ID of the Content document (if save_as_content=true)
+    ecosystem_id:
+      type: integer
+      description: Ecosystem the report was generated for
+    period_start:
+      type: string
+      description: Report period start
+    period_end:
+      type: string
+      description: Report period end
+    sections_rendered:
+      type: integer
+      description: Number of sections successfully rendered
+    totals:
+      type: object
+      description: Aggregate totals across all modules
+    error:
+      type: string
+      description: Error message if generation failed
+
+reactflow_definition:
+  nodes:
+    - id: calculate_period
+      type: function_call
+      position:
+        x: 350
+        y: 400
+      data:
+        label: Calculate Report Period
+        description: Determine start/end dates based on report type
+        config:
+          function: modules.services.report_generation_service.calculate_report_period
+          arguments:
+            report_type: "{{input.report_type}}"
+            period_start: "{{input.period_start}}"
+            period_end: "{{input.period_end}}"
+          output_key: period
+
+    - id: get_report_config
+      type: function_call
+      position:
+        x: 700
+        y: 400
+      data:
+        label: Load Report Configuration
+        description: Get ecosystem or platform report configuration
+        config:
+          function: modules.services.report_generation_service.get_report_config
+          arguments:
+            ecosystem_id: "{{input.ecosystem_id}}"
+            platform_scope: "{{input.platform_scope}}"
+          output_key: report_config
+
+    - id: generate_report
+      type: function_call
+      position:
+        x: 1050
+        y: 400
+      data:
+        label: Generate Timeline Activity Report
+        description: Render all configured sections and aggregate data
+        config:
+          function: modules.services.report_generation_service.generate_activity_report
+          arguments:
+            ecosystem_id: "{{input.ecosystem_id}}"
+            period_start: "{{period.start}}"
+            period_end: "{{period.end}}"
+            report_config: "{{report_config}}"
+            platform_scope: "{{input.platform_scope}}"
+          output_key: report_data
+
+    - id: save_as_content
+      type: conditional
+      position:
+        x: 1400
+        y: 400
+      data:
+        label: Save Report?
+        description: Check if report should be saved as Content
+        config:
+          condition: "{{input.save_as_content}}"
+          true_target: persist_content
+          false_target: finalize
+
+    - id: persist_content
+      type: function_call
+      position:
+        x: 1400
+        y: 550
+      data:
+        label: Save Report as Content
+        description: Persist report markdown as Content document
+        config:
+          function: modules.services.report_generation_service.save_report_as_content
+          arguments:
+            ecosystem_id: "{{input.ecosystem_id}}"
+            report_data: "{{report_data}}"
+            report_type: "{{input.report_type}}"
+            period_start: "{{period.start}}"
+            period_end: "{{period.end}}"
+            platform_scope: "{{input.platform_scope}}"
+          output_key: content_result
+
+    - id: llm_highlights
+      type: conditional
+      position:
+        x: 1750
+        y: 400
+      data:
+        label: Generate LLM Highlights?
+        description: Check if LLM-powered highlights are requested
+        config:
+          condition: "{{input.include_llm_highlights}}"
+          true_target: call_summarizer
+          false_target: finalize
+
+    - id: call_summarizer
+      type: agent_call
+      position:
+        x: 1750
+        y: 550
+      data:
+        label: Generate Narrative Highlights
+        description: Use Summarizer agent to generate insights
+        config:
+          agent_slug: summarizer
+          ecosystem_id: "{{input.ecosystem_id}}"
+          output_key: llm_highlights
+          tools:
+            - rag_search_content
+            - get_summary
+          message: |
+            Analyze this activity report and generate 3-5 key insights or highlights.
+            Focus on trends, anomalies, or notable achievements.
+
+            Report Data:
+            {{report_data.markdown}}
+
+            Format your response as bullet points.
+          timeout_seconds: 120
+
+    - id: finalize
+      type: function_call
+      position:
+        x: 2100
+        y: 400
+      data:
+        label: Finalize Report
+        description: Record generation metadata and prepare output
+        config:
+          function: modules.services.report_generation_service.finalize_report
+          arguments:
+            ecosystem_id: "{{input.ecosystem_id}}"
+            report_data: "{{report_data}}"
+            content_id: "{{content_result.content_id}}"
+            llm_highlights: "{{llm_highlights.response}}"
+            period_start: "{{period.start}}"
+            period_end: "{{period.end}}"
+            report_type: "{{input.report_type}}"
+          output_key: final_result
+
+  edges:
+    - id: e1
+      source: start
+      target: calculate_period
+    - id: e2
+      source: calculate_period
+      target: get_report_config
+    - id: e3
+      source: get_report_config
+      target: generate_report
+    - id: e4
+      source: generate_report
+      target: save_as_content
+    - id: e5_true
+      source: save_as_content
+      target: persist_content
+      condition: "true"
+    - id: e5_false
+      source: save_as_content
+      target: llm_highlights
+      condition: "false"
+    - id: e6
+      source: persist_content
+      target: llm_highlights
+    - id: e7_true
+      source: llm_highlights
+      target: call_summarizer
+      condition: "true"
+    - id: e7_false
+      source: llm_highlights
+      target: finalize
+      condition: "false"
+    - id: e8
+      source: call_summarizer
+      target: finalize
+    - id: e9
+      source: finalize
+      target: end
+
+langgraph_definition:
+  entry_point: start
+  nodes:
+    - start
+    - calculate_period
+    - get_report_config
+    - generate_report
+    - save_as_content
+    - persist_content
+    - llm_highlights
+    - call_summarizer
+    - finalize
+    - end
+  edges:
+    - [start, calculate_period]
+    - [calculate_period, get_report_config]
+    - [get_report_config, generate_report]
+    - [generate_report, save_as_content]
+    - [save_as_content, persist_content]
+    - [save_as_content, llm_highlights]
+    - [persist_content, llm_highlights]
+    - [llm_highlights, call_summarizer]
+    - [llm_highlights, finalize]
+    - [call_summarizer, finalize]
+    - [finalize, end]
+
+created_by_user_id: null
+version: 1

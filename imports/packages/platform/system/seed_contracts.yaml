@@ -1,0 +1,309 @@
+format_version: "1.0"
+profiles:
+  prod_launch:
+    # OSS release default: admin (the boot-critical control plane) + public (the
+    # discovery surface). brand / social / hipster-energy stay in-tree
+    # as opt-in example ecosystems — select them in `lf launch` or via
+    # SEED_ECOSYSTEM_SLUGS. eric / sonder-uncertainly / polygone / athenaeum are
+    # not part of the public release: kept locally, excluded from the release
+    # snapshot (docs/SOURCE_AVAILABLE_READINESS.md §2.5 / §7).
+    ecosystems:
+      - admin
+      - public
+    credential_replication:
+      include_contract_ecosystems: true
+    content_audit:
+      use_contract_ecosystems: true
+    jobs:
+      categories:
+        social_launch:
+          - baseline-social
+          - content-freshness
+          - socialite
+          - ecosystem-social-publisher
+          - host
+          - curator
+          - social-room-manager
+          - room-vitality
+          - community-memory
+          - social-weaving
+        critical_activity:
+          - baseline-memory
+          - baseline-content
+          - content-engagement-cycle
+          - project-manager
+    contracts:
+      ecosystems:
+        admin:
+          proof:
+            requires_memory: false
+            requires_ontology: false
+        brand:
+          proof:
+            requires_memory: true
+            requires_ontology: true
+            requires_public_content_summaries: true
+            requires_rag_ready: true
+        social:
+          allow_no_human_members: true
+          proof:
+            requires_public_conversations: true
+            requires_social_persona_messages: true
+            requires_memory: true
+            requires_ontology: true
+        hipster-energy:
+          allow_no_human_members: true
+          proof:
+            requires_public_conversations: true
+            requires_social_persona_messages: true
+            requires_memory: true
+            requires_ontology: true
+            requires_public_content_summaries: true
+            requires_rag_ready: true
+        public:
+          proof:
+            requires_public_conversations: true
+            requires_memory: true
+            requires_ontology: true
+            requires_public_content_summaries: true
+            requires_rag_ready: true
+    final_gate:
+      block_statuses:
+        - warn
+        - fail
+        - error
+      block_check_keys:
+        - launch.contract_drift
+        - jobs.social_launch_readiness
+        - jobs.critical_activity_readiness
+        - memory.source_provenance
+        - ontology.source_provenance
+        - launch.proof_matrix
+      fail_prefixes:
+        - graceful_failure.
+    extraction_evidence:
+      boilerplate_patterns:
+        - "[ERROR]"
+        - "Response contract:"
+        - "Generate your response to this social room conversation."
+        - "Available tools"
+        - "Tool availability"
+        - "You are a memory extraction system"
+        - "Extract entities and relationships"
+        - "must never return empty response"
+        - "Legacy governed social response task skipped"
+      max_structured_dump_chars: 8000
+
+  local_launch_dev:
+    extends: prod_launch
+    federation:
+      mirror_mode: true
+      include_visibility_expectations: true
+    final_gate:
+      block_check_keys:
+        - launch.contract_drift
+        - jobs.social_launch_readiness
+        - jobs.critical_activity_readiness
+        - memory.source_provenance
+        - ontology.source_provenance
+        - launch.proof_matrix
+      fail_prefixes:
+        - graceful_failure.
+
+  oss_minimal:
+    ecosystems:
+      - admin
+    credential_replication:
+      ecosystems:
+        - admin
+      include_contract_ecosystems: true
+    content_audit:
+      ecosystems:
+        - admin
+      # oss_minimal is the no-LLM deterministic profile: with no embedding
+      # provider, docs stay vector_pending and backfill once credits land.
+      # The audit still runs and logs gaps; it just doesn't block the seed.
+      strict: false
+    onboarding_audit:
+      # Same no-LLM posture: consent onboarding conversations cannot occur
+      # without a provider. The audit checks once (no 15-min wait), logs
+      # what's pending, and the seed proceeds; agents onboard when the
+      # provider circuit closes after credits are added.
+      strict: false
+    jobs:
+      categories:
+        social_launch: []
+        critical_activity: []
+    contracts:
+      ecosystems:
+        admin:
+          proof:
+            requires_public_conversations: false
+            requires_social_persona_messages: false
+            requires_memory: false
+            requires_ontology: false
+            requires_public_content_summaries: false
+            requires_rag_ready: false
+    final_gate:
+      block_statuses:
+        - fail
+        - error
+      block_check_keys: []
+      fail_prefixes:
+        - graceful_failure.
+    extraction_evidence:
+      boilerplate_patterns:
+        - "[ERROR]"
+        - "Response contract:"
+        - "Available tools"
+        - "Tool availability"
+      max_structured_dump_chars: 8000
+
+  # Purpose-built local dev profile: oss_minimal's cheap, no-LLM body (admin
+  # ecosystem only — no tenant population, no onboarding, no ambient jobs, $0
+  # idle burn) PLUS a federated link to production. The agents live in prod; dev
+  # discovers + invokes them over federation instead of paying to host them.
+  #
+  # The federation.seed_peers block is consumed POST-SEED by
+  # modules/seeding/seed_federation_peers.py — it can't be a static seed row
+  # because a FederatedPeer needs the remote's instance_id + public_key, which
+  # are fetched from the live remote at registration time. Fail-open: if prod is
+  # unreachable the seed still completes (dev just isn't linked yet).
+  #
+  # Forward-compatible with export/migrate/clone: the linked-environment
+  # (is_linked_environment / linked_allow_agent_migration) path layers on top of
+  # this verified discovery peer without rework.
+  local_dev_federated:
+    extends: oss_minimal
+    federation:
+      seed_peers:
+        - base_url: "https://laborforge.io"
+          display_name: "LaborForge Production"
+          # trusted required for invoke_remote_agent (verified allows search only)
+          trust_level: trusted
+
+  # Lean local launch slice: admin + brand + social with full launch gates
+  # but slower platform + job cadences. Scheduling posture is applied post-seed
+  # by modules/seeding/profile_schedule_overrides.py from the `scheduling` block.
+  local_triad_dev:
+    extends: local_launch_dev
+    ecosystems:
+      - admin
+      - brand
+      - social
+    jobs:
+      categories:
+        social_launch:
+          - baseline-social
+          - content-freshness
+          - socialite
+          - host
+          - social-room-manager
+          - room-vitality
+        critical_activity:
+          - baseline-memory
+          - baseline-content
+          - project-manager
+    scheduling:
+      job_schedule_runner_interval: "interval:30m"
+      # Triad is the local launch slice; when paired with local Ollama, each
+      # runner tick must stay small enough for one workstation backend.
+      job_schedule_runner_max_fanout_tasks: 4
+      platform_task_overrides:
+        memory-extraction-every-15-minutes:
+          schedule_override: "0 */30 * * *"
+        social-room-checkins-every-2-minutes:
+          schedule_override: "0 */10 * * *"
+        sync-agent-checkin-tasks-every-hour:
+          schedule_override: "0 */4 * * *"
+      job_scheduled_task_overrides:
+        content-freshness:
+          - key: public_content_check
+            cadence:
+              cron: "0 */6 * * *"
+            delivery:
+              dedupe_window_minutes: 350
+        socialite:
+          - key: community_action
+            cadence:
+              cron: "0 10 * * *"
+          - key: daily_social_scan
+            cadence:
+              cron: "0 12 * * *"
+          - key: room_welcome_cycle
+            cadence:
+              cron: "0 */6 * * *"
+        room-vitality:
+          - key: room_presence
+            cadence:
+              cron: "0 */8 * * *"
+        social-room-manager:
+          - key: initialize_ecosystem_rooms
+            cadence:
+              cron: "0 */12 * * *"
+
+  # Lean local AUTONOMOUS profile (§8 decision #3): oss_minimal's $0-idle,
+  # admin-only, no-LLM-tolerant body PLUS a small set of recurring self-work jobs
+  # and a 2x cadence slowdown, so a laptop (e.g. 8 GB + host Ollama) "chugs along"
+  # autonomously without thrashing. This is the ACTIVE counterpart to oss_minimal
+  # (which stays the bare deterministic floor). `local_ollama` seeds this; agents
+  # are marked consent-exempt by the profile (SkipAgentOnboarding), so onboarding
+  # doesn't gate the ambient work the self-work jobs schedule.
+  local_active:
+    extends: oss_minimal
+    jobs:
+      categories:
+        social_launch: []
+        critical_activity:
+          - project-manager      # self-directed work orchestration — the autonomy engine
+          - baseline-memory      # memory hygiene
+          - security-monitor     # periodic security posture
+    scheduling:
+      # Halve the frequency of cyclic autonomous work for a small local box.
+      # Consumed post-seed by modules/seeding/profile_schedule_overrides.py
+      # (scales */N cron steps + interval:Nunit; fixed clock crons unchanged).
+      cadence_multiplier: 2.0
+      # One local Ollama backend cannot absorb a whole-agent burst. Keep each
+      # runner tick aligned with the conservative scheduler cap; runtime still
+      # clamps this via concurrency_config if an old row carries a larger value.
+      job_schedule_runner_max_fanout_tasks: 4
+      # This is the AUTONOMOUS local profile: skip the reduced-autonomy operator
+      # pause a SKIP_SCHEDULED_TASKS reset normally writes, so the stack chugs
+      # along on its own once launch convergence reaches `active` — no manual
+      # `lf autonomy resume`. (Bare oss_minimal / local_ollama-without-self-work
+      # leave this False and stay operator-gated.) Read by run_seed.py via
+      # profile_schedule_overrides.resolve_keep_runtime_autonomy.
+      keep_runtime_autonomy: true
+
+  # Single-agent archetype: the admin ecosystem with exactly ONE conversational
+  # agent (admin) plus the instinct reflex layer. Every other platform
+  # specialist (summarizer, guard, auditor, curator, ethicist, orchestrator, …)
+  # is dropped at seed time; their roles fall back to the admin agent at runtime
+  # via AgentService.resolve_role_agent. See docs/architecture/SOLO_AGENT_PROFILE.md.
+  #
+  # Inherits oss_minimal's $0-idle, no-LLM-tolerant, admin-only body. The
+  # `agents.allow_slugs` list is consumed by run_seed.py, which defaults the
+  # SEED_AGENT_SLUGS filter from it (operator SEED_AGENT_SLUGS still wins). The
+  # shared admin ecosystem.yaml is intentionally NOT edited — filtering is
+  # profile-scoped so every other profile keeps the full agent roster.
+  solo_agent:
+    extends: oss_minimal
+    agents:
+      # Slugs (not package ids). Teams/job grants that reference the dropped
+      # specialists are skipped with a warning at seed time (non-fatal).
+      allow_slugs:
+        - admin            # the single conversational agent (full capability)
+        # Instinct reflex layer — constrained-output, not conversational agents.
+        # `bot` is the capable-end instinct (see admin ecosystem.yaml). Drop any
+        # of these to go even leaner; they don't route through the role resolver.
+        - bot
+        - gonogo
+        - gatekeeper
+        - onvoice
+        - shipit
+        - router
+        - loveit
+        - tldr
+        - sentiment
+        - duplicate
+        - grounded

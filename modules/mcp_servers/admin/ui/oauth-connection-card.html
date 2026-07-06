@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OAuth Connection</title>
+    <meta name="mcp:name" content="OAuth Connection Card">
+    <meta name="mcp:description" content="Interactive OAuth connection management with authorization flow">
+    <style>
+        .oauth-card {
+            max-width: 400px;
+        }
+
+        .oauth-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .provider-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--mcp-accent), #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .provider-icon.github { background: linear-gradient(135deg, #24292e, #0d1117); }
+        .provider-icon.google { background: linear-gradient(135deg, #4285f4, #34a853); }
+        .provider-icon.slack { background: linear-gradient(135deg, #4a154b, #36c5f0); }
+        .provider-icon.linear { background: linear-gradient(135deg, #5e6ad2, #4b52c4); }
+        .provider-icon.atlassian { background: linear-gradient(135deg, #0052cc, #2684ff); }
+        .provider-icon.microsoft { background: linear-gradient(135deg, #00a4ef, #7fba00); }
+        .provider-icon.notion { background: linear-gradient(135deg, #000000, #2e2e2e); }
+        .provider-icon.figma { background: linear-gradient(135deg, #f24e1e, #a259ff); }
+
+        .oauth-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .provider-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--mcp-text-primary);
+        }
+
+        .mcp-instance-name {
+            font-size: 12px;
+            color: var(--mcp-text-secondary);
+        }
+
+        .status-section {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px;
+            background: var(--mcp-bg-secondary);
+            border-radius: var(--mcp-radius);
+            margin-bottom: 16px;
+        }
+
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .status-indicator.connected { background: var(--mcp-success); }
+        .status-indicator.needs-auth { background: var(--mcp-warning); }
+        .status-indicator.expired { background: var(--mcp-error); }
+        .status-indicator.error { background: var(--mcp-error); }
+
+        .status-text {
+            flex: 1;
+            font-size: 13px;
+        }
+
+        .status-label {
+            font-weight: 500;
+            color: var(--mcp-text-primary);
+        }
+
+        .status-detail {
+            font-size: 11px;
+            color: var(--mcp-text-secondary);
+        }
+
+        .scopes-section {
+            margin-bottom: 16px;
+        }
+
+        .section-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--mcp-text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .scopes-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .scope-tag {
+            font-size: 11px;
+            padding: 4px 8px;
+            background: var(--mcp-bg-secondary);
+            border: 1px solid var(--mcp-border);
+            border-radius: 4px;
+            color: var(--mcp-text-primary);
+            font-family: monospace;
+        }
+
+        .connection-meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            padding: 12px;
+            background: var(--mcp-bg-secondary);
+            border-radius: var(--mcp-radius);
+            margin-bottom: 16px;
+            font-size: 12px;
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .meta-label {
+            color: var(--mcp-text-secondary);
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .meta-value {
+            color: var(--mcp-text-primary);
+            font-weight: 500;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            flex: 1;
+        }
+
+        .authorize-btn {
+            background: linear-gradient(135deg, var(--mcp-success), #16a34a);
+        }
+
+        .refresh-btn {
+            background: var(--mcp-accent);
+        }
+
+        .revoke-btn {
+            background: transparent;
+            color: var(--mcp-error);
+            border: 1px solid var(--mcp-error);
+        }
+
+        .revoke-btn:hover {
+            background: var(--mcp-error);
+            color: white;
+        }
+
+        .warning-message {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 12px;
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            border-radius: var(--mcp-radius);
+            margin-bottom: 16px;
+            font-size: 12px;
+            color: var(--mcp-text-primary);
+        }
+
+        .warning-icon {
+            flex-shrink: 0;
+            font-size: 16px;
+        }
+
+        .error-message {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 12px;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: var(--mcp-radius);
+            margin-bottom: 16px;
+            font-size: 12px;
+            color: var(--mcp-text-primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="oauth-card mcp-card" id="card">
+        <div class="mcp-loading" id="loading">
+            <div class="mcp-spinner"></div>
+        </div>
+    </div>
+
+    <script>
+        const card = document.getElementById('card');
+        const loading = document.getElementById('loading');
+
+        // Provider icons mapping
+        const providerIcons = {
+            github: '&#xf09b;',      // FontAwesome or use emoji
+            google: '&#x1F310;',     // Globe for Google
+            slack: '&#x1F4AC;',      // Speech bubble
+            linear: '&#x1F4CA;',     // Chart
+            atlassian: '&#x1F4DD;',  // Memo
+            microsoft: '&#x1F5A5;',  // Computer
+            notion: '&#x1F4D3;',     // Notebook
+            figma: '&#x1F3A8;',      // Palette
+        };
+
+        function getProviderEmoji(provider) {
+            const icons = {
+                github: '\uD83D\uDC19',      // Octopus for GitHub
+                google: '\uD83C\uDF10',      // Globe
+                slack: '\uD83D\uDCAC',       // Chat
+                linear: '\uD83D\uDCC8',      // Chart
+                atlassian: '\uD83D\uDCDD',   // Memo
+                microsoft: '\uD83D\uDDA5\uFE0F', // Computer
+                notion: '\uD83D\uDCD3',      // Notebook
+                figma: '\uD83C\uDFA8',       // Palette
+            };
+            return icons[provider?.toLowerCase()] || '\uD83D\uDD17'; // Default: link
+        }
+
+        function getStatusConfig(status) {
+            const configs = {
+                authenticated: {
+                    class: 'connected',
+                    label: 'Connected',
+                    detail: 'OAuth tokens are valid'
+                },
+                needs_auth: {
+                    class: 'needs-auth',
+                    label: 'Authorization Required',
+                    detail: 'Click to authorize access'
+                },
+                expired: {
+                    class: 'expired',
+                    label: 'Token Expired',
+                    detail: 'Refresh or reauthorize needed'
+                },
+                error: {
+                    class: 'error',
+                    label: 'Connection Error',
+                    detail: 'Check configuration'
+                }
+            };
+            return configs[status] || configs.needs_auth;
+        }
+
+        function formatRelativeTime(dateStr) {
+            if (!dateStr) return 'Never';
+            const date = new Date(dateStr);
+            const now = new Date();
+            const diffMs = now - date;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            const diffDays = Math.floor(diffMs / 86400000);
+
+            if (diffMins < 1) return 'Just now';
+            if (diffMins < 60) return `${diffMins}m ago`;
+            if (diffHours < 24) return `${diffHours}h ago`;
+            if (diffDays < 7) return `${diffDays}d ago`;
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text || '';
+            return div.innerHTML;
+        }
+
+        function renderOAuthCard(data) {
+            loading.style.display = 'none';
+
+            if (!data || data.status === 'error') {
+                card.innerHTML = `<div style="text-align: center; padding: 24px; color: var(--mcp-text-secondary);">
+                    ${escapeHtml(data?.error || 'OAuth connection data unavailable')}
+                </div>`;
+                return;
+            }
+
+            const provider = data.oauth_provider || data.provider_name || 'unknown';
+            const providerDisplay = data.provider_display_name || provider.charAt(0).toUpperCase() + provider.slice(1);
+            const instanceName = data.instance_name || data.mcp_instance_name || '';
+            const oauthStatus = data.oauth_status || 'needs_auth';
+            const statusConfig = getStatusConfig(oauthStatus);
+            const scopes = data.scopes || data.default_scopes || [];
+            const connectedAt = data.connected_at;
+            const lastRefresh = data.last_refresh;
+            const oauthError = data.oauth_error || data.error;
+            const instanceId = data.instance_id || data.mcp_instance_id;
+            const authUrl = data.authorization_url;
+
+            let html = `
+                <div class="oauth-header">
+                    <div class="provider-icon ${provider.toLowerCase()}">
+                        ${getProviderEmoji(provider)}
+                    </div>
+                    <div class="oauth-info">
+                        <div class="provider-name">${escapeHtml(providerDisplay)}</div>
+                        ${instanceName ? `<div class="mcp-instance-name">${escapeHtml(instanceName)}</div>` : ''}
+                    </div>
+                </div>
+
+                <div class="status-section">
+                    <div class="status-indicator ${statusConfig.class}"></div>
+                    <div class="status-text">
+                        <div class="status-label">${statusConfig.label}</div>
+                        <div class="status-detail">${statusConfig.detail}</div>
+                    </div>
+                </div>
+            `;
+
+            // Show error message if present
+            if (oauthError && (oauthStatus === 'error' || oauthStatus === 'expired')) {
+                html += `
+                    <div class="error-message">
+                        <span class="warning-icon">\u26A0\uFE0F</span>
+                        <span>${escapeHtml(oauthError)}</span>
+                    </div>
+                `;
+            }
+
+            // Show warning for expiring tokens
+            if (data.expires_soon) {
+                html += `
+                    <div class="warning-message">
+                        <span class="warning-icon">\u26A0\uFE0F</span>
+                        <span>Token expires soon. Consider refreshing to avoid interruption.</span>
+                    </div>
+                `;
+            }
+
+            // Connection metadata for connected status
+            if (oauthStatus === 'authenticated' && (connectedAt || lastRefresh)) {
+                html += `
+                    <div class="connection-meta">
+                        ${connectedAt ? `
+                            <div class="meta-item">
+                                <span class="meta-label">Connected</span>
+                                <span class="meta-value">${formatRelativeTime(connectedAt)}</span>
+                            </div>
+                        ` : ''}
+                        ${lastRefresh ? `
+                            <div class="meta-item">
+                                <span class="meta-label">Last Refresh</span>
+                                <span class="meta-value">${formatRelativeTime(lastRefresh)}</span>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }
+
+            // Scopes section
+            if (scopes.length > 0) {
+                html += `
+                    <div class="scopes-section">
+                        <div class="section-title">Scopes</div>
+                        <div class="scopes-list">
+                            ${scopes.slice(0, 6).map(scope =>
+                                `<span class="scope-tag">${escapeHtml(scope)}</span>`
+                            ).join('')}
+                            ${scopes.length > 6 ? `<span class="scope-tag">+${scopes.length - 6} more</span>` : ''}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Actions based on status
+            html += '<div class="actions">';
+
+            if (oauthStatus === 'needs_auth' || oauthStatus === 'expired' || oauthStatus === 'error') {
+                html += `
+                    <button class="mcp-button authorize-btn action-btn" onclick="authorize('${escapeHtml(provider)}', ${instanceId})">
+                        \uD83D\uDD13 Authorize
+                    </button>
+                `;
+            } else if (oauthStatus === 'authenticated') {
+                html += `
+                    <button class="mcp-button refresh-btn action-btn" onclick="refreshTokens(${instanceId}, '${escapeHtml(providerDisplay)}')">
+                        \uD83D\uDD04 Refresh
+                    </button>
+                    <button class="mcp-button revoke-btn action-btn" onclick="revoke(${instanceId}, '${escapeHtml(providerDisplay)}')">
+                        Disconnect
+                    </button>
+                `;
+            }
+
+            html += '</div>';
+
+            card.innerHTML = html;
+        }
+
+        async function authorize(provider, instanceId) {
+            await window.mcpApp.updateModelContext({
+                content: [{
+                    type: 'text',
+                    text: `User wants to authorize OAuth for ${provider}. MCP Instance ID: ${instanceId}. Please generate an authorization URL and guide them through the OAuth flow.`
+                }]
+            });
+        }
+
+        async function refreshTokens(instanceId, providerName) {
+            await window.mcpApp.updateModelContext({
+                content: [{
+                    type: 'text',
+                    text: `User wants to refresh OAuth tokens for ${providerName} (Instance ID: ${instanceId}). Please call the token refresh endpoint.`
+                }]
+            });
+        }
+
+        async function revoke(instanceId, providerName) {
+            if (!confirm(`Are you sure you want to disconnect ${providerName}?`)) {
+                return;
+            }
+            await window.mcpApp.updateModelContext({
+                content: [{
+                    type: 'text',
+                    text: `User confirmed disconnecting OAuth for ${providerName} (Instance ID: ${instanceId}). Please revoke the OAuth connection.`
+                }]
+            });
+        }
+
+        // Initialize
+        window.mcpApp.ontoolresult = renderOAuthCard;
+        window.mcpApp.connect().then(() => {
+            const data = window.mcpApp.getData();
+            if (data && Object.keys(data).length > 0) {
+                renderOAuthCard(data);
+            }
+        });
+    </script>
+</body>
+</html>

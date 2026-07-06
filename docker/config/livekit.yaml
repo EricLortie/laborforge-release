@@ -1,0 +1,50 @@
+# LiveKit Server Configuration
+# Documentation: https://docs.livekit.io/realtime/self-hosting/deployment/
+
+# HTTP server port (for Room Service API and WebSocket connections)
+port: 7880
+
+# WebRTC configuration
+rtc:
+  # Port range for WebRTC connections
+  port_range_start: 50000
+  port_range_end: 60000
+  # Use external IP for ICE candidates (set to true if behind NAT in production)
+  use_external_ip: false
+  # TCP fallback port (optional, for restrictive firewalls)
+  tcp_port: 7881
+  # UDP port for TURN (WebRTC relay)
+  # turn_udp_port: 7882
+
+# Redis configuration (for multi-instance deployments and room state)
+redis:
+  address: redis:6379
+  db: 3  # Use separate DB from other services
+
+# Room configuration
+room:
+  # Empty room timeout (seconds)
+  empty_timeout: 300
+  # Max participants per room (0 = unlimited)
+  max_participants: 0
+
+# Logging
+logging:
+  level: info
+  # JSON format for structured logging
+  json: false
+
+# Webhook configuration (optional - for room events)
+# webhook:
+#   urls:
+#     - http://api:8000/api/livekit/webhook
+#   api_key: ${LIVEKIT_API_KEY}
+
+# TURN server configuration (built-in TURN for NAT traversal)
+# Disabled for local development - not needed when on same network
+# For production, enable with a proper domain
+turn:
+  enabled: false
+  # domain: your-domain.com
+  # udp_port: 7882
+  # tls_port: 5349

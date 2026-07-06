@@ -1,0 +1,28 @@
+FROM python:3.11-slim
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    LC_ALL=C.UTF-8 \
+    LANG=C.UTF-8 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+WORKDIR /app
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      ca-certificates \
+      ffmpeg \
+ && rm -rf /var/lib/apt/lists/*
+
+COPY docker/requirements.voice.txt /app/requirements.txt
+RUN pip install --upgrade pip \
+ && pip install --no-cache-dir --prefer-binary -r /app/requirements.txt
+
+COPY modules/voice_sidecar /app/modules/voice_sidecar
+
+CMD ["uvicorn", "modules.voice_sidecar.app:app", "--host", "0.0.0.0", "--port", "8088"]
+
+
+
+
+

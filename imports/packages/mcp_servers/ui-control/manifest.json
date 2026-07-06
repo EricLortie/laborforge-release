@@ -1,0 +1,57 @@
+{
+  "format_version": "1.0",
+  "package_id": "ui-control",
+  "package_type": "mcp_server",
+  "display_name": "UI Control Server",
+  "description": "Agent-driven UI control for voice conversations. Enables agents to navigate pages, highlight elements, and guide users through the platform in real-time during voice/video conversations.",
+  "version": "1.0.0",
+  "server_name": "ui_control",
+  "server_display_name": "UI Control Server",
+  "transport_type": "sse",
+  "scope": "platform",
+  "is_internal": true,
+  "is_official": false,
+  "provides_capabilities": [
+    "scroll-control",
+    "accessibility-tree",
+    "screenshot-capture",
+    "ui.navigation",
+    "toast-notifications",
+    "highlighting",
+    "ui.highlight",
+    "page-state-awareness",
+    "ui.control",
+    "modal-control"
+  ],
+  "required_secrets": [],
+  "action_cost": 2,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "repository": "https://github.com/laborforge/laborforge",
+  "tags": [
+    "mcp-server",
+    "platform"
+  ],
+  "components": {
+    "tools": 12
+  },
+  "runtime": {
+    "compose_service_name": "mcp-ui-control",
+    "port": 17117,
+    "category": "infrastructure",
+    "env_profiles": [
+      "dev",
+      "local",
+      "prod"
+    ]
+  },
+  "signature": "2dea41a113e5844e274caf255c3b4b1123a052531ad03585186ea2cbcf30d7e666358321909ebbdb7ac1160f45d9999c8644c90c6fe1f4cb0aaffe969e9c290c",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:51.319125+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

@@ -1,0 +1,161 @@
+slug: memory-consolidation
+name: Memory Consolidation
+description: Analyze agent memories for redundancy, propose merges, and optionally save consolidated entries (no silent deletes)
+category: operations
+version: "1.1.0"
+visibility: system
+icon: layers
+author: LaborForge
+tags:
+  - memory
+  - optimization
+  - consolidation
+  - maintenance
+
+prompt_template: |
+  Consolidate **long-term memories** using the Memory MCP tools below. Respect tenant boundaries; never delete unless the operator explicitly confirms out-of-band.
+
+  {{#if scope}}
+  ## Category scope
+  {{scope}}
+  {{/if}}
+
+  {{#if aggressive}}
+  ## Mode
+  Aggressive: prefer merging near-duplicates and flagging more pruning candidates—still no auto-delete.
+  {{/if}}
+
+  ## 1. Inventory
+  - Call **`list_agent_memories`** with a reasonable `limit` (e.g., 100–200) and optional category filters supported by the tool.
+  - Summarize counts by category (`facts`, `preferences`, `context`, `goals`, etc. as returned).
+
+  ## 2. Find overlap
+  - Use **`search_agent_memories`** with focused queries (from titles/snippets) to surface semantic neighbors.
+  - Cluster **exact duplicates**, **near duplicates**, and **contradictions** separately. Record memory ids from responses.
+
+  ## 3. Plan and (if allowed) write
+  - For each merge-safe cluster, draft a single canonical statement (preserve nuance, dates, and exceptions).
+  - If **`dry_run`** is false, call **`save_agent_memory`** once per new consolidated entry (set `importance`, `category`, and clear provenance in the text body: "Consolidated from ids: …").
+  - Use **`update_agent_memory`** only when the tool is bound and you are explicitly correcting an existing row—not for speculative edits.
+  - **`delete_agent_memory`** — recommend only; execute **only** when the user has clearly approved removal of specific ids.
+
+  ## Output
+  1. Inventory summary (counts, oldest/newest, access hints if present)
+  2. Duplicate / contradiction clusters (ids + similarity rationale)
+  3. Actions taken (`save_agent_memory` / `update_agent_memory`) or dry-run plan
+  4. Deletion recommendations (each with reason; mark `approval_required: true`)
+  5. Estimated footprint change (qualitative if exact bytes unknown)
+
+input_schema:
+  type: object
+  properties:
+    scope:
+      type: string
+      enum:
+        - all
+        - facts
+        - preferences
+        - context
+        - goals
+      default: all
+      description: Which memory categories to prioritize
+    aggressive:
+      type: boolean
+      default: false
+      description: Tighter clustering and more pruning candidates (still no silent deletes)
+    dry_run:
+      type: boolean
+      default: true
+      description: If true, analyze and recommend only—do not call save/update
+    similarity_threshold:
+      type: number
+      minimum: 0.5
+      maximum: 0.99
+      default: 0.85
+      description: Semantic similarity guideline when comparing clusters (manual judgment applies)
+  required: []
+
+output_schema:
+  type: object
+  properties:
+    inventory:
+      type: object
+      properties:
+        total_memories:
+          type: integer
+        by_category:
+          type: object
+        avg_importance:
+          type: number
+        avg_access_count:
+          type: number
+        oldest_memory_age_days:
+          type: integer
+    duplicate_clusters:
+      type: array
+      items:
+        type: object
+        properties:
+          cluster_id:
+            type: integer
+          memory_ids:
+            type: array
+            items:
+              type: string
+          similarity_score:
+            type: number
+          cluster_type:
+            type: string
+            description: exact|partial|contradicting
+          recommended_action:
+            type: string
+    consolidation_actions:
+      type: array
+      items:
+        type: object
+        properties:
+          action_type:
+            type: string
+            description: merged|created|recommended_delete
+          source_memories:
+            type: array
+            items:
+              type: string
+          result_memory_id:
+            type: string
+          value_preserved:
+            type: string
+    deletion_recommendations:
+      type: array
+      items:
+        type: object
+        properties:
+          memory_id:
+            type: string
+          reason:
+            type: string
+          value_score:
+            type: number
+          approval_required:
+            type: boolean
+    optimization_summary:
+      type: object
+      properties:
+        memories_before:
+          type: integer
+        memories_after:
+          type: integer
+        reduction_percentage:
+          type: number
+        quality_improvement:
+          type: string
+
+required_tools:
+  - list_agent_memories
+  - search_agent_memories
+  - save_agent_memory
+
+required_capabilities:
+  - memory.list
+  - memory.recall
+  - memory.persist

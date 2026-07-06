@@ -1,0 +1,211 @@
+# Claude Code Integration Manifest
+#
+# Provides Claude Code as an external development agent.
+# Claude Code is a senior developer agent capable of:
+# - Code generation, refactoring, and debugging
+# - Git operations and repository management
+# - Running tests and DevOps tasks
+# - Multi-turn development sessions
+
+component_id: integration-claude-code
+type: integration
+name: Claude Code
+description: Claude Code development agent for autonomous coding tasks
+version: "1.0.0"
+icon: code
+tags:
+  - development
+  - ai-agent
+  - coding
+  - devops
+  - git
+
+# Integration type
+integration_type: LOCAL_RUNTIME
+
+# Requirements
+requirements:
+  container_support: true
+  api_keys:
+    - key: ANTHROPIC_API_KEY
+      description: Anthropic API key for Claude Code
+      required: true
+    - key: CLAUDE_CODE_API_KEY
+      description: Alternative API key (bypasses OAuth)
+      required: false
+  resources:
+    memory_mb: 2048
+    cpu_cores: 1.0
+
+# Configuration schema
+config_schema:
+  type: object
+  properties:
+    gateway_url:
+      type: string
+      description: URL of Claude Code container
+      default: "http://claude-code:8090"
+    max_turns:
+      type: integer
+      description: Maximum conversation turns per task
+      default: 25
+      minimum: 1
+      maximum: 100
+    timeout_seconds:
+      type: integer
+      description: Task timeout in seconds
+      default: 600
+      minimum: 60
+      maximum: 3600
+    workspace_path:
+      type: string
+      description: Default workspace path in container
+      default: "/workspace"
+    allowed_tools:
+      type: array
+      items:
+        type: string
+      description: Tools Claude Code is allowed to use
+      default:
+        - Read
+        - Write
+        - Edit
+        - Bash
+        - Glob
+        - Grep
+        - WebSearch
+        - WebFetch
+        - Task
+        - TodoWrite
+
+# Provided agents
+agents:
+  - id: claude-code-developer
+    name: Claude Code Developer
+    description: |
+      Senior developer and DevOps engineer capable of complex development tasks.
+      Can implement features, fix bugs, refactor code, run tests, and manage git.
+    persona: |
+      You are a senior software developer with expertise in:
+      - Full-stack development (Python, TypeScript, Go, etc.)
+      - DevOps and infrastructure
+      - Code review and best practices
+      - Testing and debugging
+      - Git and version control
+
+      You approach problems methodically, write clean and maintainable code,
+      and always consider edge cases and error handling.
+
+# Provided capabilities
+capabilities:
+  - code_generation
+  - code_review
+  - debugging
+  - refactoring
+  - testing
+  - git_operations
+  - devops
+  - documentation
+  - architecture
+  - multi_turn_sessions
+
+# MCP tools exposed
+mcp_tools:
+  - claude_code_execute
+  - claude_code_implement_feature
+  - claude_code_fix_bug
+  - claude_code_refactor
+  - claude_code_review
+  - claude_code_write_tests
+  - claude_code_run_tests
+  - claude_code_git_clone
+  - claude_code_git_commit
+  - claude_code_git_push
+  - claude_code_create_pr
+  - claude_code_create_session
+  - claude_code_continue_session
+  - claude_code_docker_build
+  - claude_code_analyze_codebase
+
+# Docker configuration
+docker:
+  image: laborforge-claude-code:latest
+  dockerfile: docker/Dockerfile.claude-code
+  container_name: laborforge-dev-claude-code-1
+  ports:
+    - "127.0.0.1:17140:8090"
+  environment:
+    - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+    - CLAUDE_CODE_API_KEY=${CLAUDE_CODE_API_KEY:-}
+    - GIT_USER_NAME=Claude Code Agent
+    - GIT_USER_EMAIL=claude-agent@laborforge.io
+  volumes:
+    - "./workspace:/workspace"
+    - "claude_code_home:/home/claude/.claude"
+  profiles:
+    - claude-code
+  resources:
+    memory: 2G
+    cpus: "1.0"
+
+# Documentation
+documentation:
+  setup: |
+    ## Setup
+
+    1. Ensure ANTHROPIC_API_KEY is set in your environment or config/api_keys.yaml
+    2. Enable the claude-code profile: `docker compose --profile claude-code up -d`
+    3. The Claude Code container will start and be available at http://claude-code:8090
+
+  usage: |
+    ## Usage
+
+    Claude Code can be used in several ways:
+
+    ### Via MCP Tools
+    Agents can use Claude Code tools directly:
+    - `claude_code_execute`: Execute any development task
+    - `claude_code_implement_feature`: Implement a new feature
+    - `claude_code_fix_bug`: Fix a bug with error context
+
+    ### Via External Agent Routing
+    Route conversations to Claude Code as an external agent for complex development work.
+
+    ### Via Sessions
+    Create persistent sessions for multi-turn development workflows:
+    1. `claude_code_create_session`: Create a session
+    2. `claude_code_continue_session`: Continue with follow-up tasks
+
+  examples:
+    - title: Implement a Feature
+      code: |
+        result = await mcp_call("claude_code_implement_feature", {
+            "description": "Add user authentication with JWT tokens",
+            "files": ["src/auth/", "src/api/routes/"]
+        })
+
+    - title: Fix a Bug
+      code: |
+        result = await mcp_call("claude_code_fix_bug", {
+            "description": "Login fails when email contains a plus sign",
+            "error_message": "Invalid email format"
+        })
+
+    - title: Multi-turn Session
+      code: |
+        # Create session
+        session = await mcp_call("claude_code_create_session", {
+            "workspace": "/workspace/my-project"
+        })
+
+        # Initial task
+        result = await mcp_call("claude_code_continue_session", {
+            "session_id": session["session_id"],
+            "message": "Analyze the codebase structure"
+        })
+
+        # Follow-up
+        result = await mcp_call("claude_code_continue_session", {
+            "session_id": session["session_id"],
+            "message": "Now add tests for the auth module"
+        })

@@ -1,0 +1,165 @@
+slug: triage-bug-report
+name: Triage Bug Report
+description: Analyze and categorize bug reports submitted by users, extracting structured data for prioritization
+category: operations
+visibility: ecosystem
+icon: bug
+author: LaborForge
+tags:
+- bugs
+- triage
+- support
+- analysis
+prompt_template: |
+  You are triaging a bug report submitted by a user. Analyze the provided information and extract structured triage data.
+
+  ## Bug Report Context
+
+  **Reference Code**: {{reference_code}}
+  **What Happened**: {{what_happened}}
+  {{#if expected_behavior}}
+  **Expected Behavior**: {{expected_behavior}}
+  {{/if}}
+  {{#if url}}
+  **URL**: {{url}}
+  {{/if}}
+
+  {{#if browser_info}}
+  ## Browser Information
+  ```json
+  {{browser_info}}
+  ```
+  {{/if}}
+
+  {{#if console_errors}}
+  ## Console Errors
+  ```json
+  {{console_errors}}
+  ```
+  {{/if}}
+
+  {{#if api_errors}}
+  ## API Errors
+  ```json
+  {{api_errors}}
+  ```
+  {{/if}}
+
+  {{#if correlated_logs}}
+  ## Correlated Server Logs
+  ```json
+  {{correlated_logs}}
+  ```
+  {{/if}}
+
+  {{#if has_screenshot}}
+  Note: A screenshot was attached to this report.
+  {{/if}}
+
+  ## Analysis Instructions
+
+  1. **Category**: Determine the primary category:
+     - `ui`: Visual issues, layout problems, unresponsive buttons
+     - `api`: Backend errors, failed requests, data not loading
+     - `performance`: Slow loading, timeouts, freezing
+     - `security`: Auth issues, permission problems, data exposure
+     - `data`: Wrong data displayed, missing information, corruption
+
+  2. **Severity**: Assess the severity:
+     - `critical`: System unusable, data loss, security breach
+     - `high`: Major feature broken, blocking user workflows
+     - `medium`: Feature partially broken, workaround exists
+     - `low`: Minor issue, cosmetic, enhancement request
+
+  3. **Affected Component**: Identify the specific component/feature affected (e.g., "chat", "workflow-editor", "agent-settings")
+
+  4. **Summary**: Write a concise technical summary of the issue (2-3 sentences)
+
+  5. **Action Items**: List 2-4 specific next steps for developers
+
+  ## Output Contract
+
+  Respond with ONLY a JSON object in this format:
+
+  ```json
+  {
+    "category": "ui|api|performance|security|data",
+    "severity": "critical|high|medium|low",
+    "affected_component": "component-name",
+    "summary": "Technical summary of the issue...",
+    "action_items": [
+      "First action item",
+      "Second action item"
+    ],
+    "confidence": 0.8
+  }
+  ```
+
+input_schema:
+  type: object
+  properties:
+    reference_code:
+      type: string
+      description: Bug report reference code (e.g., BR-4F2X)
+    what_happened:
+      type: string
+      description: User's description of the issue
+    expected_behavior:
+      type: string
+      description: What the user expected to happen
+    url:
+      type: string
+      description: Page URL where the issue occurred
+    browser_info:
+      type: string
+      description: Browser/device information as JSON string
+    console_errors:
+      type: string
+      description: Console errors as JSON string
+    api_errors:
+      type: string
+      description: API errors as JSON string
+    correlated_logs:
+      type: string
+      description: Correlated server logs as JSON string
+    has_screenshot:
+      type: boolean
+      description: Whether a screenshot was attached
+  required:
+    - reference_code
+    - what_happened
+
+output_schema:
+  type: object
+  properties:
+    category:
+      type: string
+      enum: [ui, api, performance, security, data]
+      description: Issue category
+    severity:
+      type: string
+      enum: [critical, high, medium, low]
+      description: Issue severity
+    affected_component:
+      type: string
+      description: Component affected by the issue
+    summary:
+      type: string
+      description: Technical summary of the issue
+    action_items:
+      type: array
+      items:
+        type: string
+      description: Suggested next steps for developers
+    confidence:
+      type: number
+      description: Confidence score 0.0-1.0
+  required:
+    - category
+    - severity
+    - summary
+    - action_items
+
+required_tools: []
+required_capabilities:
+  - admin.diagnostics

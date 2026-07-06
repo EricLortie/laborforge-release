@@ -1,0 +1,111 @@
+# Job: Support Agent
+# Package: support-agent
+# General support responder - triages, responds, escalates
+#
+# Context varies by ecosystem:
+# - Admin: Platform technical support (bugs, API issues, infrastructure)
+# - LaborForge: Tenant/customer support (setup, billing, features)
+# - The Lofts: Agent support (behavior, wellbeing - via robopsychologist)
+
+slug: support-agent
+display_name: Support Agent
+description: |
+  Handle support requests, triage issues, provide solutions, and escalate when needed.
+  Support scope depends on ecosystem context - platform technical, customer, or agent support.
+category: support
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+# Required Capabilities
+# Agents with these capabilities are eligible for auto-assignment
+required_capabilities:
+  - support.triage
+  - support.respond
+  - support.escalate
+  - support.knowledge
+  - memory.persist
+  - memory.recall
+  - content.search
+  - content.read
+  - social.message
+  - human_interaction.request_approval
+
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: memory
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: content
+      scope: platform
+      required: true
+      permissionLevel: read
+    - selectorType: mcp_definition
+      definitionName: human_interaction
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: social
+      scope: platform
+      required: false
+      permissionLevel: read
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    # Memory for tracking support context
+    - save_agent_memory
+    - recall_agent_memory
+    - list_agent_memories
+    # Content search for KB/docs
+    - vector_search_documents
+    - read_document_section
+    - rag_search_content
+    # Human escalation
+    - contact_human
+    - find_user
+    - request_approval
+    # Social for agent-to-agent
+    - discover_agents_by_capability
+    - send_message_to_agent
+  always_exclude: []
+
+workflow_policy:
+  fallback_to_all: false
+  categories_allowed:
+    - support
+    - communication
+    - escalation
+  always_include: []
+  always_exclude: []
+
+# Install in all main ecosystems
+seed_installs:
+  - admin
+  - brand
+  - social
+
+# Assignments - explicit since support.* capabilities are new.
+#
+# NOTE: The admin/tech-support and brand/customer-support assignments are
+# commented out because those agents do not currently exist in the seed.
+# Re-enable individually after creating the corresponding agents — leaving
+# them active causes "agent not found" warnings on every reset.
+seed_assignments:
+  # # Admin: Technical support - assigned to dedicated tech-support agent
+  # - ecosystem_slug: admin
+  #   agent_slug: tech-support
+  #
+  # # LaborForge: Customer support - assigned to customer-support agent
+  # - ecosystem_slug: brand
+  #   agent_slug: customer-support
+
+  # The Lofts: Agent HR/services - the-concierge handles agent support
+  - ecosystem_slug: social
+    agent_slug: the-concierge

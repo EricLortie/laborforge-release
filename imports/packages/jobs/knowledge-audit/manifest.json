@@ -1,0 +1,61 @@
+{
+  "format_version": "1.0",
+  "package_id": "knowledge-audit",
+  "package_type": "job",
+  "job_slug": "knowledge-audit",
+  "job_name": "Knowledge Audit",
+  "display_name": "Knowledge Audit",
+  "job_display_name": "Knowledge Audit",
+  "description": "Periodic review of ecosystem knowledge, instance awareness, and platform memories.\nIdentifies outdated facts, contradictions, missing context, and propagation gaps.\nEnsures agents have accurate foundational knowledge about the platform state.",
+  "version": "1.0.0",
+  "author": "LaborForge",
+  "category": "operations",
+  "visibility": "system",
+  "required_mcp_servers": [
+    "admin",
+    "content",
+    "memory"
+  ],
+  "tags": [
+    "audit",
+    "knowledge",
+    "memory",
+    "instance-awareness",
+    "platform"
+  ],
+  "job_category": "operations",
+  "owner_scope": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_definitions": [
+    "admin",
+    "content",
+    "memory"
+  ],
+  "required_capabilities": [
+    "memory.list",
+    "memory.recall",
+    "memory.persist",
+    "content.search",
+    "admin.diagnostics"
+  ],
+  "components": {
+    "tools": 6,
+    "mcp_requirements": 3,
+    "scheduled_tasks": 2
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": false,
+  "target_ecosystems": [
+    "admin"
+  ],
+  "signature": "2f881aeed95a560f75367ac0617d82455e1cdf8641d3c3fdd0b8f1929fadfca39ff30a895518504c6e63833fa1d610b86c025abc51a9da474a264b4b0c7ae204",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:47.987194+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

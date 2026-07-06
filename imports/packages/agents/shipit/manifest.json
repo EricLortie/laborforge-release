@@ -1,0 +1,58 @@
+{
+  "format_version": "1.0",
+  "package_id": "shipit",
+  "package_type": "agent",
+  "display_name": "ShipIt",
+  "description": "Quality gate for publish — pass/fail plus a score against a rubric.",
+  "version": "1.0.0",
+  "agent_slug": "shipit",
+  "agent_name": "ShipIt",
+  "agent_email": "shipit@platform.system",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-06-28",
+  "target_ecosystem": "admin",
+  "is_platform_agent": true,
+  "requires": [
+    "platform"
+  ],
+  "required_capabilities": [],
+  "required_mcp_servers": [],
+  "default_provider": null,
+  "default_model": null,
+  "compatible_providers": [
+    "openrouter",
+    "anthropic",
+    "openai",
+    "google"
+  ],
+  "capabilities": [
+    "instinct",
+    "reflex",
+    "shipit"
+  ],
+  "components": {
+    "capabilities": 1,
+    "tools": 0
+  },
+  "includes_documents": false,
+  "includes_skills": false,
+  "includes_files": false,
+  "tags": [
+    "agent",
+    "instinct",
+    "reflex",
+    "shipit",
+    "shipit",
+    "admin"
+  ],
+  "repository": "https://github.com/laborforge/laborforge",
+  "signature": "908fe6968ba06bfec0e87d2850558963d7dd8ab70e0cffee60946aaec4597c8b115dbb284b3ed02137638d3ca27ea1d0242f4e00abeaef572685fe7770d3df08",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:44.266409+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

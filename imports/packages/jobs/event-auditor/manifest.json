@@ -1,0 +1,66 @@
+{
+  "format_version": "1.0",
+  "package_id": "event-auditor",
+  "package_type": "job",
+  "display_name": "Event Auditor Job",
+  "description": "Analyzes platform event streams for patterns, anomalies, and incidents.\nProvides timeline analysis, causal chain tracing, and incident detection.\n\nKey capabilities:\n- Query and filter timeline events across ecosystems\n- Trace causal chains using parent/root event relationships\n- Detect recurring error patterns and degradation cascades\n- Generate timeline summaries and incident reports\n- Correlate events using trace_id",
+  "version": "1.0.0",
+  "job_slug": "event-auditor",
+  "job_display_name": "Event Auditor",
+  "job_category": "operations",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-03-31",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "platform_agents_only",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "admin",
+    "diagnostics",
+    "memory"
+  ],
+  "required_capabilities": [
+    "timeline.query",
+    "timeline.analyze",
+    "timeline.correlate",
+    "timeline.summarize",
+    "admin.diagnostics",
+    "admin.logs",
+    "memory.persist",
+    "memory.recall"
+  ],
+  "components": {
+    "tools": 10,
+    "mcp_requirements": 3,
+    "scheduled_tasks": 2
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": false,
+  "tags": [
+    "job",
+    "operations",
+    "timeline",
+    "audit"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "admin",
+    "diagnostics",
+    "memory"
+  ],
+  "target_ecosystems": [
+    "admin"
+  ],
+  "signature": "d1e7b407ca663e3bd902b77b4ef0cf98b1a7794df8274bc98a584aee2919f56e52d34af72eeecfb2bea127c4719b3ec56341c05c7b7a1faf23512faf555e3504",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:47.106185+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

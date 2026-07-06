@@ -1,0 +1,92 @@
+# Job: Import Security Reviewer
+# Package: import-security-reviewer
+# Human-level review of escalated package imports
+# Assigned to: Auditor agent
+
+slug: import-security-reviewer
+display_name: Import Security Reviewer
+description: |
+  Human-level review of package imports escalated by Guard. Analyzes risk factors,
+  reviews capability requests, and makes final approval/rejection decisions.
+  Only Auditor agent has authority to approve escalated imports.
+
+  Review Process:
+  1. Check pending reviews queue (get_pending_reviews)
+  2. Analyze risk factors and warnings from Guard's scan
+  3. Review specific capability requests and justifications
+  4. Check for prompt injection patterns
+  5. Make final decision: approve_import or reject_import
+  6. Document reasoning in audit trail
+
+category: compliance
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: system_agents
+is_published: true
+
+# Required Capabilities (capability-based tool matching)
+required_capabilities:
+  - packages.review
+  - packages.approve
+  - security.audit
+  - admin.logs
+  - memory.persist
+
+mcp_requirements:
+  requirements:
+  - selectorType: mcp_definition
+    definitionName: import_security
+    scope: platform
+    required: true
+    permissionLevel: admin
+  - selectorType: mcp_definition
+    definitionName: security
+    scope: platform
+    required: true
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: memory
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: admin
+    scope: platform
+    required: false
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: versioning
+    scope: platform
+    required: false
+    permissionLevel: read
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  # Core import review tools
+  - get_pending_reviews
+  - approve_import
+  - reject_import
+  - get_import_history
+  # Analysis tools (re-analyze if needed)
+  - scan_capabilities
+  - scan_instructions
+  - calculate_risk_score
+  # Supporting tools
+  - diagnose_logs
+  - save_agent_memory
+  - recall_agent_memory
+  - get_version_history
+  - compare_versions
+  always_exclude:
+  - escalate_import  # Only Guard escalates
+  - trigger_job
+  - switch_agent_provider
+
+seed_installs:
+  - admin
+
+seed_assignments:
+- ecosystem_slug: admin
+  agent_slug: auditor

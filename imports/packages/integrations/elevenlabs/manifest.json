@@ -1,0 +1,35 @@
+{
+  "format_version": "1.0",
+  "package_type": "integration",
+  "package_id": "elevenlabs",
+  "display_name": "ElevenLabs Conversational AI",
+  "description": "Voice and text conversational AI agents via ElevenLabs platform",
+  "author": "LaborForge",
+  "version": "1.0.0",
+  "created_at": "2026-02-08",
+  "provider_type": "managed_service",
+  "documentation_url": "https://elevenlabs.io/docs/agents-platform/overview",
+  "requires": [],
+  "components": {
+    "voices": 3
+  },
+  "capabilities": {
+    "voice_input": true,
+    "voice_output": true,
+    "text_input": true,
+    "text_output": true,
+    "emotional_tts": true,
+    "multilingual": true
+  },
+  "configuration": {
+    "api_key_source": "api_keys.yaml",
+    "api_key_path": "providers.elevenlabs.api_key"
+  },
+  "signature": "340ed6ba46b22a14cc104f73cbc2325c91238908036728fa8410b0dc17520ba72fd4bab7d94acc3776112cf1725bd7b7b1518649431dfd0aaaeb6ae0fc06cf0a",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:45.512525+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

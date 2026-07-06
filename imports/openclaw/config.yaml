@@ -1,0 +1,48 @@
+# OpenClaw Configuration for LaborForge Integration
+#
+# This file defines what gets seeded into OpenClaw when it's installed.
+# The launcher's OpenClaw manager reads this during installation.
+#
+# Structure:
+#   skills/       - Custom skills to install (SKILL.md files)
+#   agents.yaml   - Agent definitions (merged into external_agents.yaml)
+#   context/      - Context files mounted to workspace
+
+# Skills to install into OpenClaw
+# These are copied to ~/.openclaw/skills/ during installation
+skills:
+  - name: laborforge
+    source: skills/laborforge/SKILL.md
+    enabled: true
+    description: "LaborForge platform integration via MCP tools"
+
+# OpenClaw configuration notes
+# The laborforge skill is auto-loaded when placed in ~/.openclaw/skills/
+# No config overrides needed - skill provides instructions to agents
+
+# Context files to mount in agent workspace
+# These provide additional context to OpenClaw agents
+context_files:
+  - name: LABORFORGE.md
+    destination: workspace/LABORFORGE.md
+    content: |
+      # LaborForge Platform
+
+      You are connected to LaborForge, a multi-tenant AI agent platform.
+
+      ## Quick Reference
+
+      - API: http://api:8000 (Docker) or http://localhost:8000 (host)
+      - MCP Tools: rag_search_content, memory_search, memory_create, etc.
+      - Ecosystems: admin (1), laborforge (2), the-lofts (3)
+
+      ## Your Capabilities
+
+      Through LaborForge MCP tools you can:
+      - Search documents and knowledge bases (RAG)
+      - Read and write memories
+      - List ecosystems and agents
+      - Access conversation history
+      - Get platform statistics
+
+      See the laborforge skill documentation for detailed tool usage.

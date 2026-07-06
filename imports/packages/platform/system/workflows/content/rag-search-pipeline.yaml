@@ -1,0 +1,72 @@
+name: RAG Search Pipeline
+slug: rag-search-pipeline
+description: 'Zero-config RAG: vector search + agent response using default providers'
+is_active: true
+is_public: false
+schedule_cron: null
+timeout_seconds: 600
+max_retries: 3
+version: 1
+reactflow_definition:
+  nodes:
+  - id: trigger_1
+    type: manual_trigger
+    position:
+      x: 100
+      y: 200
+    data:
+      label: Manual Trigger
+      config:
+        input_schema:
+          query: string
+          collection_name: string
+          agent_id: integer
+  - id: search_1
+    type: vector_search
+    position:
+      x: 400
+      y: 200
+    data:
+      label: Vector Search
+      config:
+        query_text: '{{state.query}}'
+        collection_name: '{{state.collection_name}}'
+        top_k: 5
+        output_key: search_results
+  - id: agent_1
+    type: agent_call
+    position:
+      x: 700
+      y: 200
+    data:
+      label: Agent Response
+      config:
+        agent_id: '{{state.agent_id}}'
+        message: 'Based on this context: {{state.search_results}}
+
+
+          Answer: {{state.query}}'
+        output_key: agent_response
+  - id: log_1
+    type: log
+    position:
+      x: 1000
+      y: 200
+    data:
+      label: Log Response
+      config:
+        message_template: RAG search complete
+        level: info
+  edges:
+  - id: e_start
+    source: start
+    target: trigger_1
+  - id: e1
+    source: trigger_1
+    target: search_1
+  - id: e2
+    source: search_1
+    target: agent_1
+  - id: e3
+    source: agent_1
+    target: log_1

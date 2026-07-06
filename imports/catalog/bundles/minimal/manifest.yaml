@@ -1,0 +1,53 @@
+# Minimal Installation Bundle
+#
+# Bare minimum for platform operation - admin ecosystem only.
+
+bundle_id: minimal
+bundle_type: installation
+display_name: "Minimal Installation"
+description: |
+  The minimal installation includes only the admin ecosystem with system agents.
+  This is suitable for development, testing, or resource-constrained environments.
+
+version: "1.0.0"
+
+# What gets installed
+components:
+  ecosystems:
+    - ecosystem-admin
+
+  integrations: []
+
+  system:
+    - providers
+    - workflows
+    - tools
+
+# Installation profile
+profile:
+  total_agents: 16
+  total_ecosystems: 1
+  estimated_db_size: "~50MB"
+  estimated_seed_time: "2-3 minutes"
+
+# Use cases
+recommended_for:
+  - Development and testing
+  - Learning the platform
+  - Resource-constrained servers
+  - Single-tenant deployments
+  - Embedding in other applications
+
+# What's NOT included
+excludes:
+  - LaborForge business agents
+  - The Lofts social ecosystem
+  - Public social rooms
+  - External integrations
+
+# Installation order
+install_order:
+  - system/providers
+  - system/tools
+  - system/workflows
+  - ecosystems/admin

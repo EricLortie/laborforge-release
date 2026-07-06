@@ -1,0 +1,186 @@
+{
+  "_meta": {
+    "schemaVersion": 1,
+    "generatedAt": "2026-06-29T14:15:47Z",
+    "commit": "fe922845c",
+    "branch": "claude/refresh-codebase-stats",
+    "countingBasis": "scc code lines (non-blank, non-comment)",
+    "tool": "codebase_stats.py",
+    "methodology": "First-party source is classified by language and component and split source-vs-test; libraries, vendored deps, generated/minified files, and the worktree are excluded from first-party totals (and library size is reported separately when measurable). Code lines exclude blank and comment lines when scc is used. This artifact is generated offline and committed — it reflects the commit recorded above, not live runtime."
+  },
+  "scale": {
+    "firstPartyCodeLines": 1516156,
+    "sourceLines": 1266308,
+    "testLines": 249848,
+    "testToSourceRatio": 0.197,
+    "files": 5656,
+    "byLanguage": [
+      {
+        "lang": "Python",
+        "code": 1092496,
+        "files": 3757,
+        "pct": 72.1
+      },
+      {
+        "lang": "TypeScript",
+        "code": 333594,
+        "files": 1433,
+        "pct": 22.0
+      },
+      {
+        "lang": "Go",
+        "code": 65683,
+        "files": 341,
+        "pct": 4.3
+      },
+      {
+        "lang": "SQL",
+        "code": 17645,
+        "files": 10,
+        "pct": 1.2
+      },
+      {
+        "lang": "Shell",
+        "code": 3493,
+        "files": 65,
+        "pct": 0.2
+      },
+      {
+        "lang": "Powershell",
+        "code": 1763,
+        "files": 20,
+        "pct": 0.1
+      },
+      {
+        "lang": "JavaScript",
+        "code": 824,
+        "files": 8,
+        "pct": 0.1
+      },
+      {
+        "lang": "Batch",
+        "code": 437,
+        "files": 18,
+        "pct": 0.0
+      },
+      {
+        "lang": "Makefile",
+        "code": 165,
+        "files": 1,
+        "pct": 0.0
+      },
+      {
+        "lang": "TypeScript Typings",
+        "code": 56,
+        "files": 3,
+        "pct": 0.0
+      }
+    ],
+    "byComponent": [
+      {
+        "name": "modules",
+        "code": 774094
+      },
+      {
+        "name": "frontend",
+        "code": 332817
+      },
+      {
+        "name": "tests",
+        "code": 207349
+      },
+      {
+        "name": "scripts",
+        "code": 72352
+      },
+      {
+        "name": "cli",
+        "code": 65922
+      },
+      {
+        "name": "installer",
+        "code": 30496
+      },
+      {
+        "name": "alembic",
+        "code": 27808
+      },
+      {
+        "name": "docs",
+        "code": 1955
+      },
+      {
+        "name": "runtime",
+        "code": 1512
+      },
+      {
+        "name": "docker",
+        "code": 1121
+      },
+      {
+        "name": "mcp_runtime",
+        "code": 306
+      },
+      {
+        "name": "(root)",
+        "code": 268
+      },
+      {
+        "name": ".storybook",
+        "code": 156
+      }
+    ],
+    "byCategory": {
+      "code": 1516156,
+      "config": 163480,
+      "docs": 681942,
+      "markup": 11481
+    },
+    "complexity": {
+      "total": 138658,
+      "perKloc": 109.5
+    },
+    "generated": {
+      "files": 0,
+      "code": 0
+    },
+    "library": {
+      "codeLinesExcluded": 5819409,
+      "measured": true,
+      "note": "Third-party/library code (node_modules, .venv, external) is measured only when present on the analysis host; it is excluded from all first-party figures above."
+    }
+  },
+  "structure": {
+    "mcpServerPackages": 52,
+    "services": 314,
+    "apiModules": 224,
+    "migrations": 193,
+    "frontendComponents": 921,
+    "agentsSeeded": 72,
+    "jobsSeeded": 121
+  },
+  "dependencies": {
+    "python": 272,
+    "js": 61,
+    "go": 80
+  },
+  "provenance": {
+    "firstCommit": "2025-07-19",
+    "latestCommit": "2026-06-29",
+    "ageMonths": 11.3,
+    "commits": 5793,
+    "distinctAuthorEmails": 4,
+    "humanAuthorEmails": 2,
+    "directAiCommits": 173,
+    "aiAuthored": true,
+    "notes": "First-party application code is AI-authored (Claude Code / Cursor + various models), directed by a single person. distinctAuthorEmails counts git author emails verbatim — one person may commit from multiple machines/emails, so humanAuthorEmails over-counts people; directAiCommits counts commits authored directly by an AI bot identity (most AI-assisted work is committed under the human's identity, so this is a floor, not the total)."
+  },
+  "tradEquivalent": {
+    "personYearsLow": 126,
+    "personYearsHigh": 253,
+    "usdLow": 25200000,
+    "usdHigh": 75900000,
+    "klocBasis": 1516.2,
+    "methodology": "Productivity-band estimate on 1,516,156 lines of first-party application code (source+tests). Assumes 6,000–12,000 lines/developer-year for complex multi-stack platform work including design, review, coordination, test, and ops overhead, at $200,000–$300,000/person-year fully loaded. This is deliberately the best-available *rough* figure: it counts output volume, not whether the same value could be reached with less code; it ignores deferred maintenance/quality debt; and classic COCOMO would estimate substantially higher (it over-weights large codebases). Treat as an order-of-magnitude, not a quote."
+  }
+}

@@ -1,0 +1,47 @@
+# Federation Relay Archetype
+# Use case: Lightweight node that routes requests to federated instances
+
+archetype: federation_relay
+name: Federation Relay
+description: >
+  A lightweight federation relay that routes requests to federated instances.
+  Minimal local processing - primarily handles authentication and request routing.
+
+# Ecosystem filtering
+ecosystems:
+  - relay
+
+# Agent filtering
+agent_tags:
+  - router
+  - federation
+  - relay
+  - auth-proxy
+
+# MCP server configuration
+mcp_servers:
+  include:
+    - core
+    - federation
+    - discovery
+  skip:
+    - all_local_processing
+
+# Feature flags
+features:
+  federation:
+    mode: full
+    is_relay: true
+  skip:
+    - documents
+    - rag
+    - vision
+    - browser
+    - voice
+    - video
+    - social
+
+# Resource requirements (minimal)
+requirements:
+  min_memory_gb: 2
+  min_disk_gb: 10

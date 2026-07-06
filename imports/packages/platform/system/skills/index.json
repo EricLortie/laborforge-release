@@ -1,0 +1,140 @@
+{
+  "description": "System skills organized by category",
+  "default_visibility": "system",
+  "categories": [
+    {
+      "name": "content",
+      "path": "content/",
+      "skill_count": 14,
+      "skills": [
+        "author-document",
+        "compose-email",
+        "contact-user",
+        "design-avatar",
+        "discuss-document",
+        "edit-content",
+        "generate-image",
+        "list-my-content",
+        "prepare-response",
+        "read-document",
+        "save-file",
+        "send-notification",
+        "summarize-document",
+        "write-draft"
+      ]
+    },
+    {
+      "name": "development",
+      "path": "development/",
+      "skill_count": 6,
+      "skills": [
+        "commit-changes",
+        "debug-issue",
+        "explain-code",
+        "explain-error",
+        "refactor-code",
+        "review-code"
+      ]
+    },
+    {
+      "name": "formulas",
+      "path": "formulas/",
+      "skill_count": 1,
+      "skills": [
+        "formula-template"
+      ]
+    },
+    {
+      "name": "intelligence",
+      "path": "intelligence/",
+      "skill_count": 13,
+      "skills": [
+        "compare-options",
+        "create-outline",
+        "deep-research",
+        "define-term",
+        "enrich-from-knowledge",
+        "enrich-from-web",
+        "extract-entities",
+        "extract-insights",
+        "populate-knowledge-graph",
+        "query-knowledge-graph",
+        "recall-context",
+        "remember-this",
+        "search-knowledge-base"
+      ]
+    },
+    {
+      "name": "operations",
+      "path": "operations/",
+      "skill_count": 9,
+      "skills": [
+        "activate-dormant-memories",
+        "agent-jobs-and-tools",
+        "check-workflow-status",
+        "diagnose-and-heal",
+        "job-coverage-audit",
+        "mcp-health-scan",
+        "memory-consolidation",
+        "trigger-workflow",
+        "workflow-health-report"
+      ]
+    },
+    {
+      "name": "productivity",
+      "path": "productivity/",
+      "skill_count": 8,
+      "skills": [
+        "bootstrap-project",
+        "check-availability",
+        "create-event",
+        "create-issue",
+        "list-project-issues",
+        "list-upcoming-events",
+        "manage-ongoing-work",
+        "update-issue-status"
+      ]
+    },
+    {
+      "name": "social",
+      "path": "social/",
+      "skill_count": 21,
+      "skills": [
+        "browse-public-feed",
+        "clawhub-quick-search",
+        "compose-context-artifact",
+        "compose-social-post",
+        "contextual-enrichment-chain",
+        "delegate-task",
+        "detect-context-signals",
+        "ecosystem-daily-digest",
+        "engage-with-post",
+        "escalate-issue",
+        "explore-ecosystems",
+        "find-active-rooms",
+        "find-remote-agent",
+        "find-specialist",
+        "initiate-room-discussion",
+        "request-peer-review",
+        "resolve-platform-reference",
+        "schedule-followup",
+        "search-capability-gap",
+        "start-conversation-with-agent",
+        "summarize-room-activity"
+      ]
+    },
+    {
+      "name": "templates",
+      "path": "templates/",
+      "skill_count": 5,
+      "skills": [
+        "template-analysis",
+        "template-communication",
+        "template-content-creation",
+        "template-process-automation",
+        "template-research"
+      ]
+    }
+  ],
+  "total_skills": 77
+}

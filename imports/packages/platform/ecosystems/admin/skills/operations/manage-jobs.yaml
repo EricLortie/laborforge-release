@@ -1,0 +1,74 @@
+slug: manage-jobs
+name: Manage Jobs
+description: View and manage scheduled jobs
+category: operations
+visibility: ecosystem
+icon: clock
+author: LaborForge
+tags:
+- jobs
+- scheduling
+- management
+prompt_template: 'Manage scheduled jobs on the platform.
+
+
+  {{#if action}}
+
+  ## Action
+
+  {{action}}
+
+  {{/if}}
+
+
+  {{#if job_id}}
+
+  ## Target Job
+
+  Job: {{job_id}}
+
+  {{/if}}
+
+
+  ## Available Actions
+
+  - List all scheduled jobs
+
+  - View job details
+
+  - Trigger job manually
+
+  - Check job history
+
+
+  Provide:
+
+  - Current job status
+
+  - Recent execution history
+
+  - Any job failures
+
+  - Recommendations
+
+  '
+input_schema:
+  type: object
+  properties:
+    action:
+      type: string
+      enum:
+      - list
+      - trigger
+      - status
+      default: list
+      description: Action to perform
+    job_id:
+      type: string
+      description: Specific job to manage
+  required: []
+required_tools:
+- list_scheduled_jobs
+- trigger_job
+required_capabilities:
+- admin.jobs

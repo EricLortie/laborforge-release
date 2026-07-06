@@ -1,0 +1,463 @@
+# Voice Providers Configuration
+#
+# Two voice modalities:
+# 1. Traditional (3-hop): STT → LLM → TTS using separate providers
+# 2. Realtime (single-hop): Integrated voice with pluggable provider backends
+#
+# Three voice backends:
+# 1. websocket: Current WebSocket-based implementation (default)
+# 2. livekit: New LiveKit WebRTC-based implementation
+# 3. legacy: Fallback for older clients
+#
+# Provider types:
+# - voice: Traditional STT/TTS providers (ElevenLabs, Deepgram)
+# - voice_realtime: Single-hop realtime providers (OpenAI Realtime, ElevenLabs ConvAI)
+# - voice_livekit: LiveKit-based WebRTC providers (pluggable STT/TTS)
+
+# =============================================================================
+# VOICE BACKEND CONFIGURATION
+# =============================================================================
+# Controls which voice infrastructure is used. Can be overridden per-ecosystem
+# in ecosystem settings under: settings.voice.backend
+#
+# Migration Path:
+# 1. Start with websocket (current, stable)
+# 2. Enable livekit for admin ecosystem first
+# 3. Gradually enable for other ecosystems
+# 4. Eventually make livekit the default
+
+voice_backend:
+  # Default backend for all ecosystems - LiveKit is now production-ready
+  default: "livekit"
+
+  # Available backends
+  available:
+    - key: "livekit"
+      display_name: "LiveKit Voice"
+      description: "WebRTC-based real-time voice with room isolation, interruption handling, and turn detection"
+      is_default: true
+      is_deprecated: false
+      requires:
+        - "livekit_api_key"
+        - "livekit_api_secret"
+
+    - key: "websocket"
+      display_name: "WebSocket Voice"
+      description: "Traditional 3-hop voice chat (STT→LLM→TTS)"
+      is_default: false
+      is_deprecated: false
+
+    - key: "legacy"
+      display_name: "Legacy Voice"
+      description: "Older voice implementation (deprecated)"
+      is_default: false
+      is_deprecated: true
+
+  # Fallback order when primary backend fails
+  fallback_order:
+    - "livekit"
+    - "websocket"
+    - "legacy"
+
+# Per-ecosystem voice configuration
+# All platform ecosystems use LiveKit with Deepgram STT + ElevenLabs TTS
+ecosystem_defaults:
+  admin:
+    voice_backend: "livekit"
+    livekit:
+      stt_plugin: "deepgram"
+      stt_model: "nova-2"
+      tts_plugin: "elevenlabs"
+      tts_model: "eleven_flash_v2_5"
+      # Turn detection and interruption settings
+      allow_interruptions: true
+      min_endpointing_delay: 0.5
+      max_endpointing_delay: 6.0
+  brand:
+    voice_backend: "livekit"
+    livekit:
+      stt_plugin: "deepgram"
+      stt_model: "nova-2"
+      tts_plugin: "elevenlabs"
+      tts_model: "eleven_flash_v2_5"
+      allow_interruptions: true
+      min_endpointing_delay: 0.5
+  social:
+    voice_backend: "livekit"
+    livekit:
+      stt_plugin: "deepgram"
+      stt_model: "nova-2"
+      tts_plugin: "elevenlabs"
+      tts_model: "eleven_flash_v2_5"
+      allow_interruptions: true
+      min_endpointing_delay: 0.5
+  public:
+    voice_backend: "livekit"
+    livekit:
+      stt_plugin: "deepgram"
+      stt_model: "nova-2"
+      tts_plugin: "elevenlabs"
+      tts_model: "eleven_flash_v2_5"
+      allow_interruptions: true
+      min_endpointing_delay: 0.5
+  hipster-energy:
+    voice_backend: "livekit"
+    livekit:
+      stt_plugin: "deepgram"
+      stt_model: "nova-2"
+      tts_plugin: "elevenlabs"
+      tts_model: "eleven_flash_v2_5"
+      allow_interruptions: true
+      min_endpointing_delay: 0.5
+
+plane_policies:
+  platform:
+    preferred_backend: "livekit"
+    preferred_realtime_provider: "openai_realtime"
+    monthly_budget_usd: 300
+    max_concurrent_sessions: 25
+    notes: "Platform/internal ecosystems can use premium voice paths for ops and branded surfaces."
+  public:
+    preferred_backend: "livekit"
+    preferred_realtime_provider: "elevenlabs_convai"
+    monthly_budget_usd: 100
+    max_concurrent_sessions: 10
+    notes: "Public-facing ecosystems should keep tighter session caps and spend boundaries."
+
+providers:
+  # =============================================================================
+  # TRADITIONAL VOICE PROVIDERS (3-hop architecture)
+  # =============================================================================
+
+  elevenlabs:
+    display_name: "ElevenLabs"
+    description: "AI voice synthesis and speech recognition for traditional voice mode"
+    provider_type: "voice"
+    is_active: true
+    is_default: true
+    is_public: true
+    connection_config:
+      api_key_source: "ecosystem_api_key"
+      base_url: "https://api.elevenlabs.io/v1"
+      # eleven_flash_v2_5: 75ms latency, optimized for real-time conversational AI
+      # eleven_multilingual_v2: balanced quality/latency, 29 languages
+      default_tts_model: "eleven_flash_v2_5"
+      default_stt_model: "scribe_v1"
+    voice_settings:
+      stability: 0.5
+      similarity_boost: 0.75
+      style: 0.0
+      use_speaker_boost: true
+    audio_settings:
+      default_format: "mp3"
+      sample_rate: 22050
+      max_file_size_mb: 25
+    capabilities:
+      text_to_speech: true
+      speech_to_text: true
+      voice_cloning: true
+      real_time_streaming: true
+      supports_streaming: true
+      supports_embeddings: false
+      supports_vision: false
+      supports_function_calling: false
+      supports_tool_calling: false
+    processing_capabilities:
+      - multi_language_support
+      - voice_customization
+      - batch_processing
+      - streaming_audio
+    rate_limits:
+      tts_requests_per_minute: 30
+      tts_requests_per_hour: 300
+      stt_requests_per_minute: 20
+      stt_requests_per_hour: 200
+    supported_languages:
+      - "en"
+      - "es"
+      - "fr"
+      - "de"
+      - "it"
+      - "pt"
+      - "pl"
+      - "tr"
+      - "ru"
+      - "nl"
+      - "cs"
+      - "ar"
+      - "zh"
+      - "ja"
+      - "hu"
+      - "ko"
+    # Voice IDs are provider-account-specific; discovered dynamically via:
+    # /api/settings/providers/{provider}/voices
+    supported_models:
+      tts:
+        - "eleven_flash_v2_5"      # 75ms latency - best for real-time
+        - "eleven_turbo_v2_5"      # Improved turbo quality
+        - "eleven_multilingual_v2" # Best quality, 29 languages
+        - "eleven_turbo_v2"        # Legacy turbo
+      stt:
+        - "scribe_v1"
+        - "whisper_large_v3_turbo"
+
+  # =============================================================================
+  # REALTIME VOICE PROVIDERS (single-hop architecture)
+  # =============================================================================
+
+  # OpenAI Realtime API - Gold standard for lowest latency voice chat
+  # Single WebSocket handles STT + LLM + TTS with ~300-500ms end-to-end latency
+  openai_realtime:
+    display_name: "OpenAI Realtime"
+    description: "Real-time voice chat with native tool calling. Lowest latency option."
+    provider_type: "voice_realtime"
+    is_active: true
+    is_default: false
+    is_public: true
+    connection_config:
+      api_key_source: "ecosystem_api_key"  # Uses OpenAI API key
+      base_url: "wss://api.openai.com/v1/realtime"
+      default_model: "gpt-realtime"
+    voice_settings:
+      # Voices are static (predefined by OpenAI)
+      default_voice: "marin"
+      temperature: 0.8
+    audio_settings:
+      input_format: "pcm16"   # 16-bit PCM at 24kHz
+      output_format: "pcm16"
+      sample_rate: 24000
+    capabilities:
+      text_to_speech: true
+      speech_to_text: true
+      voice_cloning: false
+      real_time_streaming: true
+      supports_streaming: true
+      supports_function_calling: true
+      supports_tool_calling: true
+      native_realtime: true  # Single-hop STT+LLM+TTS
+    processing_capabilities:
+      - native_tool_calling
+      - server_side_vad
+      - conversation_context
+      - interruption_handling
+    rate_limits:
+      sessions_per_minute: 10
+      max_session_duration_minutes: 60
+    supported_languages:
+      - "en"
+      - "es"
+      - "fr"
+      - "de"
+      - "it"
+      - "pt"
+      - "ja"
+      - "ko"
+      - "zh"
+    supported_models:
+      - "gpt-realtime"
+      - "gpt-4o-realtime-preview"
+      - "gpt-4o-realtime-preview-2025-06-03"
+    # OpenAI Realtime voices are static (no dynamic discovery)
+    supported_voices:
+      - id: "alloy"
+        name: "Alloy"
+      - id: "ash"
+        name: "Ash"
+      - id: "ballad"
+        name: "Ballad"
+      - id: "coral"
+        name: "Coral"
+      - id: "echo"
+        name: "Echo"
+      - id: "sage"
+        name: "Sage"
+      - id: "shimmer"
+        name: "Shimmer"
+      - id: "verse"
+        name: "Verse"
+      - id: "marin"
+        name: "Marin"
+        recommended: true
+      - id: "cedar"
+        name: "Cedar"
+        recommended: true
+
+  # ElevenLabs Conversational AI - Hybrid architecture with best voice quality
+  # Uses ElevenLabs for STT + TTS with external LLM for reasoning
+  # ~500-800ms latency with 75ms TTS using Flash v2.5
+  elevenlabs_convai:
+    display_name: "ElevenLabs Conversational AI"
+    description: "Hybrid voice chat with 75ms TTS latency. Best voice quality with flexible LLM choice."
+    provider_type: "voice_realtime"
+    is_active: true
+    is_default: false
+    is_public: true
+    connection_config:
+      api_key_source: "ecosystem_api_key"  # Uses ElevenLabs API key
+      base_url: "wss://api.elevenlabs.io/v1/convai/conversation"
+      default_tts_model: "eleven_flash_v2_5"
+      # External LLM configuration (for reasoning)
+      default_llm_provider: "openai"
+      default_llm_model: "gpt-4o"
+    voice_settings:
+      # Voices discovered dynamically from ElevenLabs API (account-specific)
+      default_voice_id: "Rachel"
+      stability: 0.5
+      similarity_boost: 0.75
+    audio_settings:
+      output_format: "mp3_22050_32"
+      sample_rate: 22050
+    capabilities:
+      text_to_speech: true
+      speech_to_text: true
+      voice_cloning: true
+      real_time_streaming: true
+      supports_streaming: true
+      supports_function_calling: true  # Via external LLM
+      supports_tool_calling: true      # Via external LLM
+      native_realtime: true
+    processing_capabilities:
+      - ultra_low_latency_tts     # 75ms with Flash v2.5
+      - voice_cloning_support
+      - multi_language_support    # 29 languages
+      - flexible_llm_choice       # Any LLM for reasoning
+      - interruption_handling
+      - server_side_vad
+    rate_limits:
+      sessions_per_minute: 10
+      tts_latency_ms: 75  # With Flash v2.5
+    supported_languages:
+      - "en"
+      - "es"
+      - "fr"
+      - "de"
+      - "it"
+      - "pt"
+      - "pl"
+      - "tr"
+      - "ru"
+      - "nl"
+      - "cs"
+      - "ar"
+      - "zh"
+      - "ja"
+      - "hu"
+      - "ko"
+      - "hi"
+      - "id"
+      - "ms"
+      - "th"
+      - "vi"
+    supported_models:
+      tts:
+        - "eleven_flash_v2_5"      # 75ms latency - recommended
+        - "eleven_turbo_v2_5"      # Higher quality
+        - "eleven_multilingual_v2" # Best quality, all languages
+      llm:  # External LLM for reasoning (requires separate API key)
+        - provider: "openai"
+          models: ["gpt-4o", "gpt-4o-mini", "gpt-4-turbo"]
+        - provider: "anthropic"
+          models: ["claude-3-5-sonnet-20241022", "claude-3-haiku-20240307"]
+
+  # =============================================================================
+  # LIVEKIT VOICE PLATFORM (WebRTC-based Real-Time Voice)
+  # =============================================================================
+  # Self-hosted LiveKit server with pluggable STT/TTS providers
+  # Documentation: https://docs.livekit.io/agents/
+
+  livekit:
+    display_name: "LiveKit Voice Platform"
+    description: "WebRTC-based real-time voice with pluggable STT/TTS providers and room isolation"
+    provider_type: "voice_realtime"
+    is_active: true
+    is_default: false
+    is_public: true
+    connection_config:
+      api_key_source: "ecosystem_api_key"  # Uses livekit_api_key from ecosystem config
+      # Server URLs (resolved from ecosystem config or environment)
+      default_server_url: "ws://livekit:7880"
+      default_external_url: "wss://laborforge.localhost/livekit"
+    voice_settings:
+      # Default VAD (Voice Activity Detection) plugin
+      default_vad_plugin: "silero"
+      # Default STT (Speech-to-Text) plugin
+      default_stt_plugin: "deepgram"
+      # Default TTS (Text-to-Speech) plugin
+      default_tts_plugin: "elevenlabs"
+    audio_settings:
+      # Audio format for WebRTC
+      input_format: "pcm16"
+      output_format: "pcm16"
+      sample_rate: 48000
+    capabilities:
+      text_to_speech: true
+      speech_to_text: true
+      voice_cloning: true  # Via ElevenLabs plugin
+      real_time_streaming: true
+      supports_streaming: true
+      supports_function_calling: true  # Via LLM in agent worker
+      supports_tool_calling: true      # Via LLM in agent worker
+      native_realtime: true            # Single connection for full voice flow
+      room_based_isolation: true       # Multi-tenant room isolation
+      webrtc_based: true               # Uses WebRTC for transport
+    processing_capabilities:
+      - pluggable_stt_providers       # Deepgram, OpenAI Whisper
+      - pluggable_tts_providers       # ElevenLabs, OpenAI TTS
+      - voice_activity_detection      # Silero VAD
+      - noise_cancellation            # Via Krisp plugin (optional)
+      - interruption_handling         # Natural conversation flow
+      - multi_participant_rooms       # Multiple users in same room
+      - server_side_processing        # All processing on server
+    rate_limits:
+      sessions_per_minute: 20
+      max_session_duration_minutes: 120
+      max_participants_per_room: 10
+    supported_languages:
+      - "en"
+      - "es"
+      - "fr"
+      - "de"
+      - "it"
+      - "pt"
+      - "ja"
+      - "ko"
+      - "zh"
+      - "nl"
+      - "pl"
+      - "ru"
+      - "tr"
+      - "ar"
+      - "hi"
+    # Plugin configuration
+    supported_plugins:
+      vad:
+        - plugin: "silero"
+          display_name: "Silero VAD"
+          description: "High-accuracy voice activity detection"
+          is_default: true
+      stt:
+        - plugin: "deepgram"
+          display_name: "Deepgram Nova-2"
+          description: "Real-time STT with high accuracy"
+          is_default: true
+          models: ["nova-2", "nova-2-general", "nova-2-meeting"]
+        - plugin: "openai"
+          display_name: "OpenAI Whisper"
+          description: "OpenAI Whisper-based STT"
+          is_default: false
+          models: ["whisper-1"]
+      tts:
+        - plugin: "elevenlabs"
+          display_name: "ElevenLabs"
+          description: "High-quality voice synthesis with low latency"
+          is_default: true
+          models: ["eleven_flash_v2_5", "eleven_turbo_v2_5", "eleven_multilingual_v2"]
+        - plugin: "openai"
+          display_name: "OpenAI TTS"
+          description: "OpenAI text-to-speech"
+          is_default: false
+          models: ["tts-1", "tts-1-hd"]
+    # Room naming convention for multi-tenancy
+    room_naming:
+      pattern: "{ecosystem_slug}:{agent_slug}:{session_id}"
+      description: "Room names encode ecosystem and agent for isolation"

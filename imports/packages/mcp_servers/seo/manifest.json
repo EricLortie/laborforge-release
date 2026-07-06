@@ -1,0 +1,50 @@
+{
+  "format_version": "1.0",
+  "package_id": "seo",
+  "package_type": "mcp_server",
+  "display_name": "SEO MCP Server",
+  "description": "SEO metadata management for public pages. Enables agents to create and update standardized SEO metadata for public /discover/* pages.",
+  "version": "1.0.0",
+  "server_name": "seo",
+  "server_display_name": "SEO",
+  "transport_type": "sse",
+  "scope": "ecosystem",
+  "is_internal": true,
+  "is_official": false,
+  "provides_capabilities": [
+    "seo.read",
+    "seo.write",
+    "metadata-retrieval",
+    "metadata-upsert",
+    "multi-tenant"
+  ],
+  "required_secrets": [],
+  "action_cost": 1,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "repository": "https://github.com/laborforge/laborforge",
+  "tags": [
+    "mcp-server",
+    "ecosystem"
+  ],
+  "components": {
+    "tools": 3
+  },
+  "runtime": {
+    "compose_service_name": "mcp-pool-platform",
+    "port": 17163,
+    "category": "core",
+    "env_profiles": [
+      "core"
+    ]
+  },
+  "signature": "bac282b1e22c5a3e4ad8c1543262416b4d018134f9fb2738bc8d3fa3bb533f5c35bf14c9be5f5c45243c12a61a0a7b3e3316f8175a07ff6c6f4063807efb9504",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:51.135140+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

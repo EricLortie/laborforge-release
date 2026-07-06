@@ -1,0 +1,65 @@
+{
+  "format_version": "1.0",
+  "package_id": "video-producer",
+  "package_type": "job",
+  "display_name": "Video Producer",
+  "job_slug": "video-producer",
+  "job_display_name": "Video Producer",
+  "description": "Control local video production software - OBS Studio for live streaming\nand DaVinci Resolve for post-production editing. Manage scenes, recordings,\ncolor grading, and render outputs.",
+  "version": "1.0.0",
+  "owner_scope": "system",
+  "required_mcp_definitions": [
+    "davinci-resolve",
+    "memory",
+    "obs-studio",
+    "video-editing",
+    "vision"
+  ],
+  "job_category": "production",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "davinci-resolve",
+    "memory",
+    "obs-studio",
+    "video-editing",
+    "vision"
+  ],
+  "required_capabilities": [
+    "media.video_produce",
+    "media.stream_control",
+    "media.record",
+    "media.scene_manage",
+    "media.audio_control",
+    "media.video_edit",
+    "media.color_grade",
+    "media.render",
+    "vision.analyze",
+    "memory.persist",
+    "memory.recall"
+  ],
+  "components": {
+    "tools": 72,
+    "mcp_requirements": 5,
+    "scheduled_tasks": 0
+  },
+  "has_scheduled_tasks": false,
+  "has_workflow_policy": false,
+  "target_ecosystems": [
+    "brand"
+  ],
+  "tags": [
+    "job",
+    "production"
+  ],
+  "signature": "6897bd7496c305b65a793ec1a93d4f7ccb27e8ebd054a21074399fc60a478b4ee6cc26cd20e4a1cc298828582b9dba8ed5e86b8db1a38366c30495481014d205",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-07-05T17:45:39.293779+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

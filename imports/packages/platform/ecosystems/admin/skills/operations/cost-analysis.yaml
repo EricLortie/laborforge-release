@@ -1,0 +1,86 @@
+slug: cost-analysis
+name: Cost Analysis
+description: Analyze LLM and resource costs across the platform
+category: operations
+visibility: ecosystem
+icon: dollar-sign
+author: LaborForge
+tags:
+- costs
+- analysis
+- budget
+prompt_template: 'Analyze costs across the platform.
+
+
+  {{#if ecosystem_id}}
+
+  ## Scope
+
+  Focus on ecosystem: {{ecosystem_id}}
+
+  {{/if}}
+
+
+  {{#if time_range}}
+
+  ## Time Range
+
+  {{time_range}}
+
+  {{/if}}
+
+
+  ## Analysis Areas
+
+  1. LLM token costs by provider/model
+
+  2. Cost trends over time
+
+  3. High-cost agents and conversations
+
+  4. Cost per ecosystem breakdown
+
+
+  {{#if budget}}
+
+  ## Budget Context
+
+  Budget: {{budget}}
+
+  {{/if}}
+
+
+  Provide:
+
+  - Current cost breakdown
+
+  - Cost trends and projections
+
+  - Anomalies or unexpected costs
+
+  - Cost optimization recommendations
+
+  '
+input_schema:
+  type: object
+  properties:
+    ecosystem_id:
+      type: integer
+      description: Ecosystem to analyze (omit for platform-wide)
+    time_range:
+      type: string
+      enum:
+      - last_24_hours
+      - last_7_days
+      - last_30_days
+      - last_90_days
+      default: last_30_days
+      description: Time range for analysis
+    budget:
+      type: string
+      description: Budget context for comparison
+  required: []
+required_tools:
+- get_system_stats
+required_capabilities:
+- admin.costs

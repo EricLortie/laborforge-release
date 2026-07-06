@@ -1,0 +1,94 @@
+# Workflow Definition Template
+#
+# Workflows are multi-step DAG orchestrations that chain together
+# agents, tools, functions, and other operations.
+
+slug: "{{WORKFLOW_SLUG}}"
+name: "{{WORKFLOW_NAME}}"
+description: "{{WORKFLOW_DESCRIPTION}}"
+
+# Workflow metadata
+category: "{{WORKFLOW_CATEGORY}}"  # automation, research, content, orchestration, etc.
+version: "1.0.0"
+is_active: true
+is_public: false
+
+# Optional: Cron schedule for periodic execution
+# schedule_cron: "0 9 * * 1"  # Every Monday at 9 AM
+
+# Input schema - what the workflow accepts
+input_schema:
+  type: object
+  properties:
+    input_param:
+      type: string
+      description: "Primary input for the workflow"
+  required:
+    - input_param
+
+# Output schema - what the workflow produces
+output_schema:
+  type: object
+  properties:
+    result:
+      type: string
+      description: "The workflow result"
+    metadata:
+      type: object
+      description: "Additional metadata"
+
+# Workflow nodes - the steps in the DAG
+nodes:
+  # Start node - entry point
+  - id: "start"
+    type: "input"
+    description: "Workflow entry point"
+    outputs:
+      - "process"
+
+  # Processing node - can be agent_call, function_call, tool_call, etc.
+  - id: "process"
+    type: "agent_call"
+    description: "Process the input"
+    config:
+      agent_slug: "{{AGENT_SLUG}}"
+      prompt_template: |
+        Process the following input:
+        {{input_param}}
+
+        Provide a structured response.
+    inputs:
+      - "start"
+    outputs:
+      - "validate"
+
+  # Validation node
+  - id: "validate"
+    type: "function_call"
+    description: "Validate the result"
+    config:
+      function: "validate_output"
+      parameters:
+        strict: true
+    inputs:
+      - "process"
+    outputs:
+      - "end"
+
+  # End node - exit point
+  - id: "end"
+    type: "output"
+    description: "Workflow exit point"
+    inputs:
+      - "validate"
+
+# Error handling
+error_handling:
+  on_node_failure: "retry"  # retry, skip, fail
+  max_retries: 2
+  retry_delay_seconds: 5
+
+# Timeout configuration
+timeout:
+  workflow_timeout_seconds: 300
+  node_timeout_seconds: 60

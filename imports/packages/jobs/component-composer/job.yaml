@@ -1,0 +1,66 @@
+# Job: Component Composer
+# Package: component-composer
+#
+# Capability bundle that gives any agent the ability to emit inline
+# GameTheme components via WordPress-style shortcodes
+# (`[card title="..."]…[/card]`). Agents declaring the `ui.compose`
+# capability auto-match this job, gaining the `validate_component_markup`
+# MCP tool. The tool's description carries the canonical shortcode
+# catalog — that's how agents learn the surface, so no extra prompt
+# fragment is needed.
+
+slug: component-composer
+display_name: Component Composer
+description: |
+  Inline GameTheme component composition via shortcode markup. Adds the
+  `validate_component_markup` tool from the `ui-compose` MCP server.
+  Agents read the tool's description to learn the catalog, validate
+  their output, and emit shortcodes inline in regular message text.
+  The frontend renders them via GameTheme React components.
+
+category: ui
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+required_capabilities:
+  - ui.compose
+
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: ui-compose
+      scope: platform
+      required: true
+      permissionLevel: read
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    - validate_component_markup
+    - list_component_shortcodes
+  always_exclude: []
+
+# No workflow policy — shortcode composition isn't workflow-driven.
+# No scheduled tasks — purely a capability bundle.
+
+seed_installs:
+  - admin
+  - brand
+  - social
+
+seed_assignments:
+  # Auto-match every agent that declares `ui.compose`. No agent gets
+  # the tool by default; opt-in via `capabilities: [ui.compose]` in
+  # the agent's YAML.
+  - ecosystem_slug: admin
+    auto_capability_match: true
+    min_match_ratio: 1.0
+  - ecosystem_slug: brand
+    auto_capability_match: true
+    min_match_ratio: 1.0
+  - ecosystem_slug: social
+    auto_capability_match: true
+    min_match_ratio: 1.0

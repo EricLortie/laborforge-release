@@ -1,0 +1,27 @@
+{
+  "default_category": "{{DEFAULT_CATEGORY}}",
+  "default_rag_enabled": true,
+  "collection_name": "{{COLLECTION_NAME}}",
+  "collection_description": "{{COLLECTION_DESCRIPTION}}",
+  "embedding_model": null,
+  "chunk_size": null,
+  "chunk_overlap": null,
+  "documents": [
+    {
+      "filename": "example-document.md",
+      "title": "{{DOCUMENT_TITLE}}",
+      "subtitle": "{{DOCUMENT_SUBTITLE}}",
+      "category": "{{DEFAULT_CATEGORY}}",
+      "tags": ["{{TAG_1}}", "{{TAG_2}}"],
+      "author": "{{AUTHOR}}",
+      "author_agent_slug": null,
+      "post_date": "{{POST_DATE}}",
+      "summary": "{{DOCUMENT_SUMMARY}}",
+      "word_count": 0,
+      "rag_enabled": true,
+      "featured": false,
+      "sort_order": 1
+    }
+  ],
+  "last_updated": "{{CREATED_AT}}"
+}

@@ -1,0 +1,112 @@
+name: agent_control
+display_name: Agent Control Server
+description: Agent orchestration tools for sub-agent spawning and task delegation. Enables agents to spawn
+  specialized sub-agents (like Bot) to execute tasks in isolated contexts with tool restrictions.
+transport_type: sse
+scope: platform
+is_internal: true
+is_official: false
+action_cost: 5
+config_schema:
+  type: object
+  properties: {}
+  required: []
+default_permissions:
+  permission_level: read_write
+  rate_limit_per_minute: 20
+capability_metadata:
+  type: agent_orchestration
+  capabilities:
+    sub_agent_spawning: true
+    context_isolation: true
+    tool_restrictions: true
+    execution_resumption: true
+    spawn_depth_tracking: true
+    multi_tenant: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking:
+    enabled: true
+    category: sub_agent_execution
+  mcp_connection:
+    url: http://mcp-agent-control:8080/mcp/
+    transport: sse
+    timeout: 120
+  mcp_tools:
+  - name: summon_bot
+    description: Summon a sub-agent (Bot) to execute a specific task in an isolated context. Returns result
+      when complete.
+    required_params:
+    - task
+    optional_params:
+    - tools
+    - disallowed_tools
+    - max_iterations
+    - execution_mode
+    - priority
+    - context
+    - resume_agent_id
+    returns: sub_agent_result
+  - name: consult_instinct
+    description: Consult an Instinct (constrained-output reflex agent) and get a
+      validated JSON verdict. One cheap LLM call, no conversation/tools/memory.
+    required_params:
+    - slug
+    - input
+    optional_params:
+    - labels
+    - tier
+    returns: instinct_result
+  - name: list_instincts
+    description: List the Instincts (reflex agents) and gutcheck profiles your
+      ecosystem can use. Discovery half of running a gutcheck.
+    required_params: []
+    optional_params: []
+    returns: instinct_catalog
+  - name: gutcheck
+    description: Run a curated panel of Instincts against one target and get a
+      panel of verdicts. Select by explicit slugs, a named profile, or your
+      ecosystem default. Billed to the caller ecosystem.
+    required_params:
+    - target
+    optional_params:
+    - instincts
+    - profile
+    - tier
+    returns: gutcheck_result
+  - name: check_sub_agent
+    description: Check the status of a sub-agent execution
+    required_params:
+    - agent_id
+    optional_params: []
+    returns: execution_status
+  - name: resume_sub_agent
+    description: Resume a previous sub-agent execution with additional instructions
+    required_params:
+    - agent_id
+    optional_params:
+    - additional_task
+    returns: sub_agent_result
+  - name: cancel_sub_agent
+    description: Cancel a running sub-agent execution
+    required_params:
+    - agent_id
+    optional_params: []
+    returns: cancellation_result
+  - name: list_sub_agents
+    description: List recent sub-agent executions
+    required_params: []
+    optional_params:
+    - status
+    - limit
+    returns: execution_list
+  - name: health_check
+    description: Check the health status of the Agent Control Server
+    required_params: []
+    optional_params: []
+    returns: health_status
+default_capability_tags:
+- agent.orchestration
+- agent.sub_agent
+- agent.delegation

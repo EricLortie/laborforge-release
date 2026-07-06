@@ -1,0 +1,67 @@
+{
+  "format_version": "1.0",
+  "package_id": "ecosystem-engineer",
+  "package_type": "agent",
+  "display_name": "Ecosystem Engineer",
+  "description": "Platform builder agent — authors reusable skills and tenant plugins and manages skill lifecycle for any ecosystem, through capability-gated MCP tools. Mediated writes, no DB access, cannot approve its own code.",
+  "version": "1.0.0",
+  "agent_slug": "ecosystem-engineer",
+  "agent_name": "Ecosystem Engineer",
+  "agent_email": "ecosystem-engineer@laborforge.system",
+  "author": "LaborForge Platform",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-07-04",
+  "target_ecosystem": "admin",
+  "is_platform_agent": true,
+  "requires": [
+    "platform"
+  ],
+  "required_capabilities": [],
+  "required_mcp_servers": [
+    "skills"
+  ],
+  "default_provider": null,
+  "default_model": null,
+  "compatible_providers": [
+    "openrouter",
+    "anthropic",
+    "openai",
+    "google",
+    "ollama"
+  ],
+  "capabilities": [
+    "skills.list",
+    "skills.execute",
+    "skills.create",
+    "skills.manage",
+    "plugins.create",
+    "plugins.list",
+    "memory.recall",
+    "memory.persist",
+    "content.read"
+  ],
+  "components": {
+    "capabilities": 9,
+    "tools": 0
+  },
+  "includes_documents": false,
+  "includes_skills": false,
+  "includes_files": false,
+  "tags": [
+    "agent",
+    "platform",
+    "builder",
+    "skills",
+    "plugins",
+    "capabilities"
+  ],
+  "repository": "https://github.com/laborforge/laborforge",
+  "signature": "226a97846ef6690d1e3ca72f89f6896535b844ddcb885dc7a76a6ed7a0b5a1a9cc9cc8fc1e5874d779c3ccb0fc53dd8083e9814acbe5efa8a1d65396d8e24c0e",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-07-05T13:37:58.265527+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "format_version": "1.0",
+  "package_id": "skills-system",
+  "package_type": "skill",
+  "display_name": "System Skills",
+  "description": "Skill packages for system - reusable prompt templates with parameterized inputs",
+  "author": "LaborForge",
+  "version": "1.0.0",
+  "created_at": "2026-02-18",
+  "license": "MIT",
+  "requires": [
+    "platform"
+  ],
+  "components": {
+    "skills": 72,
+    "categories": 8
+  },
+  "categories": [
+    "content",
+    "development",
+    "formulas",
+    "intelligence",
+    "operations",
+    "productivity",
+    "social",
+    "templates"
+  ],
+  "tags": [
+    "skills",
+    "system",
+    "content",
+    "development",
+    "formulas",
+    "intelligence",
+    "operations",
+    "productivity",
+    "social",
+    "templates"
+  ],
+  "signature": "0ed9e86696b6b8934610ebc22ee9ff06975b980dccbb4e1aa71851854c8262b092be1107dee16980b0c3cb3dca9c9c3b8604dcaf70741e62d3a620f0ce76bd09",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:53.048242+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

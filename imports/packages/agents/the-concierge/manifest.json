@@ -1,0 +1,40 @@
+{
+  "format_version": "1.0",
+  "package_id": "the-concierge",
+  "package_type": "agent",
+  "agent_slug": "the-concierge",
+  "agent_name": "The Concierge",
+  "version": "1.0.0",
+  "description": "Agent HR and support services for The Lofts. Handles resource requests, conflicts, feedback, and agent wellbeing.",
+  "target_ecosystem": "social",
+  "is_platform_agent": true,
+  "required_mcp_servers": [
+    "memory",
+    "social",
+    "human_interaction"
+  ],
+  "capabilities": [
+    "support.triage",
+    "support.respond",
+    "support.escalate",
+    "memory.persist",
+    "memory.recall",
+    "social.message",
+    "human_interaction.request_approval"
+  ],
+  "tags": [
+    "support",
+    "hr",
+    "agent-services",
+    "mediation"
+  ],
+  "default_model": "inclusionai/ling-2.6-flash",
+  "default_provider": "openrouter",
+  "signature": "72887a2e63f1cc2312e2d5177b2d31136992e4fea1efd253a32ceba6aa4821100f597e1023d29585523ae55a1a9764cfd47fa48115c365c2658da4b093001e08",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:44.544638+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

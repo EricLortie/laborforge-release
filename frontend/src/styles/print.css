@@ -1,0 +1,197 @@
+/**
+ * Print Styles for LaborForge
+ * Ultra-aggressive approach to ensure clean printing
+ */
+
+@media print {
+  /* NUCLEAR OPTION: Hide everything except main content */
+  body > *:not(#root) {
+    display: none !important;
+  }
+
+  /* Hide ALL navigation, chrome, and interactive elements */
+  nav, aside, header, footer,
+  .MuiDrawer-root, .MuiAppBar-root,
+  .sidebar, .bottom-nav,
+  .MuiBottomNavigation-root,
+  .MuiSpeedDial-root, .MuiFab-root,
+  button, .MuiButton-root, .MuiIconButton-root,
+  .MuiTextField-root, .MuiInputBase-root,
+  input, textarea, form,
+  .MuiChip-root, .MuiLinearProgress-root,
+  .MuiTooltip-root, .MuiPopover-root,
+  .MuiMenu-root, .MuiDialog-root,
+  .chat-input, .chat-footer, .message-input,
+  .context-usage, .token-counter,
+  .message-actions, .message-controls {
+    display: none !important;
+  }
+
+  /* Force simple layout */
+  * {
+    position: static !important;
+    float: none !important;
+    overflow: visible !important;
+    max-height: none !important;
+    height: auto !important;
+  }
+
+  /* Reset all containers to simple block layout */
+  body, #root, main, div {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: white !important;
+    color: black !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+
+  /* Force white background and black text on EVERYTHING */
+  * {
+    background-color: white !important;
+    background-image: none !important;
+    color: black !important;
+    text-shadow: none !important;
+    box-shadow: none !important;
+  }
+
+  /* Message containers */
+  .MuiPaper-root {
+    background: white !important;
+    color: black !important;
+    border: 1px solid #ccc !important;
+    margin: 0.5em 0 !important;
+    padding: 0.75em !important;
+    page-break-inside: avoid;
+  }
+
+  /* Typography */
+  p, span, div, li, td, th, h1, h2, h3, h4, h5, h6 {
+    color: black !important;
+    background: transparent !important;
+    font-size: inherit !important;
+    line-height: 1.4 !important;
+    margin: 0.25em 0 !important;
+  }
+
+  /* Headings should be slightly larger */
+  h1 { font-size: 1.5em !important; font-weight: bold !important; }
+  h2 { font-size: 1.3em !important; font-weight: bold !important; }
+  h3 { font-size: 1.2em !important; font-weight: bold !important; }
+  h4, h5, h6 { font-size: 1.1em !important; font-weight: bold !important; }
+
+  /* Lists */
+  ul, ol {
+    margin: 0.5em 0 !important;
+    padding-left: 2em !important;
+  }
+
+  li {
+    margin: 0.25em 0 !important;
+  }
+
+  /* Code */
+  code, pre {
+    background: #f5f5f5 !important;
+    border: 1px solid #ddd !important;
+    padding: 0.25em 0.5em !important;
+    font-family: monospace !important;
+    font-size: 0.9em !important;
+    page-break-inside: avoid;
+  }
+
+  pre {
+    white-space: pre-wrap !important;
+    word-wrap: break-word !important;
+  }
+
+  /* Tables */
+  table {
+    border-collapse: collapse !important;
+    width: 100% !important;
+    margin: 0.5em 0 !important;
+    page-break-inside: avoid;
+  }
+
+  th, td {
+    border: 1px solid #333 !important;
+    padding: 0.5em !important;
+    text-align: left !important;
+  }
+
+  th {
+    background: #f0f0f0 !important;
+    font-weight: bold !important;
+  }
+
+  /* Links */
+  a {
+    color: #0066cc !important;
+    text-decoration: underline !important;
+  }
+
+  /* Images */
+  img {
+    max-width: 100% !important;
+    height: auto !important;
+    page-break-inside: avoid;
+  }
+
+  /* Remove all transforms and animations */
+  * {
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  /* Page breaks */
+  .page-break {
+    page-break-before: always;
+  }
+
+  .avoid-break {
+    page-break-inside: avoid;
+  }
+
+  /* Hide scrollbars */
+  ::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  /* Ensure content flows naturally */
+  .MuiBox-root {
+    display: block !important;
+    width: 100% !important;
+  }
+
+  /* Avatar - make tiny or hide */
+  .MuiAvatar-root {
+    width: 16px !important;
+    height: 16px !important;
+    font-size: 10px !important;
+  }
+
+  /* Print page setup */
+  @page {
+    margin: 1cm;
+    size: A4;
+  }
+
+  /* Ensure body uses full page */
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  /* Strong and emphasis */
+  strong, b {
+    font-weight: bold !important;
+  }
+
+  em, i {
+    font-style: italic !important;
+  }
+}

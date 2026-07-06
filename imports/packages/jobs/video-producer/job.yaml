@@ -1,0 +1,163 @@
+# Job: Video Producer
+# Package: video-producer
+# Video production specialist for live streaming and post-production
+
+slug: video-producer
+display_name: Video Producer
+description: |
+  Control local video production software - OBS Studio for live streaming
+  and DaVinci Resolve for post-production editing. Manage scenes, recordings,
+  color grading, and render outputs.
+category: production
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+# Required Capabilities
+required_capabilities:
+  - media.video_produce
+  - media.stream_control
+  - media.record
+  - media.scene_manage
+  - media.audio_control
+  - media.video_edit
+  - media.color_grade
+  - media.render
+  - vision.analyze      # Visual monitoring during streams
+  - memory.persist
+  - memory.recall
+
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: obs-studio
+      scope: user
+      required: false
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: davinci-resolve
+      scope: user
+      required: false
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: video-editing
+      scope: platform
+      required: false
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: memory
+      scope: platform
+      required: false
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: vision
+      scope: ecosystem
+      required: false
+      permissionLevel: read
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    # OBS Studio - Scene Management
+    - list_scenes
+    - set_current_scene
+    - create_scene
+    - remove_scene
+    # OBS Studio - Recording
+    - start_recording
+    - stop_recording
+    - pause_recording
+    - resume_recording
+    - get_recording_status
+    # OBS Studio - Streaming
+    - start_streaming
+    - stop_streaming
+    - get_streaming_status
+    # OBS Studio - Audio
+    - get_input_mute
+    - toggle_input_mute
+    - set_input_volume
+    - get_input_volume
+    # OBS Studio - Sources
+    - list_sources
+    - toggle_source_visibility
+    - get_source_settings
+    # OBS Studio - Presets
+    - save_scene_preset
+    - list_scene_presets
+    - apply_scene_preset
+    # OBS Studio - Status
+    - get_obs_status
+    # OBS Studio - Design
+    - create_text_source
+    - create_image_source
+    - create_browser_source
+    - create_media_source
+    - set_source_transform
+    # OBS Studio - Transitions
+    - list_transitions
+    - set_current_transition
+    - trigger_transition
+    # DaVinci Resolve - Navigation
+    - switch_page
+    # DaVinci Resolve - Projects
+    - open_project
+    - create_project
+    - save_project
+    # DaVinci Resolve - Timelines
+    - create_timeline
+    - set_current_timeline
+    # DaVinci Resolve - Media
+    - import_media
+    - add_clip_to_timeline
+    # DaVinci Resolve - Markers
+    - add_marker
+    # DaVinci Resolve - Color
+    - apply_lut
+    - set_color_wheel_param
+    - add_node
+    - copy_grade
+    - save_color_preset
+    - apply_color_preset
+    # DaVinci Resolve - Rendering
+    - add_to_render_queue
+    - start_render
+    - get_render_progress
+    # Video editing abstraction
+    - video_editing_status
+    - video_editing_features
+    - list_video_projects
+    - open_video_project
+    - get_current_project
+    - save_video_project
+    - list_timelines
+    - apply_color_correction
+    - copy_color_grade
+    - run_editing_workflow
+    - start_video_render
+    - add_timeline_marker
+    - get_timeline_markers
+    # Memory
+    - save_agent_memory
+    - recall_agent_memory
+    # Vision - Visual monitoring during streams
+    - analyze_image
+    - describe_image
+    - extract_text_from_image
+    - analyze_chart
+    - analyze_image
+    - analyze_document
+    # OBS Screenshot capture for visual monitoring
+    - create_screenshot_source
+    - remove_screenshot_source
+    - list_screenshot_sources
+  always_exclude: []
+
+seed_installs:
+  - brand
+
+seed_assignments:
+  - ecosystem_slug: brand
+    agent_slug: producer

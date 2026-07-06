@@ -1,0 +1,73 @@
+# Respond — canonical engagement / communication operating mode (Capability A, Wave A).
+#
+# GENERIC by design: system-scoped, cascades to EVERY agent. The posture and the tool
+# scope are expressed by BEHAVIOUR (read + direct-communication verbs), not by naming
+# specific servers, so each agent applies the right version of "respond" with its own
+# comms surface — email, agent/user message, social reply, engagement, escalation.
+#
+# Distinct from content_creation: respond TALKS TO PEOPLE (reply, message, notify,
+# contact, engage, escalate) but does NOT author or publish public artifacts, change
+# configuration, or touch admin, and excludes every destructive verb. Strict narrowing
+# keeps only tools matching the allowlist; the bare core tools survive (injected before
+# narrowing).
+slug: respond
+display_name: Respond
+description: >-
+  A communication posture for any agent: read the context, then talk to people —
+  reply, message, notify, contact, engage, and escalate using whatever comms tools you
+  have. Tools are narrowed to reads plus direct-communication verbs across every
+  surface; publishing public content, configuration, and destructive actions are
+  excluded. Use it for customer-facing, community, and support work.
+category: respond
+visibility: public
+assignability: any_agent
+enforcement: strict
+
+prompt_addition: >-
+  You are operating in RESPOND mode: a focused effort to communicate, not to broadcast
+  or build. Read whatever context you need, then talk directly to the people involved —
+  reply in the thread, send the message, notify the right person, open or resolve an
+  engagement, or escalate to a human when it is beyond you. You do not have tools to
+  publish public content, change configuration, or delete anything in this mode. If the
+  work would need one of those, say so plainly and hand it off or recommend it as a next
+  step rather than attempting it.
+
+tool_policy:
+  allowed_tools:
+    # core safety net — bare-named tools, must survive narrowing in every mode
+    - list_available_tools
+    - search_available_tools
+    - consult_toolbox
+    - list_available_workflows
+    - get_recovery_context
+    # generic READ surface — read the context before you respond (any MCP server, by verb)
+    - "mcp__*__get_*"
+    - "mcp__*__list_*"
+    - "mcp__*__search_*"
+    - "mcp__*__recall_*"
+    - "mcp__*__read_*"
+    - "mcp__*__find_*"
+    - "mcp__*__view_*"
+    - "mcp__*__fetch_*"
+    - "mcp__*__lookup_*"
+    - "mcp__*__describe_*"
+    - "mcp__*__browse_*"
+    - "mcp__*__query_*"
+    - "mcp__*__discover_*"
+    - "mcp__*__check_*"
+    - "mcp__*__count_*"
+    - "mcp__*__history_*"
+    - "mcp__*__status_*"
+    # DIRECT COMMUNICATION with people — the respond write surface (by verb)
+    - "mcp__*__send_*"
+    - "mcp__*__reply_*"
+    - "mcp__*__respond_*"
+    - "mcp__*__message_*"
+    - "mcp__*__notify_*"
+    - "mcp__*__contact_*"
+    - "mcp__*__forward_*"
+    - "mcp__*__escalate_*"
+    # human-engagement lifecycle + reply-in-thread (irregular verbs)
+    - "mcp__*__*_engagement"
+    - "mcp__*__*_comment"
+    - "mcp__*__request_approval"

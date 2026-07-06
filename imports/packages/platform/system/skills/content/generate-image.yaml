@@ -1,0 +1,110 @@
+slug: generate-image
+name: Generate Image
+description: Create an AI-generated image based on a description
+category: content
+visibility: system
+icon: image
+author: LaborForge
+tags:
+- images
+- generation
+- ai-art
+prompt_template: 'Generate an image based on this description.
+
+
+  ## Description
+
+  {{description}}
+
+
+  {{#if style}}
+
+  ## Style
+
+  {{style}}
+
+  {{/if}}
+
+
+  {{#if size}}
+
+  ## Size
+
+  {{size}}
+
+  {{/if}}
+
+
+  ## Prompt Enhancement
+
+  Before generating, enhance the description to be more detailed and specific
+
+  for better image generation results.
+
+
+  Use generate_image to create the image.
+
+  '
+input_schema:
+  type: object
+  properties:
+    description:
+      type: string
+      description: Description of the image to generate
+    style:
+      type: string
+      description: Art style (e.g., photorealistic, digital art, watercolor)
+    size:
+      type: string
+      enum:
+      - 1024x1024
+      - 1792x1024
+      - 1024x1792
+      default: 1024x1024
+      description: Image dimensions
+  required:
+  - description
+output_schema:
+  type: object
+  properties:
+    image:
+      type: object
+      properties:
+        url:
+          type: string
+          description: URL or path to generated image
+        format:
+          type: string
+          description: Image format (png, jpg, webp)
+        dimensions:
+          type: object
+          properties:
+            width:
+              type: integer
+            height:
+              type: integer
+    generation:
+      type: object
+      properties:
+        enhanced_prompt:
+          type: string
+          description: The enhanced prompt used for generation
+        style_applied:
+          type: string
+        model_used:
+          type: string
+        generation_time_ms:
+          type: integer
+    metadata:
+      type: object
+      properties:
+        content_type:
+          type: string
+        file_size_bytes:
+          type: integer
+        created_at:
+          type: string
+required_tools:
+- generate_image
+required_capabilities:
+- media.generate

@@ -1,0 +1,586 @@
+{
+  "format_version": "1.0",
+  "package_id": "hipster-tools",
+  "display_name": "Hipster Energy Tools",
+  "description": "Deterministic BDEF/ULM/E-ULM heuristic formulas (16 entry points) as computed plugin functions for the hipster-energy ecosystem.",
+  "version": "1.1.0",
+  "package_type": "plugin",
+  "plugin_slug": "hipster-tools",
+  "runtime": "python3.11",
+  "target_ecosystem": "hipster-energy",
+  "is_platform_agent": false,
+  "entry_points": [
+    {
+      "name": "biif",
+      "hook": "skill_backend",
+      "deterministic": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "components": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "components"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "biif_score": {
+            "type": "number"
+          },
+          "components": {
+            "type": "object"
+          },
+          "interpretation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "biif_score",
+          "interpretation"
+        ]
+      }
+    },
+    {
+      "name": "biima",
+      "hook": "skill_backend",
+      "deterministic": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "components": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "components"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "biima_score": {
+            "type": "number"
+          },
+          "components": {
+            "type": "object"
+          },
+          "interpretation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "biima_score",
+          "interpretation"
+        ]
+      }
+    },
+    {
+      "name": "bima",
+      "hook": "skill_backend",
+      "deterministic": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "components": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "components"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "bima_score": {
+            "type": "number"
+          },
+          "components": {
+            "type": "object"
+          },
+          "interpretation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "bima_score",
+          "interpretation"
+        ]
+      }
+    },
+    {
+      "name": "bira",
+      "hook": "skill_backend",
+      "deterministic": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "components": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "components"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "bira_score": {
+            "type": "number"
+          },
+          "components": {
+            "type": "object"
+          },
+          "interpretation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "bira_score",
+          "interpretation"
+        ]
+      }
+    },
+    {
+      "name": "cram",
+      "hook": "skill_backend",
+      "deterministic": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "components": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "components"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "cram_score": {
+            "type": "number"
+          },
+          "components": {
+            "type": "object"
+          },
+          "interpretation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "cram_score",
+          "interpretation"
+        ]
+      }
+    },
+    {
+      "name": "nera",
+      "hook": "skill_backend",
+      "deterministic": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "components": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "components"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "nera_score": {
+            "type": "number"
+          },
+          "components": {
+            "type": "object"
+          },
+          "interpretation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "nera_score",
+          "interpretation"
+        ]
+      }
+    },
+    {
+      "name": "ulm_living",
+      "hook": "skill_backend",
+      "deterministic": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "components": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "components"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "living_score": {
+            "type": "number"
+          },
+          "components": {
+            "type": "object"
+          },
+          "interpretation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "living_score",
+          "interpretation"
+        ]
+      }
+    },
+    {
+      "name": "ulm_growth",
+      "hook": "skill_backend",
+      "deterministic": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "components": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "components"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "growth_score": {
+            "type": "number"
+          },
+          "components": {
+            "type": "object"
+          },
+          "interpretation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "growth_score",
+          "interpretation"
+        ]
+      }
+    },
+    {
+      "name": "ulm_essence",
+      "hook": "skill_backend",
+      "deterministic": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "components": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "components"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "essence_score": {
+            "type": "number"
+          },
+          "components": {
+            "type": "object"
+          },
+          "interpretation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "essence_score",
+          "interpretation"
+        ]
+      }
+    },
+    {
+      "name": "ulm_dynamic",
+      "hook": "skill_backend",
+      "deterministic": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "components": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "components"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "dynamic_score": {
+            "type": "number"
+          },
+          "components": {
+            "type": "object"
+          },
+          "interpretation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "dynamic_score",
+          "interpretation"
+        ]
+      }
+    },
+    {
+      "name": "eulm_adapt",
+      "hook": "skill_backend",
+      "deterministic": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "components": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "components"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "adapt_score": {
+            "type": "number"
+          },
+          "components": {
+            "type": "object"
+          },
+          "interpretation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "adapt_score",
+          "interpretation"
+        ]
+      }
+    },
+    {
+      "name": "eulm_anchor",
+      "hook": "skill_backend",
+      "deterministic": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "components": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "components"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "anchor_score": {
+            "type": "number"
+          },
+          "components": {
+            "type": "object"
+          },
+          "interpretation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "anchor_score",
+          "interpretation"
+        ]
+      }
+    },
+    {
+      "name": "eulm_ascend",
+      "hook": "skill_backend",
+      "deterministic": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "components": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "components"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ascend_score": {
+            "type": "number"
+          },
+          "components": {
+            "type": "object"
+          },
+          "interpretation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ascend_score",
+          "interpretation"
+        ]
+      }
+    },
+    {
+      "name": "eulm_ascent",
+      "hook": "skill_backend",
+      "deterministic": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "components": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "components"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "ascent_score": {
+            "type": "number"
+          },
+          "components": {
+            "type": "object"
+          },
+          "interpretation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ascent_score",
+          "interpretation"
+        ]
+      }
+    },
+    {
+      "name": "eulm_brains",
+      "hook": "skill_backend",
+      "deterministic": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "components": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "components"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "brains_score": {
+            "type": "number"
+          },
+          "components": {
+            "type": "object"
+          },
+          "interpretation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "brains_score",
+          "interpretation"
+        ]
+      }
+    },
+    {
+      "name": "eulm_insight",
+      "hook": "skill_backend",
+      "deterministic": true,
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "components": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "components"
+        ]
+      },
+      "output_schema": {
+        "type": "object",
+        "properties": {
+          "insight_score": {
+            "type": "number"
+          },
+          "components": {
+            "type": "object"
+          },
+          "interpretation": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "insight_score",
+          "interpretation"
+        ]
+      }
+    }
+  ],
+  "requested_capabilities": [
+    "formulas.bdef"
+  ],
+  "egress_allowlist": [],
+  "limits": {
+    "timeout_seconds": 10,
+    "memory_mb": 256,
+    "cpu": 1
+  },
+  "source_files": [
+    "plugin.py"
+  ],
+  "author": "Hipster Energy Tools",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "tags": [
+    "plugin",
+    "hipster-energy",
+    "formulas",
+    "bdef"
+  ],
+  "signature": "cba137dd00bfd72fba476c0758de034d5e566456ac941e259edaea18f4413e802cfc24041a49dc9e014f063fad4d7da4cd755af2fa97c68521fdbf9240599d0a",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-07-05T00:11:54.293768+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

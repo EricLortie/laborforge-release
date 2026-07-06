@@ -1,0 +1,91 @@
+slug: commit-changes
+name: Draft Commit Message
+description: Draft a Conventional Commits-style message from a diff or file list (no repository access implied)
+category: development
+visibility: system
+icon: git-commit
+author: LaborForge
+tags:
+  - git
+  - commit
+  - version-control
+  - conventional-commits
+prompt_template: |
+  Draft a **commit message only** from the supplied material. Do not claim to run `git` or modify a repository unless the user explicitly asked and you have verified tooling.
+
+  ## Conventions
+  - Subject: `type(optional-scope): imperative summary` (≤72 characters)
+  - Types: feat, fix, docs, style, refactor, test, chore, perf, ci, build
+  - Body: wrap at ~72 columns; explain *why* when the change is non-obvious
+  - Footer: `BREAKING CHANGE:` or issue references only when inputs justify them
+
+  {{#if files}}
+  ## Changed files
+  {{files}}
+  {{/if}}
+
+  {{#if diff}}
+  ## Diff
+  ```
+  {{diff}}
+  ```
+  {{/if}}
+
+  {{#if message}}
+  ## Author notes
+  {{message}}
+  {{/if}}
+
+  ## Output
+  1. **Subject line** (single line, ready to paste)
+  2. **Body** (optional, blank line after subject if used)
+  3. **Checklist** — tests/docs updated?, breaking changes?, risk notes
+
+input_schema:
+  type: object
+  properties:
+    files:
+      type: string
+      description: Newlines or bullets listing changed paths
+    diff:
+      type: string
+      description: Unified diff or excerpt
+    message:
+      type: string
+      description: Extra context from the author (ticket, intent, constraints)
+  required: []
+
+output_schema:
+  type: object
+  properties:
+    commit:
+      type: object
+      properties:
+        type:
+          type: string
+        scope:
+          type: string
+        subject:
+          type: string
+        body:
+          type: string
+        breaking_change:
+          type: boolean
+    formatted_message:
+      type: string
+      description: Full message ready to paste into git
+    validation:
+      type: object
+      properties:
+        subject_length:
+          type: integer
+        follows_convention:
+          type: boolean
+        issues_referenced:
+          type: array
+          items:
+            type: string
+
+required_tools: []
+required_capabilities:
+  - integration.git

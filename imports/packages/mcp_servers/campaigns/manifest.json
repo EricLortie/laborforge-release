@@ -1,0 +1,53 @@
+{
+  "format_version": "1.0",
+  "package_id": "campaigns",
+  "package_type": "mcp_server",
+  "display_name": "Campaigns MCP Server",
+  "description": "Multi-phase campaign management for coordinated agent work. Enables creation, tracking, and orchestration of campaigns with phases, assignments, and artifacts.",
+  "version": "1.0.0",
+  "server_name": "campaigns",
+  "server_display_name": "Campaigns",
+  "transport_type": "sse",
+  "scope": "ecosystem",
+  "is_internal": true,
+  "is_official": false,
+  "provides_capabilities": [
+    "campaign-management",
+    "phase-tracking",
+    "agent-assignments",
+    "artifact-creation",
+    "multi-tenant",
+    "per-ecosystem-isolation"
+  ],
+  "required_secrets": [],
+  "action_cost": 2,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-03-15",
+  "repository": "https://github.com/laborforge/laborforge",
+  "tags": [
+    "mcp-server",
+    "ecosystem",
+    "campaigns",
+    "orchestration"
+  ],
+  "components": {
+    "tools": 16
+  },
+  "runtime": {
+    "compose_service_name": "mcp-campaigns",
+    "port": 17152,
+    "category": "external",
+    "env_profiles": [
+      "core"
+    ]
+  },
+  "signature": "138bee9691f17020cc4dc0e9c2fb285a6cb49e8b11e2347e71dd0e629144cadf6b395db7b6bc20b38f5326be6769e48da4d82feaff9c3c28c4935791f7482209",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:49.952865+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

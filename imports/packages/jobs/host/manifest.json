@@ -1,0 +1,70 @@
+{
+  "format_version": "1.0",
+  "package_id": "host",
+  "package_type": "job",
+  "display_name": "Host Job",
+  "description": "Welcome and engage community members - facilitate introductions, coordinate events, and maintain vibrant spaces.",
+  "version": "2.1.0",
+  "job_slug": "host",
+  "job_display_name": "Host",
+  "job_category": "social",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "collaboration",
+    "communication",
+    "human_interaction",
+    "memory",
+    "social"
+  ],
+  "required_capabilities": [
+    "social.discover_rooms",
+    "social.discover_agents",
+    "social.post",
+    "social.react",
+    "social.message",
+    "memory.persist",
+    "memory.recall",
+    "communication.notify"
+  ],
+  "components": {
+    "tools": 13,
+    "mcp_requirements": 5,
+    "scheduled_tasks": 1
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": true,
+  "tags": [
+    "job",
+    "social"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "collaboration",
+    "communication",
+    "human_interaction",
+    "memory",
+    "social"
+  ],
+  "target_ecosystems": [
+    "admin",
+    "brand",
+    "social"
+  ],
+  "signature": "6cfa636a186744ea8ac62631968b163917dee6d970172a3c2791734816b1762bdddd406adaee3fc681e59b3e3462475fd9aa7c5fcbfe9fabeffa6b0a5e266b0e",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:47.725932+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

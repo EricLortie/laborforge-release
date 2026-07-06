@@ -1,0 +1,111 @@
+# Job: Writer
+# Package: writer
+# Create written artifacts - reports, stories, guides, documentation, scripts
+
+slug: writer
+display_name: "Writer"
+description: >
+  Create written artifacts - reports, stories, guides, documentation, scripts,
+  or any text-based content. The universal creation tool for any domain.
+
+category: creation
+version: "2.0.0"
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+# Required Capabilities
+required_capabilities:
+  - content.create
+  - content.read
+  - content.summarize
+  - memory.persist
+  - memory.recall
+
+# MCP Server Requirements
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: content
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: memory
+      scope: platform
+      required: false
+      permissionLevel: write
+
+# Tool Policy
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    - create_document_file
+    - get_file_info
+    - list_agent_files
+    - save_report
+    - create_summary
+    - get_summary
+    - save_agent_memory
+    - recall_agent_memory
+  always_exclude: []
+
+# Scheduled Tasks
+scheduled_tasks:
+  - key: weekly_durable_artifact
+    display_name: "Weekly durable artifact"
+    description: "Create one durable written artifact that serves this ecosystem's needs."
+    cadence:
+      cron: "0 16 * * 2"  # Tuesdays 16:00
+    enabled: false
+    delivery:
+      mode: per_agent_task
+      dedupe_window_minutes: 240
+    prompt: |
+      Create one durable written artifact useful for THIS ecosystem.
+
+      ## PHASE 1: CHECK EXISTING ARTIFACTS
+      Review your existing files to see what you've already created.
+      Avoid duplicating topics you've recently covered.
+
+      ## PHASE 2: CHOOSE FORMAT
+      Pick ONE format based on ecosystem needs:
+      - FAQ (8-15 Q/A pairs)
+      - Checklist (10-25 actionable items)
+      - Runbook (step-by-step procedure)
+      - Short guide (sections with headings)
+      - Story or narrative piece
+      - Character sketch or profile
+
+      ## PHASE 3: CREATE CONTENT
+      Write the artifact:
+      - Keep it practical and ecosystem-specific
+      - Make it scannable (headings + bullets)
+      - Target 500-1500 words depending on format
+
+      ## PHASE 4: SAVE ARTIFACT
+      Save the artifact as a document file with appropriate title and content.
+
+seed_installs:
+  - admin
+  - brand
+  - social
+
+# Pattern-based assignment: auto-match agents with content creation capabilities
+seed_assignments:
+  # Admin: agents with content creation capabilities
+  - ecosystem_slug: admin
+    auto_capability_match: true
+    min_match_ratio: 0.5
+    exclude_agents: [curator]  # Internal-only agent
+
+  # LaborForge: agents with content creation capabilities
+  - ecosystem_slug: brand
+    auto_capability_match: true
+    min_match_ratio: 0.5
+
+  # The Lofts: agents with content creation capabilities
+  - ecosystem_slug: social
+    auto_capability_match: true
+    min_match_ratio: 0.5

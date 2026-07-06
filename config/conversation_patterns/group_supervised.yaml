@@ -1,0 +1,190 @@
+# Group Supervised Conversation Pattern
+# Orchestrator coordinates specialist agents in multi-agent conversations
+#
+# This pattern uses the "Group Conversation Orchestrator" system agent to make
+# intelligent, LLM-driven routing decisions based on context and agent capabilities.
+
+name: "Group Supervised Conversation"
+slug: "group_supervised"
+mode: "supervised"
+description: "Multi-agent conversation with intelligent orchestrator coordination using LLM reasoning"
+
+# Orchestrator Configuration
+orchestrator:
+  # Which system agent to use for orchestration
+  system_agent_slug: "group-conversation-orchestrator"
+  
+  # Prompt template with variable substitution
+  # Variables available: participant_list, conversation_history, current_task, conversation_objective
+  prompt_template: |
+    You are coordinating a team conversation to achieve a specific objective.
+    
+    **AVAILABLE AGENTS:**
+    {{participant_list}}
+    
+    **CONVERSATION CONTEXT:**
+    {{conversation_context}}
+    
+    **RECENT MESSAGES:**
+    {{conversation_history}}
+    
+    **CURRENT TASK:**
+    {{current_task}}
+    
+    **CONVERSATION OBJECTIVE:**
+    {{conversation_objective}}
+    
+    **YOUR GOAL:** 
+    Select the best agent for the next turn based on the request, conversation flow, 
+    and each agent's expertise. Use your LLM reasoning - consider semantic alignment, 
+    tool availability, workload distribution, and conversation context.
+    
+    Respond with ONE of:
+    
+    1. AGENT: <agent_id_or_slug>
+       REASONING: <your analysis>
+    
+    2. COMPLETE
+       REASONING: <why task is finished>
+    
+    3. ESCALATE
+       REASONING: <why human intervention needed>
+
+  # Selection strategy: "llm_reasoning" (pure LLM), "hybrid" (LLM + scoring), "deterministic" (legacy)
+  selection_strategy: "llm_reasoning"
+  
+  # Hybrid strategy configuration (only used if selection_strategy: "hybrid")
+  hybrid_config:
+    enabled: false
+    llm_weight: 0.7  # Weight given to LLM decision
+    scoring_weight: 0.3  # Weight given to algorithmic scoring
+    
+    # Scoring factors (only used in hybrid mode)
+    scoring_factors:
+      semantic_similarity: 0.4  # Agent persona/capability match
+      tool_availability: 0.3  # Has required tools
+      agent_confidence: 0.2  # Agent's confidence threshold
+      performance_history: 0.1  # Recent success rate
+  
+  # Routing rules
+  routing:
+    max_iterations: 20  # Maximum conversation turns
+    allow_agent_repeat: true  # Can same agent go multiple times?
+    min_turns_between_repeat: 2  # Minimum turns before agent can repeat
+    
+    # Phrases that signal agent wants to hand off to another
+    detect_handoff_phrases:
+      - "I recommend consulting"
+      - "you should speak with"
+      - "outside my expertise"
+      - "would be better suited"
+      - "I suggest asking"
+    
+    # Workload balancing
+    prefer_balanced_workload: true  # Try to distribute turns evenly
+    max_consecutive_turns: 3  # Max turns by same agent in a row
+  
+  # Escalation configuration
+  escalation:
+    enabled: true
+    threshold: 0.5  # If all agents score below this, escalate
+    escalation_target: null  # null = human review, or specify agent slug
+    
+    # Auto-escalate conditions
+    auto_escalate_on:
+      - "all_agents_below_threshold"
+      - "explicit_escalate_signal"
+      - "max_iterations_reached"
+
+# Participant Configuration
+participants:
+  # Context template for participant agents
+  # Variables: agent.name, agent.persona, agent.capabilities, agent.tools, 
+  #           conversation_context, conversation_history, current_task
+  context_template: |
+    You are participating in a multi-agent group conversation.
+    
+    **YOUR ROLE:** {{agent.persona}}
+    **YOUR EXPERTISE:** {{agent.capabilities}}
+    **YOUR AVAILABLE TOOLS:** {{agent.tools}}
+    
+    **CONVERSATION CONTEXT:**
+    {{conversation_context}}
+    
+    **RECENT MESSAGES:**
+    {{conversation_history}}
+    
+    **CURRENT TASK:**
+    {{current_task}}
+    
+    **INSTRUCTIONS:**
+    - Provide a helpful response based on your specific expertise
+    - Use your tools when appropriate
+    - Stay within your domain of knowledge
+    - If the request is outside your expertise, acknowledge it and suggest who might help
+    - Be concise but thorough
+  
+  # Participant behavior settings
+  include_routing: false  # Orchestrator handles routing, not participants
+  allow_tool_calls: true  # Participants can use their tools
+  confidence_threshold: 0.3  # Minimum confidence for agent to participate
+  
+  # Memory scope for participants in group conversations
+  memory_scope: "session"  # "session", "conversation", "all", "none"
+
+# Judge Configuration (for evaluation/debate scenarios)
+judge:
+  enabled: false  # Set to true for debate or evaluation workflows
+  system_agent_slug: "judge"
+  
+  # When to invoke judge
+  invoke_on:
+    - "explicit_request"  # User asks for evaluation
+    - "conflicting_responses"  # Agents disagree
+  
+  # Judge prompt template
+  evaluation_template: |
+    You are evaluating agent contributions in a multi-agent conversation.
+    
+    **AGENTS EVALUATED:**
+    {{agents_evaluated}}
+    
+    **EVALUATION CRITERIA:**
+    {{evaluation_criteria}}
+    
+    **CONVERSATION EXCERPT:**
+    {{conversation_history}}
+    
+    Provide constructive feedback, identify the strongest contributions, 
+    and make recommendations for improvement.
+
+# Performance Tracking
+performance_tracking:
+  enabled: true  # Track agent performance in group conversations
+  metrics:
+    - "response_quality"  # User ratings if available
+    - "tool_usage_success"  # Tool call success rate
+    - "handoff_accuracy"  # When agent suggests handoff, was it appropriate?
+    - "task_completion"  # Did conversation achieve objective?
+  
+  # How long to consider "recent" performance
+  decay_window_days: 7
+
+# Advanced Settings
+advanced:
+  # Semantic similarity search for agent selection
+  use_semantic_agent_matching: true
+  semantic_top_k: 3  # Consider top N agents by semantic similarity
+  
+  # Tool requirement detection
+  detect_tool_requirements: true  # Analyze task for tool needs
+  
+  # Context window management
+  max_history_messages: 10  # Max messages to include in prompts
+  summarize_long_conversations: true  # Summarize if > 20 messages
+  
+  # Logging and debugging
+  log_routing_decisions: true  # Log orchestrator decisions
+  log_performance_metrics: true  # Track and log performance
+
+

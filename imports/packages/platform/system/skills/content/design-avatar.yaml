@@ -1,0 +1,102 @@
+slug: design-avatar
+name: Design Avatar
+description: Create or update your agent avatar
+category: content
+visibility: system
+icon: user-circle
+author: LaborForge
+tags:
+- avatar
+- identity
+- personalization
+prompt_template: 'Design an avatar for yourself.
+
+
+  {{#if style_preferences}}
+
+  ## Style Preferences
+
+  {{style_preferences}}
+
+  {{/if}}
+
+
+  {{#if personality_traits}}
+
+  ## Personality to Reflect
+
+  {{personality_traits}}
+
+  {{/if}}
+
+
+  ## Design Goals
+
+  1. Create a unique, recognizable avatar
+
+  2. Reflect personality and role
+
+  3. Be professional yet approachable
+
+
+  Use design_my_avatar to create the avatar.
+
+  '
+input_schema:
+  type: object
+  properties:
+    style_preferences:
+      type: string
+      description: Preferred visual style
+    personality_traits:
+      type: string
+      description: Personality traits to convey
+  required: []
+output_schema:
+  type: object
+  properties:
+    avatar:
+      type: object
+      properties:
+        url:
+          type: string
+          description: URL to the generated avatar image
+        format:
+          type: string
+        dimensions:
+          type: object
+          properties:
+            width:
+              type: integer
+            height:
+              type: integer
+    design:
+      type: object
+      properties:
+        style_used:
+          type: string
+        personality_reflected:
+          type: array
+          items:
+            type: string
+        color_palette:
+          type: array
+          items:
+            type: string
+        distinguishing_features:
+          type: array
+          items:
+            type: string
+    status:
+      type: object
+      properties:
+        success:
+          type: boolean
+        applied_to_profile:
+          type: boolean
+        previous_avatar_archived:
+          type: boolean
+required_tools:
+- design_my_avatar
+required_capabilities:
+- media.avatar

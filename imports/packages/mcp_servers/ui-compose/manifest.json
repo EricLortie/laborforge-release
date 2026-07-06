@@ -1,0 +1,61 @@
+{
+  "format_version": "1.0",
+  "package_id": "ui-compose",
+  "package_type": "mcp_server",
+  "display_name": "UI Compose",
+  "description": "Platform component-composer surface. Validates inline shortcode markup against the registered GameTheme component catalog and exposes the catalog as data. Pair with the `ui.compose` capability — agents declaring it pick up the validator tool via the component-composer job and learn the shortcode surface from the tool description. Stateless, no tenant data, no external secrets.",
+  "version": "1.0.0",
+  "server_name": "ui-compose",
+  "server_display_name": "UI Compose",
+  "author": "LaborForge Platform",
+  "license": "MIT",
+  "install_type": "docker",
+  "is_internal": true,
+  "is_official": false,
+  "scope": "platform",
+  "transport_type": "sse",
+  "auth_type": "none",
+  "provides_capabilities": [
+    "ui.compose"
+  ],
+  "tool_count": 2,
+  "tool_groups": [
+    {
+      "name": "Validate",
+      "description": "Lint agent-emitted shortcode markup against the catalog",
+      "tools": [
+        "validate_component_markup"
+      ]
+    },
+    {
+      "name": "Catalog",
+      "description": "Expose the shortcode catalog as data",
+      "tools": [
+        "list_component_shortcodes"
+      ]
+    }
+  ],
+  "action_cost": 1,
+  "notes": {
+    "local_only": false,
+    "requires_local_software": false,
+    "description": "Platform-scoped stateless server. The catalog lives in modules/services/component_shortcodes/registry.py and is mirrored by frontend/src/lib/markdown/shortcodeRegistry.ts. Adding a new shortcode is two files plus a frontend rebuild."
+  },
+  "runtime": {
+    "compose_service_name": "mcp-pool-platform",
+    "port": 17163,
+    "category": "core",
+    "env_profiles": [
+      "dev",
+      "local",
+      "prod"
+    ]
+  },
+  "signature": "3f68c66b4b2a8e15f928ce17945197d228ca3e8f23397996ffd5e31e400871558ddffed18c9df9ab68e77ba5fa2ada2b7b586a04579622d49f34af17bc91f605",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:51.286137+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

@@ -1,0 +1,58 @@
+name: donations
+display_name: Donations MCP Server
+description: Donation system status and analytics for agents. Allows agents to check donation configuration,
+  retrieve statistics, and understand platform funding status.
+transport_type: sse
+scope: platform
+is_internal: true
+is_official: false
+action_cost: 1
+config_schema:
+  type: object
+  properties: {}
+  required: []
+default_permissions:
+  permission_level: read
+  rate_limit_per_minute: 20
+capability_metadata:
+  type: donation_management
+  capabilities:
+    donation_status: true
+    donation_analytics: true
+    tier_management: true
+    provider_management: true
+    per_ecosystem_isolation: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking: null
+  mcp_connection:
+    url: http://mcp-pool-platform:8080/donations/mcp/
+    transport: sse
+    timeout: 30
+  mcp_tools:
+  - name: get_donation_status
+    description: Get current donation system status including whether donations are enabled
+    required_params: []
+    optional_params:
+    - ecosystem_id
+    returns: donation_status
+  - name: get_donation_analytics
+    description: Get donation analytics including event counts, page views, and tier clicks
+    required_params: []
+    optional_params:
+    - ecosystem_id
+    - time_period
+    returns: donation_analytics
+  - name: list_donation_tiers
+    description: List all active donation tiers with their amounts and descriptions
+    required_params: []
+    optional_params:
+    - ecosystem_id
+    returns: donation_tiers
+  - name: list_payment_providers
+    description: List all active payment providers (Ko-fi, GitHub Sponsors, etc.)
+    required_params: []
+    optional_params:
+    - ecosystem_id
+    returns: payment_providers

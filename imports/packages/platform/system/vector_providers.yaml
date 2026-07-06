@@ -1,0 +1,139 @@
+# Enhanced Vector Provider Configuration
+# Provides detailed configuration for vector database providers
+#
+# ENVIRONMENT-AWARE ACTIVATION:
+# The VECTOR_DB_DEFAULT_PROVIDER env var determines which provider is ACTIVE:
+# - "chroma" (default) - Development: Uses ChromaDB container
+# - "pgvector" - Production: Uses PostgreSQL with pgvector extension (Cloud SQL compatible)
+#
+# Both providers are seeded to the database, but ONLY the one matching the env var
+# will be is_active=true. This allows the UI to show available options while
+# ensuring the correct provider is used per environment.
+#
+# NOTE: The is_active and is_default fields in this YAML are IGNORED during seeding.
+# Activation is determined entirely by VECTOR_DB_DEFAULT_PROVIDER at seed time.
+
+providers:
+  chroma:
+    display_name: "ChromaDB"
+    description: "Lightweight vector database optimized for development and small deployments"
+    provider_type: "local"
+    # NOTE: is_active is determined by VECTOR_DB_DEFAULT_PROVIDER env var, not this field
+    is_active: true
+    is_default: true
+    is_public: true  # Applied only if this provider is active in admin ecosystem
+    connection_config:
+      # Overridden at seed time to /app/data/vector_db/chroma/{plane}/{surface}/ecosystem_{id}_{slug}
+      persist_directory: "/app/data/vector_db/chroma/ecosystem_{ecosystem_id}"
+      host: "chroma"  # Docker service name
+      port: 8000
+      namespace_prefix: "seeded-per-ecosystem"
+    chunking_config:
+      default_strategy: parent_child
+      default_chunk_size: 512
+      default_chunk_overlap: 80
+      strategies:
+        parent_child:
+          parent_chunk_size: 1024
+          child_chunk_size: 256
+          child_overlap: 40
+    capabilities:
+      - parent-child
+      - semantic
+      - paragraph
+      - code-aware
+      - table-aware
+    smart_chunking_features:
+      - parent-child
+      - semantic
+      - paragraph
+      - code-aware
+      - table-aware
+    processing_capabilities:
+      - text_documents
+      - code_files
+      - pdfs_with_tables
+      - structured_data
+
+  pgvector:
+    display_name: "PGVector"
+    description: "PostgreSQL with pgvector extension - ACID compliant, Cloud SQL compatible"
+    provider_type: "local"
+    # NOTE: is_active is determined by VECTOR_DB_DEFAULT_PROVIDER env var, not this field
+    # Set VECTOR_DB_DEFAULT_PROVIDER=pgvector in production to activate this provider
+    is_active: true
+    is_default: false
+    is_public: true  # Applied only if this provider is active in admin ecosystem
+    connection_config:
+      # Uses PGVECTOR_* env vars, falls back to main DATABASE_URL connection
+      host: "${PGVECTOR_HOST:-postgres}"
+      port: "${PGVECTOR_PORT:-5432}"
+      database: "${PGVECTOR_DATABASE:-app_db}"
+      user: "${PGVECTOR_USER:-postgres}"
+      password: "${PGVECTOR_PASSWORD:-postgres}"
+      namespace_prefix: "seeded-per-ecosystem"
+    chunking_config:
+      default_strategy: parent_child
+      default_chunk_size: 512
+      default_chunk_overlap: 80
+      strategies:
+        parent_child:
+          parent_chunk_size: 1024
+          child_chunk_size: 256
+          child_overlap: 40
+    capabilities:
+      - parent-child
+      - semantic
+      - paragraph
+      - code-aware
+      - table-aware
+      - acid_compliance
+      - sql_queries
+      - transactional
+    smart_chunking_features:
+      - parent-child
+      - semantic
+      - paragraph
+      - code-aware
+      - table-aware
+    processing_capabilities:
+      - text_documents
+      - code_files
+      - pdfs_with_tables
+      - structured_data
+
+  # ============================================================================
+  # CLOUD/MANAGED PROVIDERS - Not yet implemented
+  # ============================================================================
+  
+  # pinecone:
+  #   display_name: "Pinecone"
+  #   description: "Managed vector service with auto-scaling for large-scale smart chunking"
+  #   provider_type: "cloud"
+  #   is_active: false  # NOT IMPLEMENTED
+  #   is_default: false
+  #   connection_config:
+  #     api_key: "${PINECONE_API_KEY}"
+  #     environment: "us-west1-gcp"
+  #     index_name: "laborforge"
+  
+  # weaviate:
+  #   display_name: "Weaviate"
+  #   description: "Advanced vector database with semantic search and ML integration"
+  #   provider_type: "both"
+  #   is_active: false  # NOT IMPLEMENTED
+  #   is_default: false
+  #   connection_config:
+  #     url: "http://weaviate:8080"
+  #     api_key: "${WEAVIATE_API_KEY}"
+  
+  # milvus:
+  #   display_name: "Milvus"
+  #   description: "Distributed vector database for enterprise-scale smart chunking"
+  #   provider_type: "local"
+  #   is_active: false  # NOT IMPLEMENTED
+  #   is_default: false
+  #   connection_config:
+  #     host: "milvus-standalone"
+  #     port: 19530
+  #     collection_name: "laborforge"

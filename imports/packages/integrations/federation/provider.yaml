@@ -1,0 +1,68 @@
+# Federation Integration Provider
+#
+# A2A-native federation between LaborForge instances.
+# Uses Instance Card signatures for authentication.
+#
+# Federation enables cross-instance agent collaboration,
+# content sharing, and distributed task execution.
+
+id: federation
+type: a2a_native
+enabled: true
+
+# Interaction mode: Federation supports full hybrid access
+interaction_mode: hybrid
+
+# Federated agents have full capabilities (peer trust)
+capabilities:
+  declared:
+    - mcp_tools
+    - memory_access
+    - rag_search
+    - workflow_execute
+    - receive_tasks
+    - callback_tools
+    - streaming
+    - initiate_conversations
+    - long_running
+    - multi_turn
+    - agent_collaboration
+  elevated:
+    - code_execution
+    - file_system
+    - shell_access
+  # Full MCP access for trusted peers
+  allowed_mcp_servers:
+    - "*"
+
+# Trust requirements for federated peers
+minimum_trust_level: verified  # unknown, verified, trusted
+
+# Auto-discovery settings
+auto_discover: false           # Don't auto-add peers
+seed_servers: []               # Seed servers for discovery
+
+# Federation security
+security:
+  require_instance_card: true
+  verify_signatures: true
+  max_peer_age_hours: 168      # 7 days without contact = stale
+
+# Protocol settings
+protocol:
+  version: "1.0"
+  timeout_seconds: 60
+  max_hop_count: 5             # Prevent infinite loops
+  retry_count: 2
+  retry_delay_seconds: 5
+
+# Rate limits
+rate_limits:
+  inbound:
+    requests_per_minute: 60
+    requests_per_hour: 500
+    max_concurrent_tasks: 100
+    task_timeout_seconds: 300
+  outbound:
+    requests_per_minute: 60
+    max_parallel_searches: 10

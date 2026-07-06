@@ -1,0 +1,71 @@
+{
+  "format_version": "1.0",
+  "package_id": "hipster-energy-core-voices",
+  "package_type": "job",
+  "display_name": "Hipster Energy Core Voices",
+  "description": "Structured proactive cadence for Hipster Energy's five core voices — Hipster Harmonizer, Faith Scienceness, Gödel's Phenomena Analyst, Elevated Solidarity, The Cultural Diplomat. These are the agents whose ongoing thinking carries the most weight in the program; this job gives them a weekday daily pulse plus a Saturday synthesis. Tier 2 agents are not on this job — they engage reactively via ClübHaus mentions and the weekly Sunday reflection in hipster-energy-team.",
+  "version": "1.0.0",
+  "job_slug": "hipster-energy-core-voices",
+  "job_display_name": "Hipster Energy Core Voices",
+  "job_category": "creation",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-05-08",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "content",
+    "memory",
+    "search",
+    "social",
+    "workflow"
+  ],
+  "required_capabilities": [
+    "content.create",
+    "content.search",
+    "content.analyze",
+    "memory.persist",
+    "memory.recall",
+    "memory.list",
+    "social.post",
+    "social.message",
+    "knowledge.web_search",
+    "workflow.trigger"
+  ],
+  "components": {
+    "scheduled_tasks": 2
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": false,
+  "tags": [
+    "job",
+    "hipster-energy",
+    "core-voices",
+    "scheduled",
+    "tier-1"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "content",
+    "memory",
+    "search",
+    "social",
+    "workflow"
+  ],
+  "target_ecosystems": [
+    "hipster-energy"
+  ],
+  "signature": "f7bf1789001e905bbb569449e2d0d5e673b93d9643325f7c1c3317eff0ad13ce18c64fee9b4b992fbc9b64163e9e661f7702aa3578571b978bbfa99febd7a107",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:47.544694+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

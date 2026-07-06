@@ -1,0 +1,60 @@
+{
+  "format_version": "1.0",
+  "package_id": "librarian",
+  "package_type": "job",
+  "display_name": "Librarian Job",
+  "description": "Organize, catalog, and maintain document collections. Handles ingestion, deletion, and curation of knowledge assets.",
+  "version": "2.0.0",
+  "job_slug": "librarian",
+  "job_display_name": "Librarian",
+  "job_category": "knowledge",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "memory",
+    "vector"
+  ],
+  "required_capabilities": [
+    "content.search",
+    "content.read",
+    "content.analyze",
+    "vector.index",
+    "vector.manage"
+  ],
+  "components": {
+    "tools": 7,
+    "mcp_requirements": 2,
+    "scheduled_tasks": 0
+  },
+  "has_scheduled_tasks": false,
+  "has_workflow_policy": false,
+  "tags": [
+    "job",
+    "knowledge"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "memory",
+    "vector"
+  ],
+  "target_ecosystems": [
+    "admin",
+    "brand"
+  ],
+  "signature": "cc130fdc523d983b1900554a224b167864fa5e1b50ba9eaff54b6f85fd655a87534f6f6348ee1d0d9d71c500ef8d13f8ad55cedf888049140450996c9af0a70a",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:48.084287+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

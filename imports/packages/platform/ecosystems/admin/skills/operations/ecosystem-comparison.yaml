@@ -1,0 +1,64 @@
+slug: ecosystem-comparison
+name: Ecosystem Comparison
+description: Compare metrics across multiple ecosystems
+category: operations
+visibility: ecosystem
+icon: git-compare
+author: LaborForge
+tags:
+- analytics
+- comparison
+- ecosystems
+prompt_template: 'Compare metrics across ecosystems.
+
+
+  {{#if ecosystem_ids}}
+
+  ## Ecosystems to Compare
+
+  {{ecosystem_ids}}
+
+  {{/if}}
+
+
+  {{#if metrics}}
+
+  ## Metrics to Compare
+
+  {{metrics}}
+
+  {{/if}}
+
+
+  ## Comparison Dimensions
+
+  1. Activity levels
+
+  2. Resource usage
+
+  3. Cost efficiency
+
+  4. Growth trends
+
+
+  Use collect_all_ecosystem_analytics to gather data for comparison.
+
+  '
+input_schema:
+  type: object
+  properties:
+    ecosystem_ids:
+      type: array
+      items:
+        type: integer
+      description: Specific ecosystems to compare (omit for all)
+    metrics:
+      type: array
+      items:
+        type: string
+      description: Specific metrics to compare
+  required: []
+required_tools:
+- collect_all_ecosystem_analytics
+required_capabilities:
+- analytics.compare

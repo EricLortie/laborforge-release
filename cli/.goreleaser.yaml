@@ -1,0 +1,136 @@
+# GoReleaser configuration for LaborForge CLI
+# https://goreleaser.com
+
+version: 2
+
+project_name: laborforge
+
+before:
+  hooks:
+    - go mod tidy
+    - go generate ./...
+
+builds:
+  - id: laborforge
+    main: ./cmd/laborforge
+    binary: laborforge
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w
+      - -X main.version={{.Version}}
+      - -X main.commit={{.Commit}}
+      - -X main.date={{.Date}}
+      - -X github.com/laborforge/cli/internal/app.Version={{.Version}}
+      - -X github.com/laborforge/cli/internal/app.Commit={{.Commit}}
+      - -X github.com/laborforge/cli/internal/app.Date={{.Date}}
+
+archives:
+  - id: default
+    format: tar.gz
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        format: zip
+    files:
+      - README.md
+      - LICENSE*
+
+checksum:
+  name_template: "checksums.txt"
+
+snapshot:
+  version_template: "{{ incpatch .Version }}-next"
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^ci:"
+      - "^chore:"
+      - Merge pull request
+      - Merge branch
+
+release:
+  github:
+    owner: laborforge
+    name: cli
+  draft: false
+  prerelease: auto
+  mode: replace
+  header: |
+    ## LaborForge CLI {{ .Tag }}
+
+    ### Installation
+
+    **macOS/Linux (curl):**
+    ```bash
+    curl -sSL https://get.laborforge.io | sh
+    ```
+
+    **macOS (Homebrew):**
+    ```bash
+    brew install laborforge/tap/laborforge
+    ```
+
+    **Windows (winget):**
+    ```powershell
+    winget install laborforge
+    ```
+
+    **Manual Download:**
+    Download the appropriate archive for your platform below.
+
+brews:
+  - repository:
+      owner: laborforge
+      name: homebrew-tap
+    folder: Formula
+    homepage: https://laborforge.io
+    description: LaborForge CLI - Chat-driven AI ecosystem installer
+    license: Apache-2.0
+    install: |
+      bin.install "laborforge"
+    test: |
+      system "#{bin}/laborforge", "version"
+
+nfpms:
+  - id: packages
+    package_name: laborforge
+    vendor: LaborForge
+    homepage: https://laborforge.io
+    maintainer: LaborForge <support@laborforge.io>
+    description: LaborForge CLI - Chat-driven AI ecosystem installer
+    license: Apache-2.0
+    formats:
+      - deb
+      - rpm
+      - apk
+    bindir: /usr/bin
+
+# Docker images
+# dockers:
+#   - image_templates:
+#       - "laborforge/cli:{{ .Tag }}"
+#       - "laborforge/cli:latest"
+#     dockerfile: Dockerfile
+#     build_flag_templates:
+#       - "--platform=linux/amd64"
+
+# Scoop for Windows
+# scoops:
+#   - repository:
+#       owner: laborforge
+#       name: scoop-bucket
+#     homepage: https://laborforge.io
+#     description: LaborForge CLI - Chat-driven AI ecosystem installer
+#     license: Apache-2.0

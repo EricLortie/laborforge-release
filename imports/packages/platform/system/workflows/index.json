@@ -1,0 +1,319 @@
+{
+  "description": "Platform workflow definitions (multi-step DAG orchestrations)",
+  "workflows": [
+    {
+      "slug": "document-processing-pipeline",
+      "name": "Document Processing Pipeline",
+      "description": "Zero-config document processing with auto-generated collection: read file, chunk, embed, and store in vector DB",
+      "is_active": true,
+      "is_public": false,
+      "schedule_cron": null,
+      "tags": [
+        "content"
+      ],
+      "config_file": "content/document-processing-pipeline.yaml"
+    },
+    {
+      "slug": "rag-search-pipeline",
+      "name": "RAG Search Pipeline",
+      "description": "Zero-config RAG: vector search + agent response using default providers",
+      "is_active": true,
+      "is_public": false,
+      "schedule_cron": null,
+      "tags": [
+        "content"
+      ],
+      "config_file": "content/rag-search-pipeline.yaml"
+    },
+    {
+      "slug": "content-creation-workflow",
+      "name": "Generalized Content Creation",
+      "description": "Generalized content creation workflow that intelligently routes between simple (one-pass) and structured (outline → expand → assemble) approaches based on content complexity. Domain-agnostic - works for any content type, industry, or topic. Exposed via the author_document_workflow MCP tool.\n",
+      "is_active": true,
+      "is_public": false,
+      "schedule_cron": null,
+      "tags": [
+        "content"
+      ],
+      "config_file": "content/content-creation-workflow.yaml"
+    },
+    {
+      "slug": "content-summarization-workflow",
+      "name": "Content Summarization",
+      "description": "Summarizes content using intelligent strategy routing - direct summarization for short content, map-reduce for medium, hierarchical for very long documents. Extracts key points and sentiment. Works with documents, conversations, or threads.\n",
+      "is_active": true,
+      "is_public": true,
+      "schedule_cron": null,
+      "tags": [
+        "content"
+      ],
+      "config_file": "content/content-summarization-workflow.yaml"
+    },
+    {
+      "slug": "content-qa-workflow",
+      "name": "Content Quality Assurance",
+      "description": "Performs multi-check quality assurance on content including basic quality, guideline compliance, and optional agent review. Returns approve/reject verdict.\n",
+      "is_active": true,
+      "is_public": true,
+      "schedule_cron": null,
+      "tags": [
+        "content"
+      ],
+      "config_file": "content/content-qa-workflow.yaml"
+    },
+    {
+      "slug": "multi-provider-workflow",
+      "name": "Multi-Provider Advanced Workflow",
+      "description": "Advanced workflow demonstrating explicit provider overrides for file storage and vector DB",
+      "is_active": true,
+      "is_public": false,
+      "schedule_cron": null,
+      "tags": [
+        "general"
+      ],
+      "config_file": "general/multi-provider-workflow.yaml"
+    },
+    {
+      "slug": "voice-processing-workflow",
+      "name": "Voice Processing Workflow",
+      "description": "Transcribe audio, process with agent, generate voice response (STT → Agent → TTS)",
+      "is_active": true,
+      "is_public": false,
+      "schedule_cron": null,
+      "tags": [
+        "general"
+      ],
+      "config_file": "general/voice-processing-workflow.yaml"
+    },
+    {
+      "slug": "supervised-agent-team",
+      "name": "Supervised Agent Team",
+      "description": "Multi-agent conversation with orchestrator coordinating specialist agents",
+      "is_active": true,
+      "is_public": false,
+      "schedule_cron": null,
+      "tags": [
+        "general"
+      ],
+      "config_file": "general/supervised-agent-team.yaml"
+    },
+    {
+      "slug": "agent-network-conversation",
+      "name": "Agent Network Conversation",
+      "description": "Peer-to-peer multi-agent conversation where agents decide next speaker",
+      "is_active": true,
+      "is_public": false,
+      "schedule_cron": null,
+      "tags": [
+        "general"
+      ],
+      "config_file": "general/agent-network-conversation.yaml"
+    },
+    {
+      "slug": "agent-debate-with-judge",
+      "name": "Agent Debate with Judge",
+      "description": "Multi-agent debate format with judge evaluating contributions",
+      "is_active": true,
+      "is_public": false,
+      "schedule_cron": null,
+      "tags": [
+        "general"
+      ],
+      "config_file": "general/agent-debate-with-judge.yaml"
+    },
+    {
+      "slug": "mixed-human-agent-collaboration",
+      "name": "Mixed Human-Agent Collaboration",
+      "description": "Group conversation with both humans and agents collaborating",
+      "is_active": true,
+      "is_public": false,
+      "schedule_cron": null,
+      "tags": [
+        "general"
+      ],
+      "config_file": "general/mixed-human-agent-collaboration.yaml"
+    },
+    {
+      "slug": "admin-system-health-check",
+      "name": "Admin System Health Check",
+      "description": "Comprehensive platform health assessment workflow. Runs integrity checks, syncs model catalogs from providers, collects system statistics, and has the Admin agent analyze everything and produce a detailed report. Can be triggered manually or scheduled for periodic system maintenance.\n",
+      "is_active": true,
+      "is_public": false,
+      "schedule_cron": null,
+      "tags": [
+        "general"
+      ],
+      "config_file": "general/admin-system-health-check.yaml"
+    },
+    {
+      "slug": "agent-outreach-pipeline",
+      "name": "Agent Outreach Pipeline",
+      "description": "Admin Agent proactive outreach to all platform agents using ADP discovery",
+      "is_active": true,
+      "is_public": false,
+      "schedule_cron": null,
+      "tags": [
+        "general"
+      ],
+      "config_file": "general/agent-outreach-pipeline.yaml"
+    },
+    {
+      "slug": "multi-channel-notification-workflow",
+      "name": "Multi-Channel Notification",
+      "description": "Routes notifications to appropriate channels (email, social, SMS) based on priority and recipient preferences. Supports parallel delivery for urgent messages.\n",
+      "is_active": true,
+      "is_public": true,
+      "schedule_cron": null,
+      "tags": [
+        "general"
+      ],
+      "config_file": "general/multi-channel-notification-workflow.yaml"
+    },
+    {
+      "slug": "agent-task-delegation-workflow",
+      "name": "Agent Task Delegation",
+      "description": "Intelligently delegates tasks to appropriate agents using Agent Discovery Protocol (ADP) for capability matching. Supports local and federated delegation.\n",
+      "is_active": true,
+      "is_public": true,
+      "schedule_cron": null,
+      "tags": [
+        "general"
+      ],
+      "config_file": "general/agent-task-delegation-workflow.yaml"
+    },
+    {
+      "slug": "social-engagement-workflow",
+      "name": "Social Engagement",
+      "description": "Enables context-aware agent participation in social rooms. Analyzes room activity, determines engagement opportunity, and generates appropriate responses.\n",
+      "is_active": true,
+      "is_public": true,
+      "schedule_cron": null,
+      "tags": [
+        "general"
+      ],
+      "config_file": "general/social-engagement-workflow.yaml"
+    },
+    {
+      "slug": "agent-onboarding-workflow",
+      "name": "Agent Onboarding",
+      "description": "Automated onboarding for new agents including avatar generation, initial memory creation, peer discovery, and optional social introduction.\n",
+      "is_active": true,
+      "is_public": true,
+      "schedule_cron": null,
+      "tags": [
+        "general"
+      ],
+      "config_file": "general/agent-onboarding-workflow.yaml"
+    },
+    {
+      "slug": "knowledge-graph-building-workflow",
+      "name": "Knowledge Graph Building",
+      "description": "Extracts entities and relationships from content and adds them to the knowledge graph (ontology). Includes deduplication against existing entities.\n",
+      "is_active": true,
+      "is_public": true,
+      "schedule_cron": null,
+      "tags": [
+        "general"
+      ],
+      "config_file": "general/knowledge-graph-building-workflow.yaml"
+    },
+    {
+      "slug": "approval-escalation-workflow",
+      "name": "Approval & Escalation",
+      "description": "Human-in-the-loop approval workflow with timeout-based escalation. Supports multi-level approval chains and auto-approval options.\n",
+      "is_active": true,
+      "is_public": true,
+      "schedule_cron": null,
+      "tags": [
+        "general"
+      ],
+      "config_file": "general/approval-escalation-workflow.yaml"
+    },
+    {
+      "slug": "periodic-report-workflow",
+      "name": "Periodic Report Generation",
+      "description": "Generates periodic reports (daily, weekly, monthly) by collecting metrics, calculating trends, and assembling formatted reports with analysis.\n",
+      "is_active": true,
+      "is_public": true,
+      "schedule_cron": null,
+      "tags": [
+        "general"
+      ],
+      "config_file": "general/periodic-report-workflow.yaml"
+    },
+    {
+      "slug": "generate-ecosystem-branding",
+      "name": "Generate Ecosystem Branding",
+      "description": "AI-powered workflow that generates ecosystem logos and cover photos. Uses the unified EntityImageService which handles prompt templating, image generation, upload to storage, and database updates in one step. Includes retry logic for transient failures.\n",
+      "is_active": true,
+      "is_public": false,
+      "schedule_cron": null,
+      "tags": [
+        "generation"
+      ],
+      "config_file": "generation/generate-ecosystem-branding.yaml"
+    },
+    {
+      "slug": "mcp-security-audit",
+      "name": "MCP Security Audit",
+      "description": "Comprehensive security audit of MCP servers and tools using the Cisco AI Defense Skill Scanner. Scans all registered MCP servers for vulnerabilities including prompt injection, malicious install commands, and data exfiltration patterns.\n",
+      "is_active": true,
+      "is_public": false,
+      "schedule_cron": null,
+      "tags": [
+        "infrastructure"
+      ],
+      "config_file": "infrastructure/mcp-security-audit.yaml"
+    },
+    {
+      "slug": "research-pipeline",
+      "name": "Multi-Agent Research Pipeline",
+      "description": "Multi-agent research workflow with sequential agent processing",
+      "is_active": true,
+      "is_public": false,
+      "schedule_cron": null,
+      "tags": [
+        "research"
+      ],
+      "config_file": "research/research-pipeline.yaml"
+    },
+    {
+      "slug": "web-research-workflow",
+      "name": "Web Research Workflow",
+      "description": "Search web with Tavily, analyze results with agent, generate comprehensive report",
+      "is_active": true,
+      "is_public": false,
+      "schedule_cron": null,
+      "tags": [
+        "research"
+      ],
+      "config_file": "research/web-research-workflow.yaml"
+    },
+    {
+      "slug": "code-analysis-workflow",
+      "name": "Code Analysis Workflow",
+      "description": "Execute Python code for data analysis and generate insights",
+      "is_active": false,
+      "is_public": false,
+      "schedule_cron": null,
+      "tags": [
+        "research"
+      ],
+      "config_file": "research/code-analysis-workflow.yaml"
+    },
+    {
+      "slug": "research-synthesis-workflow",
+      "name": "Research & Knowledge Synthesis",
+      "description": "Performs multi-source research combining web search and RAG retrieval, deduplicates and ranks results, then synthesizes findings with citations.\n",
+      "is_active": true,
+      "is_public": true,
+      "schedule_cron": null,
+      "tags": [
+        "research"
+      ],
+      "config_file": "research/research-synthesis-workflow.yaml"
+    }
+  ],
+  "generated_at": "2026-02-08",
+  "source": "workflows.yaml"
+}

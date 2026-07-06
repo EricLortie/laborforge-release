@@ -1,0 +1,145 @@
+name: Orchestrator Workers
+slug: orchestrator-workers
+description: |
+  Canonical orchestrator-worker pattern for frontier tasks.
+
+  The orchestrator decomposes work into bounded work packages, parallel workers
+  execute their assignments, and a synthesizer produces the final answer with
+  explicit handoff artifacts between phases.
+is_active: true
+is_public: true
+is_system: true
+can_be_called_as_subworkflow: true
+timeout_seconds: 900
+max_retries: 2
+version: 1
+workflow_category: patterns
+
+input_schema:
+  type: object
+  properties:
+    objective:
+      type: string
+    worker_roles:
+      type: array
+      items:
+        type: string
+      default:
+        - researcher
+        - analyst
+    deliverable_format:
+      type: string
+      default: report
+  required:
+    - objective
+
+output_schema:
+  type: object
+  properties:
+    work_plan:
+      type: object
+    worker_outputs:
+      type: object
+    synthesis:
+      type: string
+
+reactflow_definition:
+  nodes:
+    - id: trigger_1
+      type: manual_trigger
+      position: { x: 100, y: 240 }
+      data:
+        label: Start
+        config:
+          input_schema:
+            objective: string
+            worker_roles: array
+            deliverable_format: string
+
+    - id: orchestrator_plan
+      type: agent_call
+      position: { x: 360, y: 240 }
+      data:
+        label: Orchestrator Plan
+        config:
+          agent_slug: admin
+          message: |
+            Decompose this objective into 2-4 explicit work packages with clear handoff contracts.
+
+            Objective: {{input.objective}}
+            Worker roles: {{input.worker_roles | default(["researcher", "analyst"]) }}
+
+            Return:
+            - work_plan
+            - worker_briefs
+            - synthesis_contract
+          output_key: orchestration_plan
+
+    - id: worker_fanout
+      type: parallel
+      position: { x: 660, y: 240 }
+      data:
+        label: Worker Fan-Out
+        config:
+          branches:
+            - name: worker_a
+              node_type: agent_call
+              config:
+                agent_slug: admin
+                message: |
+                  Execute worker brief A for objective "{{input.objective}}".
+                  Use the orchestrator handoff contract in {{orchestration_plan}}.
+                output_key: worker_a_output
+            - name: worker_b
+              node_type: agent_call
+              config:
+                agent_slug: admin
+                message: |
+                  Execute worker brief B for objective "{{input.objective}}".
+                  Use the orchestrator handoff contract in {{orchestration_plan}}.
+                output_key: worker_b_output
+          output_key: worker_outputs
+
+    - id: synthesize
+      type: agent_call
+      position: { x: 980, y: 240 }
+      data:
+        label: Synthesize
+        config:
+          agent_slug: admin
+          message: |
+            Synthesize the worker outputs into one {{input.deliverable_format | default("report")}}.
+
+            Objective: {{input.objective}}
+            Plan: {{orchestration_plan}}
+            Worker outputs: {{worker_outputs}}
+          output_key: final_synthesis
+
+    - id: complete
+      type: log
+      position: { x: 1260, y: 240 }
+      data:
+        label: Complete
+        config:
+          message_template: Orchestrator-worker pattern completed for {{input.objective}}
+          log_level: info
+
+  edges:
+    - id: e_start
+      source: start
+      target: trigger_1
+    - id: e1
+      source: trigger_1
+      target: orchestrator_plan
+    - id: e2
+      source: orchestrator_plan
+      target: worker_fanout
+    - id: e3
+      source: worker_fanout
+      target: synthesize
+    - id: e4
+      source: synthesize
+      target: complete
+    - id: e_end
+      source: complete
+      target: end

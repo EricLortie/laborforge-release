@@ -1,0 +1,32 @@
+{
+  "format_version": "1.0",
+  "package_id": "system-full-access",
+  "package_type": "job",
+  "display_name": "System Full Access Job",
+  "description": "Grants the assigned agent visibility of every enabled MCP tool via tool_policy.fallback_to_all=true. Reserved for platform-level system agents (admin).",
+  "version": "1.0.0",
+  "job_slug": "system-full-access",
+  "job_display_name": "System Full Access",
+  "job_category": "platform",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-04-16",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "platform_agents_only",
+  "requires": [
+    "platform"
+  ],
+  "notes": "Addresses the jobs-as-primary-surfacing architectural gap: the admin agent previously had 15 explicitly-allow-listed jobs and no fallback_to_all, so newly-discovered MCP tools never surfaced to it. Paired with the symmetric fallback_to_all merge fix in modules/tools/effective_tool_policy.py.",
+  "target_ecosystems": [
+    "admin"
+  ],
+  "signature": "ee71a93e12e185a1b9c6c07c7246ba9233b752d644cd86752500dfac4d38ad98bf858b23d9773fb6f17f8e2523b2a6696ef2a01a8bad5ac17bbbc811f2d77c0d",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:49.527124+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

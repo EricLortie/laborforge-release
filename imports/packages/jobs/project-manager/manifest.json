@@ -1,0 +1,58 @@
+{
+  "format_version": "1.0",
+  "package_id": "project-manager",
+  "package_type": "job",
+  "display_name": "Project Manager Job",
+  "description": "Manage projects and track issues across the platform. Integrates with\nLinear, Jira, GitHub Issues, and internal project management.\n\nEnables agents to:\n- Create and track issues for features, bugs, and tasks\n- Transition issues through workflow states\n- Assign work and manage team coordination\n- Add comments and collaborate on issue resolution",
+  "version": "1.0.0",
+  "job_slug": "project-manager",
+  "job_display_name": "Project Manager",
+  "job_category": "system",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "memory",
+    "projects"
+  ],
+  "required_capabilities": [
+    "workflow.create_task",
+    "integration.project",
+    "memory.persist"
+  ],
+  "components": {
+    "tools": 16,
+    "mcp_requirements": 2,
+    "scheduled_tasks": 3
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": false,
+  "tags": [
+    "job",
+    "system"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "memory",
+    "projects"
+  ],
+  "target_ecosystems": [
+    "admin",
+    "brand"
+  ],
+  "signature": "e6255f225ea56e6a5951199dea984bdec7b1ece732c0d2f4e18194c659a5c7fbbd2a19ef4253f5140a0465f9b7b36ef3b7c579714956e87c4c40bc595df52c06",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:48.952953+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

@@ -1,0 +1,123 @@
+# Job: Delegator
+# Package: delegator
+# Standalone job package - migrated from jobs.yaml
+# Source ecosystem: admin
+
+slug: delegator
+display_name: Delegator
+description: 'Spawn sub-agents (like Bot) to execute tasks in isolated contexts.
+
+  Enables parallel research, context isolation, and focused task execution
+
+  by delegating work to specialized sub-agents.
+
+
+  This capability follows 2026 best practices from Claude Code, LangGraph
+
+  subagents, and OpenAI Agents SDK for hierarchical agent orchestration.
+
+  '
+category: orchestration
+version: 1.2.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+# Required Capabilities (capability-based tool matching)
+# See: imports/packages/platform/system/capability_taxonomy.yaml
+required_capabilities:
+  - workflow.create_task
+  - workflow.status
+  - collaboration.delegate
+  - social.discover_agents
+
+mcp_requirements:
+  requirements:
+  - selectorType: mcp_definition
+    definitionName: agent_control
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: memory
+    scope: platform
+    required: false
+    permissionLevel: write
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  - summon_bot
+  # Reflex Instincts — cheap constrained-output verdicts (see INSTINCTS.md).
+  - consult_instinct
+  # Gutcheck — run a curated panel of instincts against one target.
+  - list_instincts
+  - gutcheck
+  - check_sub_agent
+  - resume_sub_agent
+  - cancel_sub_agent
+  - list_sub_agents
+  - save_agent_memory
+  - recall_agent_memory
+  - list_agent_memories
+  always_exclude: []
+scheduled_tasks:
+- key: verify_sub_agent_capability
+  display_name: Verify sub-agent capability
+  description: Test sub-agent spawning after system startup/reset.
+  cadence:
+    cron: 30 * * * *
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 1440
+  prompt: 'Verify that sub-agent spawning is working correctly.
+
+
+    ## PHASE 1: CHECK IF ALREADY VERIFIED
+
+    Check your memories for recent sub-agent verification tests.
+
+    If you find a recent verification (within last 24 hours), respond with
+
+    "Bot! ✅ Already verified" and skip the test.
+
+
+    ## PHASE 2: SPAWN TEST SUB-AGENT
+
+    If no recent verification found:
+
+    1. Spawn a test sub-agent with the task: "Confirm you are operational by responding with ''Bot! 🤖✅''"
+
+    2. Check the result for success
+
+
+    ## PHASE 3: RECORD RESULT
+
+    Save the verification result to your memory with category "system_verification".
+
+
+    ## OUTPUT
+
+    Report the verification status:
+
+    - Success: "Sub-agent capability verified ✅"
+
+    - Failure: "Sub-agent capability FAILED: [error details]"
+
+    '
+seed_installs:
+- admin
+- brand
+- social
+seed_assignments:
+- ecosystem_slug: admin
+  agent_slug: admin
+- ecosystem_slug: admin
+  agent_slug: orchestrator
+- ecosystem_slug: brand
+  agent_slug: the-manager
+- ecosystem_slug: social
+  agent_slug: the-host
+- ecosystem_slug: brand
+  agent_slug: the-strategist

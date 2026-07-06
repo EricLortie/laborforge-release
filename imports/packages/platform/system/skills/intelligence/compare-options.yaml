@@ -1,0 +1,96 @@
+slug: compare-options
+name: Compare Options
+description: Analyze and compare multiple options or alternatives
+category: intelligence
+visibility: system
+icon: scale
+author: LaborForge
+tags:
+- comparison
+- analysis
+- decision-making
+prompt_template: "Compare the following options and provide analysis to help with decision-making.\n\n## Options to Compare\n\
+  {{options}}\n\n{{#if criteria}}\n## Evaluation Criteria\n{{criteria}}\n{{/if}}\n\n{{#if context}}\n## Context\n{{context}}\n\
+  {{/if}}\n\n## Analysis Methodology\n\n**Step 1: Criteria Identification**\n- Extract or define evaluation dimensions\n-\
+  \ Weight criteria by importance to the decision\n- Identify deal-breakers or must-haves\n\n**Step 2: Structured Evaluation**\n\
+  - Score each option against each criterion\n- Document evidence for each score\n- Note uncertainties or information gaps\n\
+  \n**Step 3: Trade-off Analysis**\n- Identify which option wins on which criteria\n- Analyze trade-offs between options\n\
+  - Consider risk profiles of each choice\n\n**Step 4: Recommendation**\n- Synthesize into clear recommendation\n- Explain\
+  \ scenarios where recommendation changes\n- Provide confidence level\n\n## Output Contract\n\n```json\n{\n  \"options_analyzed\"\
+  : [\"list of options\"],\n  \"criteria_used\": [\n    {\"criterion\": \"name\", \"weight\": 0.0-1.0, \"description\": \"\
+  why this matters\"}\n  ],\n  \"comparison_matrix\": [\n    {\n      \"option\": \"option name\",\n      \"scores\": {\"\
+  criterion1\": 0-10, \"criterion2\": 0-10},\n      \"weighted_total\": 0.0-100.0\n    }\n  ],\n  \"pros_cons\": [\n    {\"\
+  option\": \"name\", \"pros\": [\"list\"], \"cons\": [\"list\"]}\n  ],\n  \"recommendation\": {\n    \"choice\": \"recommended\
+  \ option\",\n    \"confidence\": 0.0-1.0,\n    \"rationale\": \"why this choice\",\n    \"caveats\": [\"when this might\
+  \ not apply\"]\n  },\n  \"scenarios\": [\n    {\"scenario\": \"description\", \"best_option\": \"which wins here\"}\n  ]\n\
+  }\n```\n"
+input_schema:
+  type: object
+  properties:
+    options:
+      type: string
+      description: The options to compare (list them)
+    criteria:
+      type: string
+      description: Specific criteria to evaluate
+    context:
+      type: string
+      description: Context for the decision
+  required:
+  - options
+output_schema:
+  type: object
+  properties:
+    options_analyzed:
+      type: array
+      items:
+        type: string
+    criteria_used:
+      type: array
+      items:
+        type: object
+        properties:
+          criterion:
+            type: string
+          weight:
+            type: number
+          description:
+            type: string
+    comparison_matrix:
+      type: array
+      items:
+        type: object
+        properties:
+          option:
+            type: string
+          scores:
+            type: object
+          weighted_total:
+            type: number
+    pros_cons:
+      type: array
+      items:
+        type: object
+        properties:
+          option:
+            type: string
+          pros:
+            type: array
+          cons:
+            type: array
+    recommendation:
+      type: object
+      properties:
+        choice:
+          type: string
+        confidence:
+          type: number
+        rationale:
+          type: string
+        caveats:
+          type: array
+    scenarios:
+      type: array
+required_tools: []
+required_capabilities:
+- content.analyze

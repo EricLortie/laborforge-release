@@ -1,0 +1,51 @@
+# GitHub MCP Server Definition
+# Official MCP server from Model Context Protocol organization
+
+name: github
+display_name: GitHub Integration
+description: |
+  GitHub repository and issue management via MCP.
+  Provides access to repositories, issues, pull requests, and more.
+  
+  Official server from: modelcontextprotocol/server-github
+  Documentation: https://github.com/modelcontextprotocol/servers/tree/main/src/github
+
+# Official Docker image from MCP organization
+docker_image: modelcontextprotocol/server-github:latest
+
+# Transport type
+transport_type: sse
+
+# Scope: ecosystem = one instance per ecosystem (tenant isolation)
+scope: ecosystem
+
+# Official MCP catalog server
+is_official: true
+is_internal: false
+
+# Required secrets for GitHub API access
+required_secrets:
+  - GITHUB_PERSONAL_ACCESS_TOKEN
+
+# Configuration schema
+config_schema:
+  type: object
+  properties:
+    repositories:
+      type: array
+      items:
+        type: string
+      description: "List of repositories to access (format: owner/repo)"
+      example: ["octocat/Hello-World", "organization/repo-name"]
+  required:
+    - repositories
+
+# Default permissions
+default_permissions:
+  permission_level: write
+  rate_limit_per_minute: 60
+  allowed_tools: null  # null = all tools available
+
+
+
+

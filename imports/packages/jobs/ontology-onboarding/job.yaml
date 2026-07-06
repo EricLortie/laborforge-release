@@ -1,0 +1,148 @@
+# Ontology Onboarding - Temporary Corpus Build-Out Job (platform-level)
+#
+# Critical onboarding work for any tenant with an expansive imported corpus.
+# The ontology SCHEMA is seeded deterministically (ecosystem.yaml custom types);
+# this job has the relevant agent POPULATE the graph from the corpus, then
+# RETIRES (bounded scheduled task). After it retires, the hourly auto-extractor
+# and any curation jobs maintain the graph.
+#
+# This generalizes the admin-only seed_ontology_initialization_task (which builds
+# only ~6-13 structural entities and skips concepts) into a tenant-applicable,
+# capability-assigned, self-retiring job. Seed it down to corpus-rich tenants.
+
+slug: ontology-onboarding
+display_name: Ontology Onboarding
+description: |
+  Bounded knowledge-graph build-out for an ecosystem with an expansive corpus.
+  Each run, the assigned agent reads one uncovered slice of the corpus (anchored
+  on the ecosystem's canon/glossary), then adds well-formed entities,
+  relationships, and glossary terms into the ontology using the ecosystem's
+  curated entity/relationship types. The schedule retires after a fixed number
+  of passes, handing off to the hourly extractor.
+
+  Designed so a dense corpus exercises the ontology system (an agent building a
+  real, queryable graph) instead of sitting inert as RAG-only text.
+category: knowledge
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+required_capabilities:
+  - content.read
+  - content.search
+  - content.analyze
+  - knowledge.entity_lookup
+  - knowledge.graph_traverse
+  - memory.persist
+  - memory.recall
+
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: ontology
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: content
+      scope: platform
+      required: true
+      permissionLevel: read
+    - selectorType: mcp_definition
+      definitionName: search
+      scope: platform
+      required: false
+      permissionLevel: read
+    - selectorType: mcp_definition
+      definitionName: memory
+      scope: platform
+      required: false
+      permissionLevel: write
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    # Know the (curated) schema before writing
+    - get_ontology_schema
+    - list_entity_types
+    - list_relationship_types
+    # Search + dedup before adding
+    - search_entities
+    - get_entity_by_name
+    - find_similar_entities
+    # Write the graph
+    - add_entity
+    - update_entity
+    - verify_entity
+    - add_relationship
+    - get_connected_entities
+    # Glossary
+    - lookup_glossary_term
+    - add_glossary_term
+    - search_glossary
+    # Bulk extraction over a specific corpus doc when warranted
+    - extract_from_document
+    # Progress + state
+    - get_ontology_stats
+    # Read the corpus
+    - rag_search_content
+    - rag_search_enhanced
+    - read_document_chunks
+    # Remember what's been covered
+    - save_agent_memory
+    - recall_agent_memory
+  always_exclude: []
+
+scheduled_tasks:
+  - key: ontology_buildout_pass
+    model_tier: background
+    display_name: Ontology build-out pass
+    description: One corpus slice into the graph (entities/relationships/glossary), then retires after the last pass.
+    cadence:
+      cron: "0 */12 * * *"   # every 12h — eight passes ≈ 4 days, then retires
+      max_runs: 8
+    enabled: true
+    delivery:
+      mode: per_agent_task
+      dedupe_window_minutes: 360
+    prompt: |
+      Build out this ecosystem's knowledge graph from its own corpus, ONE slice
+      per run. This schedule retires after the last pass — make each pass count,
+      and don't repeat slices.
+
+      1. **Recall progress.** recall_agent_memory(category="ontology_buildout") —
+         which slices/themes you've already covered, and the schema you're using.
+      2. **Know the schema.** get_ontology_schema / list_entity_types /
+         list_relationship_types. Use the ecosystem's CURATED types — do not
+         invent new types. (For this tenant they include Formula, Framework,
+         Initiative; manifesto-style tenets are the base Axiom type, live
+         theses are Belief. Relationships include operationalizes,
+         part_of_system, tenet_of, builds_on.)
+      3. **Pick ONE uncovered slice** (a theme, a tool family, a document
+         cluster). Read it: rag_search_content / read_document_chunks, anchored
+         on the ecosystem's canon and glossary so naming is canonical.
+      4. **Add well-formed graph.** For each durable, specific concept:
+         find_similar_entities FIRST (dedup; merge into the canonical node, e.g.
+         "ULM" == "Universal Life Metrics"), then add_entity with the right type
+         and confidence ≥ 0.75. Add_relationship for named relationships
+         (e.g. a formula operationalizes a concept; a formula is part_of_system
+         a framework; a tenet_of the collective; X builds_on Y). add_glossary_term
+         for recurring terms the glossary table still lacks. verify_entity for
+         high-confidence canonical nodes.
+      5. **Discipline.** Most text yields few real entities. An empty graph beats
+         a polluted one — prefer fewer, well-anchored, well-typed nodes over many
+         vague Concepts. Stay inside the curated schema.
+      6. **Save progress.** save_agent_memory(category="ontology_buildout",
+         content=<slice covered + entities/relationships added + what's next>),
+         so the build-out accumulates instead of repeating.
+
+seed_installs:
+  - hipster-energy
+  # Add any other corpus-rich tenant here + a matching seed_assignment below.
+
+seed_assignments:
+  # Single owner per ecosystem (avoid redundant build-out fan-out).
+  - ecosystem_slug: hipster-energy
+    agent_slug: godels-phenomena-analyst   # the non-materialist ontology specialist

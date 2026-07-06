@@ -1,0 +1,233 @@
+display_name: Collaboration MCP Server (ADP)
+description: Agent Discovery Protocol for multi-agent collaboration. Enables agents
+  to discover and coordinate with other agents based on capabilities, roles, and expertise.
+transport_type: sse
+scope: ecosystem
+is_official: false
+is_internal: true
+action_cost: 2
+required_secrets: []
+config_schema:
+  type: object
+  properties: {}
+  required: []
+default_permissions:
+  permission_level: read
+  rate_limit_per_minute: 30
+capability_metadata:
+  type: agent_coordination
+  capabilities:
+    agent_discovery: true
+    capability_matching: true
+    role_matching: true
+    dynamic_routing: true
+    per_ecosystem_isolation: true
+    multi_tenant: true
+    rate_limiting: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking: null
+  mcp_connection:
+    url: http://mcp-collaboration:8080/mcp/
+    transport: sse
+    timeout: 30
+  mcp_tools:
+  - name: discover_agents_by_capability
+    description: Find agents with specific capabilities in the ecosystem
+    required_params:
+    - capabilities
+    optional_params:
+    - include_platform_agents
+    returns: agent_list
+  - name: discover_agents_by_role
+    description: Find agents by role or persona matching
+    required_params:
+    - role
+    optional_params: []
+    returns: agent_list
+  - name: list_ecosystem_agents
+    description: List all agents available in the ecosystem
+    required_params: []
+    optional_params:
+    - include_platform_agents
+    - limit
+    returns: agent_list
+  - name: get_agent_details
+    description: Get detailed information about a specific agent
+    required_params:
+    - agent_id_or_slug
+    optional_params: []
+    returns: agent_details
+  - name: discover_agents_by_tags
+    description: Find agents with specific tags (e.g., 'creative', 'technical', 'research')
+    required_params:
+    - tags
+    optional_params:
+    - match_all
+    - include_platform_agents
+    returns: agent_list
+  - name: discover_agents_with_social_context
+    description: Discover agents with social relationship and presence context
+    required_params: []
+    optional_params:
+    - include_relationships
+    - include_presence
+    - include_interests
+    - filter_available_only
+    - limit
+    returns: enriched_agent_list
+  - name: search_agents
+    description: Comprehensive agent search across tags, capabilities, role, and expertise
+    required_params:
+    - query
+    optional_params:
+    - search_tags
+    - search_capabilities
+    - search_persona
+    - search_name
+    - include_platform_agents
+    - limit
+    returns: ranked_agent_list
+  - name: send_message_to_agent
+    description: Send a direct message to another agent (async)
+    required_params:
+    - target_agent_id
+    - message
+    optional_params:
+    - conversation_id
+    - context
+    returns: message_sent_confirmation
+  - name: invoke_agent
+    description: Synchronously invoke another agent and wait for their response
+    required_params:
+    - target_agent_id
+    - message
+    optional_params:
+    - timeout_seconds
+    returns: agent_response
+  - name: check_agent_messages
+    description: Check for new messages from other agents
+    required_params: []
+    optional_params:
+    - since_minutes
+    returns: message_list
+  - name: record_agent_assessment
+    description: Record a behavioral assessment score for an agent
+    required_params:
+    - target_agent_id
+    - overall_score
+    optional_params:
+    - dimension_scores
+    - strengths
+    - areas_for_improvement
+    - recommendations
+    - intervention_priority
+    returns: assessment_record
+  - name: get_agent_assessments
+    description: Retrieve assessment history for agents
+    required_params: []
+    optional_params:
+    - target_agent_id
+    - limit
+    - include_details
+    returns: assessment_list
+  # Task Delegation Tools
+  - name: delegate_task
+    description: Delegate a task to another agent for asynchronous execution
+    required_params:
+    - assignee_agent_id
+    - title
+    optional_params:
+    - description
+    - instructions
+    - task_type
+    - priority
+    - due_in_hours
+    - input_data
+    - auto_accept
+    returns: delegation_details
+  - name: get_my_delegations
+    description: Get tasks I've delegated to other agents
+    required_params: []
+    optional_params:
+    - status
+    - limit
+    returns: delegation_list
+  - name: get_my_assigned_tasks
+    description: Get tasks assigned to me by other agents
+    required_params: []
+    optional_params:
+    - status
+    - include_pending
+    - limit
+    returns: delegation_list
+  - name: get_delegation_status
+    description: Get the current status of a specific delegation
+    required_params:
+    - delegation_id
+    optional_params:
+    - include_activities
+    returns: delegation_details
+  - name: accept_delegation
+    description: Accept a pending task delegation assigned to you
+    required_params:
+    - delegation_id
+    optional_params:
+    - comment
+    returns: delegation_details
+  - name: start_delegation
+    description: Mark a delegation as in progress
+    required_params:
+    - delegation_id
+    optional_params:
+    - comment
+    returns: delegation_details
+  - name: complete_delegation
+    description: Mark a delegation as completed with results
+    required_params:
+    - delegation_id
+    - result_summary
+    optional_params:
+    - output_data
+    returns: delegation_details
+  - name: update_delegation_progress
+    description: Update progress on a delegation I'm working on
+    required_params:
+    - delegation_id
+    - progress_percent
+    optional_params:
+    - progress_notes
+    returns: delegation_details
+  - name: provide_delegation_feedback
+    description: Provide feedback on a completed delegation (as delegator)
+    required_params:
+    - delegation_id
+    - feedback
+    optional_params:
+    - rating
+    returns: delegation_details
+  - name: cancel_delegation
+    description: Cancel a delegation I created
+    required_params:
+    - delegation_id
+    optional_params:
+    - reason
+    returns: delegation_details
+  - name: get_delegation_statistics
+    description: Get delegation statistics for an agent or ecosystem
+    required_params: []
+    optional_params:
+    - target_agent_id
+    - days
+    returns: delegation_statistics
+  - name: health_check
+    description: Check the health status of the Collaboration MCP Server
+    required_params: []
+    optional_params: []
+    returns: health_status
+default_capability_tags:
+- delegation.create
+- delegation.manage
+- delegation.complete
+slug: collaboration

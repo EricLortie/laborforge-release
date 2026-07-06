@@ -1,0 +1,205 @@
+# Model Pricing Configuration
+# Pricing data for LLM models - loaded as fallback when API pricing is unavailable
+# Prices are per 1,000 tokens (1K tokens)
+#
+# IMPORTANT: This file should be updated periodically from provider pricing pages.
+# Primary source of truth is API discovery - this is only a fallback.
+#
+# Sources:
+# - OpenAI: https://openai.com/pricing
+# - Anthropic: https://www.anthropic.com/pricing
+# - Google: https://ai.google.dev/pricing
+# - Ollama: Free (local inference)
+
+name: "Model Pricing Configuration"
+description: "Fallback pricing data for LLM models when API pricing unavailable"
+version: "1.0.0"
+last_updated: "2025-01-15"
+
+# Pricing by provider - models discovered dynamically via API
+# This config provides pricing data that cannot be fetched from APIs
+pricing:
+  openai:
+    # Prices per 1K tokens (input/output)
+    # Context length in tokens
+    models:
+      gpt-4o:
+        input_price_1k: 0.0025
+        output_price_1k: 0.01
+        context_length: 128000
+        supports_streaming: true
+        supports_tools: true
+      gpt-4o-mini:
+        input_price_1k: 0.00015
+        output_price_1k: 0.0006
+        context_length: 128000
+        supports_streaming: true
+        supports_tools: true
+      gpt-4-turbo:
+        input_price_1k: 0.01
+        output_price_1k: 0.03
+        context_length: 128000
+        supports_streaming: true
+        supports_tools: true
+      gpt-4:
+        input_price_1k: 0.03
+        output_price_1k: 0.06
+        context_length: 8192
+        supports_streaming: true
+        supports_tools: true
+      gpt-4-32k:
+        input_price_1k: 0.06
+        output_price_1k: 0.12
+        context_length: 32768
+        supports_streaming: true
+        supports_tools: true
+      gpt-3.5-turbo:
+        input_price_1k: 0.0005
+        output_price_1k: 0.0015
+        context_length: 16385
+        supports_streaming: true
+        supports_tools: true
+      o1:
+        input_price_1k: 0.015
+        output_price_1k: 0.06
+        context_length: 200000
+        supports_streaming: true
+        supports_tools: true
+      o1-mini:
+        input_price_1k: 0.003
+        output_price_1k: 0.012
+        context_length: 128000
+        supports_streaming: true
+        supports_tools: true
+      o1-preview:
+        input_price_1k: 0.015
+        output_price_1k: 0.06
+        context_length: 128000
+        supports_streaming: true
+        supports_tools: true
+
+  anthropic:
+    # Prices per 1K tokens (converted from $/MTok)
+    models:
+      claude-opus-4-20250514:
+        input_price_1k: 0.015
+        output_price_1k: 0.075
+        context_length: 200000
+        supports_streaming: true
+        supports_tools: true
+      claude-sonnet-4-20250514:
+        input_price_1k: 0.003
+        output_price_1k: 0.015
+        context_length: 200000
+        supports_streaming: true
+        supports_tools: true
+      claude-3-5-sonnet-20241022:
+        input_price_1k: 0.003
+        output_price_1k: 0.015
+        context_length: 200000
+        supports_streaming: true
+        supports_tools: true
+      claude-3-5-sonnet-latest:
+        input_price_1k: 0.003
+        output_price_1k: 0.015
+        context_length: 200000
+        supports_streaming: true
+        supports_tools: true
+      claude-3-5-haiku-20241022:
+        input_price_1k: 0.0008
+        output_price_1k: 0.004
+        context_length: 200000
+        supports_streaming: true
+        supports_tools: true
+      claude-3-5-haiku-latest:
+        input_price_1k: 0.0008
+        output_price_1k: 0.004
+        context_length: 200000
+        supports_streaming: true
+        supports_tools: true
+      claude-3-opus-20240229:
+        input_price_1k: 0.015
+        output_price_1k: 0.075
+        context_length: 200000
+        supports_streaming: true
+        supports_tools: true
+      claude-3-sonnet-20240229:
+        input_price_1k: 0.003
+        output_price_1k: 0.015
+        context_length: 200000
+        supports_streaming: true
+        supports_tools: true
+      claude-3-haiku-20240307:
+        input_price_1k: 0.00025
+        output_price_1k: 0.00125
+        context_length: 200000
+        supports_streaming: true
+        supports_tools: true
+
+  gemini:
+    # Google Gemini models
+    models:
+      gemini-2.0-flash:
+        input_price_1k: 0.0001
+        output_price_1k: 0.0004
+        context_length: 1000000
+        supports_streaming: true
+        supports_tools: true
+      gemini-2.0-pro:
+        input_price_1k: 0.00125
+        output_price_1k: 0.005
+        context_length: 1000000
+        supports_streaming: true
+        supports_tools: true
+      gemini-1.5-flash:
+        input_price_1k: 0.000075
+        output_price_1k: 0.0003
+        context_length: 1000000
+        supports_streaming: true
+        supports_tools: true
+      gemini-1.5-pro:
+        input_price_1k: 0.00125
+        output_price_1k: 0.005
+        context_length: 2000000
+        supports_streaming: true
+        supports_tools: true
+
+  ollama:
+    # Local models - all free
+    # Models discovered dynamically via Ollama API
+    # Default pricing for any discovered model
+    default_pricing:
+      input_price_1k: 0.0
+      output_price_1k: 0.0
+      supports_streaming: true
+      supports_tools: false
+      note: "Local inference - no cost"
+
+  openrouter:
+    # OpenRouter passes through pricing from underlying providers
+    # Models and pricing discovered via OpenRouter API
+    api_provides_pricing: true
+    pricing_endpoint: "https://openrouter.ai/api/v1/models"
+
+# Provider API endpoints for model discovery
+discovery_endpoints:
+  openai:
+    models_url: "https://api.openai.com/v1/models"
+    auth_header: "Authorization"
+    auth_prefix: "Bearer"
+  anthropic:
+    models_url: "https://api.anthropic.com/v1/models"
+    auth_header: "x-api-key"
+    version_header: "anthropic-version"
+    version_value: "2023-06-01"
+  gemini:
+    # Uses google.generativeai SDK
+    sdk_discovery: true
+  ollama:
+    models_url: "http://localhost:11434/api/tags"
+    no_auth: true
+  openrouter:
+    models_url: "https://openrouter.ai/api/v1/models"
+    auth_header: "Authorization"
+    auth_prefix: "Bearer"
+    includes_pricing: true

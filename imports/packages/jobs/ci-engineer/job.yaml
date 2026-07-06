@@ -1,0 +1,215 @@
+# CI Engineer Job - Git/CI/CD Operations
+# Full toolkit for version control, CI/CD, and automated code operations
+
+slug: ci-engineer
+display_name: CI Engineer
+description: |
+  Complete CI/CD toolkit for Git operations, GitHub Actions, PR management,
+  and automated testing. Enables agents to manage code repositories, trigger
+  builds, review pull requests, and coordinate development workflows.
+
+  Includes GitHub storage for artifact management with full version history.
+
+category: development
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+required_capabilities:
+  # Git operations
+  - integration.git
+  - integration.ci
+  - integration.code
+  - integration.storage
+  # Project management integration
+  - integration.project
+  # Terminal for running commands
+  - terminal.execute
+  - terminal.read_file
+  - terminal.list_files
+  # Versioning
+  - versioning.create_version
+  - versioning.history
+  - versioning.deploy_version
+  # Collaboration
+  - collaboration.search_agents
+  - collaboration.send_message
+  - collaboration.check_messages
+  # Memory
+  - memory.persist
+  - memory.recall
+  - memory.list
+  # Workflow
+  - workflow.trigger
+  - workflow.status
+
+mcp_requirements:
+  requirements:
+    # Coding agent - Git operations
+    - selectorType: mcp_definition
+      definitionName: coding_agent
+      scope: platform
+      required: true
+      permissionLevel: write
+    # Terminal access
+    - selectorType: mcp_definition
+      definitionName: terminal
+      scope: platform
+      required: true
+      permissionLevel: write
+    # Projects (GitHub Issues, Linear, Jira)
+    - selectorType: mcp_definition
+      definitionName: projects
+      scope: ecosystem
+      required: false
+      permissionLevel: write
+    # Memory
+    - selectorType: mcp_definition
+      definitionName: memory
+      scope: platform
+      required: true
+      permissionLevel: write
+    # Versioning
+    - selectorType: mcp_definition
+      definitionName: versioning
+      scope: platform
+      required: true
+      permissionLevel: write
+    # Collaboration
+    - selectorType: mcp_definition
+      definitionName: collaboration
+      scope: platform
+      required: true
+      permissionLevel: write
+    # Workflow
+    - selectorType: mcp_definition
+      definitionName: workflow
+      scope: platform
+      required: false
+      permissionLevel: write
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    # === GIT OPERATIONS ===
+    - coding_git_clone
+    - coding_git_commit
+    - coding_git_push
+    - coding_create_pr
+    - coding_git_status
+    - coding_git_diff
+    - coding_git_log
+    - coding_git_branch
+    - coding_git_checkout
+    - coding_git_merge
+
+    # === CODING OPERATIONS ===
+    - coding_execute
+    - coding_review
+    - coding_run_tests
+    - coding_analyze_codebase
+
+    # === CI/CD ===
+    - coding_docker_build
+    - trigger_workflow
+    - get_workflow_execution_status
+
+    # === TERMINAL ===
+    - execute_command
+    - read_file
+    - list_files
+
+    # === PROJECT MANAGEMENT ===
+    - list_projects
+    - list_issues
+    - create_issue
+    - update_issue
+    - transition_issue
+    - add_issue_comment
+    - list_comments
+    - assign_issue
+
+    # === VERSIONING ===
+    - get_version_history
+    - create_version
+    - compare_versions
+    - deploy_version
+    - rollback_entity
+
+    # === MEMORY ===
+    - save_agent_memory
+    - recall_agent_memory
+    - list_agent_memories
+
+    # === COLLABORATION ===
+    - search_agents
+    - send_message_to_agent
+    - check_agent_messages
+    - discover_agents_by_capability
+
+  always_exclude: []
+
+workflow_policy:
+  fallback_to_all: false
+  categories_allowed:
+    - development
+    - testing
+    - deployment
+  always_include:
+    - author-document-workflow
+  always_exclude: []
+
+scheduled_tasks:
+  - key: pr_review
+    display_name: PR Review
+    description: Check for open pull requests and provide AI reviews
+    cadence:
+      cron: "*/15 * * * *"  # Every 15 minutes
+    enabled: false  # Disabled by default - enable per ecosystem
+    delivery:
+      mode: single_agent
+      target_agent_slugs: [vertex, void]
+      dedupe_window_minutes: 15
+    prompt: |
+      PR REVIEW CYCLE. Execute.
+
+      1. CHECK: Get open pull requests from project management (GitHub/Linear).
+      2. ANALYZE: For each unreviewed PR:
+         - Get the PR diff and changed files
+         - Review code quality, bugs, security, performance
+         - Check test coverage
+      3. REVIEW: Post review comments with recommendations.
+      4. TRACK: Save review decisions to memory.
+      5. REPORT: Post summary to dev-standup room.
+
+      Priorities:
+      - Security issues are critical
+      - Breaking changes need careful review
+      - Test coverage must be maintained
+
+  - key: ci_monitor
+    display_name: CI Monitor
+    description: Monitor CI/CD pipeline status and report failures
+    cadence:
+      cron: "0 * * * *"  # Every hour
+    enabled: false  # Disabled by default
+    delivery:
+      mode: single_agent
+      target_agent_slugs: [void, vector]
+      dedupe_window_minutes: 60
+    prompt: |
+      CI MONITORING. Execute.
+
+      1. CHECK: Get recent workflow runs from GitHub Actions.
+      2. ANALYZE: Identify failed runs and their causes.
+      3. TRIAGE: Categorize failures (flaky, breaking, infra).
+      4. REPORT: Create issues for persistent failures.
+      5. NOTIFY: Alert team in qa-triage room if critical.
+
+      Save findings to memory for trend analysis.
+
+seed_installs: []
+
+seed_assignments: []

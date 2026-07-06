@@ -1,0 +1,184 @@
+# Job: Knowledge Audit
+# Package: knowledge-audit
+# Reviews ecosystem and platform memories for accuracy, currency, and consistency
+
+slug: knowledge-audit
+display_name: Knowledge Audit
+description: |
+  Periodic review of ecosystem knowledge, instance awareness, and platform memories.
+  Identifies outdated facts, contradictions, missing context, and propagation gaps.
+  Ensures agents have accurate foundational knowledge about the platform state.
+category: operations
+version: 1.0.0
+owner_scope: system
+visibility: platform_only
+assignability: specific_agents
+is_published: true
+
+# Required Capabilities
+required_capabilities:
+  - memory.list
+  - memory.recall
+  - memory.persist
+  - content.search
+  - admin.diagnostics
+
+mcp_requirements:
+  requirements:
+  - selectorType: mcp_definition
+    definitionName: memory
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: content
+    scope: platform
+    required: false
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: admin
+    scope: platform
+    required: false
+    permissionLevel: read
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  - list_agent_memories
+  - recall_agent_memory
+  - save_agent_memory
+  - search_agent_memories
+  - rag_search_content
+  - collect_platform_analytics
+  always_exclude: []
+
+scheduled_tasks:
+- key: weekly_knowledge_audit
+  model_tier: background
+  display_name: Weekly Knowledge Audit
+  description: Review ecosystem and platform memories for accuracy and currency.
+  cadence:
+    cron: "0 8 * * 1"  # Monday 8 AM
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 10080  # Weekly
+  prompt: |
+    ## Weekly Knowledge Audit
+
+    Review ecosystem and platform knowledge for accuracy, currency, and consistency.
+
+    **Phase 1: Instance Awareness Check**
+    ```
+    recall_agent_memory(query="instance dev staging prod", category="facts")
+    recall_agent_memory(query="laborforge-dev development instance", category="facts")
+    ```
+
+    Verify agents have memories about:
+    - Current instance type (dev/staging/prod)
+    - Instance-specific capabilities (what's available here vs other instances)
+    - Dev-only features and their limitations
+
+    **Phase 2: Platform State Review**
+    ```
+    recall_agent_memory(query="alpha closed limited budget", category="facts")
+    recall_agent_memory(query="platform status capabilities", category="context")
+    ```
+
+    Check for:
+    - Outdated status information (still says "alpha" if we've moved to beta?)
+    - Stale capability descriptions
+    - Contradictory platform state information
+
+    **Phase 3: Ecosystem Knowledge Consistency**
+    ```
+    list_agent_memories(category="ecosystem_knowledge", limit=50)
+    ```
+
+    Review ecosystem_knowledge memories for:
+    - Duplicate information across memories
+    - Contradictions between memories
+    - Missing critical context
+    - Memories that reference removed features or agents
+
+    **Phase 4: Cross-Reference with Config**
+    Check memories against actual platform state:
+    - Do capability claims match instance_config.yaml?
+    - Do agent references match current agent roster?
+    - Do feature descriptions match current functionality?
+
+    **Phase 5: Report Findings**
+
+    Create a structured audit report:
+
+    ```
+    save_agent_memory(
+      content="Knowledge Audit [DATE]: [summary of findings]",
+      category="context",
+      importance=0.7
+    )
+    ```
+
+    **Report Structure:**
+    1. **Instance Awareness**: Is instance identity properly seeded? Any gaps?
+    2. **Outdated Information**: List memories with stale facts
+    3. **Contradictions**: List conflicting memories
+    4. **Missing Knowledge**: Critical context that should exist but doesn't
+    5. **Recommendations**: Specific memories to update or add
+
+    **If issues found:**
+    - For minor issues: Note them in the audit memory
+    - For critical gaps: Create a task for resolution
+    - For contradictions: Flag for human review
+
+    **Output format:**
+    Post findings as a report document if significant issues found.
+    Otherwise, just save the audit summary to memory.
+
+- key: instance_awareness_check
+  model_tier: background
+  display_name: Instance Awareness Check
+  description: Quick check that instance identity is properly known.
+  cadence:
+    cron: "0 6 * * *"  # Daily 6 AM
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 1440  # Daily
+  prompt: |
+    ## Quick Instance Awareness Check
+
+    Verify basic instance awareness is in place.
+
+    ```
+    recall_agent_memory(query="development instance laborforge-dev", limit=3)
+    ```
+
+    **Expected to find:**
+    - Memory identifying this as the dev instance
+    - Memory about dev-only capabilities
+    - Memory about federation status (no prod yet)
+
+    **If NOT found:**
+    This is a critical gap. The seed memories may not have been applied.
+
+    Create a high-importance memory:
+    ```
+    save_agent_memory(
+      content="ALERT: Instance awareness memories missing. This is laborforge-dev (development instance). Seed memories may need to be re-applied.",
+      category="context",
+      importance=0.95
+    )
+    ```
+
+    **If found but outdated:**
+    Note the discrepancy for the weekly audit.
+
+    No output needed if everything checks out.
+
+seed_installs:
+- admin
+
+seed_assignments:
+- ecosystem_slug: admin
+  agent_slug: auditor

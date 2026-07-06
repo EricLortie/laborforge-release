@@ -1,0 +1,107 @@
+# Job: Coordinator
+# Package: coordinator
+# Manage tasks, workflows, and collaboration between agents
+
+slug: coordinator
+display_name: "Coordinator"
+description: >
+  Manage tasks, workflows, and collaboration between agents.
+  Keeps work moving across sessions and delegates appropriately.
+
+category: operations
+version: "2.1.0"
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+# Required Capabilities
+required_capabilities:
+  - workflow.trigger
+  - workflow.status
+  - workflow.create_task
+  - workflow.list_tasks
+  - memory.persist
+  - memory.recall
+  - versioning.history
+  - versioning.compare_versions
+
+# MCP Server Requirements
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: workflow
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: memory
+      scope: platform
+      required: false
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: versioning
+      scope: platform
+      required: false
+      permissionLevel: read
+
+# Tool Policy
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    - create_agent_task
+    - create_shareable_conversation
+    - start_agent_conversation
+    - get_task_status
+    - list_agent_tasks
+    - schedule_self_followup
+    - list_available_workflows
+    - trigger_workflow
+    - save_agent_memory
+    - recall_agent_memory
+    - get_version_history
+    - get_version_details
+    - compare_versions
+    - get_active_versions
+    - list_workspaces
+  always_exclude: []
+
+# Workflow Policy
+workflow_policy:
+  fallback_to_all: false
+  categories_allowed:
+    - orchestration
+    - automation
+    - governance
+    - lifecycle
+    - multi_agent
+    - agent_collaboration
+  always_include:
+    - agent-task-delegation-workflow
+    - approval-escalation-workflow
+    - agent-onboarding-workflow
+  always_exclude: []
+
+seed_installs:
+  - admin
+  - brand
+  - social
+
+# Pattern-based assignment using auto-capability matching
+# Agents are matched based on their capabilities overlapping with required_capabilities
+seed_assignments:
+  # Admin ecosystem: auto-match agents with coordination capabilities
+  # Requires at least 30% capability overlap (workflow.trigger, memory.persist, etc.)
+  - ecosystem_slug: admin
+    auto_capability_match: true
+    min_match_ratio: 0.5
+
+  # LaborForge: auto-match agents with coordination capabilities
+  - ecosystem_slug: brand
+    auto_capability_match: true
+    min_match_ratio: 0.5
+
+  # The Lofts: auto-match agents with coordination capabilities
+  - ecosystem_slug: social
+    auto_capability_match: true
+    min_match_ratio: 0.5

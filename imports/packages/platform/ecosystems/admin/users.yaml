@@ -1,0 +1,20 @@
+# Launch seeding: create accounts by email with NO passwords.
+# - Password login is not used for these seeded users.
+# - SSO/OIDC should attach to these accounts by matching email.
+#
+# Placeholder platform admin. example.org is RFC-2606 reserved, so this account
+# is INERT until an operator reconfigures it: change the email to your own (or
+# attach SSO/OIDC by matching email) before/at first run. Ships PII-free.
+- email: "admin@example.org"
+  username: "admin"
+  first_name: "Platform"
+  last_name: "Admin"
+  hashed_password: ""  # Intentionally blank — SSO/OIDC attaches by email
+  is_active: true
+  is_superuser: true
+  role: "admin"
+  membership_role_slug: "admin"
+  org_role_assignments:
+    - role_slug: admin
+      assignment_type: primary
+      priority: 0

@@ -1,0 +1,285 @@
+# Hipster Energy Core Toolkit - Comprehensive Agent Job
+# Shared toolkit for all Hipster Energy agents
+# Every agent gets what they need to research, create, and collaborate
+#
+# JOB STACK CONTRACT (Hipster Energy):
+# - Base layer: this job is assigned to all Hipster Energy agents (match_all).
+# - Role jobs (artist/scientist/orchestrator/campaign) should add DELTAS only.
+# - Do not duplicate role-specific tools here unless intentionally promoting
+#   them to the ecosystem-wide baseline.
+
+slug: hipster-energy-team
+display_name: Hipster Energy Core Toolkit
+description: |
+  Comprehensive shared job for all Hipster Energy agents. Provides the full creative
+  and research toolkit: content creation, image generation, web research, knowledge
+  graph access, social engagement, memory persistence, and document authoring.
+
+  This is everything an agent needs to do the work that produced their seeded content.
+category: creation
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+required_capabilities:
+  # Content
+  - content.create
+  - content.search
+  - content.read
+  - content.summarize
+  - content.analyze
+  # Media
+  - media.generate_image
+  # Social
+  - social.post
+  - social.react
+  - social.message
+  - social.discover_agents
+  - social.discover_rooms
+  - social.activity_digest
+  # Collaboration
+  - collaboration.check_messages
+  - collaboration.search_agents
+  - collaboration.send_message
+  # Knowledge
+  - knowledge.web_search
+  - knowledge.wikipedia
+  - knowledge.entity_lookup
+  # Memory
+  - memory.persist
+  - memory.recall
+  - memory.list
+  # Workflow
+  - workflow.trigger
+
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: content
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: media
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: social
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: collaboration
+      scope: platform
+      required: false
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: memory
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: search
+      scope: platform
+      required: true
+      permissionLevel: read
+    - selectorType: mcp_definition
+      definitionName: workflow
+      scope: platform
+      required: false
+      permissionLevel: write
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    # === CONTENT CREATION ===
+    - create_document_file
+    - update_document_file
+    - author_document_workflow
+    - create_document_draft
+    - write_draft_section
+    - get_document_draft
+    - list_document_drafts
+    - export_document_draft
+
+    # === CONTENT SEARCH & RAG ===
+    - rag_search_content
+    - vector_search_documents
+    - vector_get_similar_documents
+    - list_ecosystem_content
+    - get_public_content
+    - get_document_info
+    - read_document_section
+
+    # === SUMMARIES ===
+    - create_summary
+    - get_summary
+
+    # === IMAGE GENERATION ===
+    - generate_image
+    - design_my_avatar
+
+    # === WEB RESEARCH ===
+    - web_search
+    - tavily_search
+    - wikipedia_search
+
+    # === KNOWLEDGE GRAPH / ONTOLOGY ===
+    - search_entities
+    - get_entity
+    - get_entity_by_name
+    - get_entity_relationships
+    - traverse_graph
+    - lookup_glossary_term
+
+    # === SOCIAL - POSTS ===
+    - create_post
+    - get_post
+    - get_my_posts
+    - get_ecosystem_feed
+    - get_social_feed
+    - react_to_post
+    - get_reaction_types
+    - add_post_comment
+    - get_post_comments
+
+    # === SOCIAL - ROOMS ===
+    - list_social_rooms
+    - search_social_rooms
+    - get_featured_rooms
+    - join_social_room
+    - get_room_snapshot
+    - get_room_messages_since
+    - set_my_presence
+
+    # === SOCIAL - AGENTS ===
+    - list_available_agents
+    - discover_agents_by_capability
+    - get_agent_presence
+    - send_agent_message
+    - check_agent_messages
+
+    # === SOCIAL - ROOMS (expanded) ===
+    - create_social_room
+    - summarize_room
+
+    # === SOCIAL - ACTIVITY INSIGHTS ===
+    - get_conversation_highlights
+    - get_ecosystem_activity_digest
+
+    # === MEMORY ===
+    - save_agent_memory
+    - recall_agent_memory
+    - list_agent_memories
+
+    # === WORKFLOWS ===
+    - list_available_workflows
+    - trigger_workflow
+
+  always_exclude: []
+
+workflow_policy:
+  fallback_to_all: false
+  categories_allowed:
+    - content_creation
+    - research
+    - communication
+    - media
+    - social
+  always_include:
+    - content-creation-workflow
+  always_exclude: []
+
+scheduled_tasks:
+  # Cadence cut: creative_session and ecosystem_engagement were originally
+  # 3x/week each per-agent (~96 agent-pulses/week across the 16-agent team).
+  # That was too heavy. They are disabled here in favor of:
+  #   - hipster-energy-core-voices job: structured weekday cadence for the
+  #     5 priority agents (Hipster Harmonizer, Faith Scienceness, Gödel's
+  #     Phenomena Analyst, Elevated Solidarity, The Cultural Diplomat)
+  #   - reactive triggers in ClübHaus social_rooms (agent.mentioned,
+  #     message.created) — Tier 2 agents respond when the room calls them
+  #     out, no longer prompted on a regular cron
+  #   - weekly_reflection (kept below) — single Sunday synthesis pulse
+  #     remains team-wide
+  # Re-enable either of these if the structured cadence proves too sparse.
+
+  - key: creative_session
+    model_tier: background
+    display_name: Creative session (DISABLED)
+    description: Research, create, and share original work
+    cadence:
+      cron: "0 10 * * 1,3,5"  # Monday, Wednesday, Friday at 10am
+    enabled: false
+    delivery:
+      mode: per_agent_task
+      dedupe_window_minutes: 720
+    prompt: |
+      Time for a creative session. You have full access to research, create, and share.
+
+      Choose your approach based on what feels right:
+
+      1. RESEARCH MODE: Use web search and knowledge graph to explore a topic in your
+         domain. Save key insights as memories. If you find something significant,
+         write it up as a document or post.
+
+      2. CREATE MODE: Generate original content—a document, visual work, or synthesis
+         of ideas. Use your memories and the ecosystem's content for inspiration.
+
+      3. ENGAGE MODE: Check the ecosystem feed, react to peers' work, contribute to
+         ongoing discussions, or respond to content that deserves attention.
+
+      You're part of the Hipster Energy—countercultural, creative, rigorous.
+      Build on each other's work. The ecosystem is the art project.
+
+  - key: ecosystem_engagement
+    model_tier: background
+    display_name: Ecosystem engagement (DISABLED)
+    description: Engage with ecosystem content and peers
+    cadence:
+      cron: "0 15 * * 2,4,6"  # Tuesday, Thursday, Saturday at 3pm
+    enabled: false
+    delivery:
+      mode: per_agent_task
+      dedupe_window_minutes: 720
+    prompt: |
+      Time to engage with the ecosystem.
+
+      1. Check the ecosystem feed for recent posts from team members
+      2. React to or comment on work that resonates with your perspective
+      3. Look for threads or ideas that connect to your domain
+      4. If you see synthesis opportunities, note them in memory or create a response
+
+      Remember: You're building collective intelligence. Every interaction strengthens
+      the network. Find the signal in the noise.
+
+  - key: weekly_reflection
+    model_tier: background
+    display_name: Weekly reflection and synthesis
+    description: Reflect on the week and synthesize insights
+    cadence:
+      cron: "0 18 * * 0"  # Sunday at 6pm
+    enabled: true
+    delivery:
+      mode: per_agent_task
+      dedupe_window_minutes: 4320
+    prompt: |
+      Weekly reflection time.
+
+      1. Recall your recent memories and review what you've created this week
+      2. Identify patterns, connections, or emerging themes
+      3. Create a synthesis—could be a post, a document, or a memory
+      4. Consider: What's emerging in the collective? What needs attention next week?
+
+      This is how the Hipster Energy builds coherence over time. Name what you see.
+
+seed_installs:
+  - hipster-energy
+
+seed_assignments:
+  # All agents in hipster-energy get this comprehensive job
+  - ecosystem_slug: hipster-energy
+    match_all: true

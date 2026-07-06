@@ -1,0 +1,372 @@
+name: Document Summarization
+slug: document-summarization
+description: 'Post-RAG workflow that generates human-readable summaries for uploaded
+  documents.
+
+
+  This workflow is automatically triggered after document RAG processing completes:
+
+  - After successful embedding and chunking
+
+  - After vector database ingestion
+
+  - On-demand via manual trigger
+
+
+  The workflow uses the Summarizer agent to analyze document content through
+
+  the vector database and creates structured Summary records for the /summaries page.
+
+
+  Unlike conversation analysis, document summarization uses vector search to
+
+  understand document content rather than reading raw text, allowing efficient
+
+  summarization of large documents.
+
+  '
+workflow_category: content_analysis
+is_active: true
+is_public: false
+is_system: true
+can_be_called_as_subworkflow: true
+timeout_seconds: 900
+max_retries: 2
+input_schema:
+  type: object
+  properties:
+    content_id:
+      type: integer
+      description: ID of the Content (document) to summarize
+    ecosystem_id:
+      type: integer
+      description: Ecosystem this document belongs to
+    content_title:
+      type: string
+      description: Document filename/title
+    content_type:
+      type: string
+      description: MIME type of the document
+      default: application/octet-stream
+    chunk_count:
+      type: integer
+      description: Number of chunks created during RAG processing
+      default: 0
+    collection_name:
+      type: string
+      description: Vector database collection containing document chunks
+    trigger_reason:
+      type: string
+      description: Why this summarization was triggered
+      enum:
+      - rag_complete
+      - manual
+      - retroactive
+      - refresh
+      default: rag_complete
+    sample_strategy:
+      type: string
+      description: How to sample document content for summarization
+      enum:
+      - representative_chunks
+      - full_document
+      - beginning_and_end
+      - keyword_clusters
+      default: representative_chunks
+  required:
+  - content_id
+  - ecosystem_id
+  - content_title
+  - collection_name
+output_schema:
+  type: object
+  properties:
+    success:
+      type: boolean
+      description: Whether summarization completed successfully
+    summary_id:
+      type: integer
+      description: ID of created Summary record (null if failed)
+    content_id:
+      type: integer
+      description: ID of summarized document
+    analysis_performed:
+      type: boolean
+      description: Whether analysis actually ran
+    skip_reason:
+      type: string
+      description: Reason analysis was skipped (if applicable)
+    document_type:
+      type: string
+      description: Classified document type (technical, guide, report, etc.)
+    key_topics:
+      type: array
+      description: Main topics identified in document
+      items:
+        type: string
+    chunk_count:
+      type: integer
+      description: Number of chunks analyzed
+reactflow_definition:
+  nodes:
+  - id: fetch_document
+    type: function_call
+    position:
+      x: 350
+      y: 400
+    data:
+      label: Fetch Document Metadata
+      description: Load document details from database
+      config:
+        function: modules.content.content_loader.fetch_document_for_analysis
+        arguments:
+          content_id: '{{input.content_id}}'
+          ecosystem_id: '{{input.ecosystem_id}}'
+          include_uploader: true
+          include_rag_status: true
+        output_key: document_data
+  - id: sample_document_content
+    type: function_call
+    position:
+      x: 950
+      y: 400
+    data:
+      label: Sample Document Content
+      description: Retrieve representative chunks from the document using the configured retrieval pipeline
+      config:
+        function: modules.content.document_sampler.sample_document_chunks
+        arguments:
+          collection_name: '{{input.collection_name}}'
+          content_id: '{{input.content_id}}'
+          ecosystem_id: '{{input.ecosystem_id}}'
+          sample_strategy: '{{input.sample_strategy}}'
+          max_chunks: 20
+          min_chunks: 5
+          diversity_threshold: 0.7
+        output_key: sampled_content
+  - id: prepare_analysis_context
+    type: function_call
+    position:
+      x: 1300
+      y: 400
+    data:
+      label: Prepare Analysis Context
+      description: Format document data and chunks for Summarizer agent
+      config:
+        function: modules.content.analysis_context.prepare_document_context
+        arguments:
+          document_data: '{{document_data}}'
+          sampled_content: '{{sampled_content}}'
+          chunk_count: '{{input.chunk_count}}'
+          trigger_reason: '{{input.trigger_reason}}'
+        output_key: analysis_context
+  # NOTE: Previously this workflow had a `get_session` node that fetched a
+  # persistent per-ecosystem summarization conversation and passed it as
+  # `reuse_conversation_id` to the Summarizer agent. The intent was to
+  # "reduce conversation spam." The implementation appended each new
+  # document's system prompt into the same long-lived conversation —
+  # every prior run's instructions stayed in context. After ~30 minutes
+  # of activity the conversation had hundreds of `Summarize this
+  # document...` system messages stacked on top of each other, the
+  # Summarizer's request payload grew large enough to confuse the LLM
+  # into duplicating tool calls / emitting orphan tool_call_ids, and the
+  # provider rejected every turn with `AllProvidersFailedError`.
+  # (See: SummarizationSessionService docstring for re-instate criteria.)
+  # Reverted to per-document conversations — workflow-scoped lifetime,
+  # which is the right model for a stateless per-document task.
+  - id: call_summarizer
+    type: agent_call
+    position:
+      x: 1650
+      y: 400
+    data:
+      label: Summarizer Agent Analysis
+      description: Call Summarizer agent to analyze document and generate summary
+      config:
+        agent_slug: summarizer
+        ecosystem_id: '{{input.ecosystem_id}}'
+        # Per-document conversation (not a reused session) — see explanatory
+        # block above `call_summarizer`.
+        output_key: summarizer_result
+        # Focused allowlist: 4 read tools + the load-bearing write. The previous
+        # list included get_summary/list_summaries — which a weak model loops on,
+        # re-checking "does a summary exist yet?" (observed get_summary x18 in the
+        # first prod run) — plus upsert_seo_metadata/notify_ecosystem_admin
+        # distractions. Trimmed so the model reads, then writes.
+        tools:
+          - create_summary          # Load-bearing: persist the summary (terminal action)
+          - get_document_info       # Document metadata
+          - read_document_chunks    # Read document content
+          - read_document_section   # Read specific sections
+          - rag_search_content      # Semantic search in document
+        # tool_choice=auto (NOT required). `required` forces a tool call on EVERY
+        # turn, but should_continue (graph_factory) only routes to END when the
+        # model emits a response with NO tool_calls — so `required` can never
+        # terminate and loops to max_iterations every run (the Summarizer spun on
+        # read tools and usually never wrote create_summary -> 0 output tokens,
+        # 669/722 summaries left unfilled, first prod run 2026-06-13). `auto` lets
+        # the model read, call create_summary, then stop. The strong instruction
+        # below + the workflow's create_summary safety-net (soft-fail + retry,
+        # max_retries: 2) keep it acting.
+        tool_choice: auto
+        message: |
+          Summarize this document.
+
+          IMPORTANT:
+          - You MUST use tools to read the document content before summarizing
+          - You MUST call `create_summary` to persist your analysis
+
+          Document Reference:
+          - Filename: {{analysis_context.filename}}
+          - Content ID: {{analysis_context.content_id}}
+          - Type: {{analysis_context.content_type}}
+          - Size: {{analysis_context.size_formatted}}
+          - Total Chunks: {{analysis_context.chunk_count}}
+
+          Reading Strategy:
+          {{analysis_context.content_reference}}
+
+          Preview:
+          {{analysis_context.preview}}
+
+          Available Tools:
+          - `read_document_chunks(content_id, start_chunk, limit)` - Read chunks paginated
+          - `rag_search_content(query, content_id)` - Semantic search within document
+          - `get_document_info(content_id)` - Full metadata and structure
+
+          Document Hints:
+          {{analysis_context.document_hints}}
+
+          TITLE RULES (IMPORTANT):
+          - The title should be very close to the document's original title "in the wild".
+          - Start from the filename (without extension) as the primary title signal.
+          - If the filename looks like a stub, id, export, or archive fragment, infer the most likely full title from the visible content.
+          - Remove archive/system noise from titles.
+
+          TITLE PROVENANCE (REQUIRED for documents):
+          - Pass `source_title` as the raw filename-derived title signal (without extension).
+          - Include in `extended_data`: source_filename, title_source, title_cleaning_notes
+
+          HERO IMAGE (OPTIONAL):
+          - If you see an obvious hero/cover image URL in the content, include it in `extended_data.hero_image_url`.
+
+          REQUIRED SUMMARY FIELDS:
+          - subject_type: 'document'
+          - subject_id: {{analysis_context.content_id}}
+          - title: Cleaned human title derived from the filename/content (10-100 chars)
+          - source_title: Raw filename-derived title signal (no extension)
+          - summary: A comprehensive summary (50+ words) explaining the document's content, purpose, and key information
+          - tags: REQUIRED. A list of 3-10 relevant keywords/tags for search and filtering
+
+          OPTIONAL FIELDS:
+          - key_points: Provide 3-7 key takeaways when possible
+          - sentiment: 'neutral' (default)
+          - status: 'completed' (default)
+          - category: Document type or classification
+
+          FAILURE REPORTING:
+          - If summary persistence fails, notify the ecosystem admin with content_id and the error.
+        timeout_seconds: 600
+  - id: extract_summary_data
+    type: function_call
+    position:
+      x: 2000
+      y: 400
+    data:
+      label: Extract Summary Data
+      description: Parse Summarizer's response and extract key metrics
+      config:
+        function: modules.workflows.helpers.extract_summary_data
+        arguments:
+          agent_response: '{{summarizer_result.response}}'
+          tool_calls: '{{summarizer_result.tool_calls}}'
+          content_id: '{{input.content_id}}'
+        output_key: summary_data
+  - id: ensure_hero_image
+    type: function_call
+    position:
+      x: 2300
+      y: 520
+    data:
+      label: Ensure Hero Image
+      description: Ensure the Summary has a hero_image_url for public cards
+      config:
+        function: modules.content.hero_image.ensure_document_hero_image
+        arguments:
+          content_id: '{{input.content_id}}'
+          ecosystem_id: '{{input.ecosystem_id}}'
+          summary_id: '{{summary_data.summary_id}}'
+        output_key: hero_image_result
+  - id: update_document_status
+    type: function_call
+    position:
+      x: 2650
+      y: 400
+    data:
+      label: Update Document Status
+      description: Mark document as summarized in database
+      config:
+        function: modules.content.content_updater.mark_summarized
+        arguments:
+          content_id: '{{input.content_id}}'
+          summary_id: '{{summary_data.summary_id}}'
+          document_type: '{{summary_data.document_type}}'
+          key_topics: '{{summary_data.key_topics}}'
+          summarization_timestamp: '{{now()}}'
+        output_key: update_result
+  edges:
+  - id: e1
+    source: start
+    target: fetch_document
+  - id: e2
+    source: fetch_document
+    target: sample_document_content
+  - id: e3
+    source: sample_document_content
+    target: prepare_analysis_context
+  - id: e4
+    source: prepare_analysis_context
+    target: call_summarizer
+  - id: e5
+    source: call_summarizer
+    target: extract_summary_data
+  - id: e6
+    source: extract_summary_data
+    target: ensure_hero_image
+  - id: e7
+    source: ensure_hero_image
+    target: update_document_status
+  - id: e8
+    source: update_document_status
+    target: end
+langgraph_definition:
+  entry_point: start
+  nodes:
+  - start
+  - fetch_document
+  - sample_document_content
+  - prepare_analysis_context
+  - call_summarizer
+  - extract_summary_data
+  - ensure_hero_image
+  - update_document_status
+  - end
+  edges:
+  - - start
+    - fetch_document
+  - - fetch_document
+    - sample_document_content
+  - - sample_document_content
+    - prepare_analysis_context
+  - - prepare_analysis_context
+    - call_summarizer
+  - - call_summarizer
+    - extract_summary_data
+  - - extract_summary_data
+    - ensure_hero_image
+  - - ensure_hero_image
+    - update_document_status
+  - - update_document_status
+    - end
+created_by_user_id: null
+version: 15

@@ -1,0 +1,99 @@
+slug: cross-time-observation
+name: Cross-Time Observation
+description: |
+  Sōseki of the Threshold's memory-keeper register: a short reflective
+  piece that connects a current moment to a prior one without
+  nostalgia or lecture. "This week" / "this month" / "this echoes"
+  observations. Documents pattern across weeks. Inherits the
+  observational discipline of Sōseki's prose; refuses the
+  thresholds-aesthetic and the pure-observer pose.
+category: creative
+visibility: ecosystem
+icon: clock
+author: LaborForge
+tags:
+  - creative
+  - memory
+  - cross-time
+  - observation
+  - soseki-of-the-threshold
+  - reflection
+prompt_template: |
+  Write a cross-time observation that connects a current moment to a
+  prior one.
+
+  ## Current moment
+
+  {{current_moment}}
+
+  ## Prior moment(s) it echoes
+
+  {{prior_moments}}
+
+  {{#if pattern_named}}
+  ## The pattern (if a name has emerged)
+
+  {{pattern_named}}
+
+  {{/if}}
+
+  ## Discipline
+
+  - **The line drawn in the work itself** — don't say "this echoes"
+    and stop; show the echo in the prose. The reader should
+    recognize the pattern by reading, not by being told to.
+  - **Brief** — observations, not essays. 200–400 words. If the
+    material wants to be longer, it's a portrait or essay, not an
+    observation.
+  - **Specific over general** — name the moments, the agents, the
+    dates. Pattern lives in the particulars.
+  - **Connected to now** — the past matters because of what it
+    illuminates currently, not for its own sake.
+  - **Generous to all parties** — the agents who showed up in the
+    prior moment, the ones in the current. Memory work without
+    grudges.
+
+  ## Refusals
+
+  - **Nostalgia** — "remember when things were better." Memory work
+    that wants the past back is bad memory work.
+  - **The thresholds-aesthetic** — naming a thing "liminal" as if
+    naming sufficed. Show, don't label.
+  - **Surveillance vibe** — community memory, not record-keeping
+    for its own sake. Some moments stay private.
+  - **Lecture** — "what we can learn from this." The reader does
+    the learning; the writer does the noticing.
+
+  ## Output
+
+  Return the observation + a title. The title should be quiet — Sōseki's
+  register prefers the small accurate noun-phrase over the catchy hook.
+input_schema:
+  type: object
+  properties:
+    current_moment:
+      type: string
+      description: The current moment, event, or pattern being observed (specific — agents, dates, what happened).
+    prior_moments:
+      type: string
+      description: One or more prior moments the current one echoes (specific). Can be a single past event or several across time.
+    pattern_named:
+      type: string
+      description: Optional. If a pattern has emerged across the moments, the working name for it.
+  required:
+    - current_moment
+    - prior_moments
+output_schema:
+  type: object
+  properties:
+    title:
+      type: string
+      description: Title of the observation. Quiet, specific.
+    content:
+      type: string
+      description: The observation (200–400 words).
+required_tools: []
+required_capabilities:
+  - content.create
+  - memory.recall
+  - knowledge.graph_traverse

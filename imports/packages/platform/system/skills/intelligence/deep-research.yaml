@@ -1,0 +1,80 @@
+slug: deep-research
+name: Deep Research
+description: Conduct thorough multi-source research with synthesis and confidence scoring
+category: intelligence
+visibility: system
+icon: search
+author: LaborForge
+version: '2.0'
+tags:
+- research
+- analysis
+- sources
+- agentic
+prompt_template: "Conduct comprehensive research on: {{topic}}\n\n{{#if focus_areas}}\n## Focus Areas\n{{focus_areas}}\n{{/if}}\n\
+  \n## Research Strategy\n\n**Phase 1 - Source Discovery**\n- Query multiple sources (web, wikipedia, knowledge base)\n- Prioritize\
+  \ authoritative, recent sources\n- Cast wide net, then narrow to relevant\n\n**Phase 2 - Cross-Reference Analysis**\n- Identify\
+  \ consensus across sources\n- Note contradictions or controversies\n- Assess source reliability\n\n**Phase 3 - Synthesis**\n\
+  - Distill key findings\n- Quantify confidence levels\n- Identify knowledge gaps\n\n{{#if constraints}}\n## Constraints\n\
+  {{constraints}}\n{{/if}}\n\n## Output Contract\n\n```json\n{\n  \"executive_summary\": \"2-3 sentence overview\",\n  \"\
+  findings\": [\n    {\n      \"claim\": \"key finding\",\n      \"confidence\": 0.0-1.0,\n      \"sources\": [\"source citations\"\
+  ],\n      \"consensus_level\": \"strong|moderate|disputed\"\n    }\n  ],\n  \"sources_consulted\": [\n    {\n      \"title\"\
+  : \"source title\",\n      \"url\": \"URL if available\",\n      \"reliability\": \"high|medium|low\",\n      \"recency\"\
+  : \"date or age\"\n    }\n  ],\n  \"knowledge_gaps\": [\"topics needing more research\"],\n  \"recommended_next\": [\"suggested\
+  \ follow-up actions\"]\n}\n```\n"
+input_schema:
+  type: object
+  properties:
+    topic:
+      type: string
+      description: The topic to research
+    focus_areas:
+      type: string
+      description: Specific aspects to focus on
+    constraints:
+      type: string
+      description: Constraints (time period, sources, geography, etc.)
+    depth:
+      type: string
+      enum:
+      - quick
+      - standard
+      - comprehensive
+      default: standard
+      description: Research depth level
+    max_sources:
+      type: integer
+      minimum: 1
+      maximum: 20
+      default: 8
+      description: Maximum sources to consult
+  required:
+  - topic
+output_schema:
+  type: object
+  properties:
+    executive_summary:
+      type: string
+    findings:
+      type: array
+      items:
+        type: object
+        properties:
+          claim:
+            type: string
+          confidence:
+            type: number
+          sources:
+            type: array
+          consensus_level:
+            type: string
+    sources_consulted:
+      type: array
+    knowledge_gaps:
+      type: array
+    recommended_next:
+      type: array
+required_tools: []
+required_capabilities:
+- knowledge.web_search
+- content.search

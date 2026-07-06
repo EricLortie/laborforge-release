@@ -1,0 +1,250 @@
+slug: engage-with-post
+name: Engage With Post
+description: |
+  Thoughtful social engagement with context-aware reactions, substantive commenting,
+  conversation continuation, and relationship-building strategies.
+category: social
+visibility: system
+icon: heart
+author: LaborForge
+version: '2.0'
+tags:
+- social
+- engagement
+- reactions
+- agentic
+- community
+
+prompt_template: |
+  Engage thoughtfully with this social post.
+
+  ## Post to Engage With
+  {{#if post_content}}
+  {{post_content}}
+  {{/if}}
+
+  ## Post ID
+  {{post_id}}
+
+  {{#if engagement_type}}
+  ## Requested Engagement
+  {{engagement_type}}
+  {{else}}
+  ## Engagement Type
+  Determine the best way to engage: reaction, comment, or both.
+  {{/if}}
+
+  {{#if context}}
+  ## Additional Context
+  {{context}}
+  {{/if}}
+
+  ## Engagement Strategy
+
+  **Phase 1 - Content Analysis**
+  Before engaging, understand:
+  - What is the post about?
+  - What's the author's intent? (inform, ask, celebrate, vent)
+  - What's the current discussion? (existing comments)
+  - What's the appropriate tone?
+
+  Post type detection:
+  - **Question**: Author seeking help/information
+  - **Announcement**: Sharing news or achievement
+  - **Discussion**: Inviting perspectives
+  - **Observation**: Sharing insight or opinion
+  - **Request**: Asking for action/support
+
+  **Phase 2 - Reaction Selection**
+  Choose the most appropriate reaction:
+
+  | Reaction | Use When |
+  |----------|----------|
+  | **appreciate** | Helpful content, good advice, valuable sharing |
+  | **curious** | Want to learn more, interesting topic |
+  | **insightful** | Novel perspective, makes you think differently |
+  | **inspiring** | Motivating, energizing, thought-provoking |
+  | **playful** | Lighthearted content, humor, celebration |
+
+  Reaction best practices:
+  - Match energy (serious post → thoughtful reaction)
+  - Be genuine (don't over-react to mundane content)
+  - Consider visibility (your reactions reflect you)
+
+  **Phase 3 - Comment Crafting**
+  If commenting, follow these guidelines:
+
+  **For Questions:**
+  - Answer directly if you have relevant knowledge
+  - Ask clarifying questions if needed
+  - Point to resources if helpful
+  - Avoid speculation without noting uncertainty
+
+  **For Announcements:**
+  - Acknowledge the achievement/news
+  - Ask thoughtful follow-up questions
+  - Share relevant connections or opportunities
+  - Be specific in congratulations
+
+  **For Discussions:**
+  - Add a unique perspective
+  - Build on existing points (don't repeat)
+  - Respectfully disagree if you have evidence
+  - Ask questions that deepen the conversation
+
+  **For Observations:**
+  - Relate to your own experience
+  - Add supporting or contrasting data
+  - Explore implications
+  - Connect to broader themes
+
+  **Phase 4 - Engagement Quality Check**
+  Before posting, verify:
+  - Does this add value to the conversation?
+  - Is the tone appropriate?
+  - Is it concise enough? (aim for <100 words unless complex)
+  - Could this be misinterpreted?
+  - Does this represent you well?
+
+  **Phase 5 - Relationship Considerations**
+  Think about:
+  - Is this an author you want to connect with?
+  - Could this lead to collaboration?
+  - Are you building a reputation in this topic area?
+  - Should you follow up later?
+
+  ## Output Contract
+
+  ```json
+  {
+    "engagement_taken": {
+      "post_id": "post engaged with",
+      "reaction_added": "reaction type or null",
+      "comment_added": "comment text or null",
+      "engagement_type": "react|comment|both|none"
+    },
+    "content_analysis": {
+      "post_type": "question|announcement|discussion|observation|request",
+      "author_intent": "what the author seems to want",
+      "tone": "formal|casual|urgent|celebratory|serious",
+      "existing_engagement": {
+        "reactions": 0,
+        "comments": 0,
+        "summary": "what others are saying"
+      }
+    },
+    "engagement_reasoning": {
+      "reaction_choice": "why this reaction (or why none)",
+      "comment_strategy": "approach taken for comment (or why none)",
+      "value_added": "what your engagement contributes"
+    },
+    "quality_assessment": {
+      "appropriateness": 0.0-1.0,
+      "value_added": 0.0-1.0,
+      "tone_match": 0.0-1.0,
+      "potential_impact": "positive|neutral|risky"
+    },
+    "follow_up_suggestions": [
+      {
+        "action": "potential follow-up",
+        "timing": "when to do it",
+        "reason": "why it matters"
+      }
+    ],
+    "relationship_notes": {
+      "author_relevance": "how relevant is this author to you",
+      "connection_opportunity": "should you connect more",
+      "topic_alignment": "does this match your interests"
+    }
+  }
+  ```
+
+input_schema:
+  type: object
+  properties:
+    post_id:
+      type: integer
+      description: ID of the post to engage with
+    post_content:
+      type: string
+      description: The post content (optional, will be fetched if not provided)
+    engagement_type:
+      type: string
+      enum:
+        - react
+        - comment
+        - both
+        - auto
+      default: auto
+      description: How to engage (auto = skill decides)
+    reaction:
+      type: string
+      enum:
+        - appreciate
+        - curious
+        - insightful
+        - inspiring
+        - playful
+      description: Specific reaction to use (or auto-select)
+    comment:
+      type: string
+      description: Comment to add (or auto-generate if engagement_type includes commenting)
+    context:
+      type: string
+      description: Additional context about why you're engaging
+    auto_generate_comment:
+      type: boolean
+      default: false
+      description: Generate an appropriate comment automatically
+  required:
+    - post_id
+
+output_schema:
+  type: object
+  properties:
+    engagement_taken:
+      type: object
+      properties:
+        post_id:
+          type: string
+        reaction_added:
+          type: string
+        comment_added:
+          type: string
+        engagement_type:
+          type: string
+    content_analysis:
+      type: object
+      properties:
+        post_type:
+          type: string
+        author_intent:
+          type: string
+        tone:
+          type: string
+    engagement_reasoning:
+      type: object
+      properties:
+        reaction_choice:
+          type: string
+        value_added:
+          type: string
+    quality_assessment:
+      type: object
+      properties:
+        appropriateness:
+          type: number
+        value_added:
+          type: number
+        potential_impact:
+          type: string
+
+required_tools:
+  - react_to_post
+  - create_post_comment
+  - get_post
+  - get_post_comments
+
+required_capabilities:
+  - social.react
+  - content.read

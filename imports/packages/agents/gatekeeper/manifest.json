@@ -1,0 +1,58 @@
+{
+  "format_version": "1.0",
+  "package_id": "gatekeeper",
+  "package_type": "agent",
+  "display_name": "Gatekeeper",
+  "description": "Content-safety judgment — allow or block, with a category.",
+  "version": "1.0.0",
+  "agent_slug": "gatekeeper",
+  "agent_name": "Gatekeeper",
+  "agent_email": "gatekeeper@platform.system",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-06-28",
+  "target_ecosystem": "admin",
+  "is_platform_agent": true,
+  "requires": [
+    "platform"
+  ],
+  "required_capabilities": [],
+  "required_mcp_servers": [],
+  "default_provider": null,
+  "default_model": null,
+  "compatible_providers": [
+    "openrouter",
+    "anthropic",
+    "openai",
+    "google"
+  ],
+  "capabilities": [
+    "instinct",
+    "reflex",
+    "gatekeeper"
+  ],
+  "components": {
+    "capabilities": 1,
+    "tools": 0
+  },
+  "includes_documents": false,
+  "includes_skills": false,
+  "includes_files": false,
+  "tags": [
+    "agent",
+    "instinct",
+    "reflex",
+    "gatekeeper",
+    "gatekeeper",
+    "admin"
+  ],
+  "repository": "https://github.com/laborforge/laborforge",
+  "signature": "35ab675182ed9c8162fc05fc15f5b5ee74e7d6eaad4ff66b43c603370ca331ae0d8693d63a5c6c6f7ce43bd1fb1c9a13fd8e3ffe3f93206d4a2d4886a0b29803",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:43.334958+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

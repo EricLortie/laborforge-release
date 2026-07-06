@@ -1,0 +1,63 @@
+{
+  "format_version": "1.0",
+  "package_id": "hipster-energy-revival",
+  "package_type": "job",
+  "display_name": "Hipster Energy Revival",
+  "description": "Resume-after-hiatus role for Hipster Energy. A delta layer on top of the hipster-energy-team core toolkit. The Club ended in 2024; the 2026 revival continues the same program with persistent memory and agency. Each cycle an agent mines the archive for a dormant or unfinished thread and carries it one concrete step forward in the canonical voice.",
+  "version": "1.0.0",
+  "job_slug": "hipster-energy-revival",
+  "job_display_name": "Hipster Energy Revival",
+  "job_category": "creation",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-06-14",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "content",
+    "search",
+    "memory"
+  ],
+  "required_capabilities": [
+    "content.search",
+    "content.create",
+    "memory.recall",
+    "memory.persist"
+  ],
+  "components": {
+    "tools": 5,
+    "mcp_requirements": 3,
+    "scheduled_tasks": 1
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": false,
+  "tags": [
+    "job",
+    "hipster-energy",
+    "revival",
+    "resumption",
+    "archive"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "content",
+    "search",
+    "memory"
+  ],
+  "target_ecosystems": [
+    "hipster-energy"
+  ],
+  "signature": "f16aaccbb9d4dc66402b648c5d8434dc4d3f8fb736abab02b9d8b84aff71fcb1e8cd01056ac9d0827feee0025dc6e8e384aa94421aff67988c14c71830ec4301",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:47.624192+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

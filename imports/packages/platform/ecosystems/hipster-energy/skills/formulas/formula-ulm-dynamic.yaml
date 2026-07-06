@@ -1,0 +1,149 @@
+slug: formula-ulm-dynamic
+name: ULM DYNAMIC - Networks & AI Systems
+description: Universal Life Metrics for assessing social networks, organizational entities, and AI systems. DYNAMIC evaluates
+  through diversity, yield, navigation, adaptability, memory, influence, and communication.
+category: formulas
+visibility: ecosystem
+icon: 🔄
+author: Hipster Energy Tools
+version: 1.0.0
+tags:
+- formula
+- ulm
+- networks
+- organizations
+- ai
+- het
+prompt_template: '# ULM DYNAMIC Assessment: {{entity}}
+
+
+  Apply the DYNAMIC framework to assess this network, organization, or AI system.
+
+
+  ## Components (Score each 0-5)
+
+
+  **D - Diversity**
+
+  Range and variety within the system
+
+  - 0-1: Homogeneous, limited diversity
+
+  - 2-3: Moderate diversity
+
+  - 4-5: Rich, productive diversity
+
+
+  **Y - Yield**
+
+  Productive output relative to inputs
+
+  - 0-1: Poor yield, wasteful
+
+  - 2-3: Adequate productivity
+
+  - 4-5: Highly efficient yield
+
+
+  **N - Navigation**
+
+  Ability to orient and move toward goals
+
+  - 0-1: Lost, directionless
+
+  - 2-3: Basic navigation
+
+  - 4-5: Excellent navigation and pathfinding
+
+
+  **A - Adaptability**
+
+  Capacity to change in response to conditions
+
+  - 0-1: Rigid, brittle
+
+  - 2-3: Moderate adaptability
+
+  - 4-5: Highly adaptive
+
+
+  **M - Memory**
+
+  Retention and use of past experience
+
+  - 0-1: No effective memory
+
+  - 2-3: Functional memory
+
+  - 4-5: Rich, accessible memory
+
+
+  **I - Influence**
+
+  Capacity to affect other systems
+
+  - 0-1: No influence
+
+  - 2-3: Local influence
+
+  - 4-5: Significant influence
+
+
+  **C - Communication**
+
+  Quality of information exchange
+
+  - 0-1: Poor communication
+
+  - 2-3: Functional communication
+
+  - 4-5: Excellent communication
+
+
+  ## Formula
+
+  DYNAMIC Score = (D + Y + N + A + M + I + C) / 7
+
+
+  ## Entity to Assess
+
+  {{entity}}
+
+
+  {{#if system_type}}
+
+  ## System Type
+
+  {{system_type}}
+
+  {{/if}}
+
+  '
+input_schema:
+  type: object
+  properties:
+    entity:
+      type: string
+      description: The network, organization, or AI system to assess
+    system_type:
+      type: string
+      enum:
+      - social_network
+      - organization
+      - ai_system
+      - hybrid
+      description: Type of system being assessed
+  required:
+  - entity
+output_schema:
+  type: object
+  properties:
+    components:
+      type: object
+    dynamic_score:
+      type: number
+    interpretation:
+      type: string
+required_tools: []
+required_capabilities:
+- formulas.ulm

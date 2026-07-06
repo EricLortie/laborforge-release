@@ -1,0 +1,132 @@
+# System-wide ecosystem membership roles.
+#
+# Seeded once with ecosystem_id=NULL and is_system=True — inherited by every
+# ecosystem. Ecosystems may add or override via their own ecosystem.yaml's
+# `membership_roles:` section; the runtime resolver in
+# modules/participation.py:resolve_membership_role cascades ecosystem-scoped
+# rows first, then falls back to system rows here.
+#
+# Field reference (see modules/_models_core.py::EcosystemMembershipRole):
+#   slug          - Unique identifier per ecosystem scope
+#   display_name  - Human-readable label
+#   description   - Long-form description
+#   access_tier   - One of: owner | admin | member | viewer (permission boundary)
+#   badge_color   - MUI color: primary | secondary | success | warning | error | info | default
+#   badge_icon    - MUI icon name (e.g. Star, AdminPanelSettings, HowToReg, School)
+#   sort_order    - Display ordering (lower = higher priority)
+#   role_config   - JSONB, free-form per-role config (empty object is fine)
+#
+# NOTE: seed_membership_roles.py still carries the same roles as a hardcoded
+# fallback under the name SYSTEM_ROLES. If this file is missing or fails to
+# load, the seeder falls back to that constant and logs a warning. Keep both
+# in sync when editing — the regression test
+# tests/unit/seeding/test_membership_roles_yaml_loader.py pins shape parity.
+
+roles:
+  # ─────────────────────────────────────────────────────────────────
+  # Base access tiers (slug matches access_tier)
+  # ─────────────────────────────────────────────────────────────────
+
+  - slug: owner
+    display_name: "Owner"
+    description: "Full control over the ecosystem, can delete and transfer ownership"
+    access_tier: owner
+    badge_color: warning
+    badge_icon: Star
+    sort_order: 10
+
+  - slug: admin
+    display_name: "Admin"
+    description: "Administrative privileges, can manage users, agents, and settings"
+    access_tier: admin
+    badge_color: secondary
+    badge_icon: AdminPanelSettings
+    sort_order: 20
+
+  - slug: member
+    display_name: "Member"
+    description: "Standard access, can interact with agents and participate"
+    access_tier: member
+    badge_color: primary
+    badge_icon: Person
+    sort_order: 30
+
+  - slug: participant
+    display_name: "Participant"
+    description: "Limited member access for invited or self-registered participants"
+    access_tier: member
+    badge_color: info
+    badge_icon: HowToReg
+    sort_order: 31
+    role_config:
+      can_chat: true
+      can_join_rooms: true
+      can_comment: true
+      can_react: true
+      can_post: false
+
+  - slug: viewer
+    display_name: "Viewer"
+    description: "Read-only access to public content"
+    access_tier: viewer
+    badge_color: default
+    badge_icon: Visibility
+    sort_order: 40
+
+  # ─────────────────────────────────────────────────────────────────
+  # Common cross-ecosystem roles
+  # ─────────────────────────────────────────────────────────────────
+
+  - slug: intern
+    display_name: "Intern"
+    description: "Learning and observing role with member-level access"
+    access_tier: member
+    badge_color: info
+    badge_icon: School
+    sort_order: 35
+    role_config:
+      learning_mode: true
+      shadow_enabled: true
+
+  - slug: author
+    display_name: "Author"
+    description: "Content creator with member-level access and publishing capabilities"
+    access_tier: member
+    badge_color: success
+    badge_icon: Edit
+    sort_order: 32
+    role_config:
+      can_publish: true
+      content_creator: true
+
+  - slug: contributor
+    display_name: "Contributor"
+    description: "Active contributor with member-level access"
+    access_tier: member
+    badge_color: primary
+    badge_icon: Engineering
+    sort_order: 33
+    role_config:
+      contributor: true
+
+  - slug: curator
+    display_name: "Curator"
+    description: "Content curator with elevated permissions for organizing content"
+    access_tier: admin
+    badge_color: secondary
+    badge_icon: Collections
+    sort_order: 25
+    role_config:
+      can_curate: true
+      content_management: true
+
+  - slug: moderator
+    display_name: "Moderator"
+    description: "Community moderator with admin-level access for content moderation"
+    access_tier: admin
+    badge_color: error
+    badge_icon: Shield
+    sort_order: 22
+    role_config:
+      can_moderate: true
+      can_ban_users: true

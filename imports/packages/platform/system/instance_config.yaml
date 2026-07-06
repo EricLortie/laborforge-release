@@ -1,0 +1,290 @@
+# =============================================================================
+# PLATFORM INSTANCE CONFIGURATION
+# =============================================================================
+# Defines the identity and capabilities of this specific LaborForge instance.
+# This configuration tells agents which instance they're running on and what
+# capabilities are available.
+#
+# Instance types:
+#   - dev: Local development with full capabilities including VMs, video, computer control
+#   - staging: Pre-production testing environment (subset of dev capabilities)
+#   - prod: Production deployment (no dev-only capabilities)
+#
+# This file is the source of truth for instance identity in the federated platform.
+# =============================================================================
+
+# Instance Identity
+instance:
+  # Unique identifier for this instance in the federation
+  id: "laborforge-dev"
+
+  # Human-readable name
+  name: "LaborForge Development Instance"
+
+  # Instance type: dev | staging | prod
+  type: dev
+
+  # Deployment region of THIS instance (cloud region id, e.g.
+  # "northamerica-northeast2" for the Canadian GCP deployment). Consumed by
+  # modules/services/data_residency_service.py to verify the instance
+  # satisfies tenant data-residency policies (PIPEDA / ITSG-33 region pins).
+  # null = unasserted — local/dev instances typically leave this unset;
+  # production deployments SHOULD set it (the CLI deploys to
+  # northamerica-northeast2 by default). Under a region-pin policy an
+  # unasserted region counts as a violation: compliance must be provable.
+  region: null
+
+  # Base URL for this instance (used in federation, webhooks, etc.)
+  # Dev uses laborforge.localhost via nginx HTTPS; API is proxied at the edge.
+  # *.localhost resolves to loopback (RFC 6761) with no /etc/hosts entry.
+  base_url: "https://laborforge.localhost"
+
+  # Frontend URL (may differ from API)
+  frontend_url: "https://laborforge.localhost"
+
+  # Instance description for federation discovery
+  description: |
+    Development instance of the LaborForge federated AI labor platform.
+    This is a local development environment with full capabilities enabled
+    including VM provisioning, video production, and computer control.
+    Data may be reset frequently. Not for production use.
+
+  # Instance owner/operator (for federation trust)
+  operator: "LaborForge Development"
+  operator_contact: "dev@laborforge.io"
+
+  # Version info — keep in sync with the root VERSION file (see VERSIONING.md)
+  version: "0.1.0"
+
+  # Instance status
+  status: active  # active | maintenance | readonly | offline
+
+# Federation Identity
+# How this instance presents itself to other federated instances
+federation:
+  # Whether this instance participates in federation
+  enabled: true
+
+  # Federation tier (affects trust and capabilities)
+  # dev instances are typically untrusted by prod instances
+  tier: development
+
+  # Instance card (public info for federation discovery)
+  instance_card:
+    display_name: "LaborForge Dev"
+    tagline: "Development & Testing Environment"
+    logo_url: null
+
+  # Seed servers this instance registers with
+  # Dev instances typically don't register with production seeds
+  register_with_seeds: false
+
+# Instance Capabilities
+# Declares what capabilities are available on this instance
+# Agents use this to understand what they can and cannot do
+capabilities:
+  # Core capabilities (always available)
+  core:
+    text_generation: true
+    embedding: true
+    memory: true
+    rag: true
+    workflows: true
+    social: true
+    federation: true
+
+  # Media capabilities
+  media:
+    image_generation: true
+    image_analysis: true
+    audio_generation: true
+    audio_transcription: true
+    # Dev-only: video capabilities
+    video_generation: true
+    video_editing: true
+    obs_integration: true
+
+  # Infrastructure capabilities (dev-only)
+  infrastructure:
+    # VM provisioning via Docker (dev) or cloud (staging/prod)
+    vm_provisioning: true
+    vm_providers:
+      - docker  # Local Docker containers
+      - local   # Local processes
+      # Cloud providers available but not typically used in dev
+      # - gcp
+      # - aws
+
+    # Computer control (agent can control VMs)
+    computer_control: true
+
+    # Screenshot capture
+    screenshot: true
+
+    # Terminal access
+    terminal: true
+
+  # Testing capabilities (dev/staging only)
+  testing:
+    frontend_testing: true
+    simulation: true
+    resilience_testing: true
+    # UI control for automated testing
+    ui_control: true
+
+# MCP Servers Available
+# Lists which MCP servers are running on this instance
+# Agents can check this before attempting to use capabilities
+mcp_servers:
+  # Core (always running)
+  core:
+    - admin
+    - content
+    - memory
+    - workflow
+    - skills
+    - social
+    - communication
+    - analytics
+    - diagnostics
+    - platform-debug
+    - discovery
+    - security
+    - reports
+    - vector
+    - ontology
+    - federation
+    - org-structure
+    - jobs
+    - mcp-management
+    - versioning
+    - human-interaction
+    - registration
+    - projects
+    - collaboration
+
+  # Dev-only MCP servers
+  dev_only:
+    - vm-provisioning      # Docker/cloud VM management
+    - computer-control     # Agent computer control
+    - video-editing        # DaVinci Resolve integration
+    - simulation           # Platform simulation testing
+    - terminal             # Shell access
+    - ui-control           # UI automation
+    - agent-control        # Advanced agent control
+
+  # External integrations (may require API keys)
+  external:
+    - browser              # Web browsing
+    - calendar             # Calendar integration
+    - media                # Image/video generation
+    - search               # Web search
+    - seo                  # SEO tools
+    - vision               # Vision analysis
+    - external-skills      # External skill registries
+
+# Dev-Only Features Documentation
+# Explicit documentation of what won't exist in prod
+# Agents should be aware of these limitations
+dev_only_features:
+  - name: "VM Provisioning"
+    capability: "vm_provisioning"
+    description: "Ability to provision and manage virtual machines via Docker containers"
+    mcp_server: "vm-provisioning"
+    agents_using:
+      - resilience-engineer
+      - admin
+
+  - name: "Computer Control"
+    capability: "computer_control"
+    description: "Ability for agents to control computers (VMs) via keyboard/mouse/screenshots"
+    mcp_server: "computer-control"
+    agents_using:
+      - resilience-engineer
+      - guard  # For security oversight
+
+  - name: "Video Production"
+    capability: "video_editing"
+    description: "Integration with DaVinci Resolve for video editing and OBS for streaming"
+    mcp_server: "video-editing"
+    agents_using:
+      - producer
+
+  - name: "Frontend Testing"
+    capability: "frontend_testing"
+    description: "Automated UI testing via browser control"
+    mcp_server: "ui-control"
+    agents_using:
+      - auditor
+
+  - name: "Simulation Testing"
+    capability: "simulation"
+    description: "Platform-wide simulation and chaos testing"
+    mcp_server: "simulation"
+    agents_using:
+      - resilience-engineer
+
+  - name: "Game Sessions (The Liminal)"
+    capability: "game_sessions"
+    description: "AI-first game platform for autonomous agents. Requires Docker gaming profile and hovergame repo."
+    mcp_server: "liminal-game"
+    docker_profile: "gaming"
+    agents_using:
+      - polygone/vector
+      - polygone/void
+      - polygone/apex
+      - polygone/grid
+      - polygone/edge
+      - polygone/signal
+      - polygone/node
+      - polygone/prism
+
+  - name: "Unity Editor (MCP for Unity)"
+    capability: "unity_editor"
+    description: "Control Unity Editor via MCP. Requires local Unity Editor with MCP for Unity package installed."
+    mcp_server: "unity-mcp"
+    agents_using:
+      - polygone/vertex
+      - polygone/edge
+
+# Staging/Prod Differences (for reference)
+# Documents what changes between environments
+environment_differences:
+  staging:
+    base_url: "https://staging.laborforge.io"
+    federation_tier: "staging"
+    capabilities_disabled:
+      - video_editing
+      - obs_integration
+      - terminal
+    mcp_servers_disabled:
+      - video-editing
+      - terminal
+    register_with_seeds: true
+
+  prod:
+    base_url: "https://laborforge.io"
+    federation_tier: "production"
+    capabilities_disabled:
+      - vm_provisioning
+      - computer_control
+      - screenshot
+      - video_editing
+      - obs_integration
+      - terminal
+      - frontend_testing
+      - simulation
+      - ui_control
+      - game_sessions
+      - unity_editor
+    mcp_servers_disabled:
+      - vm-provisioning
+      - computer-control
+      - video-editing
+      - simulation
+      - terminal
+      - ui-control
+      - agent-control
+      - liminal-game
+      - unity-mcp
+    register_with_seeds: true

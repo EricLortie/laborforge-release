@@ -1,0 +1,102 @@
+slug: analyze-logs
+name: Analyze Logs
+description: Analyze platform logs to identify issues and patterns
+category: operations
+visibility: ecosystem
+icon: file-text
+author: LaborForge
+tags:
+- logs
+- analysis
+- troubleshooting
+prompt_template: "Analyze platform logs to identify issues and patterns.\n\n{{#if log_level}}\n## Log Level Filter\nFocus\
+  \ on: {{log_level}} and above\n{{/if}}\n\n{{#if component}}\n## Component Filter\nFocus on component: {{component}}\n{{/if}}\n\
+  \n{{#if search_term}}\n## Search Term\nLook for: {{search_term}}\n{{/if}}\n\n{{#if time_range}}\n## Time Range\n{{time_range}}\n\
+  {{/if}}\n\n## Output Contract\n\n```json\n{\n  \"summary\": {\n    \"total_entries\": 0,\n    \"by_level\": {\"ERROR\":\
+  \ 0, \"WARNING\": 0, \"INFO\": 0},\n    \"time_span\": \"start to end\"\n  },\n  \"error_patterns\": [\n    {\n      \"\
+  pattern\": \"description of recurring error\",\n      \"count\": 0,\n      \"first_seen\": \"timestamp\",\n      \"last_seen\"\
+  : \"timestamp\",\n      \"example\": \"sample log entry\",\n      \"affected_components\": [\"list\"]\n    }\n  ],\n  \"\
+  anomalies\": [\n    {\n      \"type\": \"spike|gap|unusual_pattern\",\n      \"description\": \"what was unusual\",\n  \
+  \    \"timestamp\": \"when\",\n      \"severity\": \"high|medium|low\"\n    }\n  ],\n  \"recommended_actions\": [\n    {\n\
+  \      \"action\": \"what to do\",\n      \"priority\": \"immediate|soon|when_possible\",\n      \"rationale\": \"why\"\n\
+  \    }\n  ]\n}\n```\n"
+input_schema:
+  type: object
+  properties:
+    log_level:
+      type: string
+      enum:
+      - DEBUG
+      - INFO
+      - WARNING
+      - ERROR
+      - CRITICAL
+      default: WARNING
+      description: Minimum log level to analyze
+    component:
+      type: string
+      description: Specific component to focus on
+    search_term:
+      type: string
+      description: Term to search for in logs
+    time_range:
+      type: string
+      description: Time range to analyze
+  required: []
+output_schema:
+  type: object
+  properties:
+    summary:
+      type: object
+      properties:
+        total_entries:
+          type: integer
+        by_level:
+          type: object
+        time_span:
+          type: string
+    error_patterns:
+      type: array
+      items:
+        type: object
+        properties:
+          pattern:
+            type: string
+          count:
+            type: integer
+          first_seen:
+            type: string
+          last_seen:
+            type: string
+          example:
+            type: string
+          affected_components:
+            type: array
+    anomalies:
+      type: array
+      items:
+        type: object
+        properties:
+          type:
+            type: string
+          description:
+            type: string
+          timestamp:
+            type: string
+          severity:
+            type: string
+    recommended_actions:
+      type: array
+      items:
+        type: object
+        properties:
+          action:
+            type: string
+          priority:
+            type: string
+          rationale:
+            type: string
+required_tools:
+- get_log_analysis
+required_capabilities:
+- admin.logs

@@ -1,0 +1,98 @@
+slug: computer-control-oversight
+name: Computer Control Oversight
+description: Apply risk-based routing to an agent computer-control session — AUTO, GUARD_ASYNC, GUARD_SYNC, or HUMAN approval.
+category: security
+visibility: ecosystem
+icon: monitor
+author: LaborForge
+tags:
+- security
+- computer-control
+- oversight
+- risk-routing
+prompt_template: |
+  Supervise computer-control session `{{session_id}}` (current risk
+  score: **{{risk_score}}**).
+
+  Agent computer control = real actions on real user machines (or VMs).
+  Over-trust and you get incidents; over-block and you kill legitimate
+  automation. Use the risk-based routing table.
+
+  ## Routing table (by risk score)
+
+  | Score | Route         | Behaviour                                     |
+  |-------|---------------|-----------------------------------------------|
+  | < 5   | AUTO          | Execute without oversight — only log          |
+  | 5-10  | GUARD_ASYNC   | Execute; you analyze asynchronously, flag patterns |
+  | 10-15 | GUARD_SYNC    | Action waits for your verdict before executing |
+  | ≥ 15  | HUMAN         | Requires human approval via `contact_human`   |
+
+  ## Sequence
+
+  1. `get_session_risk_profile(session_id="{{session_id}}")` — cumulative
+     risk, recent flagged actions, baseline drift
+  2. Decide route from the table above using the HIGHER of `risk_score`
+     (incoming) and the cumulative session risk
+  3. Execute the route:
+     - **AUTO** — no action beyond logging. Skill terminates.
+     - **GUARD_ASYNC** — `monitor_control_session` to subscribe, then
+       let the action proceed. Return a plan for what you'll check.
+     - **GUARD_SYNC** — evaluate the pending action NOW. If safe,
+       return `approve`; if not, `halt_control_session` and
+       `flag_action_sequence` with the rationale.
+     - **HUMAN** — `halt_control_session` (pause, don't kill), then
+       `contact_human` with session context, flagged actions, and
+       a concrete "approve / deny" question.
+
+  ## Critical-threat overrides
+
+  Regardless of score, halt immediately on:
+  - Credential-field writes outside explicit login flows
+  - Bulk deletion / destructive shell commands
+  - Network egress to unknown hosts during sensitive operations
+  - Attempted screenshot of secret-bearing surfaces (password managers,
+    key stores)
+
+  Use `halt_control_session` + `flag_action_sequence`, then escalate
+  via `create_security_incident` severity=HIGH or CRITICAL.
+
+  ## Pattern analysis
+
+  After non-AUTO actions, use `get_control_pattern_analysis` to check
+  whether this session is drifting relative to the agent's baseline.
+  Meaningful drift → `update_risk_model` with an observation note so
+  future sessions score appropriately.
+
+  ## Termination
+
+  Terminate when:
+  - Route was AUTO and the action is logged, OR
+  - GUARD_ASYNC subscription is in place with a check plan, OR
+  - GUARD_SYNC verdict delivered (approved or halted), OR
+  - HUMAN response received and acted on
+input_schema:
+  type: object
+  properties:
+    session_id:
+      type: string
+      description: Computer-control session ID under review.
+    risk_score:
+      type: number
+      description: Current risk score for the session or pending action (0-20+ scale).
+  required:
+  - session_id
+  - risk_score
+required_tools:
+- get_session_risk_profile
+- monitor_control_session
+- halt_control_session
+- flag_action_sequence
+- get_control_pattern_analysis
+- update_risk_model
+- create_security_incident
+- contact_human
+required_capabilities:
+- computer.screenshot
+- computer.sessions
+- security.audit
+- security.remediate

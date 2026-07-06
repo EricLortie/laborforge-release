@@ -1,0 +1,58 @@
+{
+  "format_version": "1.0",
+  "package_id": "router",
+  "package_type": "agent",
+  "display_name": "Router",
+  "description": "Classify an input into exactly one of a caller-supplied label set.",
+  "version": "1.0.0",
+  "agent_slug": "router",
+  "agent_name": "Router",
+  "agent_email": "router@platform.system",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-06-28",
+  "target_ecosystem": "admin",
+  "is_platform_agent": true,
+  "requires": [
+    "platform"
+  ],
+  "required_capabilities": [],
+  "required_mcp_servers": [],
+  "default_provider": null,
+  "default_model": null,
+  "compatible_providers": [
+    "openrouter",
+    "anthropic",
+    "openai",
+    "google"
+  ],
+  "capabilities": [
+    "instinct",
+    "reflex",
+    "router"
+  ],
+  "components": {
+    "capabilities": 1,
+    "tools": 0
+  },
+  "includes_documents": false,
+  "includes_skills": false,
+  "includes_files": false,
+  "tags": [
+    "agent",
+    "instinct",
+    "reflex",
+    "router",
+    "router",
+    "admin"
+  ],
+  "repository": "https://github.com/laborforge/laborforge",
+  "signature": "20143da68bd6a0955ce23efa8b0550f9f1264fd152c093fe85cd1dccc83c17c8d72b5ff250ee318ad1deb8d64624b7bac3139971f6baf7634da05529b5c7d505",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:44.157299+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

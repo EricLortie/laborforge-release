@@ -1,0 +1,67 @@
+{
+  "format_version": "1.0",
+  "package_id": "oauth-auditor",
+  "package_type": "job",
+  "display_name": "OAuth Auditor Job",
+  "description": "OAuth security monitoring and compliance job. Monitors OAuth token usage\npatterns, detects anomalies, enforces ecosystem policies, and ensures\ncompliance with security requirements. Assigned to Auditor agent.",
+  "version": "1.0.0",
+  "job_slug": "oauth-auditor",
+  "job_display_name": "OAuth Auditing",
+  "job_category": "security",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-03-15",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "admin",
+    "human_interaction",
+    "memory",
+    "security"
+  ],
+  "required_capabilities": [
+    "security.audit",
+    "integration.oauth",
+    "admin.diagnostics",
+    "communication.notify",
+    "memory.persist",
+    "memory.recall"
+  ],
+  "components": {
+    "tools": 11,
+    "mcp_requirements": 4,
+    "scheduled_tasks": 3
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": false,
+  "tags": [
+    "job",
+    "security",
+    "oauth",
+    "audit",
+    "compliance"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "admin",
+    "human_interaction",
+    "memory",
+    "security"
+  ],
+  "target_ecosystems": [
+    "admin"
+  ],
+  "signature": "6683ba473503c60becbf1bc405e4a243d36113227c98e0d1de87d24b66cc6b57e55134c311964dca7b70a670e1a2ecc0104641ee6b99e9a3c4f868e08002ee04",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:48.344769+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

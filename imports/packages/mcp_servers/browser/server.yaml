@@ -1,0 +1,94 @@
+name: browser
+display_name: Browser MCP Server
+description: Unified browser automation with automatic backend selection. Uses Playwright (free, local)
+  by default, or Browserbase (cloud) when configured. Agents get a consistent interface regardless of
+  backend.
+transport_type: sse
+scope: platform
+is_internal: true
+is_official: false
+action_cost: 5
+config_schema:
+  type: object
+  properties: {}
+  required: []
+default_permissions:
+  permission_level: read_write
+  rate_limit_per_minute: 20
+capability_metadata:
+  type: browser_automation
+  capabilities:
+    unified_interface: true
+    automatic_backend_selection: true
+    playwright_support: true
+    browserbase_support: true
+    screenshot_capture: true
+    form_filling: true
+    natural_language_tasks: true
+    data_extraction: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking:
+    unit: request
+    estimated_cost_per_unit: 0.001
+  mcp_connection:
+    url: http://mcp-browser:8080/mcp/
+    transport: sse
+    timeout: 120
+  mcp_tools:
+  - name: browse_url
+    description: Navigate to a URL and get page content. Automatically selects Playwright (local) or Browserbase
+      (cloud).
+    required_params:
+    - url
+    optional_params:
+    - wait_for
+    - get_screenshot
+    - prefer_cloud
+    returns: page_content_and_optional_screenshot
+  - name: browser_click
+    description: Click on an element in the current page. Uses accessibility selectors.
+    required_params:
+    - selector
+    optional_params: []
+    returns: click_result
+  - name: browser_fill
+    description: Fill a form field with text.
+    required_params:
+    - selector
+    - value
+    optional_params: []
+    returns: fill_result
+  - name: browser_screenshot
+    description: Capture a screenshot of the current page.
+    required_params: []
+    optional_params:
+    - full_page
+    - selector
+    returns: screenshot_base64
+  - name: browser_get_content
+    description: Get the current page content as text or accessibility tree.
+    required_params: []
+    optional_params:
+    - format
+    returns: page_content
+  - name: browser_execute_task
+    description: Execute a browser task described in natural language. Works best with Browserbase (Stagehand).
+    required_params:
+    - task
+    optional_params:
+    - url
+    returns: task_result
+  - name: browser_extract_data
+    description: Extract structured data from the current page using a schema or natural language instruction.
+    required_params:
+    - instruction
+    optional_params:
+    - schema
+    returns: extracted_data
+default_capability_tags:
+- browser.automation
+- browser.navigation
+- browser.screenshot
+- browser.extraction

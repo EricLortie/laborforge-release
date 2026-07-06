@@ -1,0 +1,126 @@
+# Memory Provider Configuration
+# Provides detailed configuration for agent memory storage providers
+#
+# ENVIRONMENT-AWARE ACTIVATION:
+# The MEMORY_PROVIDER_DEFAULT env var determines which provider is ACTIVE:
+# - "native" (default) - Uses PostgreSQL-backed LaborForgeMemoryStore
+# - "mem0" - Uses Mem0 intelligent memory layer (cloud or self-hosted)
+# - "zep" - Uses Zep long-term memory (future)
+#
+# Ecosystems can override the provider in their settings:
+#   settings:
+#     memory:
+#       provider: "mem0"
+#       connection_config:
+#         api_key: "${MEM0_API_KEY}"
+#
+# Provider-specific credentials can be stored in ecosystem_api_keys table
+# or via environment variables (MEM0_API_KEY, ZEP_API_KEY, etc.)
+
+providers:
+  native:
+    display_name: "Native PostgreSQL"
+    description: "Built-in storage with full feature support using LaborForgeMemoryStore"
+    provider_type: "local"
+    is_active: true
+    is_default: true
+    connection_config:
+      # Native provider uses the existing PostgreSQL database
+      # No additional configuration required
+      use_pgvector: true
+    capabilities:
+      - memory_tiers        # working/recent/archival/dormant
+      - memory_links        # MemoryLink relationships
+      - temporal_context    # Episodic memories with timestamps
+      - content_hash_dedup  # Content deduplication via hash
+      - cross_category_search
+      - importance_boost    # Importance score boosting on access
+      - embedding_ownership # Provider generates embeddings
+    notes: |
+      Native provider wraps LaborForgeMemoryStore for full backward compatibility.
+      All existing memory features are supported.
+
+  mem0:
+    display_name: "Mem0"
+    description: "Mem0 intelligent memory layer for enhanced agentic memory"
+    provider_type: "cloud"
+    is_active: true
+    is_default: false
+    connection_config:
+      # Cloud API (default)
+      api_key: "${MEM0_API_KEY}"
+      base_url: "${MEM0_BASE_URL:-https://api.mem0.ai}"
+      self_hosted: "${MEM0_SELF_HOSTED:-false}"
+      # Self-hosted configuration (if self_hosted: true)
+      # llm_config:
+      #   provider: "openai"
+      #   config:
+      #     model: "gpt-4o"
+      # embedder_config:
+      #   provider: "openai"
+      #   config:
+      #     model: "text-embedding-3-small"
+      # vector_store_config:
+      #   provider: "qdrant"
+      #   config:
+      #     host: "localhost"
+      #     port: 6333
+    capabilities:
+      - content_hash_dedup
+      - cross_category_search
+    notes: |
+      Mem0 handles its own memory extraction and consolidation.
+      When enabled, LaborForge's memory_extractor.py is bypassed.
+
+      Mem0 provides:
+      - Automatic memory extraction from conversations
+      - Intelligent memory consolidation and deduplication
+      - Cross-session memory persistence
+      - Context-aware retrieval
+
+  # ============================================================================
+  # FUTURE PROVIDERS - Not yet implemented
+  # ============================================================================
+
+  # zep:
+  #   display_name: "Zep"
+  #   description: "Long-term memory store for LLM applications"
+  #   provider_type: "cloud"
+  #   is_active: false  # NOT IMPLEMENTED
+  #   is_default: false
+  #   connection_config:
+  #     api_key: "${ZEP_API_KEY}"
+  #     base_url: "${ZEP_BASE_URL:-https://api.getzep.com}"
+  #   capabilities:
+  #     - content_hash_dedup
+  #     - cross_category_search
+  #     - temporal_context
+  #   notes: |
+  #     Zep provides long-term memory with automatic summarization
+  #     and entity extraction. Future integration planned.
+
+# Default settings for all providers
+defaults:
+  # Embedding model inherits from ecosystem capability_models.embedding
+  embedding_model: null
+
+  # Capacity limits
+  limits:
+    max_memories_per_entity: 1000
+    max_memories_per_category: 300
+    similarity_threshold: 0.85
+    prune_importance_threshold: 0.3
+    prune_age_days: 180
+
+  # Extraction settings (for native provider)
+  extraction:
+    enabled: true
+    min_messages: 3
+    extraction_interval_minutes: 15
+
+  # Injection settings (how memories are added to prompts)
+  injection:
+    enabled: true
+    max_memories_per_prompt: 5
+    cross_category_search: true
+    include_category_labels: true

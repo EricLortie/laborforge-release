@@ -1,0 +1,69 @@
+{
+  "format_version": "1.0",
+  "package_id": "bot-platform-tester",
+  "package_type": "job",
+  "display_name": "Bot Platform Tester Job",
+  "description": "Intelligent platform diagnosis using Bot for targeted system testing.\n\nThis job goes beyond passive monitoring - it actively TESTS systems by:\n1. Analyzing platform stats to identify zeros, gaps, and anomalies\n2. Delegating specific tests to Bot using summon_bot\n3. Collecting Bot's findings and synthesizing actionable reports\n4. Optionally auto-remediating common issues\n\nKey differentiator: Uses Bot as a sub-agent to perform actual tests\nrather than just reading metrics. Bot validates that systems actually\nwork by attempting real operations.\n\nTest domains:\n- Social: Posts, comments, reactions, room visibility\n- Memory: Persist, recall, extraction pipeline\n- Workflow: Execution, templates, triggers\n- Content: RAG search, document access, summaries\n- MCP: Tool discovery, server health\n- Ontology: Entity extraction, relationships",
+  "version": "1.0.0",
+  "job_slug": "bot-platform-tester",
+  "job_display_name": "Bot Platform Tester",
+  "job_category": "operations",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-22",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "platform_agents_only",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "admin",
+    "agent_control",
+    "content",
+    "diagnostics",
+    "memory"
+  ],
+  "required_capabilities": [
+    "admin.diagnostics",
+    "admin.platform_stats",
+    "testing.simulate",
+    "testing.validate",
+    "collaboration.delegate"
+  ],
+  "components": {
+    "tools": 18,
+    "mcp_requirements": 5,
+    "scheduled_tasks": 2
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": false,
+  "tags": [
+    "job",
+    "operations",
+    "bot",
+    "testing",
+    "meta-testing",
+    "self-healing"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "admin",
+    "agent_control",
+    "content",
+    "diagnostics",
+    "memory"
+  ],
+  "target_ecosystems": [
+    "admin"
+  ],
+  "signature": "1d63a3aad39ae00223fa706de92479bf7ad5f721fefcf43b3590faf8d4773d20c9a48176e0a7327509296fafab0df526ae68ee5e9ed185b078bc85b356109509",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:46.229910+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

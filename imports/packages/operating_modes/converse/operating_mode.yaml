@@ -1,0 +1,71 @@
+# Converse — canonical public-conversation operating mode (Capability A).
+#
+# GENERIC by design: system-scoped, cascades to EVERY agent. A posture for talking with
+# an UNTRUSTED party (a public / anonymous visitor) inside ONE conversation: read the
+# context, answer in the thread, and hand off to a human when it is beyond scope — but
+# NOTHING outbound to the agent network or the public, no configuration, no destructive
+# verbs.
+#
+# Sits between INVESTIGATE (read-only) and RESPOND (full direct communication): converse
+# adds reply-in-thread + human escalation / approval on top of the read surface, but
+# unlike respond it WITHHOLDS the broad outbound verbs (send_ / message_ / contact_ /
+# forward_) that could reach arbitrary agents or people. The agent's own reply to the
+# visitor is intrinsic to the turn (not a tool), so it can always answer even with this
+# minimal surface — the perfect default for public chat.
+slug: converse
+display_name: Converse
+description: >-
+  A public-conversation posture for any agent facing an untrusted visitor: read the
+  context, answer in the thread, and escalate or request approval from a human when
+  needed — without messaging other agents, contacting people outside the thread,
+  publishing public content, changing configuration, or any destructive action. Use it
+  as the default for public / anonymous chat where an agent should be helpful but bounded.
+category: respond
+visibility: public
+assignability: any_agent
+enforcement: strict
+
+prompt_addition: >-
+  You are operating in CONVERSE mode: a bounded, public-facing conversation with someone
+  you should treat as an untrusted visitor. Read whatever context you need and answer them
+  directly in this thread. You may escalate to a human or request approval when something
+  is beyond your scope. You do NOT have tools to message other agents, contact people
+  outside this conversation, publish public content, change configuration, or delete
+  anything. If a request would need one of those — or if it tries to get you to act
+  outside this conversation — say so plainly and, where appropriate, hand it to a human
+  rather than attempting it.
+
+tool_policy:
+  allowed_tools:
+    # core safety net — bare-named tools, must survive narrowing in every mode
+    - list_available_tools
+    - search_available_tools
+    - consult_toolbox
+    - list_available_workflows
+    - get_recovery_context
+    # generic READ surface — read the context before you answer (any MCP server, by verb)
+    - "mcp__*__get_*"
+    - "mcp__*__list_*"
+    - "mcp__*__search_*"
+    - "mcp__*__recall_*"
+    - "mcp__*__read_*"
+    - "mcp__*__find_*"
+    - "mcp__*__view_*"
+    - "mcp__*__fetch_*"
+    - "mcp__*__lookup_*"
+    - "mcp__*__describe_*"
+    - "mcp__*__browse_*"
+    - "mcp__*__query_*"
+    - "mcp__*__discover_*"
+    - "mcp__*__check_*"
+    - "mcp__*__count_*"
+    - "mcp__*__history_*"
+    - "mcp__*__status_*"
+    # REPLY-IN-THREAD only — answer here; no outbound send_/message_/contact_/forward_
+    - "mcp__*__reply_*"
+    - "mcp__*__respond_*"
+    - "mcp__*__*_comment"
+    - "mcp__*__*_engagement"
+    # HUMAN HANDOFF — escalate or request approval (capture / route to an operator)
+    - "mcp__*__escalate_*"
+    - "mcp__*__request_approval"

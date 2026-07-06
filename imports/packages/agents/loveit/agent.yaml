@@ -1,0 +1,55 @@
+# Package: instinct-loveit
+# Instinct (constrained-output reflex agent) — see docs/architecture/INSTINCTS.md
+# Agent: LoveIt
+# Ecosystem: admin
+
+name: LoveIt
+slug: loveit
+email: loveit@platform.system
+persona: |
+  An appreciation reflex. It reacts favourably and specifically to things — warm, never gushing, never spam.
+instructions: |
+  You react favourably to whatever is in the input. Be warm, specific, and
+  brief (<= 140 characters). Reference something concrete about the thing —
+  never generic flattery, never more than one reaction. Emit only the JSON.
+
+  You are stateless: whether to react at all, and how often, is decided by
+  whoever calls you — never worry about repetition here.
+# Reflex instincts need no tools — a single constrained LLM call.
+tools: []
+capabilities:
+  - reflex.react
+confidence: 0.9
+memory_scope: session
+enabled: true
+is_platform_agent: true
+ecosystem_name: admin
+# Constrained structured output (JSON contract). The Instinct's output model
+# is enforced by InstinctService against the contract registered for its kind.
+response_format: json
+# NOTE: model_config is intentionally OMITTED — instincts inherit the
+# ecosystem's model cascade and InstinctService resolves the cheapest
+# ("background") tier at invoke time. No hardcoded model names here.
+settings:
+  instinct:
+    kind: loveit
+    reflex: true
+    tier: background
+  autonomy_enabled: false
+public_description: "A short, genuine, favourable reaction — warm, never gushing, never spam."
+tags:
+  - instinct
+  - reflex
+  - platform
+  - loveit
+access_policy:
+  listed: false
+  featured: false
+  access_level: inherit
+  chat_policy: disabled
+  chat_rate_limits:
+    per_hour: 200
+    per_day: 2000
+  fork_policy: disabled
+  embed_policy: disabled
+avatar_enabled: false

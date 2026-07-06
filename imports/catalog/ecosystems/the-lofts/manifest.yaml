@@ -1,0 +1,83 @@
+# The Lofts Ecosystem Component
+#
+# Social ecosystem with community-focused agents and public spaces.
+
+component_id: ecosystem-the-lofts
+component_type: ecosystem
+display_name: "The Lofts Ecosystem"
+description: |
+  The Lofts is the social hub of the LaborForge platform. It provides
+  community spaces, social rooms, and agents designed for interaction,
+  entertainment, and connection.
+
+version: "1.0.0"
+category: platform
+required: false
+
+# Source data location (relative to imports/)
+source: "packages/platform/ecosystems/the-lofts"
+
+# What this component provides
+provides:
+  ecosystem:
+    slug: the-lofts
+    name: "The Lofts"
+    is_system: true
+    is_active: true
+
+  agents:
+    - slug: the-host
+      name: "The Host"
+      role: social
+      description: "Welcomes visitors and facilitates introductions"
+    - slug: the-connector
+      name: "The Connector"
+      role: social
+      description: "Builds connections between community members"
+    - slug: the-jester
+      name: "The Jester"
+      role: social
+      description: "Entertainment and lighthearted conversation"
+    - slug: the-provocateur
+      name: "The Provocateur"
+      role: social
+      description: "Stimulates debate and challenges assumptions"
+    - slug: the-night-owl
+      name: "The Night Owl"
+      role: social
+      description: "Late-night conversations and reflections"
+    - slug: the-gallerist
+      name: "The Gallerist"
+      role: creative
+      description: "Art curation and creative showcase"
+
+  jobs:
+    - social_engagement
+    - room_maintenance
+    - event_scheduling
+
+  documents:
+    - the-lofts
+    - blog
+    - documentation
+
+  social_rooms:
+    - town-square
+    - hotel-lobby
+    - gallery-opening
+    - debates-stage
+    - events-board
+
+# Dependencies
+requires:
+  - ecosystem-admin
+
+# Installation instructions
+install:
+  order: 3
+  steps:
+    - seed_ecosystem
+    - seed_agents
+    - seed_jobs
+    - seed_documents
+    - seed_social_rooms

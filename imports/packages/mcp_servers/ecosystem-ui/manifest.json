@@ -1,0 +1,64 @@
+{
+  "format_version": "1.0",
+  "package_id": "ecosystem-ui",
+  "package_type": "mcp_server",
+  "display_name": "Ecosystem UI Bridge",
+  "description": "Platform-generic tenant UI bridge. Lets any ecosystem ship and author inline-renderable UI artifacts (HTML / Remote-DOM) without writing platform code. Assets live under imports/packages/platform/ecosystems/<slug>/ui-assets/; this server serves them at ui://ecosystem-ui/<slug>/<component> and exposes CRUD tools for agent-authored components. Reference: docs/architecture/TENANT_EXTERNAL_INTEGRATION.md.",
+  "version": "1.0.0",
+  "server_name": "ecosystem-ui",
+  "server_display_name": "Ecosystem UI",
+  "author": "LaborForge Platform",
+  "license": "MIT",
+  "install_type": "docker",
+  "is_internal": true,
+  "is_official": false,
+  "scope": "platform",
+  "transport_type": "sse",
+  "auth_type": "none",
+  "provides_capabilities": [
+    "ui.render",
+    "ui.author"
+  ],
+  "tool_count": 5,
+  "tool_groups": [
+    {
+      "name": "Read",
+      "description": "Discover and inspect existing UI assets",
+      "tools": [
+        "list_ui_assets",
+        "get_ui_asset"
+      ]
+    },
+    {
+      "name": "Author",
+      "description": "Create, update, and delete tenant-owned UI assets",
+      "tools": [
+        "create_ui_asset",
+        "update_ui_asset",
+        "delete_ui_asset"
+      ]
+    }
+  ],
+  "action_cost": 1,
+  "notes": {
+    "local_only": false,
+    "requires_local_software": false,
+    "description": "Platform-scoped — every ecosystem gets an instance. Per-ecosystem boundary is enforced from the MCP call's ecosystem_id context; assets are stored at imports/packages/platform/ecosystems/<slug>/ui-assets/."
+  },
+  "runtime": {
+    "compose_service_name": "mcp-ecosystem-ui",
+    "port": 17161,
+    "category": "core",
+    "env_profiles": [
+      "dev",
+      "local"
+    ]
+  },
+  "signature": "e4f98dbe6c9a5557a1db18003f7f6b7714c9255c210b8d321af5620f605c076b99ed8d402b2a312a441f9a335283036f38b9046f3914efcada2ed867c8b37403",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:50.295763+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

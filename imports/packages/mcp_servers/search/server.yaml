@@ -1,0 +1,138 @@
+name: search
+display_name: Search MCP Server
+description: Multi-tenant web search with Brave Search (platform default), Wikipedia,
+  and optional tenant-keyed Tavily, plus direct URL reading (fetch_url) and
+  structured data-source research tools (discover/inspect/fetch/transform/aggregate).
+  Provides real-time information retrieval with per-ecosystem API keys, rate
+  limiting, and usage tracking.
+transport_type: sse
+scope: platform
+is_internal: true
+is_official: false
+action_cost: 3
+required_secrets:
+- BRAVE_API_KEY
+config_schema:
+  type: object
+  properties:
+    brave_api_key:
+      type: string
+      description: Brave Search API key for this ecosystem (platform default provider)
+    tavily_api_key:
+      type: string
+      description: Optional Tavily API key (tenant BYOK; enables tavily_search)
+  required: []
+default_permissions:
+  permission_level: read
+  rate_limit_per_minute: 10
+capability_metadata:
+  type: information_retrieval
+  capabilities:
+    web_search: true
+    instant_answers: true
+    wikipedia_search: true
+    url_fetch: true
+    data_source_research: true
+    multi_tenant: true
+    rate_limiting: true
+    usage_tracking: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking: null
+  mcp_connection:
+    url: http://mcp-search:8080/mcp/
+    transport: sse
+    timeout: 30
+  mcp_tools:
+  - name: brave_search
+    description: Web search using Brave's independent index (platform default provider)
+    required_params:
+    - query
+    optional_params:
+    - count
+    - freshness
+    returns: search_results_with_answer
+  - name: tavily_search
+    description: AI-powered web search with instant answers (requires tenant TAVILY_API_KEY)
+    required_params:
+    - query
+    optional_params: []
+    returns: search_results_with_answer
+  - name: wikipedia_search
+    description: Search Wikipedia for encyclopedic information and article summaries
+    required_params:
+    - query
+    optional_params: []
+    returns: wikipedia_article_summary
+  - name: web_search
+    description: Generic web search with automatic provider fallback (Brave → Tavily → Wikipedia)
+    required_params:
+    - query
+    optional_params: []
+    returns: search_results
+  - name: fetch_url
+    description: Fetch and read the extracted text of a specific web page by URL
+      (raw GET + HTML-to-text; for known links rather than discovery)
+    required_params:
+    - url
+    optional_params:
+    - max_chars
+    returns: page_text_content
+  - name: discover_data_source
+    description: Find APIs and datasets relevant to a research topic from the data
+      source registry
+    required_params:
+    - topic
+    optional_params:
+    - category
+    - source_types
+    returns: data_source_list
+  - name: inspect_source
+    description: Get schema, endpoints, auth requirements, and pagination style for
+      a data source (by source_id or direct URL — one is required)
+    required_params: []
+    optional_params:
+    - source_id
+    - url
+    returns: data_source_schema
+  - name: fetch_page
+    description: Fetch one page of results from a data source; use the returned cursor
+      to get the next page
+    required_params:
+    - source_id
+    - endpoint
+    optional_params:
+    - params
+    - cursor
+    - limit
+    returns: paginated_results
+  - name: transform_data
+    description: Filter, project, group/aggregate, rename, or limit fetched records
+      to reduce them for synthesis
+    required_params:
+    - data
+    optional_params:
+    - projection
+    - filter_field
+    - filter_op
+    - filter_value
+    - group_by
+    - aggregate
+    - rename
+    - limit
+    returns: transformed_records_with_stats
+  - name: aggregate_pages
+    description: Summarize data fetched across multiple fetch_page calls for synthesis
+    required_params:
+    - source_id
+    optional_params: []
+    returns: fetch_session_summary
+  - name: health_check
+    description: Check the health status of the Search MCP Server
+    required_params: []
+    optional_params: []
+    returns: health_status
+default_capability_tags:
+- knowledge.web_search
+- knowledge.wikipedia

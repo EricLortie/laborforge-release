@@ -1,0 +1,61 @@
+{
+  "format_version": "1.0",
+  "package_id": "operator",
+  "package_type": "job",
+  "job_slug": "operator",
+  "job_display_name": "Operator",
+  "job_category": "operations",
+  "display_name": "Operator Job",
+  "description": "Run and monitor systems - health checks, job management, log analysis, and technical operations.",
+  "version": "2.1.0",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "platform_agents_only",
+  "is_published": true,
+  "required_mcp_definitions": [
+    "analytics",
+    "content",
+    "versioning",
+    "workflow"
+  ],
+  "required_capabilities": [
+    "admin.platform_stats",
+    "admin.logs",
+    "admin.diagnostics",
+    "content.create",
+    "workflow.trigger",
+    "versioning.create_version",
+    "versioning.deploy_version",
+    "versioning.rollback"
+  ],
+  "target_ecosystems": [
+    "admin"
+  ],
+  "dependencies": [],
+  "author": "LaborForge",
+  "license": "MIT",
+  "required_mcp_servers": [
+    "analytics",
+    "content",
+    "versioning",
+    "workflow"
+  ],
+  "components": {
+    "tools": 70,
+    "mcp_requirements": 5,
+    "scheduled_tasks": 1
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": true,
+  "tags": [
+    "job",
+    "operations"
+  ],
+  "signature": "1a6c16d26540a020051ed26646c51fbbc1adbc6c15e70b9bf8f41985e56d914b778947da7a0270d6577a609447f2112377249dbac98e24266cfe383d56b8ae05",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:48.674029+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

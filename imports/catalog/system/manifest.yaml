@@ -1,0 +1,80 @@
+# System Configuration Component
+#
+# Platform-wide system configurations that are always installed.
+
+component_id: system-core
+component_type: system
+display_name: "System Configuration"
+description: |
+  Core system configurations including providers, workflows, tools, and
+  other platform-wide settings. These are always installed regardless
+  of which bundle is selected.
+
+version: "1.0.0"
+required: true
+
+# Source data location
+source: "packages/platform/system"
+
+# What this component provides
+provides:
+  providers:
+    llm:
+      - openai
+      - anthropic
+      - google
+      - openrouter
+      - ollama
+    voice:
+      - elevenlabs
+      - openai
+    storage:
+      - local
+      - s3
+      - gcs
+    vector:
+      - chromadb
+      - pgvector
+    email:
+      - sendgrid
+      - smtp
+    secrets:
+      - database
+      - gcp
+      - aws
+
+  workflows:
+    - document-summarization
+    - hierarchical-document-summarization
+    - conversation-analysis
+    - generate-ecosystem-branding
+    - memory-consolidation
+    - mcp-discovery
+
+  tools:
+    categories:
+      - collaboration
+      - content
+      - discovery
+      - memory
+      - skills
+      - vector
+
+  configurations:
+    - access_policies
+    - capability_taxonomy
+    - conversation_patterns
+    - memory_types
+    - reaction_types
+    - mcp_server_definitions
+    - orchestration_prompts
+
+# Installation instructions
+install:
+  order: 0  # Install first
+  steps:
+    - seed_provider_configs
+    - seed_tools
+    - seed_workflows
+    - seed_access_policies
+    - seed_mcp_definitions

@@ -1,0 +1,58 @@
+{
+  "format_version": "1.0",
+  "package_id": "jobs",
+  "package_type": "mcp_server",
+  "display_name": "Jobs MCP Server",
+  "description": "Job management and external registry operations. Provides job listing, assignment management, external registry search, import, and sync capabilities.",
+  "version": "1.0.0",
+  "server_name": "jobs",
+  "server_display_name": "Jobs",
+  "transport_type": "sse",
+  "scope": "ecosystem",
+  "is_internal": true,
+  "is_official": false,
+  "provides_capabilities": [
+    "job-preview",
+    "assignment-view",
+    "job-sync",
+    "jobs.manage",
+    "job-list",
+    "agents.view",
+    "registry-list",
+    "job-details",
+    "category-list",
+    "job-search",
+    "jobs.import",
+    "jobs.search",
+    "job-import"
+  ],
+  "required_secrets": [],
+  "action_cost": 2,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "repository": "https://github.com/laborforge/laborforge",
+  "tags": [
+    "mcp-server",
+    "ecosystem"
+  ],
+  "components": {
+    "tools": 11
+  },
+  "runtime": {
+    "compose_service_name": "mcp-jobs",
+    "port": 17123,
+    "category": "external",
+    "env_profiles": [
+      "core"
+    ]
+  },
+  "signature": "78dbd587c6a60db477f0df2f4867d0db0b317a5dbcd8614a78e2b317dba97864d32b892710ca4182a046ac4f2162036414523ac973d4f64ff25e81b8bc305a0a",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:50.549002+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

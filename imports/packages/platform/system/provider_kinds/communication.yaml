@@ -1,0 +1,146 @@
+# Communication integration kind.
+#
+# Slack / Discord / etc. — message-channel providers. No full OAuth
+# dance (Slack uses bot tokens pasted into config; oauth_status is
+# DERIVED from the config via oauth_status_resolver), no watch
+# subscriptions. Supports agent-specific bindings, which is why
+# promote_successor_on_default_delete is False.
+#
+# Loaded by modules/api/_provider_kinds/registry.py::load_kind("communication")
+# and consumed by modules/api/communication_providers.py to mint the
+# FastAPI router via make_provider_router(...).
+
+kind: communication
+display_name: Communication
+description: >
+  Communication / messaging integrations (Slack, Discord, internal
+  channels). No OAuth dance — oauth_status is derived from the config
+  payload (presence of bot_token / access_token).
+route_prefix: /communication-providers
+tag: communication_providers
+
+# Persistence
+model_cls: modules.models.CommunicationProvider
+binding_model_cls: modules.models.AgentCommunicationBinding
+binding_provider_fk_attr: communication_provider_id
+binding_override_fk_attr: provider_override_id
+
+# Schema
+read_schema_cls: modules.api.communication_schemas.CommunicationProviderRead
+create_schema_cls: modules.api.communication_schemas.CommunicationProviderCreate
+update_schema_cls: modules.api.communication_schemas.CommunicationProviderUpdate
+
+# Policy
+admin_policy: lax_membership
+
+sensitive_fields:
+  # The original 6-element communication mask. Wider than calendar
+  # (extra: bot_token, signing_secret, shared_secret) to match the
+  # Slack / signing-secret threat model.
+  allowlist:
+    - bot_token
+    - access_token
+    - refresh_token
+    - signing_secret
+    - shared_secret
+    - api_key
+
+# Business capabilities for the dispatch service. Communication
+# providers are how agents send chat messages — Slack DMs, Discord
+# channel posts, internal node messages, etc.
+declared_capabilities:
+  - send_message
+  - send_test_message
+
+# Capabilities
+supports_oauth: false                         # No full dance — derived
+supports_watch: false
+supports_test_connection: false               # Custom test endpoint
+                                              # below uses a domain
+                                              # payload (channel_id +
+                                              # message), not the
+                                              # factory's canned health
+                                              # check.
+
+# Communication can have multiple agent-specific bindings with no
+# ecosystem-default — deleting the default should leave it unset, not
+# auto-promote some arbitrary other agent's provider to the default.
+promote_successor_on_default_delete: false
+
+# Lifecycle hooks
+pre_create: modules.api.communication_extras.pre_create_communication_provider
+pre_update: modules.api.communication_extras.pre_update_communication_provider
+
+# OAuth status resolver — kinds where oauth_status derives from config
+# rather than from a full dance. Slack pastes bot_token into provider_config;
+# this resolver maps that to oauth_status="authenticated".
+oauth_status_resolver: modules.api.communication_extras.resolve_oauth_status
+
+# Serializer extras
+extra_serializer: modules.api.communication_extras.serialize_communication_extras
+
+# Non-CRUD endpoints
+extra_endpoints:
+  - method: POST
+    path: /{provider_id}/test
+    handler: modules.api.communication_extras.test_communication_provider
+    summary: Send a test message through this provider
+
+  - method: GET
+    path: /available/types
+    handler: modules.api.communication_extras.get_available_provider_types
+    summary: Get available communication provider types
+
+# ──────────────────────────────────────────────────────────────────────
+# integration_self descriptor (Phase 1 — see
+# docs/plans/AGENT_SELF_INTEGRATION_PLAN.md)
+# ──────────────────────────────────────────────────────────────────────
+#
+# Communication providers cover a heterogeneous set: Discord uses a
+# bot token + Ed25519 public key; Slack supports both bot-token paste
+# (no full OAuth) and a full OAuth-token install; Teams piggybacks on
+# Microsoft OAuth. The credential_shapes below list every slot any
+# provider_name within the kind might write to. The per-install
+# proposal narrows to the subset its provider_name actually needs.
+#
+# agent_install_safe stays False here until the first end-to-end
+# Discord install via integration_self ships and is verified
+# (Phase 1 PR #12).
+integration_self:
+  agent_install_safe: false
+  credential_shapes:
+    - kind: bot_token
+      slot: bot_token
+      required: false
+      description: "Discord/Slack bot token (provider_name=discord uses this slot)"
+    - kind: public_key
+      slot: public_key
+      required: false
+      description: "Discord Ed25519 application public key for webhook signature verification"
+    - kind: signing_secret
+      slot: signing_secret
+      required: false
+      description: "Slack Events API signing secret"
+    - kind: oauth_token
+      slot: access_token
+      required: false
+      description: "OAuth-flow access token for kinds that complete the full OAuth dance"
+    - kind: oauth_refresh_token
+      slot: refresh_token
+      required: false
+      description: "OAuth refresh token paired with access_token"
+  # No single oauth_config_key — Discord, Slack, Teams each pick their
+  # own; the install proposal's provider_name selects which OAuth
+  # config the initiate_oauth tool looks up. None here means "use
+  # the proposal's provider_name to find a config in INTEGRATION_OAUTH_CONFIGS."
+  oauth_config_key: null
+  co_writes: []
+  install_ceremony:
+    - proposed
+    - awaiting_creds
+    - credentials_stored
+    - provider_created
+    - binding_created
+    - inbound_routing_configured  # Discord slash-command sync, Slack event subscriptions
+    - verified
+    - active

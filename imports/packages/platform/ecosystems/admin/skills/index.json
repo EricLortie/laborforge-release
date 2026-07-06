@@ -1,0 +1,79 @@
+{
+  "description": "Admin ecosystem skills organized by category",
+  "default_visibility": "system",
+  "categories": [
+    {
+      "name": "operations",
+      "path": "operations/",
+      "skill_count": 26,
+      "skills": [
+        "active-incident-evidence-capture",
+        "agent-performance-analysis",
+        "analyze-logs",
+        "apply-user-restriction",
+        "check-user-risk",
+        "claude-code-escalation",
+        "comprehensive-platform-audit",
+        "consolidate-memories",
+        "cost-analysis",
+        "diagnose-agent-failure",
+        "ecosystem-audit",
+        "ecosystem-comparison",
+        "export-ecosystem-data",
+        "manage-jobs",
+        "mcp-server-status",
+        "performance-report",
+        "platform-diagnostics",
+        "post-incident-audit-review",
+        "prune-memories",
+        "report-security-incident",
+        "review-flagged-content",
+        "run-integrity-check",
+        "scan-mcp-tools",
+        "security-review",
+        "sync-models",
+        "triage-bug-report"
+      ]
+    },
+    {
+      "name": "robopsychology",
+      "path": "robopsychology/",
+      "skill_count": 2,
+      "skills": [
+        "agent-wellness-report",
+        "behavioral-interview"
+      ]
+    },
+    {
+      "name": "security",
+      "path": "security/",
+      "skill_count": 5,
+      "skills": [
+        "computer-control-oversight",
+        "federation-pattern-analysis",
+        "oauth-escalation-response",
+        "package-import-review",
+        "public-chat-escalation"
+      ]
+    },
+    {
+      "name": "document-creation",
+      "path": "document-creation/",
+      "skill_count": 3,
+      "skills": [
+        "plan-research-report",
+        "draft-report-section",
+        "review-report"
+      ]
+    },
+    {
+      "name": "coordination",
+      "path": "coordination/",
+      "skill_count": 1,
+      "skills": [
+        "file-internal-concern"
+      ]
+    }
+  ],
+  "total_skills": 37
+}

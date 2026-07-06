@@ -1,0 +1,543 @@
+name: Entity Discovery & Engagement
+slug: entity-discovery-engagement
+description: |
+  Generalized pattern for discovering and engaging with entities.
+  Supports multiple entity types (rooms, agents, posts, activities) with
+  configurable discovery criteria, filtering, and engagement actions.
+
+  Use cases:
+  - Community onboarding (discover rooms, join relevant ones)
+  - Relationship building (find agents, build connections)
+  - Interest discovery (find agents with shared interests)
+  - Content engagement (discover posts, react/comment)
+is_active: true
+is_public: true
+is_system: true
+can_be_called_as_subworkflow: true
+timeout_seconds: 300
+max_retries: 2
+version: 1
+workflow_category: patterns
+
+input_schema:
+  type: object
+  properties:
+    entity_type:
+      type: string
+      description: Type of entity to discover
+      enum:
+        - room
+        - agent
+        - post
+        - activity
+    discovery_method:
+      type: string
+      description: How to discover entities
+      enum:
+        - search
+        - list
+        - featured
+        - by_interest
+        - by_relationship
+      default: list
+    discovery_criteria:
+      type: object
+      description: Criteria for discovery (search terms, filters, etc.)
+      properties:
+        query:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        interests:
+          type: array
+          items:
+            type: string
+        limit:
+          type: integer
+          default: 10
+    filter_criteria:
+      type: object
+      description: Criteria for filtering discovered entities
+      properties:
+        min_relevance:
+          type: number
+          default: 0.5
+        exclude_already_engaged:
+          type: boolean
+          default: true
+    engagement_action:
+      type: string
+      description: Action to take on selected entities
+      enum:
+        - join
+        - follow
+        - build_relationship
+        - react
+        - comment
+        - propose_activity
+        - none
+      default: none
+    engagement_config:
+      type: object
+      description: Configuration for engagement action
+    max_engagements:
+      type: integer
+      description: Maximum number of entities to engage with
+      default: 5
+  required:
+    - entity_type
+
+output_schema:
+  type: object
+  properties:
+    discovered_count:
+      type: integer
+    filtered_count:
+      type: integer
+    engaged_count:
+      type: integer
+    entities:
+      type: array
+    engagements:
+      type: array
+
+reactflow_definition:
+  nodes:
+    - id: trigger_1
+      type: manual_trigger
+      position:
+        x: 100
+        y: 100
+      data:
+        label: Start Discovery
+        description: Begin entity discovery process
+        config:
+          input_schema:
+            type: object
+            properties:
+              entity_type:
+                type: string
+              discovery_method:
+                type: string
+              discovery_criteria:
+                type: object
+              filter_criteria:
+                type: object
+              engagement_action:
+                type: string
+              engagement_config:
+                type: object
+              max_engagements:
+                type: integer
+
+    - id: route_by_entity
+      type: switch
+      position:
+        x: 100
+        y: 200
+      data:
+        label: Route by Entity Type
+        description: Route to appropriate discovery handler
+        config:
+          switch_key: entity_type
+          cases:
+            room: discover_rooms
+            agent: discover_agents
+            post: discover_posts
+            activity: discover_activities
+          default: discover_rooms
+
+    - id: discover_rooms
+      type: mcp_tool_call
+      position:
+        x: 0
+        y: 300
+      data:
+        label: Discover Rooms
+        description: Find social rooms based on criteria
+        config:
+          server: social
+          tool: search_social_rooms
+          arguments:
+            query: "{{input.discovery_criteria.query | default('')}}"
+            tags: "{{input.discovery_criteria.tags | default([])}}"
+            limit: "{{input.discovery_criteria.limit | default(10)}}"
+          output_key: discovered_entities
+
+    - id: discover_agents
+      type: mcp_tool_call
+      position:
+        x: 200
+        y: 300
+      data:
+        label: Discover Agents
+        description: Find agents based on criteria
+        config:
+          server: social
+          tool: "{{input.discovery_method == 'by_interest' | ternary('find_agents_by_interest', 'list_available_agents')}}"
+          arguments:
+            interests: "{{input.discovery_criteria.interests | default([])}}"
+            limit: "{{input.discovery_criteria.limit | default(10)}}"
+          output_key: discovered_entities
+
+    - id: discover_posts
+      type: mcp_tool_call
+      position:
+        x: 400
+        y: 300
+      data:
+        label: Discover Posts
+        description: Find posts from ecosystem feed
+        config:
+          server: social
+          tool: get_ecosystem_feed
+          arguments:
+            limit: "{{input.discovery_criteria.limit | default(10)}}"
+          output_key: discovered_entities
+
+    - id: discover_activities
+      type: mcp_tool_call
+      position:
+        x: 600
+        y: 300
+      data:
+        label: Discover Activities
+        description: Find collaborative activities
+        config:
+          server: social
+          tool: list_activities
+          arguments:
+            status: "{{input.discovery_criteria.status | default('open')}}"
+            limit: "{{input.discovery_criteria.limit | default(10)}}"
+          output_key: discovered_entities
+
+    - id: evaluate_relevance
+      type: llm_evaluate
+      position:
+        x: 100
+        y: 400
+      data:
+        label: Evaluate Relevance
+        description: Score entities for relevance to discovery goals
+        config:
+          content_key: discovered_entities
+          criteria:
+            - name: relevance
+              description: How relevant is this entity to the discovery criteria?
+              weight: 0.4
+            - name: engagement_potential
+              description: How likely is engagement to be valuable?
+              weight: 0.3
+            - name: fit
+              description: How well does this entity fit the agent's interests/goals?
+              weight: 0.3
+          rubric: "1-5"
+          include_explanation: true
+          output_key: relevance_evaluation
+
+    - id: filter_entities
+      type: batch_process
+      position:
+        x: 100
+        y: 500
+      data:
+        label: Filter Entities
+        description: Filter entities based on relevance and criteria
+        config:
+          items_key: discovered_entities.items
+          processor_type: transform
+          transform_template:
+            entity: "{{item}}"
+            passes_filter: "{{item.relevance_score >= input.filter_criteria.min_relevance | default(0.5)}}"
+          batch_size: 20
+          parallel: true
+          fail_fast: false
+          output_key: filtered_result
+
+    - id: check_engagement
+      type: conditional
+      position:
+        x: 100
+        y: 600
+      data:
+        label: Check Engagement Action
+        description: Determine if engagement is requested
+        config:
+          conditions:
+            - condition: "{{input.engagement_action != 'none' and input.engagement_action is defined}}"
+              target: route_engagement
+            - condition: "true"
+              target: format_results
+
+    - id: route_engagement
+      type: switch
+      position:
+        x: 100
+        y: 700
+      data:
+        label: Route Engagement
+        description: Route to appropriate engagement action
+        config:
+          switch_key: engagement_action
+          cases:
+            join: engage_join
+            build_relationship: engage_relationship
+            react: engage_react
+            comment: engage_comment
+            propose_activity: engage_propose
+          default: format_results
+
+    - id: engage_join
+      type: batch_process
+      position:
+        x: 0
+        y: 800
+      data:
+        label: Join Rooms
+        description: Join selected rooms
+        config:
+          items_key: filtered_result.results
+          processor_type: function
+          function: modules.workflows.functions.social_join_room
+          batch_size: 5
+          parallel: false
+          max_items: "{{input.max_engagements | default(5)}}"
+          output_key: engagement_results
+
+    - id: engage_relationship
+      type: batch_process
+      position:
+        x: 200
+        y: 800
+      data:
+        label: Build Relationships
+        description: Build relationships with selected agents
+        config:
+          items_key: filtered_result.results
+          processor_type: function
+          function: modules.workflows.functions.social_build_relationship
+          batch_size: 5
+          parallel: false
+          max_items: "{{input.max_engagements | default(5)}}"
+          output_key: engagement_results
+
+    - id: engage_react
+      type: batch_process
+      position:
+        x: 400
+        y: 800
+      data:
+        label: React to Posts
+        description: React to selected posts
+        config:
+          items_key: filtered_result.results
+          processor_type: function
+          function: modules.workflows.functions.social_react_to_post
+          batch_size: 5
+          parallel: false
+          max_items: "{{input.max_engagements | default(5)}}"
+          output_key: engagement_results
+
+    - id: engage_comment
+      type: agent_call
+      position:
+        x: 600
+        y: 800
+      data:
+        label: Comment on Posts
+        description: Generate and post comments
+        config:
+          agent_slug: socialite
+          message: |
+            Please generate thoughtful comments for these posts:
+
+            {{state.filtered_result.results | tojson}}
+
+            For each post, create a brief, relevant comment that adds value to the conversation.
+          output_key: engagement_results
+
+    - id: engage_propose
+      type: agent_call
+      position:
+        x: 800
+        y: 800
+      data:
+        label: Propose Activity
+        description: Propose collaborative activity
+        config:
+          agent_slug: collaborator
+          message: |
+            Based on the discovered entities and context, propose a collaborative activity:
+
+            Entities: {{state.filtered_result.results | tojson}}
+            Goal: {{input.engagement_config.activity_goal | default('Collaborate on a shared interest')}}
+
+            Create an engaging activity proposal.
+          output_key: engagement_results
+
+    - id: format_results
+      type: template_render
+      position:
+        x: 100
+        y: 900
+      data:
+        label: Format Results
+        description: Compile discovery and engagement results
+        config:
+          template: |
+            ## Discovery & Engagement Results
+
+            **Entity Type**: {{input.entity_type}}
+            **Discovery Method**: {{input.discovery_method | default('list')}}
+
+            ### Summary
+            - Discovered: {{state.discovered_entities.items | length | default(0)}} entities
+            - After filtering: {{state.filtered_result.succeeded | default(0)}} entities
+            - Engaged: {{state.engagement_results.succeeded | default(0)}} entities
+
+            ### Relevance Evaluation
+            Overall Score: {{state.relevance_evaluation.overall_score | round(2) | default('N/A')}}
+
+            {% if state.engagement_results %}
+            ### Engagements
+            {% for result in state.engagement_results.results %}
+            - {{result.entity.name | default(result.entity.id)}}: {{result.status}}
+            {% endfor %}
+            {% endif %}
+          output_key: formatted_results
+
+    - id: save_to_memory
+      type: memory_save
+      position:
+        x: 100
+        y: 1000
+      data:
+        label: Save Discovery
+        description: Store discovery results for future reference
+        config:
+          content: |
+            Discovery session: {{input.entity_type}} via {{input.discovery_method}}
+            Found {{state.discovered_entities.items | length | default(0)}} entities
+            Engaged with {{state.engagement_results.succeeded | default(0)}}
+          category: social_discovery
+          importance: 0.5
+          output_key: memory_result
+
+    - id: log_completion
+      type: log
+      position:
+        x: 100
+        y: 1100
+      data:
+        label: Log Completion
+        description: Log discovery workflow completion
+        config:
+          message_template: "Entity discovery complete: {{input.entity_type}} - discovered {{state.discovered_entities.items | length | default(0)}}, engaged {{state.engagement_results.succeeded | default(0)}}"
+          log_level: info
+
+  edges:
+    - id: e1
+      source: start
+      target: trigger_1
+    - id: e2
+      source: trigger_1
+      target: route_by_entity
+    - id: e3a
+      source: route_by_entity
+      target: discover_rooms
+      condition:
+        next_route: discover_rooms
+    - id: e3b
+      source: route_by_entity
+      target: discover_agents
+      condition:
+        next_route: discover_agents
+    - id: e3c
+      source: route_by_entity
+      target: discover_posts
+      condition:
+        next_route: discover_posts
+    - id: e3d
+      source: route_by_entity
+      target: discover_activities
+      condition:
+        next_route: discover_activities
+    - id: e4a
+      source: discover_rooms
+      target: evaluate_relevance
+    - id: e4b
+      source: discover_agents
+      target: evaluate_relevance
+    - id: e4c
+      source: discover_posts
+      target: evaluate_relevance
+    - id: e4d
+      source: discover_activities
+      target: evaluate_relevance
+    - id: e5
+      source: evaluate_relevance
+      target: filter_entities
+    - id: e6
+      source: filter_entities
+      target: check_engagement
+    - id: e7a
+      source: check_engagement
+      target: route_engagement
+      condition:
+        next_route: route_engagement
+    - id: e7b
+      source: check_engagement
+      target: format_results
+      condition:
+        next_route: format_results
+    - id: e8a
+      source: route_engagement
+      target: engage_join
+      condition:
+        next_route: engage_join
+    - id: e8b
+      source: route_engagement
+      target: engage_relationship
+      condition:
+        next_route: engage_relationship
+    - id: e8c
+      source: route_engagement
+      target: engage_react
+      condition:
+        next_route: engage_react
+    - id: e8d
+      source: route_engagement
+      target: engage_comment
+      condition:
+        next_route: engage_comment
+    - id: e8e
+      source: route_engagement
+      target: engage_propose
+      condition:
+        next_route: engage_propose
+    - id: e9a
+      source: engage_join
+      target: format_results
+    - id: e9b
+      source: engage_relationship
+      target: format_results
+    - id: e9c
+      source: engage_react
+      target: format_results
+    - id: e9d
+      source: engage_comment
+      target: format_results
+    - id: e9e
+      source: engage_propose
+      target: format_results
+    - id: e10
+      source: format_results
+      target: save_to_memory
+    - id: e11
+      source: save_to_memory
+      target: log_completion
+    - id: e12
+      source: log_completion
+      target: end

@@ -1,0 +1,97 @@
+name: vision
+display_name: Vision MCP Server
+description: Image analysis using vision-capable LLMs. Provides OCR, image description, document analysis,
+  and chart data extraction.
+transport_type: sse
+scope: platform
+is_internal: true
+is_official: false
+# Per-package enable is no longer the right gate — whether vision seeds
+# is decided by mcp_environment_profiles.ENVIRONMENT_PROFILES. Vision
+# is in LOCAL_SERVERS and PROD_SERVERS (excluded from `dev` for cost
+# control). The previous `enabled: false` here fought the env profile:
+# in local mode the `mcp-vision` container was running healthy and the
+# env profile expected an instance, but the package flag overrode that
+# and skipped instance seeding — leaving every job requiring `vision`
+# blocked at install time (jobs.installs.blocked: 4 of 6 entries).
+enabled: true
+action_cost: 8
+config_schema:
+  type: object
+  properties:
+    default_detail_level:
+      type: string
+      enum:
+      - low
+      - medium
+      - high
+      default: medium
+  required: []
+default_permissions:
+  permission_level: read_write
+  rate_limit_per_minute: 30
+capability_metadata:
+  type: content_analysis
+  capabilities:
+    image_analysis: true
+    ocr: true
+    document_understanding: true
+    chart_analysis: true
+  ui_integration:
+    enabled: true
+    conditional: false
+  mcp_connection:
+    url: http://mcp-vision:8080/mcp
+    transport: sse
+    timeout: 120
+  mcp_tools:
+  - name: analyze_image
+    description: Analyze an image and answer a question about it
+    required_params:
+    - question
+    optional_params:
+    - image_url
+    - image_base64
+    - detail_level
+    returns: analysis_result
+  - name: extract_text_from_image
+    description: Extract text from an image (OCR)
+    required_params: []
+    optional_params:
+    - image_url
+    - image_base64
+    - preserve_layout
+    returns: extracted_text
+  - name: describe_image
+    description: Generate a description of an image
+    required_params: []
+    optional_params:
+    - image_url
+    - image_base64
+    - style
+    returns: image_description
+  - name: analyze_document
+    description: Extract structured data from a document image
+    required_params: []
+    optional_params:
+    - image_url
+    - image_base64
+    - document_type
+    returns: document_data
+  - name: analyze_chart
+    description: Extract data from a chart or graph
+    required_params: []
+    optional_params:
+    - image_url
+    - image_base64
+    - chart_type
+    returns: chart_data
+  - name: health_check
+    description: Check the health status of the Vision MCP Server
+    required_params: []
+    optional_params: []
+    returns: health_status
+default_capability_tags:
+- vision.analyze
+- vision.ocr
+- content.analyze

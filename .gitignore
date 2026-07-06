@@ -1,0 +1,307 @@
+#  System Files
+.DS_Store
+Thumbs.db
+tmpclaude-*
+
+#  Environment Files
+# dotenv environment variables
+.env
+.env.*
+docker/.env
+docker/.env.*
+# CLI-managed cache for shared-secret JWT signing keys (e.g.
+# LIMINAL_AUTH_SECRET). Generated/refreshed by the CLI's
+# ResolveManifestSecrets() pre-compose hook so the same value lands in both
+# the external MCP container and the platform-side JWT minter. Plain-text
+# values; owner-only (0600). See docs/architecture/MCP_SECRET_SEEDING.md.
+docker/.secrets.env
+
+#  Configuration Files
+# API keys and sensitive configuration
+config/api_keys.yaml
+config/api_keys.yml
+config/sso_secrets.yaml
+
+# Per-agent credential and inbox bindings (Gmail app passwords,
+# Browserbase profile refs, captured session cookies, etc.). Seeded
+# via modules/seed_agent_bindings.py. Template at
+# config/agent_bindings.yaml.example is tracked.
+config/agent_bindings.yaml
+config/agent_bindings.yml
+!config/agent_bindings.yaml.example
+
+# Per-ecosystem API keys (gitignored except admin template)
+# Pattern covers all ecosystem packages regardless of location
+imports/packages/platform/ecosystems/*/api_keys.yaml
+imports/packages/ecosystems/*/api_keys.yaml
+imports/**/ecosystems/*/api_keys.yaml
+# Admin's api_keys.yaml is the template/documentation - keep it tracked
+!imports/packages/platform/ecosystems/admin/api_keys.yaml
+
+# Environment-specific secrets (if any)
+imports/packages/environments/*/secrets.yaml
+imports/packages/environments/**/api_keys.yaml
+config/local_auth_bypass.flag
+config/cloud_ops.yaml
+config/claude_code_access.json
+config/local_agent_access.json
+config/prod_agent_access.json
+# Per-project local agent configs
+.laborforge/
+
+# Deployment state (local tracking of what's deployed)
+.laborforge_deploy_state.json
+.laborforge_deployments.json
+
+# Signing keys (public key can be committed, private MUST be gitignored)
+keys/manifest_private.pem
+
+# Local secret/debug dumps. Should never be tracked. If you find a
+# file named *secret*debug* or similar in the working tree, treat it
+# as untrusted and review before deleting.
+docker/api_secrets_debug.txt
+**/*_secrets_debug.txt
+**/*secrets_dump*.txt
+
+#  Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pym
+*.python-version
+.Python
+venv/
+env/
+.venv/
+
+# Byte-compiled / optimized / DLL files
+*.so
+
+# Packaging
+*.egg
+*.egg-info/
+dist/
+build/
+
+# pipenv / poetry
+poetry.lock
+pipfile.lock
+
+# Coverage
+htmlcov/
+.coverage
+.coverage.*
+.cache
+.pytest_cache/
+
+# SQLite / Data
+data/
+*.db
+*.sqlite3
+
+# Logs
+logs/
+*.log
+
+# Local model benchmark output (Console Overview → Benchmark button). Redundant
+# with logs/ above, but kept explicit so it stays ignored even if logs/ changes.
+logs/benchmarks/
+**/benchmarks/bench-*.json
+# NOTE: do not ignore all JSON globally; the frontend build requires JSON inputs
+# like frontend/package.json and frontend/tsconfig.json. Keep ignores targeted.
+*.json
+# Package manifests and index files in imports (required for seeding)
+!imports/packages/**/manifest.json
+!imports/packages/**/index.json
+!imports/catalog/**/*.json
+# Node project manifests required by image builds — a fresh clone cannot
+# build Dockerfile.web / mcp_runtime without these (caught on the first
+# clean-clone prod VM build; dev machines mask it because the files exist
+# untracked on disk). node_modules stays ignored via its own rule.
+!frontend/*.json
+!mcp_runtime/*.json
+# JSON-schema contracts are source, not data (e.g. codebase_stats.schema.json).
+!schemas/*.json
+# Generated-but-committed codebase-stats artifact (read by /stats; regenerated
+# offline via `lf stats generate` — prod never recomputes it).
+!frontend/public/codebase_stats.json
+# Generated-but-committed capability census (read by /api/public/capabilities;
+# regenerated offline from the docs/audit datasets — prod never recomputes it).
+!frontend/public/capability_census.json
+# Tool-awareness ratchet budget — version-controlled, read by the deploy gate.
+!scripts/maintenance/tool_awareness_budget.json
+
+# Exports / review bundles (local artifacts)
+exports/
+
+# Local seed output artifacts
+docker/seed.out
+
+# Launcher local state (gitignored; convenience defaults, no secrets)
+.laborforge_launcher_state.json
+.laborforge_deployments.json
+
+#  Node / Frontend
+# dependencies
+/frontend/node_modules/
+/frontend/build/
+/frontend/dist/
+/frontend/.vite/
+/frontend/.cache/
+# test artifacts (Playwright default output dir — unanchored because a
+# mangled cwd once landed it under a nested path; see the U+F03A rule below)
+test-results/
+# Keep required frontend JSON config files tracked (do not ignore them)
+!/frontend/package.json
+!/frontend/package-lock.json
+!/frontend/tsconfig.json
+# local dev artifacts
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# MSYS/Git-Bash path-mangling debris: an absolute Windows path argument can be
+# mis-resolved into a literal directory named "C" + U+F03A (a private-use
+# stand-in for ":"). The pattern below contains that raw UTF-8 character.
+C/
+
+# Container-side scratch dir used by scripts/maintenance/export_symbol_index.py;
+# the dev bind mount writes it through to the host tree.
+.lf_tmp/
+
+# Vite
+/vite.config.*.local.js
+
+# TypeScript
+*.tsbuildinfo
+
+# IDEs and editors
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+# Mac / Linux
+*.swp
+*~
+.npm/
+
+#  Docker
+# Compose override
+docker-compose.override.yml
+# Ignore mounted volume data (if you used volumes for node_modules)
+/app/node_modules
+
+#  Chroma Vector Store
+# Persisted embeddings, will be recreated at runtime
+content/embeddings/
+
+#  Celery
+# Celery Beat schedule file (runtime-generated)
+celerybeat-schedule
+celerybeat-schedule.*
+
+#  Cursor IDE Assets
+# Screenshot and image assets from Cursor conversations (auto-generated paths)
+assets/c__Users_*nul
+
+#  Claude Code
+# Local Claude Code settings and agent configs
+.claude/
+.agents/
+nul
+
+# External MCP server repos (cloned by CLI tool)
+external/
+
+# Local prod incident raw dumps (scripts/docs are tracked under scripts/debug + docs/incidents)
+prod-forensics/
+
+# Test output files
+resolve_test_*.txt
+
+# Cygwin/MSYS crash dumps (e.g. bash.exe.stackdump) — never commit these
+*.stackdump
+
+#  Source-available release hygiene (see docs/SOURCE_AVAILABLE_READINESS.md)
+# TLS certs/keys are generated at setup (cert-init service / scripts/dev/
+# generate_dev_certs.sh) and must never be committed. The public manifest
+# key is the sole intentional exception.
+*.pem
+*.crt
+*.key
+*.p12
+*.pfx
+!keys/manifest_public.pem
+# Build artifacts (the CLI binary is distributed as a release asset)
+*.exe
+# Runtime upload area (user/app-generated content)
+uploads/
+# Stray backups
+*.bak
+*.backup
+*.REMOVED
+
+# Tenant ecosystem allow-list: deny-by-default, allow only the ecosystems
+# intended to ship publicly. This replaces a hand-maintained exclude-list
+# (which requires remembering to add every new personal/scratch tenant before
+# a release cut, and silently goes stale if forgotten — see the eric/
+# sonder-uncertainly/polygone incident in docs/SOURCE_AVAILABLE_READINESS.md).
+# With this in place, anyone (including future scratch work) creating a new
+# ecosystem directory here gets it excluded automatically — no list to update.
+# NOTE: this only protects future commits; already-tracked content in an
+# existing checkout must still be removed via `git rm -r --cached` once.
+imports/packages/platform/ecosystems/*
+!imports/packages/platform/ecosystems/admin
+!imports/packages/platform/ecosystems/public
+!imports/packages/platform/ecosystems/brand
+!imports/packages/platform/ecosystems/social
+!imports/packages/platform/ecosystems/hipster-energy
+
+# Packages dedicated to the excluded tenants above (their manifests declare
+# target_ecosystem = eric/polygone/sonder-uncertainly) — kept on disk locally,
+# never shipped. A short, stable list tied 1:1 to those excluded tenants
+# (not a broad allow-list) because most entries under agents/ and jobs/ ARE
+# meant to ship.
+imports/packages/agents/apex/
+imports/packages/agents/edge/
+imports/packages/agents/grid/
+imports/packages/agents/node/
+imports/packages/agents/prism/
+imports/packages/agents/signal/
+imports/packages/agents/vector/
+imports/packages/agents/vertex/
+imports/packages/agents/void/
+imports/packages/agents/buddy/
+imports/packages/agents/internal/
+imports/packages/agents/uncertain-eric/
+imports/packages/agents/cholmondeley-vane/
+imports/packages/agents/gosling-trubshaw/
+imports/packages/agents/latchmere-finch/
+imports/packages/agents/quilter-marchbanks/
+imports/packages/agents/thistlewood-brougham/
+imports/packages/agents/wormwood-fyffe/
+imports/packages/jobs/athenaeum-research-cycle/
+imports/packages/jobs/game-commander/
+imports/packages/jobs/game-director/
+imports/packages/jobs/game-engineer/
+imports/packages/jobs/game-observer/
+imports/packages/jobs/game-tester/
+imports/packages/jobs/liminal-game-orchestrator/
+imports/packages/jobs/polygone-dev/
+imports/packages/jobs/polygone-marketing/
+imports/packages/jobs/polygone-studio-rhythm/
+imports/packages/jobs/sonder-uncertainly-publisher/
+imports/packages/jobs/eric-public-brand/
+imports/packages/mcp_servers/liminal-game/
+imports/packages/mcp_servers/unity-mcp/
+imports/ecosystems-to-migrate/sonder-uncertainly/
+imports/packages/environments/production/ecosystems/eric.yaml
+imports/packages/environments/production/ecosystems/polygone.yaml
+imports/packages/environments/production/ecosystems/sonder-uncertainly.yaml
+
+# Worktree-baseline tool's embedded git repo (local tooling state, never tracked)
+.wt-baseline/

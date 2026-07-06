@@ -1,0 +1,42 @@
+{
+  "format_version": "1.0",
+  "package_id": "{{PACKAGE_ID}}",
+  "package_type": "agent",
+  "display_name": "{{PACKAGE_NAME}}",
+  "description": "{{PACKAGE_DESCRIPTION}}",
+  "version": "1.0.0",
+
+  "agent_slug": "{{AGENT_SLUG}}",
+  "agent_name": "{{AGENT_NAME}}",
+  "agent_email": "{{AGENT_SLUG}}@{{TARGET_ECOSYSTEM}}.system",
+
+  "author": "{{AUTHOR}}",
+  "author_url": "{{AUTHOR_URL}}",
+  "license": "{{LICENSE}}",
+  "created_at": "{{CREATED_AT}}",
+
+  "target_ecosystem": "{{TARGET_ECOSYSTEM}}",
+  "is_platform_agent": false,
+
+  "requires": ["platform"],
+
+  "required_capabilities": [],
+  "required_mcp_servers": [],
+
+  "default_provider": null,
+  "default_model": null,
+  "compatible_providers": ["openrouter", "anthropic", "openai"],
+
+  "capabilities": {{CAPABILITIES}},
+
+  "components": {
+    "capabilities": {{CAPABILITY_COUNT}},
+    "tools": {{TOOL_COUNT}}
+  },
+
+  "includes_documents": false,
+  "includes_skills": false,
+  "includes_files": false,
+
+  "tags": ["agent", "{{AGENT_SLUG}}", "{{TARGET_ECOSYSTEM}}"]
+}

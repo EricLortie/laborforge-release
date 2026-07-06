@@ -1,0 +1,384 @@
+# Provider Override Rules
+# Pattern-based rules for determining capabilities when canonical data is unavailable
+# Also includes provider-level defaults for response_format and schema_requirements
+
+gemini:
+  # Provider-level defaults for Gemini
+  default_schema_requirements:
+    strict_mode: false
+    no_additional_properties: true  # Gemini rejects additionalProperties
+    no_anyof: true                   # Gemini rejects anyOf/oneOf constructs
+    no_default_values: false
+  default_response_format:
+    type: plain
+    extraction_strategy: none
+
+  patterns:
+    - pattern: "gemini-"  # Gemini models support function calling
+      function_calling: true
+      streaming: true
+      vision: false  # Conservative default, specific models override
+      audio: false
+
+    - pattern: "gemma-"  # Gemma models DO NOT support function calling
+      function_calling: false
+      streaming: true
+      vision: false
+      audio: false
+
+openai:
+  # Provider-level defaults for OpenAI
+  default_schema_requirements:
+    strict_mode: false
+    no_additional_properties: false
+    no_anyof: false
+    no_default_values: false
+  default_response_format:
+    type: plain
+    extraction_strategy: none
+
+  patterns:
+    # OpenAI o1 series - reasoning models with temperature=1.0 only
+    - pattern: "o1"
+      function_calling: true
+      streaming: true
+      vision: false
+      audio: false
+      min_temperature: 1.0
+      max_temperature: 1.0
+      reasoning_max_tokens: 65536
+      response_format:
+        type: thinking_tags
+        cot_start_markers: ["<thinking>"]
+        cot_end_markers: ["</thinking>"]
+        extraction_strategy: strip_tags
+
+    # OpenAI o3 series - reasoning models with temperature=1.0 only
+    - pattern: "o3"
+      function_calling: true
+      streaming: true
+      vision: true
+      audio: false
+      min_temperature: 1.0
+      max_temperature: 1.0
+      reasoning_max_tokens: 65536
+      response_format:
+        type: thinking_tags
+        cot_start_markers: ["<thinking>"]
+        cot_end_markers: ["</thinking>"]
+        extraction_strategy: strip_tags
+
+    - pattern: "gpt-4o"  # GPT-4o supports vision
+      function_calling: true
+      streaming: true
+      vision: true
+      audio: false
+
+    - pattern: "gpt-4-vision"  # GPT-4 Vision
+      function_calling: true
+      streaming: true
+      vision: true
+      audio: false
+
+    - pattern: "gpt-"  # All other GPT models support function calling
+      function_calling: true
+      streaming: true
+      vision: false
+
+anthropic:
+  # Provider-level defaults for Anthropic
+  default_schema_requirements:
+    strict_mode: false
+    no_additional_properties: false
+    no_anyof: false
+    no_default_values: false
+  default_response_format:
+    type: thinking_tags
+    cot_start_markers:
+      - "<thinking>"
+      - "<antThinking>"
+    cot_end_markers:
+      - "</thinking>"
+      - "</antThinking>"
+    extraction_strategy: strip_tags
+
+  patterns:
+    - pattern: "claude-"  # All Claude models support function calling
+      function_calling: true
+      streaming: true
+      vision: false
+
+    - pattern: "claude-3"  # Claude 3 series supports vision
+      function_calling: true
+      streaming: true
+      vision: true
+      audio: false
+
+openrouter:
+  # Provider-level defaults for OpenRouter
+  # OpenRouter proxies many providers, so defaults are conservative
+  default_schema_requirements:
+    strict_mode: false
+    no_additional_properties: false
+    no_anyof: false
+    no_default_values: false
+  default_response_format:
+    type: plain
+    extraction_strategy: none
+
+  patterns:
+    # OpenRouter OpenAI o1/o3 reasoning models - temperature=1.0 only
+    - pattern: "openai/o1"
+      function_calling: true
+      streaming: true
+      vision: false
+      min_temperature: 1.0
+      max_temperature: 1.0
+      reasoning_max_tokens: 65536
+      response_format:
+        type: thinking_tags
+        cot_start_markers: ["<thinking>"]
+        cot_end_markers: ["</thinking>"]
+        extraction_strategy: strip_tags
+
+    - pattern: "openai/o3"
+      function_calling: true
+      streaming: true
+      vision: true
+      min_temperature: 1.0
+      max_temperature: 1.0
+      reasoning_max_tokens: 65536
+      response_format:
+        type: thinking_tags
+        cot_start_markers: ["<thinking>"]
+        cot_end_markers: ["</thinking>"]
+        extraction_strategy: strip_tags
+
+    - pattern: "openai/"  # OpenRouter OpenAI models - use OpenAI schema rules
+      function_calling: true
+      streaming: true
+      schema_requirements:
+        strict_mode: false
+        no_additional_properties: false
+        no_anyof: false
+
+    - pattern: "anthropic/"  # OpenRouter Anthropic models
+      function_calling: true
+      streaming: true
+      response_format:
+        type: thinking_tags
+        cot_start_markers: ["<thinking>"]
+        cot_end_markers: ["</thinking>"]
+        extraction_strategy: strip_tags
+
+    - pattern: "google/"  # OpenRouter Google models - use Gemini schema rules
+      function_calling: true
+      streaming: true
+      schema_requirements:
+        no_additional_properties: true
+        no_anyof: true
+
+    - pattern: "deepseek/"  # OpenRouter DeepSeek models
+      function_calling: true
+      streaming: true
+      reasoning_max_tokens: 16384
+      response_format:
+        type: thinking_tags
+        cot_start_markers: ["<think>"]
+        cot_end_markers: ["</think>"]
+        extraction_strategy: strip_tags
+
+    - pattern: "qwen/qwq"  # OpenRouter QwQ reasoning models
+      function_calling: true
+      streaming: true
+      max_temperature: 1.5
+      reasoning_max_tokens: 16384
+      response_format:
+        type: thinking_tags
+        cot_start_markers: ["<think>"]
+        cot_end_markers: ["</think>"]
+        extraction_strategy: strip_tags
+
+    - pattern: "meta-llama/"  # Meta Llama models
+      function_calling: true
+      streaming: true
+
+    - pattern: "mistralai/"  # Mistral models
+      function_calling: true
+      streaming: true
+
+groq:
+  # Provider-level defaults for Groq
+  # Groq is very strict about JSON Schema
+  default_schema_requirements:
+    strict_mode: true
+    no_additional_properties: true
+    no_anyof: true
+    no_default_values: false
+  default_response_format:
+    type: plain
+    extraction_strategy: none
+
+  patterns:
+    - pattern: ""  # Default for all Groq models
+      function_calling: true
+      streaming: true
+      vision: false
+      audio: false
+
+deepseek:
+  # Provider-level defaults for DeepSeek
+  default_schema_requirements:
+    strict_mode: false
+    no_additional_properties: false
+    no_anyof: false
+    no_default_values: false
+  default_response_format:
+    type: thinking_tags
+    cot_start_markers:
+      - "<think>"
+    cot_end_markers:
+      - "</think>"
+    extraction_strategy: strip_tags
+
+  patterns:
+    # DeepSeek reasoning models (r1, reasoner)
+    - pattern: "deepseek-r1"
+      function_calling: true
+      streaming: true
+      vision: false
+      audio: false
+      reasoning_max_tokens: 16384
+      response_format:
+        type: thinking_tags
+        cot_start_markers: ["<think>"]
+        cot_end_markers: ["</think>"]
+        extraction_strategy: strip_tags
+
+    - pattern: "deepseek-reasoner"
+      function_calling: true
+      streaming: true
+      vision: false
+      audio: false
+      reasoning_max_tokens: 16384
+      response_format:
+        type: thinking_tags
+        cot_start_markers: ["<think>"]
+        cot_end_markers: ["</think>"]
+        extraction_strategy: strip_tags
+
+    # All other DeepSeek models
+    - pattern: "deepseek-"
+      function_calling: true
+      streaming: true
+      vision: false
+      audio: false
+
+ollama:
+  # Provider-level defaults for Ollama
+  default_schema_requirements:
+    strict_mode: false
+    no_additional_properties: false
+    no_anyof: false
+    no_default_values: false
+  default_response_format:
+    type: plain
+    extraction_strategy: none
+
+  patterns:
+    - pattern: ""  # Default: Ollama models don't support native function calling
+      function_calling: false
+      streaming: true
+      vision: false
+      audio: false
+
+huggingface:
+  # Provider-level defaults for HuggingFace
+  default_schema_requirements:
+    strict_mode: false
+    no_additional_properties: false
+    no_anyof: false
+    no_default_values: false
+  default_response_format:
+    type: plain
+    extraction_strategy: none
+
+  patterns:
+    - pattern: ""  # Default: Depends on backend (determined dynamically)
+      function_calling: false
+      streaming: true
+      vision: false
+      audio: false
+
+together:
+  # Provider-level defaults for Together AI
+  default_schema_requirements:
+    strict_mode: false
+    no_additional_properties: false
+    no_anyof: false
+    no_default_values: false
+  default_response_format:
+    type: plain
+    extraction_strategy: none
+
+  patterns:
+    - pattern: ""
+      function_calling: true
+      streaming: true
+      vision: false
+      audio: false
+
+mistral:
+  # Provider-level defaults for Mistral
+  default_schema_requirements:
+    strict_mode: false
+    no_additional_properties: false
+    no_anyof: false
+    no_default_values: false
+  default_response_format:
+    type: plain
+    extraction_strategy: none
+
+  patterns:
+    - pattern: "mistral-"
+      function_calling: true
+      streaming: true
+      vision: false
+      audio: false
+
+qwen:
+  # Provider-level defaults for Qwen/Alibaba Cloud
+  default_schema_requirements:
+    strict_mode: false
+    no_additional_properties: false
+    no_anyof: false
+    no_default_values: false
+  default_response_format:
+    type: thinking_tags
+    cot_start_markers:
+      - "<think>"
+    cot_end_markers:
+      - "</think>"
+    extraction_strategy: strip_tags
+
+  patterns:
+    # QwQ reasoning models
+    - pattern: "qwq"
+      function_calling: true
+      streaming: true
+      vision: false
+      audio: false
+      max_temperature: 1.5
+      reasoning_max_tokens: 16384
+      response_format:
+        type: thinking_tags
+        cot_start_markers: ["<think>"]
+        cot_end_markers: ["</think>"]
+        extraction_strategy: strip_tags
+
+    # Standard Qwen models
+    - pattern: "qwen"
+      function_calling: true
+      streaming: true
+      vision: false
+      audio: false

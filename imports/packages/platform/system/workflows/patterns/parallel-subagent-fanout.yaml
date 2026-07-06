@@ -1,0 +1,196 @@
+name: Parallel Subagent Fanout
+slug: parallel-subagent-fanout
+description: |
+  System workflow for spawning N parallel subagents, each working on a focused
+  subtask, and aggregating their outputs into a shared scratchpad slot.
+
+  Used by the multi-agent supervisor (Orchestrator) to lift coordination from
+  strict sequential turn-taking to parallel research/analysis fanout. The
+  pattern matches Anthropic's lead-agent + parallel-subagents research
+  finding (~90% lift on breadth-first tasks): each spawned subagent gets its
+  own context window, runs its tools, returns a structured summary.
+
+  Inputs:
+    - subtasks (list[string])      — focused per-worker prompts
+    - base_prompt (string)         — shared context prepended to each
+    - target_agent_slug (string)   — agent to instantiate per worker (default: bot)
+    - conversation_id (integer)    — scratchpad scope
+    - scratchpad_slot (string)     — destination slot key
+    - aggregator_agent_id (int)    — supervisor agent id, for provenance
+    - topic (string, optional)     — descriptive label stored on each entry
+
+  Output:
+    - aggregation summary written to scratchpad slot, plus this workflow's
+      output_state for the caller.
+
+workflow_category: orchestration
+is_active: true
+is_public: false
+is_system: true
+can_be_called_as_subworkflow: true
+timeout_seconds: 1200
+max_retries: 1
+
+input_schema:
+  type: object
+  properties:
+    subtasks:
+      type: array
+      items:
+        type: string
+      description: Focused subtasks; one parallel worker is spawned per item.
+      minItems: 1
+      maxItems: 10
+    base_prompt:
+      type: string
+      description: Shared context prepended to each subagent's prompt.
+    target_agent_slug:
+      type: string
+      description: Slug of the agent to use for each worker.
+      default: bot
+    conversation_id:
+      type: integer
+      description: Conversation whose scratchpad the aggregation lands in.
+    scratchpad_slot:
+      type: string
+      description: Slot key to write/append findings to.
+    aggregator_agent_id:
+      type: integer
+      description: Supervisor agent ID — recorded as the writer of the aggregation.
+    topic:
+      type: string
+      description: Optional human-readable topic label for the slot entries.
+    slot_kind:
+      type: string
+      enum: [list, structured]
+      description: Whether to append per-finding or merge as a single payload.
+      default: list
+  required:
+    - subtasks
+    - base_prompt
+    - conversation_id
+    - scratchpad_slot
+    - aggregator_agent_id
+
+output_schema:
+  type: object
+  properties:
+    scratchpad_slot:
+      type: string
+    items_written:
+      type: integer
+    successful:
+      type: integer
+    failed:
+      type: integer
+    aggregation_status:
+      type: string
+    version:
+      type: integer
+
+reactflow_definition:
+  nodes:
+    # Phase 1: Resolve target agent ID from slug
+    - id: resolve_target_agent
+      type: function_call
+      position:
+        x: 100
+        y: 200
+      data:
+        label: Resolve Target Agent
+        description: Look up the agent ID for the target slug (default bot)
+        config:
+          function: modules.workflows.helpers.delegation.resolve_agent_by_slug
+          arguments:
+            slug: '{{input.target_agent_slug | default(''bot'', true)}}'
+            ecosystem_id: '{{ecosystem_id}}'
+            fallback_to_admin: true
+          output_key: target_agent
+
+    # Phase 2: Build the per-worker subtask specs
+    - id: build_subtasks
+      type: function_call
+      position:
+        x: 400
+        y: 200
+      data:
+        label: Build Subtask Specs
+        description: Render N worker specs from base_prompt + subtasks list
+        config:
+          function: modules.workflows.helpers.scratchpad_aggregator.build_subagent_subtasks
+          arguments:
+            base_prompt: '{{input.base_prompt}}'
+            subtasks: '{{input.subtasks}}'
+            target_agent_id: '{{target_agent.agent_id}}'
+          output_key: worker_specs
+
+    # Phase 3: Fan out to parallel subagents
+    - id: spawn_parallel
+      type: parallel_agents
+      position:
+        x: 700
+        y: 200
+      data:
+        label: Spawn Parallel Subagents
+        description: Run N subagents in parallel via LangGraph Send
+        config:
+          items_key: worker_specs
+          worker_node: parallel_agent_worker
+          result_key: parallel_outputs
+          max_parallel: 8
+          timeout_per_item_seconds: 300
+
+    # Phase 4: Aggregate to the scratchpad slot
+    - id: write_to_scratchpad
+      type: function_call
+      position:
+        x: 1000
+        y: 200
+      data:
+        label: Aggregate to Scratchpad
+        description: Aggregate parallel outputs and write to scratchpad slot
+        config:
+          function: modules.workflows.helpers.scratchpad_aggregator.aggregate_to_scratchpad_slot
+          arguments:
+            parallel_results: '{{parallel_outputs}}'
+            conversation_id: '{{input.conversation_id}}'
+            slot_key: '{{input.scratchpad_slot}}'
+            aggregator_agent_id: '{{input.aggregator_agent_id}}'
+            topic: '{{input.topic | default(input.scratchpad_slot, true)}}'
+            slot_kind: '{{input.slot_kind | default(''list'', true)}}'
+          output_key: aggregation_result
+
+  edges:
+    - id: e1
+      source: start
+      target: resolve_target_agent
+    - id: e2
+      source: resolve_target_agent
+      target: build_subtasks
+    - id: e3
+      source: build_subtasks
+      target: spawn_parallel
+    - id: e4
+      source: spawn_parallel
+      target: write_to_scratchpad
+    - id: e5
+      source: write_to_scratchpad
+      target: end
+
+langgraph_definition:
+  entry_point: start
+  nodes:
+    - start
+    - resolve_target_agent
+    - build_subtasks
+    - spawn_parallel
+    - write_to_scratchpad
+    - end
+  edges:
+    - [start, resolve_target_agent]
+    - [resolve_target_agent, build_subtasks]
+    - [build_subtasks, spawn_parallel]
+    - [spawn_parallel, write_to_scratchpad]
+    - [write_to_scratchpad, end]
+
+version: 1

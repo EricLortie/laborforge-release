@@ -1,0 +1,58 @@
+{
+  "format_version": "1.0",
+  "package_id": "tldr",
+  "package_type": "agent",
+  "display_name": "TLDR",
+  "description": "One-line gist of an input.",
+  "version": "1.0.0",
+  "agent_slug": "tldr",
+  "agent_name": "TLDR",
+  "agent_email": "tldr@platform.system",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-06-28",
+  "target_ecosystem": "admin",
+  "is_platform_agent": true,
+  "requires": [
+    "platform"
+  ],
+  "required_capabilities": [],
+  "required_mcp_servers": [],
+  "default_provider": null,
+  "default_model": null,
+  "compatible_providers": [
+    "openrouter",
+    "anthropic",
+    "openai",
+    "google"
+  ],
+  "capabilities": [
+    "instinct",
+    "reflex",
+    "tldr"
+  ],
+  "components": {
+    "capabilities": 1,
+    "tools": 0
+  },
+  "includes_documents": false,
+  "includes_skills": false,
+  "includes_files": false,
+  "tags": [
+    "agent",
+    "instinct",
+    "reflex",
+    "tldr",
+    "tldr",
+    "admin"
+  ],
+  "repository": "https://github.com/laborforge/laborforge",
+  "signature": "0eaede0daf1f8cde8e933912ec2f924cd500b4a6c00921822fa980d29e9f7f8c01879a5407261d26498ce74582192a92889afd925b1862cae42afd497bc1470d",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:44.852154+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

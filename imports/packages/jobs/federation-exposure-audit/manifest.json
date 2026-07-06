@@ -1,0 +1,60 @@
+{
+  "format_version": "1.0",
+  "package_id": "federation-exposure-audit",
+  "package_type": "job",
+  "job_slug": "federation-exposure-audit",
+  "job_name": "Federation Exposure Audit",
+  "display_name": "Federation Exposure Audit",
+  "job_display_name": "Federation Exposure Audit",
+  "description": "Audit metadata exposed through federation and flag privacy risks.\n\nPerforms comprehensive analysis of:\n- What conversation metadata is visible to federated peers\n- Observable conversation counts per ecosystem\n- Redaction effectiveness in federation traces\n- Per-ecosystem federation privacy settings\n- Recommendations for tightening privacy controls\n\nPart of the tiered federation security system (Tier 2 - Automated Monitoring).",
+  "version": "1.0.0",
+  "category": "security",
+  "required_mcp_servers": [
+    "admin",
+    "human_interaction",
+    "memory",
+    "security"
+  ],
+  "author": "LaborForge Platform",
+  "created_at": "2026-02-20",
+  "job_category": "security",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_definitions": [
+    "admin",
+    "human_interaction",
+    "memory",
+    "security"
+  ],
+  "required_capabilities": [
+    "admin.diagnostics",
+    "testing.validate",
+    "memory.persist",
+    "memory.recall"
+  ],
+  "components": {
+    "tools": 12,
+    "mcp_requirements": 4,
+    "scheduled_tasks": 1
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": false,
+  "target_ecosystems": [
+    "admin"
+  ],
+  "tags": [
+    "job",
+    "security"
+  ],
+  "signature": "11e885a3cbea37d77da1603087058ff5e2c4ca0f6109e117dba2d9e131738897dac3d76a3ec0318a0c7d2aba6133b5a20a9661832f3c1cbb413b8731d698090a",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:47.137265+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

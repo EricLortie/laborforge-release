@@ -1,0 +1,106 @@
+version: 1
+description: Internal reset-time exercises for validating agent tool resolution, auditability, and durable artifacts.
+defaults:
+  enabled: true
+  max_iterations: 3
+  timeout_seconds: 600
+  disable_native_tools: true
+  allowed_skip_reasons:
+    - circuit_breaker_open
+    - provider_budget
+    - provider_unavailable
+    - missing_agent
+    - missing_ecosystem
+    - missing_tools
+scenarios:
+  - id: auditor_incident_pm_followthrough
+    title: Auditor incident review uses internal PM tracking
+    ecosystem_slug: admin
+    agent_slug: auditor
+    task_type: reset_agent_tool_exercise
+    required_tools:
+      - list_projects
+      - list_issues
+      - create_issue
+      - add_issue_comment
+      - list_campaigns
+      - log_progress
+      - create_artifact
+    expected_artifacts:
+      project_issue: true
+      campaign_progress_or_artifact: true
+    prompt: |
+      Perform a reset-time audit exercise for incident review follow-through.
+      Use only the provided tools. Inspect the available internal project and
+      campaign structures, then create or update durable tracking for this
+      exercise. Prefer a project issue for concrete remediation and campaign
+      progress or an artifact for the audit workstream. End with a concise
+      explanation of what was created or why the structure was missing.
+
+  - id: project_manager_internal_issue_roundtrip
+    title: Project-capable agent validates internal issue workflow
+    ecosystem_slug: admin
+    agent_slug: auditor
+    task_type: reset_agent_tool_exercise
+    required_tools:
+      - list_projects
+      - list_issues
+      - create_issue
+      - update_issue
+      - transition_issue
+    expected_artifacts:
+      project_issue: true
+    prompt: |
+      Validate the internal project-management tool path after reset. List
+      projects, create or update one small tracking issue for this exercise,
+      and transition it only if that is appropriate. Report the issue identifier
+      and the tenant context you operated in.
+
+  - id: campaign_internal_progress_roundtrip
+    title: Campaign-capable agent validates internal campaign workflow
+    ecosystem_slug: admin
+    agent_slug: auditor
+    task_type: reset_agent_tool_exercise
+    required_tools:
+      - list_campaigns
+      - get_campaign
+      - log_progress
+      - create_artifact
+    expected_artifacts:
+      campaign_progress_or_artifact: true
+    prompt: |
+      Validate internal campaign tooling after reset. List campaigns, choose an
+      appropriate internal campaign if available, log progress for this reset
+      audit exercise, and create a short artifact summarizing the validation.
+      If no campaign exists, report that explicitly.
+
+  - id: diagnostics_integrity_snapshot
+    title: Operations agent captures platform diagnostics evidence
+    ecosystem_slug: admin
+    agent_slug: auditor
+    task_type: reset_agent_tool_exercise
+    required_tools:
+      - platform_integrity_latest
+      - integrity_report
+      - get_recent_logs
+    expected_artifacts:
+      tool_call_log: true
+    prompt: |
+      Capture a bounded diagnostics snapshot for the reset audit. Check latest
+      integrity state and recent logs, then summarize the current platform
+      state and any blockers. Do not perform remediation.
+
+  - id: memory_audit_roundtrip
+    title: Memory-capable agent validates durable memory write path
+    ecosystem_slug: admin
+    agent_slug: auditor
+    task_type: reset_agent_tool_exercise
+    required_tools:
+      - save_agent_memory
+      - recall_agent_memory
+    expected_artifacts:
+      tool_call_log: true
+    prompt: |
+      Validate the memory tool path after reset. Save a low-importance memory
+      under category reset_audit describing this exercise run, then recall
+      recent reset_audit memories and summarize what persisted.

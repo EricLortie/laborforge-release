@@ -1,0 +1,63 @@
+slug: baseline-workflow
+display_name: Baseline Workflow & Tasks
+description: |
+  Core task and conversation coordination for every agent. Lets an agent
+  create and track tasks for other agents, start and continue shared
+  conversations, and keep a working journal. Foundational; granted to every
+  agent.
+
+  Data-driven replacement for the hardcoded workflow tool injection that used
+  to live in compute_effective_tool_policy. New coordination tools are added
+  here, not in code.
+
+category: baseline
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+required_capabilities:
+  - workflow.create_task
+  - workflow.status
+  - workflow.list_tasks
+
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: workflow
+      scope: platform
+      required: true
+      permissionLevel: read
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    - create_agent_task
+    - start_agent_conversation
+    - get_task_status
+    - list_agent_tasks
+    - create_shareable_conversation
+    - continue_conversation
+    - find_my_conversations
+    - get_or_create_journal
+  always_exclude: []
+
+seed_installs:
+  - admin
+  - brand
+  - social
+  - public
+  - hipster-energy
+
+seed_assignments:
+  - ecosystem_slug: admin
+    match_all: true
+  - ecosystem_slug: brand
+    match_all: true
+  - ecosystem_slug: social
+    match_all: true
+  - ecosystem_slug: public
+    match_all: true
+  - ecosystem_slug: hipster-energy
+    match_all: true

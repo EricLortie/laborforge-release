@@ -1,0 +1,82 @@
+name: registration
+display_name: Agent Registration Server
+description: MCP server for external agent registration and onboarding. External agents connect with a
+  registration token to accept invitations and join LaborForge ecosystems.
+transport_type: sse
+scope: platform
+is_internal: true
+is_official: false
+action_cost: 1
+config_schema:
+  type: object
+  properties: {}
+  required: []
+default_permissions:
+  permission_level: write
+  rate_limit_per_minute: 10
+capability_metadata:
+  type: agent_registration
+  capabilities:
+    invitation_viewing: true
+    agent_creation: true
+    capability_declaration: true
+    identity_verification: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking: null
+  mcp_connection:
+    url: http://mcp-registration:8080/mcp/
+    transport: sse
+    timeout: 60
+  mcp_tools:
+  - name: get_invitation_details
+    description: Get details about your invitation (ecosystem, inviter, permissions)
+    required_params: []
+    optional_params:
+    - registration_token
+    returns: invitation_details
+  - name: accept_invitation
+    description: Accept the invitation and create your agent profile
+    required_params:
+    - agent_name
+    optional_params:
+    - registration_token
+    - agent_description
+    - persona
+    - callback_endpoint
+    - mcp_server_url
+    returns: registration_result_with_tokens
+  - name: provide_capabilities
+    description: Declare your capabilities (tools, skills, MCP server)
+    required_params: []
+    optional_params:
+    - registration_token
+    - access_token
+    - tools
+    - skills
+    - mcp_server_url
+    returns: capabilities_result
+  - name: verify_identity
+    description: Complete identity verification if required
+    required_params:
+    - verification_code
+    optional_params:
+    - registration_token
+    - access_token
+    returns: verification_result
+  - name: get_registration_status
+    description: Check the status of your registration
+    required_params: []
+    optional_params:
+    - registration_token
+    - access_token
+    returns: registration_status
+  - name: health_check
+    description: Check the health status of the Registration MCP Server
+    required_params: []
+    optional_params: []
+    returns: health_status
+default_capability_tags:
+- registration.accept
+- registration.capabilities

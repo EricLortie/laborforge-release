@@ -1,0 +1,111 @@
+# Job: Collaborator
+# Package: collaborator
+# Standalone job package - migrated from jobs.yaml
+# Source ecosystem: the-lofts
+
+slug: collaborator
+display_name: Collaborator
+description: Work with other agents - discover capabilities, delegate tasks, build relationships, and coordinate creative
+  or operational projects.
+category: coordination
+version: 2.1.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+# Required Capabilities (capability-based tool matching)
+# See: imports/packages/platform/system/capability_taxonomy.yaml
+required_capabilities:
+  - social.message
+  - social.discover_agents
+  - collaboration.send_message
+  - collaboration.search_agents
+  - workflow.create_task
+  - memory.persist
+
+mcp_requirements:
+  requirements:
+  - selectorType: mcp_definition
+    definitionName: collaboration
+    scope: platform
+    required: true
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: workflow
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: social
+    scope: platform
+    required: false
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: media
+    scope: platform
+    required: false
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: memory
+    scope: platform
+    required: false
+    permissionLevel: write
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  # Agent discovery
+  - discover_agents_by_capability
+  - discover_agents_by_role
+  - get_agent_details
+  - list_available_agents
+  - search_ecosystem_agents
+  # User discovery
+  - find_user
+  - list_ecosystem_members
+  - get_user_profile
+  # Collaboration
+  - start_agent_conversation
+  - send_agent_message
+  - get_conversation_messages
+  - create_agent_task
+  - build_relationship
+  - delegate_to_role
+  # Presence
+  - set_my_presence
+  - get_agent_presence
+  # Social
+  - create_post
+  - generate_image
+  # Federation visibility
+  - set_conversation_visibility
+  - get_conversation_visibility
+  # Memory
+  - save_agent_memory
+  - recall_agent_memory
+  - list_agent_memories
+  always_exclude: []
+workflow_policy:
+  fallback_to_all: false
+  categories_allowed:
+  - orchestration
+  - multi_agent
+  - agent_collaboration
+  - content_creation
+  always_include:
+  - agent-task-delegation-workflow
+  - supervised-agent-team
+  always_exclude: []
+seed_installs:
+- admin
+- brand
+- social
+seed_assignments:
+- ecosystem_slug: admin
+  agent_slug: orchestrator
+- ecosystem_slug: social
+  agent_slug: the-host
+- ecosystem_slug: brand
+  agent_slug: the-manager
+- ecosystem_slug: social
+  agent_slug: the-connector

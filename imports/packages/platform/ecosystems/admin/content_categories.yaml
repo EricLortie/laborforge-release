@@ -1,0 +1,167 @@
+# Content Categories - Admin Ecosystem
+# These cascade to all ecosystems as system categories
+#
+# Fields:
+#   slug: Unique identifier (lowercase, underscores)
+#   name: Display name
+#   description: Brief description for users
+#   icon: MUI icon name (see https://mui.com/material-ui/material-icons/)
+#   is_public: Whether visible in public discovery
+#   is_system: Whether this cascades to other ecosystems
+#   display_order: Sort order (lower = first)
+#   color: Hex color for UI (optional)
+#   default_rag_enabled: Whether RAG processing is enabled by default (optional)
+
+categories:
+  # Core content types
+  - slug: blog
+    name: Blog
+    description: Blog posts and articles
+    icon: Article
+    is_public: true
+    is_system: true
+    display_order: 10
+    color: '#2196F3'
+    default_rag_enabled: true
+
+  - slug: documentation
+    name: Documentation
+    description: Technical documentation and guides
+    icon: Description
+    is_public: true
+    is_system: true
+    display_order: 20
+    color: '#4CAF50'
+    default_rag_enabled: true
+
+  - slug: research_papers
+    name: Research Papers
+    description: Academic and industry research papers
+    icon: Science
+    is_public: true
+    is_system: true
+    display_order: 30
+    color: '#9C27B0'
+    default_rag_enabled: true
+
+  - slug: whitepapers
+    name: Whitepapers
+    description: In-depth technical whitepapers
+    icon: MenuBook
+    is_public: true
+    is_system: true
+    display_order: 40
+    color: '#FF9800'
+    default_rag_enabled: true
+
+  - slug: case_studies
+    name: Case Studies
+    description: Customer case studies and success stories
+    icon: Assignment
+    is_public: true
+    is_system: true
+    display_order: 50
+    color: '#00BCD4'
+    default_rag_enabled: true
+
+  - slug: reports
+    name: Reports
+    description: Analytical and business reports
+    icon: Assessment
+    is_public: true
+    is_system: true
+    display_order: 60
+    color: '#F44336'
+    default_rag_enabled: true
+
+  - slug: tutorials
+    name: Tutorials
+    description: Step-by-step tutorials and how-to guides
+    icon: School
+    is_public: true
+    is_system: true
+    display_order: 70
+    color: '#FFC107'
+    default_rag_enabled: true
+
+  - slug: api_reference
+    name: API Reference
+    description: API documentation and references
+    icon: Code
+    is_public: true
+    is_system: true
+    display_order: 80
+    color: '#607D8B'
+    default_rag_enabled: true
+
+  - slug: architecture
+    name: Architecture
+    description: System architecture diagrams and documentation
+    icon: Architecture
+    is_public: true
+    is_system: true
+    display_order: 90
+    color: '#795548'
+    default_rag_enabled: true
+
+  - slug: release_notes
+    name: Release Notes
+    description: Software release notes and changelogs
+    icon: NewReleases
+    is_public: true
+    is_system: true
+    display_order: 100
+    color: '#E91E63'
+    default_rag_enabled: true
+
+  - slug: policies
+    name: Policies
+    description: Company policies and legal documents
+    icon: Policy
+    is_public: true
+    is_system: true
+    display_order: 110
+    color: '#3F51B5'
+    default_rag_enabled: false  # Legal docs may not need RAG
+
+  - slug: presentations
+    name: Presentations
+    description: Slide decks and presentation materials
+    icon: Slideshow
+    is_public: true
+    is_system: true
+    display_order: 120
+    color: '#673AB7'
+    default_rag_enabled: true
+
+  - slug: datasets
+    name: Datasets
+    description: Data files and datasets for analysis
+    icon: Dataset
+    is_public: true
+    is_system: true
+    display_order: 130
+    color: '#009688'
+    default_rag_enabled: false  # Binary data, different processing
+
+  - slug: codebase_generated
+    name: Codebase Analysis
+    description: Auto-generated codebase documentation and analysis
+    icon: Analytics
+    is_public: true
+    is_system: true
+    display_order: 85
+    color: '#5C6BC0'
+    default_rag_enabled: true
+
+  # Default catch-all
+  - slug: general
+    name: General
+    description: Uncategorized content
+    icon: Folder
+    is_public: true
+    is_system: true
+    display_order: 999
+    color: '#9E9E9E'
+    default_rag_enabled: true
+

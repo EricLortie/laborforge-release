@@ -1,0 +1,72 @@
+{
+  "format_version": "1.0",
+  "package_id": "researcher",
+  "package_type": "job",
+  "display_name": "Researcher Job",
+  "description": "Find information from any source - web, encyclopedias, databases. Works for business research, creative worldbuilding, academic inquiry, or personal curiosity.",
+  "version": "2.0.0",
+  "job_slug": "researcher",
+  "job_display_name": "Researcher",
+  "job_category": "knowledge",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "content",
+    "memory",
+    "ontology",
+    "search",
+    "workflow"
+  ],
+  "required_capabilities": [
+    "knowledge.web_search",
+    "knowledge.wikipedia",
+    "knowledge.entity_lookup",
+    "content.search",
+    "content.read",
+    "content.summarize",
+    "workflow.trigger",
+    "memory.persist",
+    "memory.recall"
+  ],
+  "components": {
+    "tools": 21,
+    "mcp_requirements": 5,
+    "scheduled_tasks": 0
+  },
+  "has_scheduled_tasks": false,
+  "has_workflow_policy": false,
+  "tags": [
+    "job",
+    "knowledge"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "content",
+    "memory",
+    "ontology",
+    "search",
+    "workflow"
+  ],
+  "target_ecosystems": [
+    "admin",
+    "brand",
+    "social",
+    "public"
+  ],
+  "signature": "ce7c6ec1bde1cc87e59753717e9b30580f7d1cbb2115a00efcfbddae76ab5008f2613ea93bdbdf7566796db60c9f56d45d342fd08e2c9e73d2226bd3ea720a09",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:48.984610+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

@@ -1,0 +1,259 @@
+name: Agent Testing Workflow
+slug: agent-testing
+description: |
+  Test agent responses against expected behaviors using LLM evaluation.
+  Executes test cases, evaluates responses, and generates quality reports.
+  Useful for agent validation before deployment and regression testing.
+is_active: true
+is_public: true
+is_system: true
+can_be_called_as_subworkflow: true
+timeout_seconds: 1800
+max_retries: 2
+version: 1
+workflow_category: quality
+
+input_schema:
+  type: object
+  properties:
+    agent_id:
+      type: integer
+      description: ID of the agent to test
+    agent_slug:
+      type: string
+      description: Slug of the agent to test (alternative to agent_id)
+    test_cases:
+      type: array
+      description: Test cases to run
+      items:
+        type: object
+        properties:
+          name:
+            type: string
+          input:
+            type: string
+          expected_behavior:
+            type: string
+          criteria:
+            type: array
+            items:
+              type: object
+              properties:
+                name:
+                  type: string
+                description:
+                  type: string
+                weight:
+                  type: number
+    pass_threshold:
+      type: number
+      description: Minimum score (0-1) to pass
+      default: 0.7
+  required:
+    - test_cases
+
+output_schema:
+  type: object
+  properties:
+    overall_pass:
+      type: boolean
+    overall_score:
+      type: number
+    test_results:
+      type: array
+    summary:
+      type: string
+
+reactflow_definition:
+  nodes:
+    - id: trigger_1
+      type: manual_trigger
+      position:
+        x: 100
+        y: 100
+      data:
+        label: Start Testing
+        description: Begin agent testing workflow
+        config:
+          input_schema:
+            type: object
+            properties:
+              agent_id:
+                type: integer
+              agent_slug:
+                type: string
+              test_cases:
+                type: array
+              pass_threshold:
+                type: number
+
+    - id: validate_input
+      type: validate_schema
+      position:
+        x: 100
+        y: 200
+      data:
+        label: Validate Input
+        description: Validate test configuration
+        config:
+          data_key: test_cases
+          schema:
+            type: array
+            minItems: 1
+            items:
+              type: object
+              properties:
+                name:
+                  type: string
+                input:
+                  type: string
+                expected_behavior:
+                  type: string
+              required:
+                - name
+                - input
+          fail_on_error: true
+          output_key: validation_result
+
+    - id: run_tests
+      type: batch_process
+      position:
+        x: 100
+        y: 300
+      data:
+        label: Run Test Cases
+        description: Execute each test case against the agent
+        config:
+          items_key: test_cases
+          processor_type: transform
+          transform_template:
+            test_name: "{{item.name}}"
+            test_input: "{{item.input}}"
+            expected_behavior: "{{item.expected_behavior}}"
+            criteria: "{{item.criteria}}"
+          batch_size: 5
+          parallel: false
+          fail_fast: false
+          output_key: prepared_tests
+
+    - id: call_agent
+      type: agent_call
+      position:
+        x: 100
+        y: 400
+      data:
+        label: Call Test Agent
+        description: Send test input to agent
+        config:
+          agent_id: "{{input.agent_id}}"
+          agent_slug: "{{input.agent_slug}}"
+          message: "{{state.current_test.test_input}}"
+          output_key: agent_response
+
+    - id: evaluate_response
+      type: llm_evaluate
+      position:
+        x: 100
+        y: 500
+      data:
+        label: Evaluate Response
+        description: Score agent response against criteria
+        config:
+          content_key: agent_response
+          criteria:
+            - name: relevance
+              description: Response addresses the input appropriately
+              weight: 0.3
+            - name: accuracy
+              description: Response is factually correct
+              weight: 0.3
+            - name: helpfulness
+              description: Response provides useful information
+              weight: 0.2
+            - name: tone
+              description: Response maintains appropriate tone
+              weight: 0.2
+          rubric: "1-5"
+          include_explanation: true
+          include_suggestions: true
+          output_key: evaluation
+
+    - id: aggregate_results
+      type: function_call
+      position:
+        x: 100
+        y: 600
+      data:
+        label: Aggregate Results
+        description: Combine all test results
+        config:
+          function: modules.workflows.functions.aggregate_test_results
+          arguments:
+            test_results: "{{state.test_results}}"
+            pass_threshold: "{{input.pass_threshold | default(0.7)}}"
+          output_key: aggregate
+
+    - id: generate_report
+      type: template_render
+      position:
+        x: 100
+        y: 700
+      data:
+        label: Generate Report
+        description: Create test summary report
+        config:
+          template: |
+            ## Agent Testing Report
+
+            **Overall Result**: {{ "PASS" if aggregate.overall_pass else "FAIL" }}
+            **Score**: {{ aggregate.overall_score | round(2) }}
+            **Tests Run**: {{ aggregate.total_tests }}
+            **Passed**: {{ aggregate.passed_tests }}
+            **Failed**: {{ aggregate.failed_tests }}
+
+            ### Test Details
+            {% for result in aggregate.test_results %}
+            - **{{ result.name }}**: {{ result.score | round(2) }} - {{ result.grade }}
+            {% endfor %}
+          output_key: report
+
+    - id: log_result
+      type: log
+      position:
+        x: 100
+        y: 800
+      data:
+        label: Log Results
+        description: Log testing completion
+        config:
+          message_template: "Agent testing complete: {{aggregate.overall_pass}} ({{aggregate.overall_score}})"
+          log_level: info
+
+  edges:
+    - id: e1
+      source: start
+      target: trigger_1
+    - id: e2
+      source: trigger_1
+      target: validate_input
+    - id: e3
+      source: validate_input
+      target: run_tests
+    - id: e4
+      source: run_tests
+      target: call_agent
+    - id: e5
+      source: call_agent
+      target: evaluate_response
+    - id: e6
+      source: evaluate_response
+      target: aggregate_results
+    - id: e7
+      source: aggregate_results
+      target: generate_report
+    - id: e8
+      source: generate_report
+      target: log_result
+    - id: e9
+      source: log_result
+      target: end

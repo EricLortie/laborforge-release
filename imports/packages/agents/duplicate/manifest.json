@@ -1,0 +1,58 @@
+{
+  "format_version": "1.0",
+  "package_id": "duplicate",
+  "package_type": "agent",
+  "display_name": "Duplicate",
+  "description": "Is a candidate substantively new versus a list of recent items?",
+  "version": "1.0.0",
+  "agent_slug": "duplicate",
+  "agent_name": "Duplicate",
+  "agent_email": "duplicate@platform.system",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-06-28",
+  "target_ecosystem": "admin",
+  "is_platform_agent": true,
+  "requires": [
+    "platform"
+  ],
+  "required_capabilities": [],
+  "required_mcp_servers": [],
+  "default_provider": null,
+  "default_model": null,
+  "compatible_providers": [
+    "openrouter",
+    "anthropic",
+    "openai",
+    "google"
+  ],
+  "capabilities": [
+    "instinct",
+    "reflex",
+    "duplicate"
+  ],
+  "components": {
+    "capabilities": 1,
+    "tools": 0
+  },
+  "includes_documents": false,
+  "includes_skills": false,
+  "includes_files": false,
+  "tags": [
+    "agent",
+    "instinct",
+    "reflex",
+    "duplicate",
+    "duplicate",
+    "admin"
+  ],
+  "repository": "https://github.com/laborforge/laborforge",
+  "signature": "7fffd97cbf898ce884c24abf7c5220aeb80750c856d5768aa4a0e1cae1a907c8f678cabf46d3f442c7eebc1fa654468afacb81ddb0e84a0927834735094c120a",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:43.114736+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

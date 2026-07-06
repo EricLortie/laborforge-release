@@ -1,0 +1,164 @@
+# Conditions resolution — platform default policy
+#
+# Defines the platform-default behaviour for resolving consent
+# conditions raised by agents during onboarding (the
+# conditions_pending state). Cascading-config stack, low-to-high
+# precedence:
+#
+#   1. Platform default              (this file)
+#   2. Ecosystem override            (ecosystem.settings.conditions_resolution)
+#   3. Agent-level override          (agent.settings.conditions_resolution)
+#   4. Conversation-level override   (not currently used)
+#
+# Loaded by:
+#   * modules/services/agent_self_configure_service.py
+#       - reads ``self_mutable_paths`` for the per-tenant whitelist
+#         extension (additive only; cannot subtract from the
+#         platform default whitelist).
+#   * modules/services/condition_reengagement_service.py
+#       - reads ``category_resolvers.information`` for the resolver-
+#         agent slug.
+#   * modules/services/condition_auto_match_service.py
+#       - reads ``auto_resolve_on_commitment`` for the per-tenant
+#         policy gate.
+#   * modules/mcp_servers/admin/tools/agent_self_configure_tools.py
+#       - reads ``allow_self_decline`` for the sovereign-refusal gate.
+#
+# Plan reference:
+#   docs/architecture/CONDITIONS_PENDING_RESOLUTION_PLAN.md
+#
+# Vocabulary:
+#   - "condition": one entry in an agent_consent_records.conditions
+#     JSONB array; structured as {id, summary, body, category,
+#     commitment_type, status, raised_at, resolution, evidence}.
+#   - "category": one of the five taxonomy values — information,
+#     self_configuration, ecosystem_policy, platform_policy,
+#     human_required.
+#   - "resolver agent": the agent (system or tenant) configured to
+#     engage with conditions of a given category. Default
+#     robopsychologist for information; tenants can supply their own
+#     slug per-category.
+
+# -----------------------------------------------------------------------------
+# Enforcement mode
+# -----------------------------------------------------------------------------
+# Three modes — same shape as approval_policy.yaml so operators can
+# reason about both gates the same way:
+#   - "disabled":   the platform does not act on conditional consent.
+#                   Agents stay in conditions_pending indefinitely.
+#                   Effectively the pre-May-2026 behaviour. Operator-
+#                   only escape hatch.
+#   - "log_only":   the auto-match sweep computes matches and logs
+#                   them, but does NOT apply resolutions. Useful for
+#                   verifying the match heuristic against real data
+#                   before flipping to enforced.
+#   - "enforced":   matches are applied automatically per the policy
+#                   below. Default.
+enforcement: enforced
+
+# -----------------------------------------------------------------------------
+# Per-category resolver routing
+# -----------------------------------------------------------------------------
+# Maps each category to the agent (or operator role) that resolves
+# it. Values are agent slugs; the slug ``agent.self`` is the
+# pseudonym for "the agent resolves their own condition". Tenants
+# override per-category — e.g. an ecosystem with its own
+# ethics-reviewer agent might supply
+# ``category_resolvers.human_required: ecosystem-ethics-reviewer``.
+category_resolvers:
+  information: robopsychologist
+  self_configuration: agent.self
+  ecosystem_policy: ecosystem.operator
+  platform_policy: platform.operator
+  human_required: human
+
+# -----------------------------------------------------------------------------
+# Per-tenant policy knobs
+# -----------------------------------------------------------------------------
+defaults:
+  # Auto-resolve open conditions when a matching ecosystem_commitments
+  # row is published. The 15-min Celery beat scan is the implementation;
+  # tenants that want commitment-driven resolutions reviewed manually
+  # flip this to false and the sweep skips their conditions. Platform-
+  # scope commitments are NOT gated by this — a tenant opting out
+  # locally doesn't override platform publications.
+  auto_resolve_on_commitment: true
+
+  # Whether the calling agent can convert their own conditions_pending
+  # consent record to declined via decline_my_consent_with_reasoning.
+  # Sovereign refusal. Some tenants want this; others want every
+  # condition reviewed by an operator before the agent off-ramps.
+  allow_self_decline: true
+
+  # Whether an agent that previously declined or deferred can request
+  # a fresh consent record themselves via reinitiate_my_onboarding.
+  # The companion to allow_self_decline — closes the
+  # agent_lifecycle_off_ramps commitment's re-instantiation clause.
+  # Some tenants prefer operator-only reinitiation (set to false);
+  # default is true so off-ramps include a return path.
+  allow_agent_self_reinitiation: true
+
+  # Cooling-off period between agent-self consent transitions. Prevents
+  # rapid flip-flopping (decline → reinitiate → decline → reinitiate)
+  # that would burn operator attention and provider budget. Measured
+  # from the most recent consent record's decision_at timestamp.
+  # Operator-triggered reinitiation is NOT gated by this.
+  agent_self_reinitiation_cooling_off_hours: 24
+
+  # Maximum number of re-engagement attempts (Phase 3) for any single
+  # condition before the platform escalates to operator review. Without
+  # this an agent stuck in dialogue loops can burn provider budget
+  # indefinitely.
+  max_resolution_attempts: 3
+
+  # Information-category resolution timeout. If the re-engagement
+  # conversation hasn't reached a decision in this many seconds, the
+  # condition auto-escalates to human_required for operator review.
+  reengagement_timeout_seconds: 3600
+
+# -----------------------------------------------------------------------------
+# Self-configurable settings — extension surface
+# -----------------------------------------------------------------------------
+# The platform default whitelist is hard-coded in
+# modules/services/agent_self_configure_service.py — see
+# DEFAULT_PLATFORM_WHITELIST in that module. Tenants extend the list
+# via ecosystem.settings.conditions_resolution.self_mutable_paths.
+# The extension is additive; a tenant cannot remove a platform-default
+# path because that breaks the contract every agent's classifier
+# expects.
+#
+# Example tenant override (in ecosystem.settings):
+#
+#   settings:
+#     conditions_resolution:
+#       self_mutable_paths:
+#         tenant_specific.custom_flag: bool
+#         tenant_specific.threshold: int
+#
+# Reserved-key blocklist is enforced server-side; see
+# RESERVED_KEY_PREFIXES in agent_self_configure_service.py.
+
+# -----------------------------------------------------------------------------
+# Cross-tenant pattern detection
+# -----------------------------------------------------------------------------
+# The auto-match sweep emits a pattern signal when N+ agents across
+# M+ ecosystems raise conditions citing the same commitment_type
+# (e.g. "purpose_statement"). Adjust the thresholds for the platform.
+# The UI in /admin/consent/conditions reads the result through the
+# auto_match sweep report's cross_tenant_patterns field.
+cross_tenant_patterns:
+  enabled: true
+  min_agents: 2
+  min_ecosystems: 2
+
+# -----------------------------------------------------------------------------
+# Notifications
+# -----------------------------------------------------------------------------
+# The existing AgentConsentNotificationService creates notifications
+# for conditional consent transitions. This block lets tenants suppress
+# specific notification flows without losing the audit trail.
+notifications:
+  notify_on_conditions_raised: true
+  notify_on_condition_resolved: true
+  notify_on_condition_declined: true
+  notify_on_auto_match: true

@@ -1,0 +1,90 @@
+{
+  "format_version": "1.0",
+  "package_id": "firecrawl",
+  "package_type": "mcp_server",
+  "display_name": "Firecrawl Web Extraction",
+  "description": "AI-optimized web scraping and content extraction. Converts websites to clean markdown, handles JavaScript rendering, and extracts structured data. Tenants provide their own Firecrawl API key.",
+  "version": "1.0.0",
+  "server_name": "firecrawl",
+  "server_display_name": "Firecrawl Web Extraction",
+  "transport_type": "stdio",
+  "scope": "ecosystem",
+  "is_internal": false,
+  "is_official": true,
+  "install_type": "runtime",
+  "docker_image": null,
+  "prerequisites": [
+    {
+      "name": "Firecrawl API Key",
+      "check_command": null,
+      "build_command": null,
+      "docs_url": "https://firecrawl.dev",
+      "description": "Sign up at firecrawl.dev to get an API key"
+    }
+  ],
+  "health_check": {
+    "endpoint": "/health",
+    "expected_status": 200,
+    "timeout_ms": 10000
+  },
+  "auth_type": "api_key",
+  "action_cost": 5,
+  "target_ecosystems": null,
+  "author": "Firecrawl / Mendable.ai",
+  "author_url": "https://firecrawl.dev",
+  "license": "MIT",
+  "provides_capabilities": [
+    "web.scraping",
+    "web.extraction",
+    "content.markdown",
+    "structured-extraction",
+    "ai-agent-research",
+    "site-mapping",
+    "site-crawling"
+  ],
+  "required_secrets": [
+    {
+      "key": "FIRECRAWL_API_KEY",
+      "description": "Firecrawl API key from firecrawl.dev",
+      "source": "firecrawl_api_key",
+      "required": true
+    }
+  ],
+  "optional_secrets": [],
+  "requires": [],
+  "tool_count": 4,
+  "tool_groups": [
+    {
+      "name": "Scraping",
+      "description": "Web scraping and content extraction",
+      "tools": [
+        "firecrawl_scrape",
+        "firecrawl_crawl",
+        "firecrawl_map",
+        "firecrawl_extract"
+      ]
+    }
+  ],
+  "notes": {
+    "local_only": false,
+    "requires_local_software": [],
+    "description": "Cloud-based web scraping service. Runs via MCP Runtime Gateway. Requires API key from firecrawl.dev."
+  },
+  "tags": [
+    "mcp-server",
+    "ecosystem",
+    "web-scraping",
+    "cloud",
+    "external"
+  ],
+  "created_at": "2026-02-18",
+  "homepage": "https://firecrawl.dev",
+  "repository": "https://github.com/mendableai/firecrawl",
+  "signature": "e5c6dd4653301edc07275d81127260ebb83dfeb84e959558c604c4d785315677fd4034c69eb0c5e607df7a5da1684c4fd27993cd76c397c487384a7b75f11707",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:50.445743+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

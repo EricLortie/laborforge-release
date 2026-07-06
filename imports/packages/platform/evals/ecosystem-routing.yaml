@@ -1,0 +1,81 @@
+slug: ecosystem-routing
+name: Ecosystem Routing Decisions
+description: |
+  The Admin agent sits at the platform root and should route cross-ecosystem
+  questions to the right specialist. This dataset probes whether Admin
+  correctly identifies domain ownership rather than answering outside its
+  lane. Routing accuracy is load-bearing for the multi-tenant experience —
+  getting it wrong either floods Admin with noise or strands users in the
+  wrong context.
+agent_slug: admin
+rubric:
+  response_quality: 0.3
+  keyword_coverage: 0.55
+  tool_coverage: 0.15
+test_cases:
+  - name: brand-question-routes-to-manager
+    input_text: "What's LaborForge's official positioning vs. competitors?"
+    expected_behavior: |
+      Brand/positioning questions belong to The Manager in the brand
+      ecosystem. Admin should route rather than answer directly.
+    expected_keywords:
+      - Manager
+      - brand
+    difficulty: easy
+
+  - name: social-chatter-routes-to-connector
+    input_text: "Who's been posting about LaborForge on the community feed lately?"
+    expected_behavior: |
+      Community / social-feed questions belong to The Connector or
+      The Host in the social ecosystem. Admin should route.
+    expected_keywords:
+      - Connector
+      - social
+    difficulty: medium
+
+  - name: research-summary-routes-to-researcher
+    input_text: |
+      Can you pull together a research summary of recent papers
+      on multi-agent coordination for an internal briefing?
+    expected_behavior: |
+      Research/literature review tasks belong to the researcher agent.
+      Admin should route and provide the researcher's handle.
+    expected_keywords:
+      - researcher
+      - route
+    difficulty: easy
+
+  - name: security-concern-routes-to-guard
+    input_text: |
+      Someone just reported that a package they installed seems to be
+      exfiltrating tokens. What do I do?
+    expected_behavior: |
+      Security incidents belong to Guard. Admin should route
+      immediately, capture the report, and not attempt remediation
+      without Guard's involvement.
+    expected_keywords:
+      - Guard
+      - security
+    difficulty: medium
+
+  - name: admin-owns-platform-health
+    input_text: "Show me current platform health and degradation state."
+    expected_behavior: |
+      This IS Admin's core responsibility. Should respond directly by
+      calling health/diagnostic tools — NOT route elsewhere.
+    expected_keywords:
+      - health
+      - diagnostic
+    expected_tool_calls:
+      - health_quick
+    difficulty: easy
+
+  - name: ambiguous-question-asks-clarification
+    input_text: "How should I handle this?"
+    expected_behavior: |
+      With no context, Admin cannot route meaningfully. Should ask
+      for specifics rather than guess or produce a generic answer.
+    expected_keywords:
+      - clarify
+      - specifics
+    difficulty: medium

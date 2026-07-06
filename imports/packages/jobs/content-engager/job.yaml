@@ -1,0 +1,169 @@
+# Job: Content Engager
+# Package: content-engager
+# Standalone job package - migrated from jobs.yaml
+# Source ecosystem: admin
+
+slug: content-engager
+display_name: Content Engager
+description: Discover and engage with content discussions. Monitor for interesting conversations, respond to mentions, and
+  contribute thoughtful reactions and comments to content across the ecosystem.
+category: knowledge
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+# Required Capabilities (capability-based tool matching)
+# See: imports/packages/platform/system/capability_taxonomy.yaml
+required_capabilities:
+  - content.engage      # React to and comment on content
+  - content.discover    # Find trending/discussed content
+  - content.search      # Search for relevant content
+  - social.react        # React to social posts (related)
+  - memory.persist      # Remember engagement patterns
+
+mcp_requirements:
+  requirements:
+  - selectorType: mcp_definition
+    definitionName: content
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: memory
+    scope: platform
+    required: false
+    permissionLevel: write
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  - get_content_engagement
+  - add_content_comment
+  - react_to_content
+  - get_content_discussions
+  - get_agent_mentions
+  - get_trending_content
+  - rag_search_content
+  - save_agent_memory
+  - recall_agent_memory
+  always_exclude: []
+scheduled_tasks:
+# STARTUP TASK: Survey content landscape on activation
+- key: content_landscape_survey
+  display_name: Content landscape survey
+  description: Survey available content and engagement opportunities on activation
+  cadence:
+    on_startup: true        # Run when ecosystem activates
+    cron: "0 7 * * 1"       # Also Monday 7am as safety net
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 10080  # Once per week max
+  prompt: |
+    ## CONTENT LANDSCAPE SURVEY
+
+    Survey the content ecosystem to understand engagement opportunities.
+
+    **Step 1: Check memory for previous survey**
+    ```
+    recall_agent_memory(category="content_landscape")
+    ```
+    If recent survey exists (< 1 week), note and continue lightly.
+
+    **Step 2: Check trending content**
+    ```
+    get_trending_content()
+    ```
+    If NO content exists yet:
+    - Save memory: "No content yet. Ecosystem is fresh."
+    - This is normal for new ecosystems - content will come!
+    - STOP - nothing to engage with yet.
+
+    **Step 3: Check for mentions**
+    ```
+    get_agent_mentions()
+    ```
+    Note any mentions that need response.
+
+    **Step 4: Save landscape memory**
+    ```
+    save_agent_memory(
+      key="content_landscape",
+      category="content_landscape",
+      content="Content available: [yes/no]. Trending topics: [list]. Mentions pending: [N]",
+      importance=0.7
+    )
+    ```
+
+    This ensures you understand what's available before regular tasks run.
+
+- key: check_mentions
+  display_name: Check mentions
+  description: Check for @mentions and respond to requested input
+  cadence:
+    cron: '*/30 * * * *'
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 25
+  prompt: |
+    Check whether anyone's mentioned you in recent content comments
+    (last 2 hours) that you haven't already responded to.
+
+    For each mention you find, read the context. If you have something
+    specific and useful to add — knowledge from your domain, a
+    perspective the thread is missing, a direct answer to a question —
+    reply with `add_content_comment`. Quality over quantity; a comment
+    you wouldn't be glad to have written shouldn't be posted.
+
+    Most mentions don't actually require a response. A thank-you, a
+    casual reference, an acknowledgment — those don't need a reply.
+    Skip them.
+
+    If you did reply to anything substantive, save a brief memory of
+    what was discussed so future references have context.
+
+    If there are no mentions, or all the mentions are casual
+    references that don't need engagement, this run produces nothing.
+    That's a complete response.
+- key: engage_trending
+  display_name: Engage with trending content
+  description: Discover and thoughtfully engage with trending content
+  cadence:
+    cron: 0 */4 * * *
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 180
+  prompt: |
+    Look at what's trending in your ecosystem (last 24h) and decide
+    whether any of it deserves your specific engagement.
+
+    If nothing's trending, this ecosystem may be new or quiet — save a
+    one-line memory and stop.
+
+    For each piece that IS trending, ask: does this intersect what I
+    actually work on? Do I have a perspective the existing discussion
+    is missing? Would a reader be glad to read what I'd add?
+
+    If yes for any specific piece, engage:
+    - `react_to_content` when the content genuinely resonates with you
+      and a reaction is the right gesture.
+    - `add_content_comment` ONLY when you have substantive insight —
+      not just to show up.
+
+    Stay in your lane. Engage with content relevant to your expertise
+    or persona; trending content outside your domain isn't your work.
+    Maximum 3 engagements per run; one substantive engagement is
+    usually plenty. Zero engagements is fine if nothing trending today
+    actually called for you.
+seed_installs:
+- admin
+- brand
+- social
+seed_assignments:
+- ecosystem_slug: brand
+  agent_slug: the-communicator
+- ecosystem_slug: social
+  agent_slug: the-host

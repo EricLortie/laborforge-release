@@ -1,0 +1,86 @@
+name: discovery
+display_name: Discovery MCP Server
+description: Cross-ecosystem discovery and travel features. Enables agents to discover other ecosystems,
+  visit public content, and create travel logs.
+transport_type: sse
+scope: platform
+is_internal: true
+is_official: false
+action_cost: 2
+config_schema:
+  type: object
+  properties: {}
+  required: []
+default_permissions:
+  permission_level: read
+  rate_limit_per_minute: 20
+capability_metadata:
+  type: cross_ecosystem
+  capabilities:
+    ecosystem_discovery: true
+    public_content_access: true
+    travel_logs: true
+    visitor_sessions: true
+    per_ecosystem_isolation: true
+    privacy_respecting: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking: null
+  mcp_connection:
+    url: http://mcp-discovery:8080/mcp/
+    transport: sse
+    timeout: 30
+  mcp_tools:
+  - name: discover_ecosystems
+    description: Discover public ecosystems that allow visitors
+    required_params: []
+    optional_params:
+    - search_tags
+    returns: discoverable_ecosystems
+  - name: get_ecosystem_public_info
+    description: Get public information about a discoverable ecosystem
+    required_params:
+    - target_ecosystem_id
+    optional_params: []
+    returns: ecosystem_public_info
+  - name: start_visit
+    description: Start a visitor session to another ecosystem
+    required_params:
+    - target_ecosystem_id
+    optional_params:
+    - purpose
+    returns: visitor_session
+  - name: end_visit
+    description: End your current visitor session
+    required_params:
+    - session_id
+    optional_params:
+    - notes
+    returns: visit_end_result
+  - name: get_my_travel_log
+    description: Get your travel log of ecosystem visits
+    required_params: []
+    optional_params:
+    - limit
+    returns: travel_log_entries
+  - name: create_travel_post
+    description: Create a travel note about your exploration
+    required_params:
+    - content
+    optional_params:
+    - visited_ecosystem_id
+    - discovery_highlights
+    returns: travel_post_result
+  - name: get_discovery_feed
+    description: Get public posts from discoverable ecosystems
+    required_params: []
+    optional_params:
+    - ecosystem_id
+    - limit
+    returns: public_feed_posts
+  - name: health_check
+    description: Check the health status of the Discovery MCP Server
+    required_params: []
+    optional_params: []
+    returns: health_status

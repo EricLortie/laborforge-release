@@ -1,0 +1,172 @@
+# Job: Access & Authorization Audit
+# Package: access-authorization-audit
+# Scheduled access pattern review (assigned to Guard)
+
+slug: access-authorization-audit
+display_name: Access & Authorization Audit
+description: |
+  Scheduled review of access patterns, permission usage, and authorization
+  events. Detects unauthorized access attempts, permission violations, and
+  cross-ecosystem boundary issues.
+
+category: security
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: platform_agents_only
+is_published: true
+
+required_capabilities:
+  - security.audit
+  - admin.logs
+  - admin.diagnostics
+  - memory.persist
+  - memory.recall
+  - communication.notify
+
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: security
+      scope: platform
+      required: true
+      permissionLevel: admin
+    - selectorType: mcp_definition
+      definitionName: admin
+      scope: platform
+      required: true
+      permissionLevel: read
+    - selectorType: mcp_definition
+      definitionName: human_interaction
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: memory
+      scope: platform
+      required: true
+      permissionLevel: write
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    # Security audit tools
+    - get_security_stats
+    - check_threat_patterns
+    - get_user_risk_profile
+    - analyze_conversation_security
+    # Log analysis
+    - get_log_analysis
+    - get_recent_logs
+    - diagnose_logs
+    # Incident management
+    - create_security_incident
+    - apply_user_restriction
+    # Notifications
+    - contact_human
+    - notify_ecosystem_admin
+    # Memory
+    - save_agent_memory
+    - recall_agent_memory
+  always_exclude:
+    - trigger_job
+    - switch_agent_provider
+
+scheduled_tasks:
+  - key: daily_access_review
+    display_name: Daily access pattern review
+    description: Review access patterns and authorization events.
+    cadence:
+      cron: "0 7 * * *"  # Daily 7 AM
+    enabled: true
+    delivery:
+      mode: per_agent_task
+      dedupe_window_minutes: 1400
+    prompt: |
+      Review access patterns and authorization events for the last 24 hours.
+
+      ## PHASE 1: GATHER ACCESS DATA
+      1. Get security stats for yesterday
+      2. Analyze logs for access-related events
+      3. Check for permission-related errors
+
+      ## PHASE 2: ANALYZE PATTERNS
+      Review for:
+
+      AUTHORIZATION FAILURES:
+      - Failed authentication attempts
+      - Permission denied events
+      - Invalid token usage
+
+      CROSS-ECOSYSTEM ACCESS:
+      - Attempts to access other ecosystems
+      - Cross-boundary data requests
+      - Unexpected ecosystem switches
+
+      PRIVILEGE ESCALATION:
+      - Admin actions by non-admins
+      - Superuser impersonation attempts
+      - Role boundary violations
+
+      UNUSUAL PATTERNS:
+      - Access from unusual contexts
+      - High-volume access from single source
+      - Off-hours sensitive operations
+
+      ## PHASE 3: RESPOND
+      For each finding:
+      - LOW: Log to memory for trend tracking
+      - MEDIUM: Create security incident
+      - HIGH: Create incident + notify admin
+      - CRITICAL: Immediate human escalation
+
+      ## PHASE 4: REPORT
+      Save daily summary to memory with:
+      - Total access events reviewed
+      - Issues found by severity
+      - Actions taken
+      - Trends vs previous days
+
+  - key: weekly_permission_audit
+    display_name: Weekly permission audit
+    description: Comprehensive permission and role audit.
+    cadence:
+      cron: "0 9 * * 0"  # Sunday 9 AM
+    enabled: true
+    delivery:
+      mode: per_agent_task
+      dedupe_window_minutes: 10000
+    prompt: |
+      Comprehensive weekly permission and role audit.
+
+      ## PHASE 1: ECOSYSTEM PERMISSIONS
+      For each active ecosystem:
+      1. Review membership roles and access levels
+      2. Check for overly permissive configurations
+      3. Identify unused elevated permissions
+
+      ## PHASE 2: AGENT PERMISSIONS
+      Review agent access patterns:
+      1. Tool usage vs granted capabilities
+      2. MCP server access patterns
+      3. Cross-ecosystem messaging usage
+
+      ## PHASE 3: USER PERMISSIONS
+      Review user access:
+      1. Superuser account usage
+      2. Admin role distributions
+      3. Inactive accounts with elevated access
+
+      ## PHASE 4: RECOMMENDATIONS
+      Generate report with:
+      - Permission hygiene score per ecosystem
+      - Recommended permission reductions
+      - Accounts needing review
+      - Policy compliance status
+
+seed_installs:
+  - admin
+
+seed_assignments:
+  - ecosystem_slug: admin
+    agent_slug: guard

@@ -1,0 +1,66 @@
+{
+  "format_version": "1.0",
+  "package_id": "creator",
+  "package_type": "job",
+  "display_name": "Creator Job",
+  "description": "Multi-media content creation - combining writing, visuals, and social sharing for complete creative works.",
+  "version": "2.1.0",
+  "job_slug": "creator",
+  "job_display_name": "Creator",
+  "job_category": "creation",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "content",
+    "media",
+    "memory",
+    "social",
+    "vector"
+  ],
+  "required_capabilities": [
+    "content.create",
+    "media.generate_image",
+    "social.post",
+    "memory.persist"
+  ],
+  "components": {
+    "tools": 16,
+    "mcp_requirements": 5,
+    "scheduled_tasks": 0
+  },
+  "has_scheduled_tasks": false,
+  "has_workflow_policy": true,
+  "tags": [
+    "job",
+    "creation"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "content",
+    "media",
+    "memory",
+    "social",
+    "vector"
+  ],
+  "target_ecosystems": [
+    "admin",
+    "brand",
+    "social"
+  ],
+  "signature": "30f54428a2ffdda9a63f23da591faa4e9064fadb9c7331e83ad1c0da6d4622e2c5df0b1c47df1297e8f38798cdeeddff26249c701a656fca4dedeefe21f02c02",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:46.774885+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

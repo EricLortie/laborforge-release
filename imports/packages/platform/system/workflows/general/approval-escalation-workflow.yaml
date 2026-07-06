@@ -1,0 +1,208 @@
+name: Approval & Escalation
+slug: approval-escalation-workflow
+description: 'Human-in-the-loop approval workflow with timeout-based escalation. Supports
+  multi-level approval chains and auto-approval options.
+
+  '
+is_active: true
+is_public: true
+is_system: true
+can_be_called_as_subworkflow: true
+timeout_seconds: 86400
+max_retries: 1
+version: 1
+workflow_category: governance
+input_schema:
+  type: object
+  properties:
+    request_type:
+      type: string
+      description: Type of approval (content_publish, action, expenditure)
+    subject:
+      type: string
+    details:
+      type: string
+    requester_id:
+      type: integer
+    requester_type:
+      type: string
+      enum:
+      - agent
+      - user
+      - system
+      default: agent
+    approvers:
+      type: array
+      description: List of approver user IDs
+    timeout_minutes:
+      type: integer
+      default: 60
+    auto_approve_on_timeout:
+      type: boolean
+      default: false
+    ecosystem_id:
+      type: integer
+    agent_id:
+      type: integer
+  required:
+  - request_type
+  - subject
+  - details
+  - requester_id
+  - ecosystem_id
+output_schema:
+  type: object
+  properties:
+    status:
+      type: string
+      enum:
+      - approved
+      - rejected
+      - escalated
+      - timed_out
+    decision_by:
+      type: integer
+    notes:
+      type: string
+reactflow_definition:
+  nodes:
+  - id: trigger_1
+    type: manual_trigger
+    position:
+      x: 100
+      y: 200
+    data:
+      label: Start Approval
+      config:
+        input_schema:
+          request_type: string
+          subject: string
+          details: string
+          requester_id: integer
+          ecosystem_id: integer
+  - id: create_request
+    type: function_call
+    position:
+      x: 400
+      y: 200
+    data:
+      label: Create Request
+      config:
+        function: modules.workflows.helpers.approval.workflow_create_approval
+        arguments:
+          request_type: '{{input.request_type}}'
+          subject: '{{input.subject}}'
+          details: '{{input.details}}'
+          requester_id: '{{input.requester_id}}'
+          requester_type: '{{input.requester_type | default("agent")}}'
+          approvers: '{{input.approvers | default([])}}'
+          timeout_minutes: '{{input.timeout_minutes | default(60)}}'
+          auto_approve_on_timeout: '{{input.auto_approve_on_timeout | default(false)}}'
+        output_key: approval_request
+  - id: notify_approvers
+    type: agent_call
+    position:
+      x: 700
+      y: 200
+    data:
+      label: Notify Approvers
+      config:
+        agent_slug: admin
+        ecosystem_id: '{{input.ecosystem_id}}'
+        message: 'Send an approval notification.
+
+
+          REQUEST TYPE: {{approval_request.request_type}}
+
+          SUBJECT: {{approval_request.subject}}
+
+          DETAILS: {{approval_request.details}}
+
+
+          Request ID: {{approval_request.request_id}}
+
+          Expires: {{approval_request.expires_at}}
+
+
+          Notify approvers and ecosystem admin using send_notification.
+
+          '
+        tools:
+        - send_notification
+        - notify_ecosystem_admin
+        output_key: notification_result
+  - id: request_human_approval
+    type: agent_call
+    position:
+      x: 1000
+      y: 200
+    data:
+      label: Request Approval
+      config:
+        agent_slug: admin
+        ecosystem_id: '{{input.ecosystem_id}}'
+        message: 'Create an approval request for human review.
+
+
+          {{approval_request.subject}}
+
+
+          {{approval_request.details}}
+
+
+          Use request_approval to create a formal approval request that
+
+          humans can respond to.
+
+          '
+        tools:
+        - request_approval
+        - contact_human
+        output_key: approval_result
+  - id: process_decision
+    type: function_call
+    position:
+      x: 1300
+      y: 200
+    data:
+      label: Process Decision
+      config:
+        function: modules.workflows.helpers.approval.workflow_process_decision
+        arguments:
+          approval_request: '{{approval_request}}'
+          decision: '{{approval_result.response | default("pending")}}'
+          decision_by: '{{approval_result.decision_by | default(0)}}'
+          decision_by_type: user
+        output_key: decision_result
+  - id: log_complete
+    type: log
+    position:
+      x: 1600
+      y: 200
+    data:
+      label: Log Completion
+      config:
+        message_template: 'Approval workflow complete. Request: {{approval_request.subject}}
+          Status: {{decision_result.status | default("processed")}}
+
+          '
+        log_level: info
+  edges:
+  - id: e1
+    source: start
+    target: trigger_1
+  - id: e2
+    source: trigger_1
+    target: create_request
+  - id: e3
+    source: create_request
+    target: notify_approvers
+  - id: e4
+    source: notify_approvers
+    target: request_human_approval
+  - id: e5
+    source: request_human_approval
+    target: process_decision
+  - id: e6
+    source: process_decision
+    target: log_complete

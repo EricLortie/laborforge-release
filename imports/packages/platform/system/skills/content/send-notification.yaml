@@ -1,0 +1,125 @@
+slug: send-notification
+name: Send Notification
+description: Send an in-app notification to users
+category: content
+visibility: system
+icon: bell
+author: LaborForge
+tags:
+- notifications
+- alerts
+- communication
+prompt_template: 'Send an in-app notification.
+
+
+  ## Recipients
+
+  {{recipients}}
+
+
+  ## Message
+
+  Title: {{title}}
+
+  Body: {{body}}
+
+
+  ## Type
+
+  {{notification_type}}
+
+
+  {{#if action_url}}
+
+  ## Action
+
+  Link to: {{action_url}}
+
+  {{/if}}
+
+
+  Use send_notification or send_bulk_notifications depending on recipient count.
+
+  '
+input_schema:
+  type: object
+  properties:
+    recipients:
+      type: array
+      items:
+        type: string
+      description: User IDs or identifiers to notify
+    title:
+      type: string
+      description: Notification title (max 60 chars)
+    body:
+      type: string
+      description: Notification body (max 200 chars)
+    notification_type:
+      type: string
+      enum:
+      - info
+      - success
+      - warning
+      - error
+      - action_required
+      default: info
+      description: Notification type
+    action_url:
+      type: string
+      description: Optional URL for notification action
+  required:
+  - recipients
+  - title
+  - body
+output_schema:
+  type: object
+  properties:
+    delivery:
+      type: object
+      properties:
+        success:
+          type: boolean
+        total_recipients:
+          type: integer
+        delivered_count:
+          type: integer
+        failed_count:
+          type: integer
+    results:
+      type: array
+      items:
+        type: object
+        properties:
+          recipient_id:
+            type: string
+          delivered:
+            type: boolean
+          delivery_method:
+            type: string
+          error:
+            type: string
+    notification:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+        created_at:
+          type: string
+        expires_at:
+          type: string
+    tracking:
+      type: object
+      properties:
+        opened_count:
+          type: integer
+        action_clicked_count:
+          type: integer
+      description: Post-delivery tracking (if available)
+required_tools:
+- send_notification
+- send_bulk_notifications
+required_capabilities:
+- communication.notify

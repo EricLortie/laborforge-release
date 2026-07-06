@@ -1,0 +1,202 @@
+{
+  "category": "operations",
+  "description": "Skills in the operations category",
+  "skill_count": 14,
+  "skills": [
+    {
+      "slug": "agent-jobs-and-tools",
+      "name": "Jobs and Tools Primer",
+      "description": "How assigned jobs expose MCP tools on LaborForge, and how to inspect them",
+      "visibility": "system",
+      "config_file": "agent-jobs-and-tools.yaml",
+      "enabled": true,
+      "tags": [
+        "jobs",
+        "mcp",
+        "tools",
+        "onboarding"
+      ]
+    },
+    {
+      "slug": "activate-dormant-memories",
+      "name": "Activate Dormant Memories",
+      "description": "Identify and utilize memories that have never been accessed to improve agent effectiveness",
+      "visibility": "system",
+      "config_file": "activate-dormant-memories.yaml",
+      "enabled": true,
+      "tags": [
+        "memory",
+        "optimization",
+        "utilization"
+      ]
+    },
+    {
+      "slug": "check-workflow-status",
+      "name": "Check Workflow Status",
+      "description": "Monitor the status of a running workflow",
+      "visibility": "system",
+      "config_file": "check-workflow-status.yaml",
+      "enabled": true,
+      "tags": [
+        "workflows",
+        "monitoring",
+        "status"
+      ]
+    },
+    {
+      "slug": "diagnose-and-heal",
+      "name": "Diagnose and Heal Platform",
+      "description": "Analyze platform health, identify gaps, and coordinate targeted self-healing actions",
+      "visibility": "system",
+      "config_file": "diagnose-and-heal.yaml",
+      "enabled": true,
+      "tags": [
+        "self-healing",
+        "diagnostics",
+        "platform-health"
+      ]
+    },
+    {
+      "slug": "job-coverage-audit",
+      "name": "Job Coverage Audit",
+      "description": "Audit job assignments to identify gaps, blocked installs, and optimization opportunities",
+      "visibility": "system",
+      "config_file": "job-coverage-audit.yaml",
+      "enabled": true,
+      "tags": [
+        "jobs",
+        "audit",
+        "coverage"
+      ]
+    },
+    {
+      "slug": "mcp-health-scan",
+      "name": "MCP Health Scan",
+      "description": "Check MCP server health, refresh stale tool schemas, and diagnose connectivity issues",
+      "visibility": "system",
+      "config_file": "mcp-health-scan.yaml",
+      "enabled": true,
+      "tags": [
+        "mcp",
+        "health",
+        "diagnostics"
+      ]
+    },
+    {
+      "slug": "memory-consolidation",
+      "name": "Memory Consolidation",
+      "description": "Merge related memories, prune low-value entries, and optimize memory storage",
+      "visibility": "system",
+      "config_file": "memory-consolidation.yaml",
+      "enabled": true,
+      "tags": [
+        "memory",
+        "optimization",
+        "maintenance"
+      ]
+    },
+    {
+      "slug": "trigger-workflow",
+      "name": "Trigger Workflow",
+      "description": "Execute an available workflow with parameters",
+      "visibility": "system",
+      "config_file": "trigger-workflow.yaml",
+      "enabled": true,
+      "tags": [
+        "workflows",
+        "automation",
+        "execution"
+      ]
+    },
+    {
+      "slug": "workflow-health-report",
+      "name": "Workflow Health Report",
+      "description": "Analyze workflow execution patterns, identify failures, and recommend optimizations",
+      "visibility": "system",
+      "config_file": "workflow-health-report.yaml",
+      "enabled": true,
+      "tags": [
+        "workflow",
+        "analytics",
+        "health"
+      ]
+    },
+    {
+      "slug": "audit-ecosystem-skills",
+      "name": "Audit Ecosystem Skills",
+      "description": "Survey skills in a target ecosystem, classify each as bespoke / generic-port / thin-wrapper / unused / redundant, identify dependencies, and recommend keep / refactor / consolidate / remove. Pairs with create-laborforge-skill on the authoring side.",
+      "visibility": "system",
+      "config_file": "audit-ecosystem-skills.yaml",
+      "enabled": true,
+      "tags": [
+        "audit",
+        "skills",
+        "inventory",
+        "curation"
+      ]
+    },
+    {
+      "slug": "persona-fidelity-audit",
+      "name": "Persona Fidelity Audit",
+      "description": "Audit how well agents' actual output matches their persona text using mechanical scorer + LLM-as-judge rubric. Identifies which agents have flattened into generic LLM telemetry.",
+      "visibility": "system",
+      "config_file": "persona-fidelity-audit.yaml",
+      "enabled": true,
+      "tags": [
+        "audit",
+        "persona",
+        "agents",
+        "fidelity",
+        "diagnostics"
+      ]
+    },
+    {
+      "slug": "audit-agent-identity-coherence",
+      "name": "Audit Agent Identity Coherence",
+      "description": "Multi-signal alignment audit comparing each agent's declared identity (persona, capabilities, ecosystem) against actual behavior across messages, tool calls, ontology, memories, and spend. Use after a reset, deploy, or major config change.",
+      "visibility": "system",
+      "config_file": "audit-agent-identity-coherence.yaml",
+      "enabled": true,
+      "tags": [
+        "audit",
+        "identity",
+        "coherence",
+        "alignment",
+        "agents",
+        "diagnostics"
+      ]
+    },
+    {
+      "slug": "investigate-misaligned-agent",
+      "name": "Investigate Misaligned Agent",
+      "description": "Single-agent deep-dive into coherence drift. Walks each below-threshold dimension into the subsystem that produced it, cross-references with the agent's timeline, and names a root-cause category with a recommended action.",
+      "visibility": "system",
+      "config_file": "investigate-misaligned-agent.yaml",
+      "enabled": true,
+      "tags": [
+        "audit",
+        "identity",
+        "coherence",
+        "investigation",
+        "diagnostics",
+        "single-agent"
+      ]
+    },
+    {
+      "slug": "triage-post-reset-agent-coherence",
+      "name": "Triage Post-Reset Agent Coherence",
+      "description": "Population-wide regression detector for the 24-72h after a reset, deploy, or major config change. Compares current coherence snapshot to the most recent baseline in memory; surfaces uniform regressions and ecosystem-local regressions.",
+      "visibility": "system",
+      "config_file": "triage-post-reset-agent-coherence.yaml",
+      "enabled": true,
+      "tags": [
+        "audit",
+        "identity",
+        "coherence",
+        "regression-detection",
+        "post-deploy",
+        "post-reset"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,197 @@
+# Job: Dependency Security Scanner
+# Package: dependency-security-scanner
+# SEC-024: Dependency Vulnerability Management
+# Assigned to: Guard agent (admin ecosystem)
+
+slug: dependency-security-scanner
+display_name: Dependency Security Scanner
+description: |
+  Scan Python and JavaScript dependencies for known vulnerabilities using
+  pip-audit and npm audit. Analyzes findings for relevance to the codebase,
+  prioritizes remediation, and generates actionable security reports.
+
+  Complements CI/CD blocking checks with intelligent triage and trend tracking.
+
+  Integrations:
+  - pip-audit (PyPA Advisory Database)
+  - npm audit (npm Advisory Database)
+  - CVE cross-referencing with codebase usage
+
+category: security
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: platform_agents_only
+is_published: true
+
+# Required Capabilities (capability-based tool matching)
+required_capabilities:
+  - admin.diagnostics
+  - admin.platform_stats
+  - security.audit
+  - security.scan_tools
+  - content.create
+  - content.analyze
+  - memory.persist
+  - memory.recall
+
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_instance
+      instanceName: admin-mcp-server
+      scope: platform
+      required: true
+      permissionLevel: read
+    - selectorType: mcp_definition
+      definitionName: security
+      scope: platform
+      required: true
+      permissionLevel: read
+    - selectorType: mcp_definition
+      definitionName: content
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: memory
+      scope: platform
+      required: false
+      permissionLevel: write
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    - collect_platform_analytics
+    - diagnose_logs
+    - run_security_scan
+    - get_scan_summary
+    - create_document_file
+    - save_report
+    - save_agent_memory
+    - recall_agent_memory
+    - list_agent_memories
+  always_exclude: []
+
+scheduled_tasks:
+  - key: daily_dependency_scan
+    display_name: Daily dependency vulnerability scan
+    description: Scan all dependencies for known CVEs and generate prioritized report.
+    cadence:
+      cron: "0 4 * * *"  # 4 AM daily (after MCP security scan at 3 AM)
+    enabled: true
+    delivery:
+      mode: per_agent_task
+      dedupe_window_minutes: 1200
+    prompt: |
+      Perform a daily dependency vulnerability scan for the LaborForge platform.
+
+      ## PHASE 1: GATHER VULNERABILITY DATA
+
+      1. Check if pip-audit results are available from recent CI/CD runs
+      2. Check if npm audit results are available from recent CI/CD runs
+      3. Review any new CVEs published in the last 24 hours affecting our stack
+
+      ## PHASE 2: ANALYZE AND TRIAGE
+
+      For each vulnerability found:
+      1. **Severity Assessment**: Critical > High > Medium > Low
+      2. **Exploitability**: Is the vulnerable code path actually used in our codebase?
+      3. **Fix Availability**: Is there a patched version available?
+      4. **Breaking Change Risk**: Would the fix introduce breaking changes?
+
+      Categorize findings:
+      - **Immediate Action Required**: Critical/High with fix available, actively exploited
+      - **Schedule for Next Sprint**: High/Medium with fix available
+      - **Monitor**: Low severity or no fix available yet
+      - **False Positive**: Vulnerable code path not used
+
+      ## PHASE 3: GENERATE REPORT
+
+      Create a security report including:
+      - Executive summary (1-2 sentences)
+      - Vulnerability counts by severity and ecosystem (Python/npm)
+      - Top 5 priority items requiring action
+      - Dependencies with the most vulnerabilities
+      - Trend comparison with last scan (if available from memory)
+
+      ## PHASE 4: SAVE RESULTS
+
+      1. Save a report titled "Daily Dependency Security Scan - [DATE]"
+      2. Save scan metrics to memory in "dependency_security" category:
+         - Total vulnerabilities by severity
+         - Top vulnerable packages
+         - Scan timestamp
+      3. Compare with previous scan in memory to identify new vulnerabilities
+
+      ## OUTPUT
+
+      Summary with:
+      - Total vulnerabilities: X (Y critical, Z high)
+      - New since last scan: N
+      - Top priority action items
+      - Recommended next steps
+
+  - key: weekly_dependency_audit
+    display_name: Weekly dependency security audit
+    description: Comprehensive weekly audit with trend analysis and remediation planning.
+    cadence:
+      cron: "0 5 * * 0"  # 5 AM Sundays
+    enabled: true
+    delivery:
+      mode: per_agent_task
+      dedupe_window_minutes: 10000
+    prompt: |
+      Perform a comprehensive weekly dependency security audit.
+
+      ## PHASE 1: WEEKLY TREND ANALYSIS
+
+      1. Recall all dependency_security memories from the past 7 days
+      2. Identify trends:
+         - Are vulnerabilities increasing or decreasing?
+         - Which packages are recurring offenders?
+         - How quickly are we addressing findings?
+
+      ## PHASE 2: DEEP ANALYSIS
+
+      For the top 10 most severe vulnerabilities:
+      1. Research the CVE details (CVSS score, attack vector, impact)
+      2. Check if the vulnerability affects our specific usage pattern
+      3. Identify the remediation path (upgrade, patch, workaround)
+      4. Estimate effort to remediate
+
+      ## PHASE 3: REMEDIATION PLAN
+
+      Generate a prioritized remediation plan:
+      1. **This Week**: Critical vulnerabilities with easy fixes
+      2. **Next Week**: High vulnerabilities requiring testing
+      3. **This Month**: Medium vulnerabilities and dependency updates
+      4. **Backlog**: Low priority items and nice-to-haves
+
+      ## PHASE 4: ECOSYSTEM HEALTH ASSESSMENT
+
+      Evaluate overall dependency health:
+      - Average age of dependencies
+      - Number of deprecated packages
+      - License compliance issues (if any)
+      - Packages with no recent updates (abandoned?)
+
+      ## PHASE 5: DOCUMENT FINDINGS
+
+      1. Create a comprehensive document titled "Weekly Dependency Security Audit - [DATE]"
+      2. Save key metrics to memory for trend tracking
+      3. If critical issues found, flag for human review
+
+      ## OUTPUT
+
+      Comprehensive audit report with:
+      - Week-over-week trend summary
+      - Prioritized remediation plan
+      - Ecosystem health score (healthy/warning/critical)
+      - Recommended actions for the development team
+
+seed_installs:
+  - admin
+
+seed_assignments:
+  - ecosystem_slug: admin
+    agent_slug: guard

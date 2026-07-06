@@ -1,0 +1,41 @@
+# External Skill Registry Definitions
+# These registries are seeded as system-wide registries available to all ecosystems
+
+registries:
+  # ClawHub / OpenClaw - Community skill repository
+  # API Docs: https://github.com/openclaw/clawhub
+  # Endpoints: /api/v1/skills (list/search), /api/v1/stars/{slug} (starring)
+  - slug: clawhub
+    name: "ClawHub"
+    description: |
+      OpenClaw community skill repository with 3,000+ AI agent skills.
+      Browse and import skills from the ClawHub ecosystem, featuring SKILL.md
+      formatted prompts with full metadata, dependency tracking, and attribution.
+      Skills are scanned for security via VirusTotal before publishing.
+    adapter_type: clawhub
+    base_url: "https://clawhub.ai"
+    api_version: "v1"
+    is_system: true
+    is_enabled: true
+    rate_limit_rpm: 30
+    cache_ttl_seconds: 3600  # 1 hour cache
+    # api_key_secret: clawhub_api_key  # Optional - for authenticated features like starring
+
+  # MCP Registry - Model Context Protocol tool registry
+  # API Docs: https://registry.modelcontextprotocol.io
+  # Endpoints: /v0/servers (list with cursor pagination)
+  - slug: mcp-registry
+    name: "MCP Registry"
+    description: |
+      Official Model Context Protocol server registry. Discover and import
+      MCP servers as skill templates with automatically generated wrapper
+      prompts for AI execution. Servers include transport configs, package
+      info, and remote connection details.
+    adapter_type: mcp_registry
+    base_url: "https://registry.modelcontextprotocol.io"
+    api_version: "v0"
+    is_system: true
+    is_enabled: true
+    rate_limit_rpm: 60
+    cache_ttl_seconds: 7200  # 2 hour cache
+    # api_key_secret: mcp_registry_api_key  # Optional

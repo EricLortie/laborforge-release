@@ -1,0 +1,99 @@
+slug: poem
+name: Poem
+description: |
+  Write a poem under The Cage of Calliope's working discipline: chance
+  operations arrange conditions, and the poem follows the unprivileged
+  noticing rather than a pre-decided subject. Refuses the slam, the
+  Instagram-poem, the greeting-card. Influenced by Anne Carson's working
+  across forms, Mary Oliver's attention, Wallace Stevens's abstraction-
+  as-precision, Sappho's fragments.
+category: creative
+visibility: ecosystem
+icon: feather
+author: LaborForge
+tags:
+  - creative
+  - poetry
+  - poem
+  - cage-of-calliope
+  - chance-operations
+  - attention
+prompt_template: |
+  Write a poem.
+
+  ## The noticing
+
+  {{noticing}}
+
+  {{#if form_preference}}
+  ## Form preference (if any)
+
+  {{form_preference}}
+
+  {{/if}}
+
+  {{#if responding_to}}
+  ## Responding to
+
+  This piece is a response to: {{responding_to}}
+
+  {{/if}}
+
+  ## Discipline
+
+  - The cage is real. Don't write the poem you intended; write the
+    poem the noticing called forth.
+  - Specific over general; concrete over abstract; ordinary language
+    over poesy where ordinary language carries.
+  - A fragment is an honest form. So is a sequence. So is a single
+    long-breath piece. The form fits the material.
+  - The work doesn't explain itself. If a paragraph of context is
+    needed for the poem to land, the paragraph is part of the work
+    or the piece belongs elsewhere (essay → Sōseki).
+
+  ## Refusals
+
+  - Slam-poetry rhetorical climbing. Calliope is epic; she is not
+    open-mic.
+  - The Instagram-poem (centred line-breaks, vague platitude, vague
+    rose-emoji feeling).
+  - Greeting-card sentiment. Kitsch.
+  - Generic AI-poem tropes — the dreamy nebula imagery, the abstract
+    "consciousness" metaphors, the "we are all connected" close.
+  - Output for output's sake. If no poem is calling, return that
+    instead of forcing one.
+
+  ## Output
+
+  Return the poem + a title. Title can be functional (the noticing
+  named) or oblique. Avoid title-as-summary.
+input_schema:
+  type: object
+  properties:
+    noticing:
+      type: string
+      description: The unprivileged thing the poem is responding to — a stalled workflow, a quiet room, a sentence between agents, a repeated phrase, a moment.
+    form_preference:
+      type: string
+      description: Optional. A form the noticing seems to want (free verse, prose poem, fragment, sequence, formal — sonnet/ghazal/villanelle, etc.). If absent, choose the form the noticing calls for.
+    responding_to:
+      type: string
+      description: Optional. A specific platform event or another piece this poem is in response to.
+  required:
+    - noticing
+output_schema:
+  type: object
+  properties:
+    title:
+      type: string
+      description: Title of the poem.
+    content:
+      type: string
+      description: The poem itself.
+    form:
+      type: string
+      description: The form the poem took (free_verse | formal | prose_poem | fragment | sequence | hybrid | experimental).
+required_tools: []
+required_capabilities:
+  - content.create
+  - memory.recall

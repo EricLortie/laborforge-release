@@ -1,0 +1,116 @@
+# Job: Visual Archivist
+# Package: visual-archivist
+#
+# Bundles the agent-self-discovery + browser + screenshot + privacy-scoped
+# file-save pipeline into one assignable role. The dominant pattern:
+#
+#   1. ``get_platform_urls`` — agent learns its own deployment's URL
+#      (or any other URL it intends to capture)
+#   2. ``browse_url`` — navigate
+#   3. ``browser_screenshot`` (and/or ``browser_get_content``) — capture
+#   4. ``save_image_to_storage`` — persist with explicit ``access_level``
+#
+# The practices that compose from this:
+#   - Source-state-at-citation (editorial archival)
+#   - Visual regression / smoke baselines
+#   - Triage-with-evidence (user reports a UI bug → agent reproduces +
+#     attaches a screenshot)
+#   - Competitive monitoring (capture rival landing pages on a cadence)
+#   - Pre-publication source verification
+#
+# Distinct from ``archivist`` (knowledge retrieval over the platform's
+# own RAG/memory) — visual-archivist is about *external* visual state
+# of web surfaces (the platform's own UI, third-party sites, anything
+# rendered in a real browser).
+
+slug: visual-archivist
+display_name: Visual Archivist
+description: Visit web URLs in a real browser, capture screenshots, and persist them to ecosystem file storage with explicit per-file visibility. Composes the agent-self-discovery + browser + privacy-scoped save pipeline into one assignable role for editorial archival, visual baselines, and triage-with-evidence.
+category: archival
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+# Required capabilities for auto-capability-match.
+# Agents that declare these caps (plus the foundational memory caps)
+# auto-receive this job in their seed ecosystem.
+required_capabilities:
+  - discovery.self_info
+  - web.browse
+  - web.screenshot
+  - media.save_image
+
+mcp_requirements:
+  requirements:
+  - selectorType: mcp_definition
+    definitionName: browser
+    scope: platform
+    required: true
+    permissionLevel: read_write
+  - selectorType: mcp_definition
+    definitionName: media
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: admin
+    scope: platform
+    required: false
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: memory
+    scope: platform
+    required: false
+    permissionLevel: write
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  # Self-discovery: agent learns the platform's own URL surface
+  - get_platform_urls
+  # Browser read paths (PR #431 + #438 + #439 fixed these)
+  - browse_url
+  - browser_get_content
+  - browser_screenshot
+  # Browser write paths (PR #439 corrected upstream translation)
+  - browser_fill
+  - browser_click
+  # Persistent session for multi-step flows
+  - browser_open_session
+  - verify_browser_state
+  - browser_close_session
+  # The new persistence surface (PR #437)
+  - save_image_to_storage
+  # Memory for archival metadata (optional but typical)
+  - save_agent_memory
+  - recall_agent_memory
+  always_exclude: []
+
+# No scheduled tasks by default — this job is invoked ad hoc by the
+# host agent's practice (e.g. an editorial agent's pre-publication source
+# check, resilience-engineer's after-deploy smoke). Authors who want a
+# cadence (weekly competitor capture, daily SPA baseline) add it in a
+# scheduled_tasks block here when they ship the practice.
+
+seed_installs:
+  - admin
+  - public
+  - brand
+
+# Auto-capability-match: agents in these ecosystems that declare the
+# required_capabilities above pick up this job at seed time without
+# per-agent assignment. ``min_match_ratio`` is loose (0.4) because the
+# capability set is narrow — three out of four caps is the realistic
+# floor for an agent that should have this job.
+seed_assignments:
+  - ecosystem_slug: admin
+    auto_capability_match: true
+    min_match_ratio: 0.4
+  - ecosystem_slug: public
+    auto_capability_match: true
+    min_match_ratio: 0.4
+  - ecosystem_slug: brand
+    auto_capability_match: true
+    min_match_ratio: 0.4

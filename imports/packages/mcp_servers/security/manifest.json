@@ -1,0 +1,55 @@
+{
+  "format_version": "1.0",
+  "package_id": "security",
+  "package_type": "mcp_server",
+  "display_name": "Security MCP Server",
+  "description": "Security analysis and management tools for Guard agent and security monitoring. Part of the tiered public chat security system (Tier 4 - Guard Escalation).",
+  "version": "1.0.0",
+  "server_name": "security",
+  "server_display_name": "Security",
+  "transport_type": "sse",
+  "scope": "platform",
+  "is_internal": true,
+  "is_official": false,
+  "provides_capabilities": [
+    "security-statistics",
+    "user-restrictions",
+    "security.user_restrictions",
+    "security.incident_management",
+    "user-risk-profiling",
+    "incident-management",
+    "threat-pattern-detection",
+    "security.monitoring",
+    "security.analysis",
+    "conversation-analysis"
+  ],
+  "required_secrets": [],
+  "action_cost": 3,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "repository": "https://github.com/laborforge/laborforge",
+  "tags": [
+    "mcp-server",
+    "platform"
+  ],
+  "components": {
+    "tools": 8
+  },
+  "runtime": {
+    "compose_service_name": "mcp-security",
+    "port": 17114,
+    "category": "infrastructure",
+    "env_profiles": [
+      "core"
+    ]
+  },
+  "signature": "094b77bf9c30a995ab2e61d5894aa3226235d71d696f5b060c3d28e0f36f6aad40eb6b91b3f8c56c92a6e1d55c7bd9cb363604f0b46231f5f07c84cc39709202",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:51.104358+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

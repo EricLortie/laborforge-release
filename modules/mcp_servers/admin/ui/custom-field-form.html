@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Custom Field Form</title>
+    <meta name="mcp:name" content="Custom Field Form">
+    <meta name="mcp:description" content="Dynamic form for custom field data entry based on entity type">
+    <style>
+        .custom-field-form {
+            max-width: 500px;
+            min-width: 320px;
+        }
+
+        .form-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--mcp-border);
+        }
+
+        .form-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--mcp-text-primary);
+        }
+
+        .entity-badge {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 12px;
+            background: var(--mcp-accent);
+            color: white;
+            text-transform: capitalize;
+        }
+
+        .form-description {
+            color: var(--mcp-text-secondary);
+            font-size: 13px;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .field-group {
+            margin-bottom: 16px;
+        }
+
+        .field-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--mcp-text-primary);
+            margin-bottom: 6px;
+        }
+
+        .field-required {
+            color: #ef4444;
+            font-size: 12px;
+        }
+
+        .field-visibility {
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background: var(--mcp-bg-secondary);
+            color: var(--mcp-text-secondary);
+        }
+
+        .field-description {
+            font-size: 12px;
+            color: var(--mcp-text-secondary);
+            margin-top: 4px;
+        }
+
+        .field-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--mcp-border);
+            border-radius: var(--mcp-radius);
+            background: var(--mcp-bg-primary);
+            color: var(--mcp-text-primary);
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        .field-input:focus {
+            outline: none;
+            border-color: var(--mcp-accent);
+        }
+
+        .field-input:disabled {
+            background: var(--mcp-bg-secondary);
+            color: var(--mcp-text-secondary);
+            cursor: not-allowed;
+        }
+
+        .field-textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .field-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236b7280' d='M2.5 4.5L6 8l3.5-3.5'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 32px;
+        }
+
+        .multi-select-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 8px;
+            border: 1px solid var(--mcp-border);
+            border-radius: var(--mcp-radius);
+            background: var(--mcp-bg-primary);
+            min-height: 40px;
+        }
+
+        .multi-select-chip {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: 16px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .multi-select-chip.unselected {
+            background: var(--mcp-bg-secondary);
+            color: var(--mcp-text-secondary);
+            border: 1px solid var(--mcp-border);
+        }
+
+        .multi-select-chip.selected {
+            background: var(--mcp-accent);
+            color: white;
+            border: 1px solid var(--mcp-accent);
+        }
+
+        .multi-select-chip:hover {
+            transform: scale(1.02);
+        }
+
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            background: var(--mcp-bg-secondary);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .toggle-switch.active {
+            background: var(--mcp-accent);
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.2s;
+        }
+
+        .toggle-switch.active::after {
+            transform: translateX(20px);
+        }
+
+        .toggle-label {
+            font-size: 14px;
+            color: var(--mcp-text-primary);
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+            padding-top: 16px;
+            border-top: 1px solid var(--mcp-border);
+        }
+
+        .form-actions .mcp-button {
+            flex: 1;
+        }
+
+        .field-error {
+            color: #ef4444;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .current-values {
+            margin-top: 20px;
+            padding: 12px;
+            background: var(--mcp-bg-secondary);
+            border-radius: var(--mcp-radius);
+        }
+
+        .current-values-title {
+            font-size: 12px;
+            text-transform: uppercase;
+            color: var(--mcp-text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .current-value-item {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            padding: 4px 0;
+        }
+
+        .current-value-name {
+            color: var(--mcp-text-secondary);
+        }
+
+        .current-value-value {
+            color: var(--mcp-text-primary);
+            font-weight: 500;
+        }
+
+        .context-banner {
+            padding: 10px 12px;
+            background: linear-gradient(135deg, var(--mcp-accent) 0%, #8b5cf6 100%);
+            border-radius: var(--mcp-radius);
+            color: white;
+            font-size: 12px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .context-icon {
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="custom-field-form mcp-card" id="form-container">
+        <div class="mcp-loading" id="loading">
+            <div class="mcp-spinner"></div>
+        </div>
+    </div>
+
+    <script>
+        const container = document.getElementById('form-container');
+        const loading = document.getElementById('loading');
+
+        let formData = {};
+        let fieldDefinitions = [];
+        let entityType = '';
+        let entityId = null;
+        let contextMessage = '';
+
+        function renderForm(data) {
+            loading.style.display = 'none';
+
+            entityType = data.entity_type || 'entity';
+            entityId = data.entity_id;
+            fieldDefinitions = data.fields || [];
+            const currentValues = data.current_values || {};
+            contextMessage = data.context_message || '';
+            const title = data.title || `${entityType.replace('_', ' ')} Fields`;
+            const description = data.description || '';
+
+            // Initialize form data with current values
+            formData = { ...currentValues };
+
+            let html = `
+                <div class="form-header">
+                    <span class="form-title">${escapeHtml(title)}</span>
+                    <span class="entity-badge">${escapeHtml(entityType)}</span>
+                </div>
+            `;
+
+            if (contextMessage) {
+                html += `
+                    <div class="context-banner">
+                        <span class="context-icon">&#9733;</span>
+                        <span>${escapeHtml(contextMessage)}</span>
+                    </div>
+                `;
+            }
+
+            if (description) {
+                html += `<div class="form-description">${escapeHtml(description)}</div>`;
+            }
+
+            // Render each field
+            for (const field of fieldDefinitions) {
+                html += renderField(field, currentValues[field.name]);
+            }
+
+            // Show current values if any exist
+            if (Object.keys(currentValues).length > 0) {
+                html += `
+                    <div class="current-values">
+                        <div class="current-values-title">Current Values</div>
+                        ${Object.entries(currentValues).map(([k, v]) => `
+                            <div class="current-value-item">
+                                <span class="current-value-name">${escapeHtml(k)}</span>
+                                <span class="current-value-value">${escapeHtml(formatValue(v))}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            html += `
+                <div class="form-actions">
+                    <button class="mcp-button mcp-button-secondary" onclick="cancelForm()">Cancel</button>
+                    <button class="mcp-button mcp-button-primary" onclick="submitForm()">Save Changes</button>
+                </div>
+            `;
+
+            container.innerHTML = html;
+            attachEventListeners();
+        }
+
+        function renderField(field, currentValue) {
+            const value = currentValue !== undefined ? currentValue : field.default;
+            const required = field.required ? '<span class="field-required">*</span>' : '';
+            const visibility = field.visibility ? `<span class="field-visibility">${field.visibility}</span>` : '';
+
+            let inputHtml = '';
+
+            switch (field.type) {
+                case 'text':
+                    inputHtml = `
+                        <input type="text"
+                            class="field-input"
+                            id="field-${field.name}"
+                            name="${field.name}"
+                            value="${escapeHtml(value || '')}"
+                            placeholder="${escapeHtml(field.placeholder || '')}"
+                        />
+                    `;
+                    break;
+
+                case 'textarea':
+                    inputHtml = `
+                        <textarea
+                            class="field-input field-textarea"
+                            id="field-${field.name}"
+                            name="${field.name}"
+                            placeholder="${escapeHtml(field.placeholder || '')}"
+                        >${escapeHtml(value || '')}</textarea>
+                    `;
+                    break;
+
+                case 'number':
+                    inputHtml = `
+                        <input type="number"
+                            class="field-input"
+                            id="field-${field.name}"
+                            name="${field.name}"
+                            value="${value !== undefined ? value : ''}"
+                            ${field.validation?.minimum !== undefined ? `min="${field.validation.minimum}"` : ''}
+                            ${field.validation?.maximum !== undefined ? `max="${field.validation.maximum}"` : ''}
+                        />
+                    `;
+                    break;
+
+                case 'select':
+                    const options = field.options || [];
+                    inputHtml = `
+                        <select class="field-input field-select" id="field-${field.name}" name="${field.name}">
+                            <option value="">Select...</option>
+                            ${options.map(opt => {
+                                const optValue = typeof opt === 'object' ? opt.value : opt;
+                                const optLabel = typeof opt === 'object' ? opt.label : opt;
+                                const selected = optValue === value ? 'selected' : '';
+                                return `<option value="${escapeHtml(optValue)}" ${selected}>${escapeHtml(optLabel)}</option>`;
+                            }).join('')}
+                        </select>
+                    `;
+                    break;
+
+                case 'multi_select':
+                    const multiOptions = field.options || [];
+                    const selectedValues = Array.isArray(value) ? value : [];
+                    inputHtml = `
+                        <div class="multi-select-container" id="field-${field.name}" data-field="${field.name}">
+                            ${multiOptions.map(opt => {
+                                const optValue = typeof opt === 'object' ? opt.value : opt;
+                                const optLabel = typeof opt === 'object' ? opt.label : opt;
+                                const isSelected = selectedValues.includes(optValue);
+                                return `
+                                    <span class="multi-select-chip ${isSelected ? 'selected' : 'unselected'}"
+                                          data-value="${escapeHtml(optValue)}">
+                                        ${escapeHtml(optLabel)}
+                                    </span>
+                                `;
+                            }).join('')}
+                        </div>
+                    `;
+                    break;
+
+                case 'boolean':
+                    const isActive = value === true;
+                    inputHtml = `
+                        <div class="toggle-container">
+                            <div class="toggle-switch ${isActive ? 'active' : ''}"
+                                 id="field-${field.name}"
+                                 data-field="${field.name}">
+                            </div>
+                            <span class="toggle-label">${isActive ? 'Yes' : 'No'}</span>
+                        </div>
+                    `;
+                    break;
+
+                case 'date':
+                    inputHtml = `
+                        <input type="date"
+                            class="field-input"
+                            id="field-${field.name}"
+                            name="${field.name}"
+                            value="${escapeHtml(value || '')}"
+                        />
+                    `;
+                    break;
+
+                case 'datetime':
+                    inputHtml = `
+                        <input type="datetime-local"
+                            class="field-input"
+                            id="field-${field.name}"
+                            name="${field.name}"
+                            value="${escapeHtml(value || '')}"
+                        />
+                    `;
+                    break;
+
+                default:
+                    inputHtml = `
+                        <input type="text"
+                            class="field-input"
+                            id="field-${field.name}"
+                            name="${field.name}"
+                            value="${escapeHtml(value || '')}"
+                        />
+                    `;
+            }
+
+            return `
+                <div class="field-group">
+                    <label class="field-label">
+                        ${escapeHtml(field.label)}
+                        ${required}
+                        ${visibility}
+                    </label>
+                    ${inputHtml}
+                    ${field.description ? `<div class="field-description">${escapeHtml(field.description)}</div>` : ''}
+                    <div class="field-error" id="error-${field.name}"></div>
+                </div>
+            `;
+        }
+
+        function attachEventListeners() {
+            // Standard inputs
+            container.querySelectorAll('.field-input').forEach(input => {
+                input.addEventListener('change', (e) => {
+                    const name = e.target.name;
+                    let value = e.target.value;
+
+                    // Handle number type
+                    if (e.target.type === 'number' && value !== '') {
+                        value = parseFloat(value);
+                    }
+
+                    formData[name] = value;
+                });
+            });
+
+            // Multi-select chips
+            container.querySelectorAll('.multi-select-chip').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    const fieldContainer = chip.closest('.multi-select-container');
+                    const fieldName = fieldContainer.dataset.field;
+                    const value = chip.dataset.value;
+
+                    chip.classList.toggle('selected');
+                    chip.classList.toggle('unselected');
+
+                    // Update formData
+                    if (!formData[fieldName]) formData[fieldName] = [];
+                    if (!Array.isArray(formData[fieldName])) formData[fieldName] = [];
+
+                    if (chip.classList.contains('selected')) {
+                        if (!formData[fieldName].includes(value)) {
+                            formData[fieldName].push(value);
+                        }
+                    } else {
+                        formData[fieldName] = formData[fieldName].filter(v => v !== value);
+                    }
+                });
+            });
+
+            // Toggle switches
+            container.querySelectorAll('.toggle-switch').forEach(toggle => {
+                toggle.addEventListener('click', () => {
+                    const fieldName = toggle.dataset.field;
+                    toggle.classList.toggle('active');
+                    const isActive = toggle.classList.contains('active');
+                    formData[fieldName] = isActive;
+
+                    const label = toggle.nextElementSibling;
+                    if (label) label.textContent = isActive ? 'Yes' : 'No';
+                });
+            });
+        }
+
+        async function submitForm() {
+            // Validate required fields
+            let hasErrors = false;
+            for (const field of fieldDefinitions) {
+                const errorEl = document.getElementById(`error-${field.name}`);
+                if (errorEl) errorEl.textContent = '';
+
+                if (field.required) {
+                    const value = formData[field.name];
+                    if (value === undefined || value === '' || (Array.isArray(value) && value.length === 0)) {
+                        if (errorEl) errorEl.textContent = `${field.label} is required`;
+                        hasErrors = true;
+                    }
+                }
+            }
+
+            if (hasErrors) return;
+
+            // Filter to only changed values
+            const changedValues = {};
+            for (const [key, value] of Object.entries(formData)) {
+                if (value !== undefined && value !== '') {
+                    changedValues[key] = value;
+                }
+            }
+
+            try {
+                // Call MCP tool to set values
+                if (entityId) {
+                    const result = await window.mcpApp.callServerTool({
+                        name: 'set_entity_custom_field',
+                        arguments: {
+                            entity_type: entityType,
+                            entity_id: entityId,
+                            values: changedValues
+                        }
+                    });
+
+                    // Notify agent of submission
+                    await window.mcpApp.updateModelContext({
+                        content: [{
+                            type: 'text',
+                            text: `User submitted custom field form for ${entityType} ${entityId}. Updated fields: ${Object.keys(changedValues).join(', ')}`
+                        }]
+                    });
+
+                    // Show success
+                    showSuccess('Fields saved successfully');
+                } else {
+                    // Just notify agent (no entity to save to)
+                    await window.mcpApp.updateModelContext({
+                        content: [{
+                            type: 'text',
+                            text: `User filled out custom field form for ${entityType}. Values: ${JSON.stringify(changedValues)}`
+                        }]
+                    });
+
+                    showSuccess('Form submitted');
+                }
+            } catch (e) {
+                showError(`Error saving: ${e.message}`);
+            }
+        }
+
+        function cancelForm() {
+            window.mcpApp.updateModelContext({
+                content: [{
+                    type: 'text',
+                    text: `User cancelled custom field form for ${entityType}`
+                }]
+            });
+            window.mcpApp.close();
+        }
+
+        function showSuccess(message) {
+            const actions = container.querySelector('.form-actions');
+            if (actions) {
+                actions.innerHTML = `
+                    <div style="color: #10b981; text-align: center; width: 100%;">
+                        &#10003; ${escapeHtml(message)}
+                    </div>
+                `;
+            }
+            setTimeout(() => window.mcpApp.close(), 1500);
+        }
+
+        function showError(message) {
+            const actions = container.querySelector('.form-actions');
+            if (actions) {
+                const errorDiv = document.createElement('div');
+                errorDiv.style.cssText = 'color: #ef4444; font-size: 12px; width: 100%; text-align: center; margin-bottom: 12px;';
+                errorDiv.textContent = message;
+                actions.insertBefore(errorDiv, actions.firstChild);
+            }
+        }
+
+        function formatValue(value) {
+            if (Array.isArray(value)) return value.join(', ');
+            if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+            return String(value);
+        }
+
+        function escapeHtml(text) {
+            if (text === null || text === undefined) return '';
+            const div = document.createElement('div');
+            div.textContent = String(text);
+            return div.innerHTML;
+        }
+
+        // Initialize
+        window.mcpApp.ontoolresult = renderForm;
+        window.mcpApp.connect().then(() => {
+            const data = window.mcpApp.getData();
+            if (data && Object.keys(data).length > 0) {
+                renderForm(data);
+            }
+        });
+    </script>
+</body>
+</html>

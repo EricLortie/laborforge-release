@@ -1,0 +1,59 @@
+{
+  "format_version": "1.0",
+  "package_id": "baseline-a2a",
+  "package_type": "job",
+  "display_name": "Baseline Agent Discovery Job",
+  "description": "Core agent-to-agent discovery for every agent. Find other agents by capability or role and read their details. Data-driven replacement for the hardcoded a2a tool injection.",
+  "version": "1.0.0",
+  "job_slug": "baseline-a2a",
+  "job_display_name": "Baseline Agent Discovery",
+  "job_category": "baseline",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-06-21",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "collaboration"
+  ],
+  "required_capabilities": [
+    "collaboration.search_agents"
+  ],
+  "components": {
+    "tools": 4,
+    "mcp_requirements": 1,
+    "scheduled_tasks": 0
+  },
+  "has_scheduled_tasks": false,
+  "has_workflow_policy": false,
+  "tags": [
+    "job",
+    "baseline",
+    "a2a",
+    "collaboration"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "collaboration"
+  ],
+  "target_ecosystems": [
+    "admin",
+    "brand",
+    "social",
+    "public",
+    "hipster-energy"
+  ],
+  "signature": "8ac4bec96100debf3f07be5b5667909d0c59e824ac3f2b168f55927225a4d40b7cf09fafd1b3893805a7ad65a894e7cc7e787e338d30408239464ec48de21f00",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-07-05T17:45:39.273954+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

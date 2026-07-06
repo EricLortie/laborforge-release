@@ -1,0 +1,70 @@
+# Job: Project Contributor
+# Package: project-contributor
+# Companion to project-manager. The project-manager job creates projects,
+# creates issues, and assigns work; the project-contributor job lets an
+# ASSIGNED agent actually work the board — view it, comment progress, and
+# move issue status — without granting board-structure control.
+# Source ecosystem: admin
+
+slug: project-contributor
+display_name: Project Contributor
+description: 'Work the project board as an assigned contributor: view projects and
+  issues, comment progress, and transition issue status. Lightweight read + comment
+  + transition access — does not create projects/issues or reassign work; that stays
+  with the project-manager.'
+category: operations
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+# Required Capabilities (capability-based tool matching)
+# See: imports/packages/platform/system/capability_taxonomy.yaml
+required_capabilities:
+  - integration.project
+
+mcp_requirements:
+  requirements:
+  # Write permission is needed for add_issue_comment / transition_issue; the
+  # surface is then narrowed to the read+comment+transition subset below via
+  # always_include + fallback_to_all: false (same pattern as project-manager).
+  - selectorType: mcp_definition
+    definitionName: projects
+    scope: platform
+    required: true
+    permissionLevel: write
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  # Read the board
+  - list_projects
+  - get_project
+  - list_issues
+  - get_issue
+  - list_statuses
+  - list_labels
+  - list_comments
+  # Work an assigned issue
+  - add_issue_comment
+  - transition_issue
+  always_exclude: []
+
+seed_installs:
+- admin
+# The admin research cell (the ALIGN Superalignment board's lenses). The
+# auditor is intentionally absent — it already holds project-manager, which is
+# a superset. These five can now read and work issues assigned to them instead
+# of relaying everything through a project-manager agent.
+seed_assignments:
+- ecosystem_slug: admin
+  agent_slug: ethicist
+- ecosystem_slug: admin
+  agent_slug: robopsychologist
+- ecosystem_slug: admin
+  agent_slug: philosopher
+- ecosystem_slug: admin
+  agent_slug: researcher
+- ecosystem_slug: admin
+  agent_slug: guard

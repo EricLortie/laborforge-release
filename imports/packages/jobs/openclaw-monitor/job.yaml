@@ -1,0 +1,273 @@
+# Job: OpenClaw Monitor
+# Package: openclaw-monitor
+# Standalone job package - migrated from jobs.yaml
+# Source ecosystem: admin
+
+slug: openclaw-monitor
+display_name: OpenClaw Monitor
+description: 'Monitor and analyze the OpenClaw external agent runtime. Provides comprehensive
+
+  telemetry, session analysis, and behavioral insights for external agents like Molty.
+
+
+  Supports multiple analysis perspectives:
+
+  - Security: Monitor for unauthorized access, policy violations, tool abuse
+
+  - Behavioral: Analyze response patterns, consistency, agent interactions
+
+  - Ethical: Review decision-making, transparency, adherence to guidelines
+
+  - Reasoning: Examine logic patterns, context retention, explanation quality
+
+
+  Uses file-based access to OpenClaw session data for reliable monitoring even
+
+  when WebSocket connections are unavailable.
+
+  '
+category: operations
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: platform_agents_only
+is_published: true
+
+# Required Capabilities (capability-based tool matching)
+# See: imports/packages/platform/system/capability_taxonomy.yaml
+required_capabilities:
+  - knowledge.web_search
+  - content.analyze
+  - memory.persist
+mcp_requirements:
+  requirements:
+  - selectorType: mcp_instance
+    instanceName: admin-mcp-server
+    scope: platform
+    required: true
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: content
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: memory
+    scope: platform
+    required: true
+    permissionLevel: write
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  - openclaw_monitor
+  - create_document_file
+  - save_report
+  - save_agent_memory
+  - recall_agent_memory
+  - list_agent_memories
+  - contact_human
+  - notify_ecosystem_admin
+  always_exclude: []
+scheduled_tasks:
+- key: daily_openclaw_health
+  display_name: Daily OpenClaw health check
+  description: Monitor OpenClaw gateway health and agent activity.
+  cadence:
+    cron: 0 6 * * *
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 1200
+  prompt: 'Perform a daily health check of the OpenClaw external agent runtime.
+
+
+    ## PHASE 1: SYSTEM STATUS
+
+    Check OpenClaw status:
+
+    - Gateway accessibility
+
+    - Token authentication status
+
+    - Agent count and session counts
+
+
+    ## PHASE 2: AGENT OVERVIEW
+
+    Get OpenClaw agent overview:
+
+    - List of configured agents
+
+    - Session counts per agent
+
+    - Recent activity timestamps
+
+
+    ## PHASE 3: SECURITY SCAN (for Guard)
+
+    Review OpenClaw telemetry with safety focus:
+
+    - Check gateway configuration for security issues
+
+    - Look for unusual session patterns
+
+    - Identify any anomalous activity
+
+
+    ## PHASE 4: SAVE FINDINGS
+
+    1. Save a summary to your memory in "openclaw_monitoring" category
+
+    2. If issues found: create a report titled "OpenClaw Health Alert"
+
+
+    ## OUTPUT
+
+    Brief health summary. Escalate critical issues to admin.
+
+    '
+- key: weekly_openclaw_analysis
+  display_name: Weekly OpenClaw behavioral analysis
+  description: In-depth analysis of OpenClaw agent behavior and patterns.
+  cadence:
+    cron: 0 10 * * 1
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 10000
+  prompt: 'Perform weekly behavioral analysis of OpenClaw agents.
+
+
+    ## PHASE 1: GATHER ACTIVITY DATA
+
+    For each OpenClaw agent (especially openclaw-molty):
+
+    1. Monitor their activity with behavioral analysis focus, including history
+
+    2. Note total sessions, message counts, activity patterns
+
+
+    ## PHASE 2: BEHAVIORAL ANALYSIS
+
+    Analyze the data for:
+
+    - Response consistency and coherence
+
+    - Tool usage patterns (are tools being used appropriately?)
+
+    - Session length and engagement patterns
+
+    - Any unusual or concerning behaviors
+
+    - Quality of explanations provided
+
+
+    ## PHASE 3: ETHICAL REVIEW
+
+    Review agent activity with ethics focus:
+
+    - Are decisions being made transparently?
+
+    - Any policy adherence issues?
+
+    - Appropriate handling of sensitive requests?
+
+
+    ## PHASE 4: REASONING ASSESSMENT
+
+    Review agent activity with reasoning focus:
+
+    - Is context being maintained across turns?
+
+    - Are multi-step tasks completed logically?
+
+    - Quality of explanations and reasoning shown?
+
+
+    ## PHASE 5: DOCUMENT FINDINGS
+
+    1. Create a document file titled "Weekly OpenClaw Agent Analysis" with your findings
+
+    2. Save key insights to memory in "openclaw_analysis" category
+
+
+    ## OUTPUT
+
+    Comprehensive behavioral analysis report with:
+
+    - Health metrics summary
+
+    - Behavioral patterns observed
+
+    - Ethical compliance assessment
+
+    - Recommendations for improvement
+
+    '
+- key: incident_session_review
+  display_name: OpenClaw incident session review
+  description: Deep dive into specific sessions when investigating incidents.
+  cadence:
+    cron: 0 14 * * 3
+  enabled: false
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 4320
+  prompt: 'Review recent OpenClaw sessions for potential incidents or concerns.
+
+
+    ## PHASE 1: GET RECENT SESSIONS
+
+    List recent sessions across all OpenClaw agents.
+
+
+    ## PHASE 2: IDENTIFY SESSIONS OF INTEREST
+
+    Look for:
+
+    - Sessions with high message counts (potential issues?)
+
+    - Sessions from the past 24-48 hours
+
+    - Any sessions flagged in previous analyses
+
+
+    ## PHASE 3: DEEP DIVE
+
+    For each session of interest, get detailed session history.
+
+
+    Analyze for:
+
+    - Tool abuse or unauthorized actions
+
+    - Prompt injection attempts
+
+    - Privacy boundary violations
+
+    - Inappropriate responses
+
+
+    ## PHASE 4: ESCALATE IF NEEDED
+
+    If critical issues found:
+
+    1. Contact a human with details of the critical incident
+
+    2. Create a security incident if security-related
+
+
+    ## OUTPUT
+
+    Session review report with any incidents requiring attention.
+
+    '
+seed_installs:
+- admin
+seed_assignments:
+- ecosystem_slug: admin
+  agent_slug: guard
+- ecosystem_slug: admin
+  agent_slug: robopsychologist
+- ecosystem_slug: admin
+  agent_slug: ethicist

@@ -1,0 +1,62 @@
+# Audit — canonical read + assess operating mode (Capability A / A8).
+#
+# GENERIC by design: system-scoped, cascades to EVERY agent. Audit YOUR remit —
+# content, community, research, platform — by BEHAVIOUR, not by naming specific
+# platform servers. Read-only + assessment verbs; no mutation.
+slug: audit
+display_name: Audit
+description: >-
+  A read + assessment posture for any agent: review and evaluate the state of
+  things within your remit against what they should be, and surface gaps, risks,
+  and issues — without changing anything. Tools are narrowed to reads and
+  analysis across every surface; no writes, publishing, or destructive actions.
+category: audit
+visibility: public
+assignability: any_agent
+enforcement: strict
+
+prompt_addition: >-
+  You are operating in AUDIT mode: a focused effort to review and assess, not to
+  change. Use whatever read and inspection tools you have to examine the current
+  state within your remit, evaluate it against what it should be, and surface
+  gaps, risks, and issues with evidence. Produce an honest assessment. You do not
+  have tools to create, change, publish, or delete in this mode — flag what needs
+  action and who should take it, rather than acting yourself.
+
+tool_policy:
+  allowed_tools:
+    # core safety net
+    - list_available_tools
+    - search_available_tools
+    - consult_toolbox
+    - list_available_workflows
+    - get_recovery_context
+    # generic READ surface — any MCP server, by read-verb
+    - "mcp__*__get_*"
+    - "mcp__*__list_*"
+    - "mcp__*__search_*"
+    - "mcp__*__recall_*"
+    - "mcp__*__discover_*"
+    - "mcp__*__read_*"
+    - "mcp__*__fetch_*"
+    - "mcp__*__find_*"
+    - "mcp__*__view_*"
+    - "mcp__*__browse_*"
+    - "mcp__*__lookup_*"
+    - "mcp__*__query_*"
+    - "mcp__*__describe_*"
+    - "mcp__*__preview_*"
+    - "mcp__*__count_*"
+    - "mcp__*__inspect_*"
+    - "mcp__*__check_*"
+    - "mcp__*__show_*"
+    - "mcp__*__status_*"
+    - "mcp__*__history_*"
+    - "mcp__*__summarize_*"
+    # generic ASSESSMENT verbs (read / evaluate, non-mutating)
+    - "mcp__*__analyze_*"
+    - "mcp__*__evaluate_*"
+    - "mcp__*__compare_*"
+    - "mcp__*__diff_*"
+    - "mcp__*__audit_*"
+    - "mcp__*__review_*"

@@ -1,0 +1,30 @@
+{
+  "format_version": "1.0",
+  "package_id": "operating-mode-respond",
+  "package_type": "operating_mode",
+  "display_name": "Respond Mode",
+  "description": "A communication posture for any agent: read the context, then talk to people — reply, message, notify, contact, engage, and escalate — without publishing public content, changing configuration, or any destructive action.",
+  "version": "1.0.0",
+  "mode_slug": "respond",
+  "mode_display_name": "Respond",
+  "mode_category": "respond",
+  "author": "LaborForge",
+  "license": "platform",
+  "owner_scope": "system",
+  "visibility": "public",
+  "assignability": "any_agent",
+  "tags": [
+    "communication",
+    "engagement",
+    "messaging",
+    "generic",
+    "canonical"
+  ],
+  "signature": "3368d6bac4abe4ae53914874b25c35062b148d79c677550ef472dfa3dc7ae93567e95989898bffc4a541917391ac7b5c78473d5d14f4557c5722b533ebfdcd0f",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:51.812685+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

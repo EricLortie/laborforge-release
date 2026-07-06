@@ -1,0 +1,133 @@
+slug: formula-ulm-living
+name: ULM LIVING - Individuals & Collectives
+description: Universal Life Metrics for assessing individuals, cultural movements, and collective consciousness. LIVING evaluates
+  through learning, intuition, vitality, imagination, nurturing, and generosity.
+category: formulas
+visibility: ecosystem
+icon: 💫
+author: Hipster Energy Tools
+version: 1.0.0
+tags:
+- formula
+- ulm
+- individual
+- collective
+- consciousness
+- het
+prompt_template: '# ULM LIVING Assessment: {{entity}}
+
+
+  Apply the LIVING framework to assess this individual or collective.
+
+
+  ## Components (Score each 0-5)
+
+
+  **L - Learning**
+
+  Capacity and commitment to growth and knowledge acquisition
+
+  - 0-1: Resistant to learning or stagnant
+
+  - 2-3: Moderate learning engagement
+
+  - 4-5: Active, enthusiastic learner
+
+
+  **I - Intuition**
+
+  Access to and trust in intuitive knowledge
+
+  - 0-1: Disconnected from intuition
+
+  - 2-3: Occasional intuitive access
+
+  - 4-5: Strong intuitive connection
+
+
+  **V - Vitality**
+
+  Life force, energy, and enthusiasm
+
+  - 0-1: Low energy, depleted
+
+  - 2-3: Adequate vitality
+
+  - 4-5: Vibrant, abundant energy
+
+
+  **I - Imagination**
+
+  Creative capacity and visionary thinking
+
+  - 0-1: Limited imagination
+
+  - 2-3: Functional creativity
+
+  - 4-5: Rich imaginative capacity
+
+
+  **N - Nurturing**
+
+  Capacity to care for self and others
+
+  - 0-1: Neglectful or harmful
+
+  - 2-3: Basic nurturing capacity
+
+  - 4-5: Deeply nurturing presence
+
+
+  **G - Generosity**
+
+  Willingness to give and share
+
+  - 0-1: Hoarding or withholding
+
+  - 2-3: Conditional generosity
+
+  - 4-5: Abundant generosity
+
+
+  ## Formula
+
+  LIVING Score = (L + I + V + I + N + G) / 6
+
+
+  ## Entity to Assess
+
+  {{entity}}
+
+
+  {{#if context}}
+
+  ## Context
+
+  {{context}}
+
+  {{/if}}
+
+  '
+input_schema:
+  type: object
+  properties:
+    entity:
+      type: string
+      description: The individual or collective to assess
+    context:
+      type: string
+      description: Relevant context for the assessment
+  required:
+  - entity
+output_schema:
+  type: object
+  properties:
+    components:
+      type: object
+    living_score:
+      type: number
+    interpretation:
+      type: string
+required_tools: []
+required_capabilities:
+- formulas.ulm

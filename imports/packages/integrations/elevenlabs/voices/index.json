@@ -1,0 +1,48 @@
+{
+  "description": "Preset voice configurations for ElevenLabs agents",
+  "default_voice": "rachel",
+  "voices": [
+    {
+      "id": "rachel",
+      "name": "Rachel",
+      "description": "Warm, friendly American female voice. Great for customer service and general assistance.",
+      "category": "premade",
+      "language": "en",
+      "settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.75,
+        "style": 0.0,
+        "use_speaker_boost": true
+      },
+      "use_cases": ["customer_service", "general_assistant", "friendly_chat"]
+    },
+    {
+      "id": "adam",
+      "name": "Adam",
+      "description": "Clear, professional American male voice. Ideal for informational and professional contexts.",
+      "category": "premade",
+      "language": "en",
+      "settings": {
+        "stability": 0.6,
+        "similarity_boost": 0.7,
+        "style": 0.0,
+        "use_speaker_boost": true
+      },
+      "use_cases": ["professional", "educational", "technical_support"]
+    },
+    {
+      "id": "aria",
+      "name": "Aria",
+      "description": "Expressive, dynamic female voice with emotional range. Good for storytelling and creative content.",
+      "category": "premade",
+      "language": "en",
+      "settings": {
+        "stability": 0.4,
+        "similarity_boost": 0.8,
+        "style": 0.3,
+        "use_speaker_boost": true
+      },
+      "use_cases": ["storytelling", "creative", "entertainment"]
+    }
+  ]
+}

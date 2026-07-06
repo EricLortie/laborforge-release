@@ -1,0 +1,50 @@
+{
+  "format_version": "1.0",
+  "package_id": "donations",
+  "package_type": "mcp_server",
+  "display_name": "Donations MCP Server",
+  "description": "Donation system status and analytics for agents. Allows agents to check donation configuration, retrieve statistics, and understand platform funding status.",
+  "version": "1.0.0",
+  "server_name": "donations",
+  "server_display_name": "Donations",
+  "transport_type": "sse",
+  "scope": "ecosystem",
+  "is_internal": true,
+  "is_official": false,
+  "provides_capabilities": [
+    "provider-management",
+    "tier-management",
+    "donation-analytics",
+    "per-ecosystem-isolation",
+    "donation-status"
+  ],
+  "required_secrets": [],
+  "action_cost": 1,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "repository": "https://github.com/laborforge/laborforge",
+  "tags": [
+    "mcp-server",
+    "ecosystem"
+  ],
+  "components": {
+    "tools": 4
+  },
+  "runtime": {
+    "compose_service_name": "mcp-pool-platform",
+    "port": 17163,
+    "category": "core",
+    "env_profiles": [
+      "core"
+    ]
+  },
+  "signature": "6d63199462e5ff046539d5aebb5ac72848db47a8b881096edbfd7cd79582c7fd99701222bf6319535984e9a447438746fca0f86a7e274396ed0c6e996a3d0205",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:50.262243+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

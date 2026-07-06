@@ -1,0 +1,74 @@
+slug: run-integrity-check
+name: Run Integrity Check
+description: Run system integrity checks to identify configuration or health issues
+category: operations
+visibility: ecosystem
+icon: check-square
+author: LaborForge
+tags:
+- integrity
+- health
+- diagnostics
+prompt_template: 'Run system integrity checks.
+
+
+  {{#if scope}}
+
+  ## Scope
+
+  {{scope}}
+
+  {{/if}}
+
+
+  {{#if mode}}
+
+  ## Mode
+
+  {{mode}}
+
+  {{/if}}
+
+
+  ## Integrity Check Areas
+
+  1. Database migrations and schema consistency
+
+  2. Provider configurations and API key validity
+
+  3. Agent health and model availability
+
+  4. MCP server connectivity
+
+  5. Job scheduler status
+
+  6. Vector database health
+
+
+  Use get_system_stats and health_check for comprehensive assessment.
+
+  '
+input_schema:
+  type: object
+  properties:
+    scope:
+      type: string
+      enum:
+      - platform
+      - ecosystem
+      default: platform
+      description: Scope of integrity check
+    mode:
+      type: string
+      enum:
+      - quick
+      - light
+      - full
+      default: light
+      description: Depth of checks
+  required: []
+required_tools:
+- get_system_stats
+- health_check
+required_capabilities:
+- admin.integrity

@@ -1,0 +1,58 @@
+{
+  "format_version": "1.0",
+  "package_id": "editorial-review-cycle",
+  "package_type": "job",
+  "display_name": "Editorial Review Cycle Job",
+  "description": "Editorial quality control: content audits, brand voice checks, and\npublication standards enforcement.",
+  "version": "1.1.0",
+  "job_slug": "editorial-review-cycle",
+  "job_display_name": "Editorial Review Cycle",
+  "job_category": "content",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "content",
+    "memory"
+  ],
+  "required_capabilities": [
+    "content.analyze",
+    "workflow.trigger",
+    "content.summarize"
+  ],
+  "components": {
+    "tools": 10,
+    "mcp_requirements": 2,
+    "scheduled_tasks": 1
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": true,
+  "tags": [
+    "job",
+    "content"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "content",
+    "memory"
+  ],
+  "target_ecosystems": [
+    "admin",
+    "brand"
+  ],
+  "signature": "ee7ff73af06c4f70c2c6314095e9dbd925b97a6e1054f6e735fbae3d85288972b9b60dfcf888a982e88b808131554e774fd2ce6bc565c00e82e03ba3adbc2d0c",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:47.005733+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

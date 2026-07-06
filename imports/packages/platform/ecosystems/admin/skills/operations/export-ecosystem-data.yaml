@@ -1,0 +1,70 @@
+slug: export-ecosystem-data
+name: Export Ecosystem Data
+description: Export ecosystem data for backup or analysis
+category: operations
+visibility: ecosystem
+icon: download
+author: LaborForge
+tags:
+- export
+- backup
+- data
+prompt_template: 'Export ecosystem data.
+
+
+  ## Ecosystem
+
+  {{ecosystem_id}}
+
+
+  ## Export Profile
+
+  {{profile}}
+
+
+  ## Profile Descriptions
+
+  - **full**: Everything including files and logs
+
+  - **data**: Runtime data (conversations, memories, analytics)
+
+  - **insights**: Analysis-focused (conversations, memories)
+
+  - **config**: Configuration only
+
+
+  {{#if options}}
+
+  ## Options
+
+  {{options}}
+
+  {{/if}}
+
+
+  This operation initiates an export job. Check export status afterward.
+
+  '
+input_schema:
+  type: object
+  properties:
+    ecosystem_id:
+      type: integer
+      description: Ecosystem to export
+    profile:
+      type: string
+      enum:
+      - full
+      - data
+      - insights
+      - config
+      default: data
+      description: Export profile
+    options:
+      type: object
+      description: Additional export options
+  required:
+  - ecosystem_id
+required_tools: []
+required_capabilities:
+- admin.export

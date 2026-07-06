@@ -1,0 +1,45 @@
+# Team Server Archetype
+# Use case: Multi-user team with social features, shared memory, real-time collaboration
+
+archetype: team_server
+name: Team Collaboration Server
+description: >
+  A full-featured team deployment with social features, shared memory,
+  and real-time collaboration. Supports federation and includes all
+  system agents for comprehensive team coordination.
+
+# Ecosystem filtering
+ecosystems:
+  - team
+  - admin
+
+# Agent filtering
+agent_tags:
+  - team
+  - coordinator
+  - collaboration
+  - project
+  - meeting
+
+# Special flags
+include_platform_agents: true  # Include all is_platform_agent=true agents
+
+# MCP server configuration
+mcp_servers:
+  include: all  # Full feature set
+
+# Feature flags
+features:
+  federation:
+    mode: full
+  social:
+    enabled: true
+  collaboration:
+    enabled: true
+  scheduled_tasks:
+    enabled: true
+
+# Resource requirements
+requirements:
+  min_memory_gb: 16
+  min_disk_gb: 100

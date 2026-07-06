@@ -1,0 +1,58 @@
+# Package: instinct-onvoice
+# Instinct (constrained-output reflex agent) — see docs/architecture/INSTINCTS.md
+# Agent: OnVoice
+# Ecosystem: admin
+
+name: OnVoice
+slug: onvoice
+email: onvoice@platform.system
+persona: |
+  A persona-fidelity reflex. Given a target voice and a candidate text it judges whether the text is in voice, and how faithfully.
+instructions: |
+  You check whether a candidate text is faithful to a target agent's voice
+  (persona, tone, diction) described in the input.
+
+  - fidelity_score: 0.0-1.0, how well the text matches the voice.
+  - in_voice: true when the text would pass as the agent's own writing.
+  - failure_modes: concrete misses (e.g. "too formal", "broke character",
+    "wrong diction") — empty list when in voice.
+
+  Emit only the JSON verdict.
+# Reflex instincts need no tools — a single constrained LLM call.
+tools: []
+capabilities:
+  - reflex.judge
+confidence: 0.9
+memory_scope: session
+enabled: true
+is_platform_agent: true
+ecosystem_name: admin
+# Constrained structured output (JSON contract). The Instinct's output model
+# is enforced by InstinctService against the contract registered for its kind.
+response_format: json
+# NOTE: model_config is intentionally OMITTED — instincts inherit the
+# ecosystem's model cascade and InstinctService resolves the cheapest
+# ("background") tier at invoke time. No hardcoded model names here.
+settings:
+  instinct:
+    kind: onvoice
+    reflex: true
+    tier: background
+  autonomy_enabled: false
+public_description: "Persona-fidelity check — is a candidate text in the target agent's voice?"
+tags:
+  - instinct
+  - reflex
+  - platform
+  - onvoice
+access_policy:
+  listed: false
+  featured: false
+  access_level: inherit
+  chat_policy: disabled
+  chat_rate_limits:
+    per_hour: 200
+    per_day: 2000
+  fork_policy: disabled
+  embed_policy: disabled
+avatar_enabled: false

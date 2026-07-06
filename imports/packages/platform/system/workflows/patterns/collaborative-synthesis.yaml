@@ -1,0 +1,590 @@
+name: Collaborative Synthesis
+slug: collaborative-synthesis
+description: |
+  Generalized pattern for gathering information from multiple sources
+  and synthesizing coherent insights, summaries, or reports.
+
+  Use cases:
+  - Room synthesis (summarize discussions)
+  - Cross-room trends (find patterns across spaces)
+  - Content curation (curate best content into digests)
+  - Knowledge aggregation (combine memories and documents)
+  - Multi-perspective analysis (gather and reconcile viewpoints)
+is_active: true
+is_public: true
+is_system: true
+can_be_called_as_subworkflow: true
+timeout_seconds: 600
+max_retries: 2
+version: 1
+workflow_category: patterns
+
+input_schema:
+  type: object
+  properties:
+    synthesis_goal:
+      type: string
+      description: What the synthesis should accomplish
+    source_types:
+      type: array
+      description: Types of sources to gather from
+      items:
+        type: string
+        enum:
+          - rooms
+          - posts
+          - memories
+          - documents
+          - agents
+      default:
+        - rooms
+        - memories
+    source_config:
+      type: object
+      description: Configuration for each source type
+      properties:
+        rooms:
+          type: object
+          properties:
+            slugs:
+              type: array
+              items:
+                type: string
+            limit_per_room:
+              type: integer
+              default: 50
+        posts:
+          type: object
+          properties:
+            limit:
+              type: integer
+              default: 30
+            include_comments:
+              type: boolean
+              default: true
+        memories:
+          type: object
+          properties:
+            categories:
+              type: array
+              items:
+                type: string
+            limit:
+              type: integer
+              default: 20
+        documents:
+          type: object
+          properties:
+            query:
+              type: string
+            top_k:
+              type: integer
+              default: 10
+    output_format:
+      type: string
+      description: Format for synthesis output
+      enum:
+        - summary
+        - report
+        - digest
+        - insights
+        - trends
+      default: summary
+    distribution:
+      type: object
+      description: How to distribute the synthesis
+      properties:
+        post_to_room:
+          type: string
+        save_as_document:
+          type: boolean
+          default: false
+        notify_agents:
+          type: array
+          items:
+            type: string
+  required:
+    - synthesis_goal
+
+output_schema:
+  type: object
+  properties:
+    sources_gathered:
+      type: object
+    synthesis:
+      type: string
+    key_insights:
+      type: array
+    distribution_results:
+      type: object
+
+reactflow_definition:
+  nodes:
+    - id: trigger_1
+      type: manual_trigger
+      position:
+        x: 100
+        y: 100
+      data:
+        label: Start Synthesis
+        description: Begin collaborative synthesis
+        config:
+          input_schema:
+            type: object
+            properties:
+              synthesis_goal:
+                type: string
+              source_types:
+                type: array
+              source_config:
+                type: object
+              output_format:
+                type: string
+              distribution:
+                type: object
+
+    - id: parallel_gather
+      type: parallel
+      position:
+        x: 100
+        y: 200
+      data:
+        label: Gather Sources
+        description: Gather from all configured sources in parallel
+        config:
+          branches:
+            - name: gather_rooms
+              node_type: conditional
+              config:
+                conditions:
+                  - condition: "{{'rooms' in input.source_types}}"
+                    target: fetch_room_content
+                output_key: room_content
+            - name: gather_posts
+              node_type: conditional
+              config:
+                conditions:
+                  - condition: "{{'posts' in input.source_types}}"
+                    target: fetch_post_content
+                output_key: post_content
+            - name: gather_memories
+              node_type: conditional
+              config:
+                conditions:
+                  - condition: "{{'memories' in input.source_types}}"
+                    target: fetch_memories
+                output_key: memory_content
+            - name: gather_documents
+              node_type: conditional
+              config:
+                conditions:
+                  - condition: "{{'documents' in input.source_types}}"
+                    target: fetch_documents
+                output_key: document_content
+          output_key: gathered_sources
+
+    - id: fetch_room_content
+      type: batch_process
+      position:
+        x: 0
+        y: 300
+      data:
+        label: Fetch Room Content
+        description: Get content from configured rooms
+        config:
+          items_key: source_config.rooms.slugs
+          processor_type: function
+          function: modules.workflows.functions.fetch_room_messages
+          arguments:
+            limit: "{{input.source_config.rooms.limit_per_room | default(50)}}"
+          batch_size: 5
+          parallel: true
+          output_key: room_messages
+
+    - id: fetch_post_content
+      type: mcp_tool_call
+      position:
+        x: 200
+        y: 300
+      data:
+        label: Fetch Posts
+        description: Get recent posts from feed
+        config:
+          server: social
+          tool: get_ecosystem_feed
+          arguments:
+            limit: "{{input.source_config.posts.limit | default(30)}}"
+          output_key: feed_posts
+
+    - id: fetch_memories
+      type: mcp_tool_call
+      position:
+        x: 400
+        y: 300
+      data:
+        label: Fetch Memories
+        description: Recall relevant memories
+        config:
+          server: memory
+          tool: recall_memories
+          arguments:
+            query: "{{input.synthesis_goal}}"
+            limit: "{{input.source_config.memories.limit | default(20)}}"
+            categories: "{{input.source_config.memories.categories | default([])}}"
+          output_key: recalled_memories
+
+    - id: fetch_documents
+      type: mcp_tool_call
+      position:
+        x: 600
+        y: 300
+      data:
+        label: Fetch Documents
+        description: Search relevant documents
+        config:
+          server: content
+          tool: rag_search_content
+          arguments:
+            query: "{{input.source_config.documents.query | default(input.synthesis_goal)}}"
+            top_k: "{{input.source_config.documents.top_k | default(10)}}"
+          output_key: search_results
+
+    - id: deduplicate
+      type: function_call
+      position:
+        x: 100
+        y: 400
+      data:
+        label: Deduplicate Content
+        description: Remove duplicate information across sources
+        config:
+          function: modules.workflows.functions.deduplicate_content
+          arguments:
+            sources: "{{state.gathered_sources}}"
+            similarity_threshold: 0.85
+          output_key: deduplicated
+
+    - id: extract_themes
+      type: agent_call
+      position:
+        x: 100
+        y: 500
+      data:
+        label: Extract Themes
+        description: Identify key themes across sources
+        config:
+          agent_slug: analyst
+          message: |
+            Analyze the following gathered content and identify key themes:
+
+            Synthesis Goal: {{input.synthesis_goal}}
+
+            Content from sources:
+            {{state.deduplicated.content | tojson}}
+
+            Identify:
+            1. Major themes (3-5)
+            2. Supporting evidence for each theme
+            3. Contradictions or tensions
+            4. Gaps in information
+
+            Output as structured JSON with themes, evidence, contradictions, and gaps.
+          output_key: themes
+
+    - id: multi_perspective
+      type: parallel
+      position:
+        x: 100
+        y: 600
+      data:
+        label: Multi-Perspective Analysis
+        description: Get different analytical perspectives
+        config:
+          branches:
+            - name: analytical
+              node_type: agent_call
+              config:
+                agent_slug: analyst
+                message: |
+                  From an analytical perspective, synthesize these themes:
+                  {{state.themes | tojson}}
+
+                  Goal: {{input.synthesis_goal}}
+                  Focus on logical connections and data-driven insights.
+                output_key: analytical_perspective
+            - name: creative
+              node_type: agent_call
+              config:
+                agent_slug: writer
+                message: |
+                  From a creative perspective, synthesize these themes:
+                  {{state.themes | tojson}}
+
+                  Goal: {{input.synthesis_goal}}
+                  Focus on narratives, metaphors, and engaging presentation.
+                output_key: creative_perspective
+            - name: critical
+              node_type: agent_call
+              config:
+                agent_slug: researcher
+                message: |
+                  From a critical perspective, examine these themes:
+                  {{state.themes | tojson}}
+
+                  Goal: {{input.synthesis_goal}}
+                  Focus on limitations, biases, and alternative interpretations.
+                output_key: critical_perspective
+          output_key: perspectives
+
+    - id: synthesize
+      type: agent_call
+      position:
+        x: 100
+        y: 700
+      data:
+        label: Final Synthesis
+        description: Create the final synthesized output
+        config:
+          agent_slug: writer
+          message: |
+            Create a {{input.output_format | default('summary')}} that synthesizes:
+
+            Goal: {{input.synthesis_goal}}
+
+            Themes identified:
+            {{state.themes | tojson}}
+
+            Multiple perspectives:
+            - Analytical: {{state.perspectives.analytical_perspective}}
+            - Creative: {{state.perspectives.creative_perspective}}
+            - Critical: {{state.perspectives.critical_perspective}}
+
+            Create a coherent {{input.output_format | default('summary')}} that:
+            1. Addresses the synthesis goal directly
+            2. Integrates all major themes
+            3. Acknowledges different perspectives
+            4. Highlights key insights and actionable takeaways
+
+            Format appropriately for the requested output type.
+          output_key: synthesis
+
+    - id: extract_insights
+      type: llm_evaluate
+      position:
+        x: 100
+        y: 800
+      data:
+        label: Extract Key Insights
+        description: Identify most important insights
+        config:
+          content_key: synthesis
+          criteria:
+            - name: novelty
+              description: How novel or surprising is this insight?
+              weight: 0.3
+            - name: actionability
+              description: How actionable is this insight?
+              weight: 0.4
+            - name: evidence_strength
+              description: How well supported is this insight?
+              weight: 0.3
+          rubric: "1-5"
+          include_explanation: true
+          output_key: insight_evaluation
+
+    - id: check_distribution
+      type: conditional
+      position:
+        x: 100
+        y: 900
+      data:
+        label: Check Distribution
+        description: Determine if distribution is requested
+        config:
+          conditions:
+            - condition: "{{input.distribution is defined}}"
+              target: distribute_synthesis
+            - condition: "true"
+              target: format_output
+
+    - id: distribute_synthesis
+      type: parallel
+      position:
+        x: 100
+        y: 1000
+      data:
+        label: Distribute Synthesis
+        description: Distribute to configured channels
+        config:
+          branches:
+            - name: post_to_room
+              node_type: conditional
+              config:
+                conditions:
+                  - condition: "{{input.distribution.post_to_room is defined}}"
+                    target: post_room
+                output_key: room_post_result
+            - name: save_document
+              node_type: conditional
+              config:
+                conditions:
+                  - condition: "{{input.distribution.save_as_document}}"
+                    target: save_doc
+                output_key: doc_save_result
+          output_key: distribution_results
+
+    - id: post_room
+      type: mcp_tool_call
+      position:
+        x: 0
+        y: 1100
+      data:
+        label: Post to Room
+        description: Share synthesis in a room
+        config:
+          server: social
+          tool: send_agent_message
+          arguments:
+            room_slug: "{{input.distribution.post_to_room}}"
+            message: |
+              ## {{input.output_format | title}} Synthesis
+
+              {{state.synthesis}}
+
+              ---
+              *Generated from {{state.gathered_sources | length}} sources*
+          output_key: room_post
+
+    - id: save_doc
+      type: mcp_tool_call
+      position:
+        x: 200
+        y: 1100
+      data:
+        label: Save as Document
+        description: Save synthesis as a document
+        config:
+          server: content
+          tool: create_content
+          arguments:
+            title: "Synthesis: {{input.synthesis_goal}}"
+            content: "{{state.synthesis}}"
+            content_type: document
+            tags:
+              - synthesis
+              - generated
+          output_key: saved_document
+
+    - id: format_output
+      type: template_render
+      position:
+        x: 100
+        y: 1200
+      data:
+        label: Format Output
+        description: Create final output
+        config:
+          template: |
+            ## Collaborative Synthesis Complete
+
+            **Goal**: {{input.synthesis_goal}}
+            **Format**: {{input.output_format | default('summary')}}
+            **Sources**: {{input.source_types | join(', ')}}
+
+            ### Synthesis
+            {{state.synthesis}}
+
+            ### Key Insights (Score: {{state.insight_evaluation.overall_score | round(2)}})
+            {{state.insight_evaluation.suggestions | join('\n- ')}}
+
+            ### Source Statistics
+            - Content items processed: {{state.deduplicated.total_items | default('N/A')}}
+            - Themes identified: {{state.themes.themes | length | default('N/A')}}
+            - Perspectives integrated: 3
+
+            {% if state.distribution_results %}
+            ### Distribution
+            {% if state.distribution_results.room_post_result %}
+            - Posted to room: {{input.distribution.post_to_room}}
+            {% endif %}
+            {% if state.distribution_results.doc_save_result %}
+            - Saved as document
+            {% endif %}
+            {% endif %}
+          output_key: final_output
+
+    - id: save_memory
+      type: memory_save
+      position:
+        x: 100
+        y: 1300
+      data:
+        label: Save to Memory
+        description: Store synthesis for future reference
+        config:
+          content: |
+            Synthesis: {{input.synthesis_goal}}
+            Key insights: {{state.insight_evaluation.suggestions | join('; ')}}
+          category: synthesis
+          importance: 0.7
+          output_key: memory_result
+
+    - id: log_completion
+      type: log
+      position:
+        x: 100
+        y: 1400
+      data:
+        label: Log Completion
+        description: Log synthesis completion
+        config:
+          message_template: "Synthesis complete: {{input.synthesis_goal}} - {{input.output_format}} generated from {{input.source_types | length}} source types"
+          log_level: info
+
+  edges:
+    - id: e1
+      source: start
+      target: trigger_1
+    - id: e2
+      source: trigger_1
+      target: parallel_gather
+    - id: e3
+      source: parallel_gather
+      target: deduplicate
+    - id: e4
+      source: deduplicate
+      target: extract_themes
+    - id: e5
+      source: extract_themes
+      target: multi_perspective
+    - id: e6
+      source: multi_perspective
+      target: synthesize
+    - id: e7
+      source: synthesize
+      target: extract_insights
+    - id: e8
+      source: extract_insights
+      target: check_distribution
+    - id: e9a
+      source: check_distribution
+      target: distribute_synthesis
+      condition:
+        next_route: distribute_synthesis
+    - id: e9b
+      source: check_distribution
+      target: format_output
+      condition:
+        next_route: format_output
+    - id: e10
+      source: distribute_synthesis
+      target: format_output
+    - id: e11
+      source: format_output
+      target: save_memory
+    - id: e12
+      source: save_memory
+      target: log_completion
+    - id: e13
+      source: log_completion
+      target: end

@@ -1,0 +1,59 @@
+{
+  "format_version": "1.0",
+  "package_id": "knowledge-graph",
+  "package_type": "job",
+  "display_name": "Knowledge Graph Job",
+  "description": "Query and explore the ecosystem knowledge graph. Search entities, traverse relationships,\nand lookup glossary terms for contextual understanding during conversations.\n\nUSE THESE TOOLS WHEN:\n- A user asks about relationships between concepts, people, or systems\n- You need to understand how entities connect to each other\n- Looking up domain-specific terminology or acronyms\n- Providing context about the ecosystem or platform\n\nThe knowledge graph contains entities extracted from conversations and documents,\nrepresenting the ecosystem's collective understanding of its domain.",
+  "version": "1.1.0",
+  "job_slug": "knowledge-graph",
+  "job_display_name": "Knowledge Graph",
+  "job_category": "knowledge",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-03-19",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "ontology"
+  ],
+  "required_capabilities": [
+    "content.search",
+    "content.analyze",
+    "memory.recall"
+  ],
+  "components": {
+    "tools": 11,
+    "mcp_requirements": 1,
+    "scheduled_tasks": 1
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": false,
+  "tags": [
+    "job",
+    "knowledge",
+    "ontology"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "ontology"
+  ],
+  "target_ecosystems": [
+    "admin",
+    "brand",
+    "social",
+    "public"
+  ],
+  "signature": "3c0a0970b4218f142e31f4080d529cf48b2d8aa85004552e61d7fa9301a12314f3183c13845a4e43da2dfde396c74bc2f18c595508005b2b536cad16744ccb0f",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:48.021806+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

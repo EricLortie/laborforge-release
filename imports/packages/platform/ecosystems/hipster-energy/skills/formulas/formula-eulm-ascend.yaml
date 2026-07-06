@@ -1,0 +1,137 @@
+slug: formula-eulm-ascend
+name: E-ULM ASCEND - Collective Evolution Capacity
+description: Evolutionary ULM for assessing a collective's capacity for evolutionary development. ASCEND evaluates adaptability,
+  synergistic integration, creative innovation, evolutionary impact, navigational foresight, and developmental resilience.
+category: formulas
+visibility: ecosystem
+icon: 🚀
+author: Hipster Energy Tools
+version: 1.0.0
+tags:
+- formula
+- eulm
+- evolution
+- collective
+- development
+- het
+prompt_template: '# E-ULM ASCEND Assessment: {{collective}}
+
+
+  Apply the ASCEND framework to assess evolutionary development capacity.
+
+
+  ## Components (Score each 0-5)
+
+
+  **A - Adaptability**
+
+  Capacity to change in response to new conditions
+
+  - 0-1: Rigid, resistant to change
+
+  - 2-3: Moderate adaptability
+
+  - 4-5: Highly adaptive, embraces change
+
+
+  **S - Synergistic Integration**
+
+  Ability to combine diverse elements productively
+
+  - 0-1: Fragmented, siloed
+
+  - 2-3: Some integration
+
+  - 4-5: Deep synergistic integration
+
+
+  **C - Creative Innovation**
+
+  Generation of novel solutions and approaches
+
+  - 0-1: Imitative, no innovation
+
+  - 2-3: Incremental innovation
+
+  - 4-5: Breakthrough innovation
+
+
+  **E - Evolutionary Impact**
+
+  Influence on broader evolutionary trajectories
+
+  - 0-1: No evolutionary impact
+
+  - 2-3: Local evolutionary influence
+
+  - 4-5: Significant evolutionary driver
+
+
+  **N - Navigational Foresight**
+
+  Ability to anticipate and prepare for future states
+
+  - 0-1: Reactive only
+
+  - 2-3: Some foresight
+
+  - 4-5: Strong anticipatory capacity
+
+
+  **D - Developmental Resilience**
+
+  Capacity to maintain development through challenges
+
+  - 0-1: Fragile, easily derailed
+
+  - 2-3: Moderate resilience
+
+  - 4-5: Antifragile, grows through challenge
+
+
+  ## Formula
+
+  ASCEND Score = (A + S + C + E + N + D) / 6
+
+
+  ## Collective to Assess
+
+  {{collective}}
+
+
+  {{#if evolutionary_context}}
+
+  ## Evolutionary Context
+
+  {{evolutionary_context}}
+
+  {{/if}}
+
+  '
+input_schema:
+  type: object
+  properties:
+    collective:
+      type: string
+      description: The collective to assess
+    evolutionary_context:
+      type: string
+      description: Relevant evolutionary pressures or opportunities
+  required:
+  - collective
+output_schema:
+  type: object
+  properties:
+    components:
+      type: object
+    ascend_score:
+      type: number
+    evolutionary_trajectory:
+      type: string
+    recommendations:
+      type: array
+      items:
+        type: string
+required_tools: []
+required_capabilities:
+- formulas.eulm

@@ -1,0 +1,57 @@
+{
+  "format_version": "1.0",
+  "package_id": "scheduler",
+  "package_type": "job",
+  "display_name": "Scheduler Job",
+  "description": "Calendar integration for scheduling, event management, and time coordination.\nConnects to Google Calendar, Microsoft Outlook, and other calendar providers.",
+  "version": "2.0.0",
+  "job_slug": "scheduler",
+  "job_display_name": "Scheduler",
+  "job_category": "integration",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "calendar"
+  ],
+  "required_capabilities": [
+    "workflow.trigger",
+    "workflow.status",
+    "integration.calendar",
+    "communication.schedule"
+  ],
+  "components": {
+    "tools": 8,
+    "mcp_requirements": 1,
+    "scheduled_tasks": 2
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": false,
+  "tags": [
+    "job",
+    "integration"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "calendar"
+  ],
+  "target_ecosystems": [
+    "admin",
+    "brand"
+  ],
+  "signature": "2d1981562bba1147d2a8aac112f53423fa6844174a0aaa1caf786dcb87c3d0453132c9f811ce8d835ee0186b01162b4ec94f4c42c0a3a14b5861b933b05e4909",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:49.192222+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: ⚠️ This project is unmaintained
+    url: https://github.com/EricLortie/laborforge/blob/main/NOTICE
+    about: >-
+      LaborForge is released as an as-is art / demonstration artifact. Issues
+      and pull requests may go unanswered indefinitely. You are welcome to fork
+      it and make it your own.

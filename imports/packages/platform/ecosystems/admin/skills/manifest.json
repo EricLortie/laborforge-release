@@ -1,0 +1,35 @@
+{
+  "format_version": "1.0",
+  "package_id": "skills-admin",
+  "package_type": "skill",
+  "display_name": "Admin Skills",
+  "description": "Skill packages for admin - reusable prompt templates with parameterized inputs",
+  "author": "LaborForge",
+  "version": "1.0.0",
+  "created_at": "2026-02-18",
+  "license": "MIT",
+  "requires": [
+    "platform"
+  ],
+  "components": {
+    "skills": 26,
+    "categories": 2
+  },
+  "categories": [
+    "operations",
+    "robopsychology"
+  ],
+  "tags": [
+    "skills",
+    "admin",
+    "operations",
+    "robopsychology"
+  ],
+  "signature": "6e242e0c16ef73d00539d25381353626e914930bc350a214208e0037221c9503309fda0be375e628da897588887b72e06057f309bf08415344eadf3600eae904",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:51.965265+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

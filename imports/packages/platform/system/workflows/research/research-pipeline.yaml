@@ -1,0 +1,83 @@
+name: Multi-Agent Research Pipeline
+slug: research-pipeline
+description: Multi-agent research workflow with sequential agent processing
+is_active: true
+is_public: false
+schedule_cron: null
+timeout_seconds: 1800
+max_retries: 3
+version: 1
+reactflow_definition:
+  nodes:
+  - id: trigger_1
+    type: manual_trigger
+    position:
+      x: 100
+      y: 200
+    data:
+      label: Manual Trigger
+      config:
+        input_schema:
+          research_topic: string
+          researcher_agent_id: integer
+          analyst_agent_id: integer
+          writer_agent_id: integer
+  - id: researcher_1
+    type: agent_call
+    position:
+      x: 400
+      y: 200
+    data:
+      label: Research Agent
+      config:
+        agent_id: '{{state.researcher_agent_id}}'
+        message: 'Research this topic and gather key information: {{state.research_topic}}'
+        output_key: research_findings
+  - id: analyst_1
+    type: agent_call
+    position:
+      x: 700
+      y: 200
+    data:
+      label: Analysis Agent
+      config:
+        agent_id: '{{state.analyst_agent_id}}'
+        message: 'Analyze these research findings: {{state.research_findings}}'
+        output_key: analysis
+  - id: writer_1
+    type: agent_call
+    position:
+      x: 1000
+      y: 200
+    data:
+      label: Writer Agent
+      config:
+        agent_id: '{{state.writer_agent_id}}'
+        message: 'Write a comprehensive report based on this analysis: {{state.analysis}}'
+        output_key: final_report
+  - id: log_1
+    type: log
+    position:
+      x: 1300
+      y: 200
+    data:
+      label: Log Report
+      config:
+        message_template: Research pipeline complete
+        level: info
+  edges:
+  - id: e_start
+    source: start
+    target: trigger_1
+  - id: e1
+    source: trigger_1
+    target: researcher_1
+  - id: e2
+    source: researcher_1
+    target: analyst_1
+  - id: e3
+    source: analyst_1
+    target: writer_1
+  - id: e4
+    source: writer_1
+    target: log_1

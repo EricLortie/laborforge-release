@@ -1,0 +1,82 @@
+slug: formula-bdef-biima
+name: BIIMA - Belief Impact & Influence Measurement Assessment
+description: Quantifies how strongly a belief system translates into aligned action and broader societal/cultural influence. The Tools-compendium's cumulative form of the belief-impact-and-influence measure; the BDEF-system paper gives an averaged variant as BIIF. Part of the Belief Dynamics Evaluation Formulas (BDEF) system.
+category: formulas
+visibility: ecosystem
+icon: 📡
+author: Hipster Energy Tools
+version: 1.0.0
+tags:
+- formula
+- bdef
+- belief
+- influence
+- action
+- het
+prompt_template: |
+  # BIIMA Assessment: {{belief_system}}
+
+  Apply the Belief Impact and Influence Measurement Assessment. For each key
+  belief in the system, score:
+
+  ## Components (score each 0-10)
+
+  **A - Alignment of Actions (Ai)**
+  How closely the holder's actions align with the stated belief — the
+  consistency between belief and behavior.
+
+  **I - Influence (Ii)**
+  The broader impact of the belief on its environment — societal, cultural, or
+  global effects.
+
+  **N - Number of Key Beliefs**
+  The count of significant beliefs in the system under analysis.
+
+  ## Formula
+
+  BIIMA(B) = Σ(Ai × Ii)   (cumulative over the N key beliefs)
+
+  Higher scores indicate belief systems that both translate into consistent
+  action and exert broad influence. (For an averaged form, the BDEF-system
+  paper uses BIIF = Σ(Ai × Ii) / N.)
+
+  ## Belief System to Assess
+
+  {{belief_system}}
+
+  {{#if context}}
+  ## Context
+  {{context}}
+  {{/if}}
+input_schema:
+  type: object
+  properties:
+    belief_system:
+      type: string
+      description: The belief or belief system to assess
+    context:
+      type: string
+      description: Context for the belief holder(s)
+  required:
+  - belief_system
+output_schema:
+  type: object
+  properties:
+    beliefs:
+      type: array
+      items:
+        type: object
+        properties:
+          belief:
+            type: string
+          alignment_of_actions:
+            type: number
+          influence:
+            type: number
+    biima_score:
+      type: number
+    interpretation:
+      type: string
+required_tools: []
+required_capabilities:
+- formulas.bdef

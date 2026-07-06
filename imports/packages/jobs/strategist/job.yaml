@@ -1,0 +1,85 @@
+# Job: Strategist
+# Package: strategist
+# Standalone job package - migrated from jobs.yaml
+# Source ecosystem: laborforge
+
+slug: strategist
+display_name: Strategist
+description: Plan and advise - analyze situations, forecast outcomes, recommend approaches. The thinking partner for big decisions.
+category: analysis
+version: 1.1.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+# Required Capabilities (capability-based tool matching)
+# See: imports/packages/platform/system/capability_taxonomy.yaml
+required_capabilities:
+  - content.analyze
+  - content.summarize
+  - knowledge.web_search
+  - memory.persist
+
+mcp_requirements:
+  requirements:
+  - selectorType: mcp_definition
+    definitionName: analytics
+    scope: platform
+    required: false
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: search
+    scope: platform
+    required: true
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: vector
+    scope: platform
+    required: false
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: content
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: memory
+    scope: platform
+    required: true
+    permissionLevel: write
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  - web_search
+  - tavily_search
+  - vector_search_documents
+  - collect_ecosystem_analytics
+  - collect_agent_analytics
+  - create_document_file
+  - save_report
+  - create_summary
+  - save_agent_memory
+  - recall_agent_memory
+  - list_agent_memories
+  always_exclude: []
+workflow_policy:
+  fallback_to_all: false
+  categories_allowed:
+  - research
+  - analytics
+  - content_creation
+  - orchestration
+  always_include:
+  - research-synthesis-workflow
+  always_exclude: []
+seed_installs:
+- admin
+- brand
+seed_assignments:
+- ecosystem_slug: brand
+  agent_slug: the-strategist
+- ecosystem_slug: brand
+  agent_slug: the-manager
+- ecosystem_slug: admin
+  agent_slug: orchestrator

@@ -1,0 +1,195 @@
+slug: activate-dormant-memories
+name: Activate Dormant Memories
+description: Identify and utilize memories that have never been accessed to improve agent effectiveness
+category: operations
+version: "1.0.0"
+visibility: system
+icon: brain
+author: LaborForge
+
+# Discovery - featured skill for memory system activation
+featured: true
+
+tags:
+  - memory
+  - optimization
+  - utilization
+  - self-improvement
+
+prompt_template: |
+  Analyze and activate dormant memories to improve knowledge utilization.
+
+  {{#if agent_slug}}
+  ## Target Agent
+  {{agent_slug}}
+  {{else}}
+  ## Scope
+  Analyze your own memories
+  {{/if}}
+
+  {{#if category_filter}}
+  ## Memory Categories to Focus On
+  {{category_filter}}
+  {{/if}}
+
+  {{#if minimum_importance}}
+  ## Minimum Importance Threshold
+  {{minimum_importance}}
+  {{/if}}
+
+  ## Methodology
+
+  **Phase 1: Memory Audit**
+  - Use `list_agent_memories(include_access_stats=true)` to retrieve all memories
+  - Identify memories with access_count = 0 (never accessed)
+  - Sort by importance score and age
+
+  **Phase 2: Relevance Assessment**
+  - For each dormant memory, evaluate current relevance:
+    - Is the information still accurate?
+    - Does it relate to active conversations or tasks?
+    - Could it inform current work?
+  - Categorize as: immediately_useful, potentially_useful, outdated, consolidatable
+
+  **Phase 3: Activation Strategy**
+  - For immediately_useful: Surface in current context
+  - For potentially_useful: Tag for specific future scenarios
+  - For outdated: Mark for review/pruning
+  - For consolidatable: Identify merge opportunities
+
+  **Phase 4: Knowledge Application**
+  - Actively apply at least 3 dormant memories to current work
+  - Use `recall_agent_memory(memory_id)` to formally access each
+  - Document how each memory was applied
+
+  **Phase 5: Recommendations**
+  - Suggest memory organization improvements
+  - Identify gaps where new memories should be created
+  - Recommend pruning candidates for low-value dormant memories
+
+  ## Output Requirements
+
+  Provide:
+  1. **Dormant Memory Summary** - Count and breakdown by category
+  2. **Activation Report** - Which memories were activated and how
+  3. **Knowledge Gaps** - What's missing from memory
+  4. **Pruning Candidates** - Low-value memories to consider removing
+  5. **Utilization Improvement Plan** - How to better use memory going forward
+
+input_schema:
+  type: object
+  properties:
+    agent_slug:
+      type: string
+      description: Target agent to audit (omit for self-audit)
+    category_filter:
+      type: array
+      items:
+        type: string
+        enum:
+          - facts
+          - preferences
+          - context
+          - goals
+      description: Filter to specific memory categories
+    minimum_importance:
+      type: number
+      minimum: 0
+      maximum: 1
+      default: 0.5
+      description: Only consider memories above this importance
+    max_memories:
+      type: integer
+      default: 50
+      description: Maximum memories to analyze
+  required: []
+
+output_schema:
+  type: object
+  properties:
+    audit_summary:
+      type: object
+      properties:
+        total_memories:
+          type: integer
+        dormant_count:
+          type: integer
+        dormant_percentage:
+          type: number
+        by_category:
+          type: object
+          properties:
+            facts:
+              type: object
+              properties:
+                total:
+                  type: integer
+                dormant:
+                  type: integer
+            preferences:
+              type: object
+            context:
+              type: object
+            goals:
+              type: object
+    activation_report:
+      type: array
+      items:
+        type: object
+        properties:
+          memory_id:
+            type: string
+          category:
+            type: string
+          summary:
+            type: string
+          action_taken:
+            type: string
+            description: activated|tagged|marked_outdated|consolidated
+          application:
+            type: string
+            description: How the memory was applied
+    knowledge_gaps:
+      type: array
+      items:
+        type: object
+        properties:
+          gap_description:
+            type: string
+          suggested_memory:
+            type: string
+          priority:
+            type: string
+    pruning_candidates:
+      type: array
+      items:
+        type: object
+        properties:
+          memory_id:
+            type: string
+          reason:
+            type: string
+          age_days:
+            type: integer
+    utilization_plan:
+      type: object
+      properties:
+        immediate_actions:
+          type: array
+          items:
+            type: string
+        process_improvements:
+          type: array
+          items:
+            type: string
+        target_utilization_rate:
+          type: number
+
+required_tools:
+  - list_agent_memories
+  - recall_agent_memory
+  - search_agent_memories
+
+required_capabilities:
+  - memory.list
+  - memory.recall

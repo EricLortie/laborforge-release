@@ -1,0 +1,61 @@
+# Job: Digest Curator
+# Package: digest-curator
+
+slug: digest-curator
+display_name: Digest Curator
+description: >
+  Digest-oriented communications preset for scheduled summaries, update bundles,
+  and public-facing recap artifacts.
+category: content
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+required_capabilities:
+  - content.analyze
+  - content.summarize
+  - workflow.trigger
+  - communication.notify
+
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: content
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: workflow
+      scope: platform
+      required: true
+      permissionLevel: write
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    - list_ecosystem_content
+    - list_summaries
+    - save_report
+    - create_summary
+    - send_notification
+    - trigger_workflow
+  always_exclude: []
+
+workflow_policy:
+  fallback_to_all: false
+  categories_allowed:
+    - communication
+    - content_creation
+  always_include:
+    - scheduled-digest-fanout
+    - ecosystem-update-broadcast
+  always_exclude: []
+
+seed_installs:
+  - admin
+  - brand
+  - hipster-energy
+
+seed_assignments: []

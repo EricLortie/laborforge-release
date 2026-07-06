@@ -1,0 +1,63 @@
+# Consolidated Installation Bundle
+#
+# All agents merged into a single admin ecosystem.
+
+bundle_id: consolidated
+bundle_type: installation
+display_name: "Consolidated Installation"
+description: |
+  The consolidated installation merges all agents from all ecosystems into
+  a single admin ecosystem. This simplifies deployment and management while
+  retaining all agent capabilities.
+
+version: "1.0.0"
+
+# What gets installed
+components:
+  ecosystems:
+    - ecosystem-admin  # With merged agents
+
+  integrations: []
+
+  system:
+    - providers
+    - workflows
+    - tools
+
+# Merge configuration
+merge_strategy:
+  target_ecosystem: admin
+  source_ecosystems:
+    - laborforge
+    - the-lofts
+  merge_rules:
+    agents: include_all
+    jobs: include_all
+    documents: include_all
+    social_rooms: include_all
+
+# Installation profile
+profile:
+  total_agents: 31  # All agents in one ecosystem
+  total_ecosystems: 1
+  estimated_db_size: "~120MB"
+  estimated_seed_time: "5-7 minutes"
+
+# Use cases
+recommended_for:
+  - Simplified single-tenant deployments
+  - Environments preferring flat structure
+  - Migration from multi-ecosystem to single
+
+# Trade-offs
+considerations:
+  - All agents share the same ecosystem context
+  - No ecosystem-level isolation
+  - Simpler but less organized
+
+# Installation order
+install_order:
+  - system/providers
+  - system/tools
+  - system/workflows
+  - ecosystems/admin  # With merge transformation applied

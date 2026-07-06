@@ -1,0 +1,61 @@
+# Job: Operator Notifier
+# Package: operator-notifier
+
+slug: operator-notifier
+display_name: Operator Notifier
+description: >
+  Operator-facing notification preset for platform status, launch readiness updates,
+  and watch/integration alerts. Intended for admin-style agents that need fast,
+  low-noise delivery into the existing notification and workflow surfaces.
+category: communication
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+required_capabilities:
+  - communication.notify
+  - workflow.trigger
+  - diagnostics.observe
+
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: communication
+      scope: platform
+      required: false
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: workflow
+      scope: platform
+      required: true
+      permissionLevel: write
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    - send_notification
+    - notify_ecosystem_admin
+    - trigger_workflow
+    - get_task_status
+  always_exclude: []
+
+workflow_policy:
+  fallback_to_all: false
+  categories_allowed:
+    - communication
+    - automation
+  always_include:
+    - operator-alert-review-queue
+    - incident-degradation-comms
+  always_exclude: []
+
+seed_installs:
+  - admin
+  - brand
+  - social
+
+seed_assignments:
+  - ecosystem_slug: admin
+    agent_slug: admin

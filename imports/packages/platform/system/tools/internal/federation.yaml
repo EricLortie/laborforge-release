@@ -1,0 +1,90 @@
+display_name: Federation MCP Server
+description: Cross-instance agent invocation and federation management. Enables agents
+  to discover and invoke agents on trusted remote LaborForge instances via federation
+  protocol.
+transport_type: sse
+scope: platform
+is_official: false
+is_internal: true
+action_cost: 5
+required_secrets: []
+config_schema:
+  type: object
+  properties: {}
+  required: []
+default_permissions:
+  permission_level: read_write
+  rate_limit_per_minute: 30
+capability_metadata:
+  type: federation
+  capabilities:
+    remote_invocation: true
+    peer_discovery: true
+    agent_discovery: true
+    invocation_tracing: true
+    cross_instance: true
+    multi_tenant: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking: null
+  mcp_connection:
+    url: http://mcp-federation:8080/mcp
+    transport: sse
+    timeout: 60
+  mcp_tools:
+  - name: invoke_remote_agent
+    description: Invoke an agent on a remote federated LaborForge instance. Requires
+      trusted peer relationship.
+    required_params:
+    - peer_instance_id
+    - ecosystem_slug
+    - agent_slug
+    - message
+    optional_params:
+    - context
+    returns: remote_agent_response
+  - name: list_federated_peers
+    description: List federated peer instances with optional filtering by trust level
+      and reachability
+    required_params: []
+    optional_params:
+    - trust_level
+    - include_unreachable
+    returns: peers_list
+  - name: search_remote_agents
+    description: Search for agents on a remote federated instance using ADP
+    required_params:
+    - peer_instance_id
+    optional_params:
+    - query
+    - limit
+    returns: remote_agents_list
+  - name: get_peer_info
+    description: Get detailed information about a federated peer including stats and
+      capabilities
+    required_params:
+    - peer_instance_id
+    optional_params: []
+    returns: peer_details
+  - name: get_invocation_trace
+    description: Get details of an invocation trace chain for debugging cross-instance
+      calls
+    required_params:
+    - trace_id
+    optional_params: []
+    returns: trace_chain
+  - name: list_my_invocations
+    description: List invocations involving this agent with optional filtering
+    required_params: []
+    optional_params:
+    - direction
+    - status
+    - limit
+    returns: invocations_list
+  - name: health_check
+    description: Check the health status of the Federation MCP Server
+    required_params: []
+    optional_params: []
+    returns: health_status
+slug: federation

@@ -1,0 +1,22 @@
+{
+  "format_version": "1.0",
+  "package_id": "{{PACKAGE_ID}}",
+  "package_type": "workflow",
+  "display_name": "{{PACKAGE_NAME}}",
+  "description": "{{PACKAGE_DESCRIPTION}}",
+  "author": "{{AUTHOR}}",
+  "version": "1.0.0",
+  "created_at": "{{CREATED_AT}}",
+  "license": "{{LICENSE}}",
+
+  "requires": ["platform"],
+
+  "required_agents": [],
+
+  "components": {
+    "workflows": 1,
+    "scheduled": 0
+  },
+
+  "tags": ["workflow", "{{WORKFLOW_CATEGORY}}", "{{PACKAGE_ID}}"]
+}

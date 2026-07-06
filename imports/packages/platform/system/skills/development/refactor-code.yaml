@@ -1,0 +1,113 @@
+slug: refactor-code
+name: Refactor Code
+description: Suggest refactoring improvements for cleaner, more maintainable code
+category: development
+visibility: system
+icon: refresh
+author: LaborForge
+tags:
+- refactoring
+- clean-code
+- improvement
+prompt_template: 'Analyze the following code and suggest refactoring improvements.
+
+
+  {{#if goals}}
+
+  ## Refactoring Goals
+
+  {{goals}}
+
+  {{/if}}
+
+
+  {{#if constraints}}
+
+  ## Constraints
+
+  {{constraints}}
+
+  {{/if}}
+
+
+  ## Code to Refactor
+
+  ```{{language}}
+
+  {{code}}
+
+  ```
+
+
+  Provide:
+
+  1. Issues identified in the current code
+
+  2. Specific refactoring suggestions with explanations
+
+  3. Refactored code examples
+
+  4. Trade-offs of each suggestion
+
+  '
+input_schema:
+  type: object
+  properties:
+    code:
+      type: string
+      description: The code to refactor
+    language:
+      type: string
+      description: Programming language
+    goals:
+      type: string
+      description: Specific refactoring goals (e.g., reduce complexity, improve testability)
+    constraints:
+      type: string
+      description: Any constraints to consider
+  required:
+  - code
+output_schema:
+  type: object
+  properties:
+    issues_identified:
+      type: array
+      items:
+        type: object
+        properties:
+          issue:
+            type: string
+          severity:
+            type: string
+          location:
+            type: string
+    suggestions:
+      type: array
+      items:
+        type: object
+        properties:
+          suggestion:
+            type: string
+          rationale:
+            type: string
+          before_code:
+            type: string
+          after_code:
+            type: string
+          trade_offs:
+            type: array
+    refactored_code:
+      type: string
+    summary:
+      type: object
+      properties:
+        improvements_count:
+          type: integer
+        complexity_reduction:
+          type: string
+        maintainability_improvement:
+          type: string
+
+required_tools: []
+required_capabilities:
+- integration.code

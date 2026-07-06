@@ -1,0 +1,546 @@
+# OBS Studio MCP Server Definition
+#
+# External MCP server for controlling OBS Studio via WebSocket API.
+# Uses the ironystock/agentic-obs implementation (Go-based, 72+ tools).
+#
+# Server runs externally on the host machine (not in Docker) via HTTP proxy.
+# The agentic-obs binary communicates via stdio, wrapped by run_obs_mcp_http.py.
+#
+# Start the server:
+#   cd scripts
+#   python run_obs_mcp_http.py
+#
+# Requirements:
+#   - OBS Studio 28+ with WebSocket server enabled
+#   - Built agentic-obs binary (go build in external/agentic-obs)
+#   - Python 3.10+ with aiohttp
+
+name: obs-studio
+display_name: OBS Studio
+description: |
+  Real-time video production control via OBS Studio WebSocket API.
+  Provides AI agents with 72+ tools for live streaming, recording, and scene management.
+
+  Capabilities:
+  - Scene management (list, switch, create, remove)
+  - Recording control (start, stop, pause, resume)
+  - Streaming control (start, stop, status)
+  - Source management (visibility, settings, transforms)
+  - Audio control (mute, volume, levels)
+  - Scene presets (save, restore configurations)
+  - Screenshot capture (periodic AI visual monitoring)
+  - Source design (create text, image, browser, media sources)
+  - Filters (color correction, noise suppression, etc.)
+  - Transitions (fade, cut, swipe, custom)
+  - Virtual camera and replay buffer
+  - Studio mode and hotkeys
+
+  Use Cases:
+  - Podcast production with voice chat integration
+  - Live streaming with intelligent scene switching
+  - Automated recording workflows
+  - Real-time visual monitoring and adjustment
+
+  Requires OBS Studio running locally with WebSocket enabled.
+
+# Local installation - not Docker
+docker_image: null
+install_type: local
+install_command: "go build in external/agentic-obs, then run scripts/run_obs_mcp_http.py"
+
+# Communication via HTTP (proxy wraps stdio binary)
+transport_type: http
+http_config:
+  # Docker containers use host.docker.internal to reach host services
+  url: "http://host.docker.internal:8889/mcp"
+  timeout: 30
+
+# Scope: per-user (local software installation)
+scope: user
+
+# Not an official MCP catalog server
+is_official: false
+is_internal: false
+
+# Action point cost (external local server)
+action_cost: 5
+
+# Authentication type
+auth_type: static
+
+# Required secrets for connection
+# These map to api_keys.yaml: ecosystems.{ecosystem}.local_mcp_servers.obs_studio
+required_secrets:
+  - obs_password
+
+# Configuration schema
+config_schema:
+  type: object
+  properties:
+    obs_host:
+      type: string
+      description: "OBS WebSocket host (default: localhost)"
+      default: "localhost"
+    obs_port:
+      type: string
+      description: "OBS WebSocket port (default: 4455)"
+      default: "4455"
+    obs_password:
+      type: string
+      description: "OBS WebSocket password (if authentication enabled)"
+  required: []
+
+# Capability metadata for tool surfacing
+capability_metadata:
+  tenancy:
+    classification: local_or_user_scoped
+    activation_mode: user
+    health_scope: instance
+    tool_catalog_scope: instance
+    shared_runtime: false
+    uses_tenant_credentials: true
+    preserve_instance_rows: true
+  type: video_production
+  capabilities:
+    scene_management: true
+    recording: true
+    streaming: true
+    source_control: true
+    audio_control: true
+    presets: true
+    screenshots: true
+    design: true
+    filters: true
+    transitions: true
+    virtual_camera: true
+    replay_buffer: true
+    studio_mode: true
+    hotkeys: true
+
+  # MCP tools exposed by agentic-obs server (72 tools in 8 groups + meta)
+  mcp_tools:
+    # Scene Management (Core group)
+    - name: list_scenes
+      description: List all available scenes and identify current scene
+      returns: scene_list
+
+    - name: set_current_scene
+      description: Switch to a specific scene
+      required_params: [scene_name]
+      returns: success_message
+
+    - name: create_scene
+      description: Create a new scene
+      required_params: [scene_name]
+      returns: success_message
+
+    - name: remove_scene
+      description: Remove a scene
+      required_params: [scene_name]
+      returns: success_message
+
+    # Recording Control (Core group)
+    - name: start_recording
+      description: Start recording
+      returns: success_message
+
+    - name: stop_recording
+      description: Stop recording
+      returns: success_message
+
+    - name: pause_recording
+      description: Pause current recording
+      returns: success_message
+
+    - name: resume_recording
+      description: Resume paused recording
+      returns: success_message
+
+    - name: get_recording_status
+      description: Check recording status and details
+      returns: recording_status
+
+    # Streaming Control (Core group)
+    - name: start_streaming
+      description: Start streaming
+      returns: success_message
+
+    - name: stop_streaming
+      description: Stop streaming
+      returns: success_message
+
+    - name: get_streaming_status
+      description: Check streaming status
+      returns: streaming_status
+
+    # Source Management (Sources group)
+    - name: list_sources
+      description: List all input sources
+      returns: source_list
+
+    - name: toggle_source_visibility
+      description: Show/hide a source in a scene
+      required_params: [scene_name, source_name, visible]
+      returns: success_message
+
+    - name: get_source_settings
+      description: Get source configuration
+      required_params: [source_name]
+      returns: source_settings
+
+    # Audio Control (Audio group)
+    - name: get_input_mute
+      description: Check if audio input is muted
+      required_params: [input_name]
+      returns: mute_status
+
+    - name: toggle_input_mute
+      description: Toggle audio input mute state
+      required_params: [input_name]
+      returns: success_message
+
+    - name: set_input_volume
+      description: Set audio input volume (dB or multiplier)
+      required_params: [input_name, volume]
+      optional_params: [volume_type]
+      returns: success_message
+
+    - name: get_input_volume
+      description: Get current volume level (dB and multiplier)
+      required_params: [input_name]
+      returns: volume_info
+
+    # Scene Presets (Layout group)
+    - name: save_scene_preset
+      description: Save current scene source states as a named preset
+      required_params: [preset_name]
+      optional_params: [scene_name]
+      returns: success_message
+
+    - name: list_scene_presets
+      description: List all saved presets, optionally filter by scene
+      optional_params: [scene_name]
+      returns: preset_list
+
+    - name: get_preset_details
+      description: Get detailed information about a specific preset
+      required_params: [preset_name]
+      returns: preset_details
+
+    - name: apply_scene_preset
+      description: Apply a saved preset to restore source visibility
+      required_params: [preset_name]
+      returns: success_message
+
+    - name: rename_scene_preset
+      description: Rename an existing preset
+      required_params: [old_name, new_name]
+      returns: success_message
+
+    - name: delete_scene_preset
+      description: Delete a saved preset
+      required_params: [preset_name]
+      returns: success_message
+
+    # Screenshot Sources (Visual group)
+    - name: create_screenshot_source
+      description: Create a periodic screenshot capture source for AI visual monitoring
+      required_params: [source_name, scene_name]
+      optional_params: [interval_seconds]
+      returns: screenshot_source_info
+
+    - name: remove_screenshot_source
+      description: Stop and remove a screenshot capture source
+      required_params: [source_name]
+      returns: success_message
+
+    - name: list_screenshot_sources
+      description: List all configured sources with status and HTTP URLs
+      returns: screenshot_source_list
+
+    - name: configure_screenshot_cadence
+      description: Update the capture interval for a screenshot source
+      required_params: [source_name, interval_seconds]
+      returns: success_message
+
+    # Status & Monitoring (Core group)
+    - name: get_obs_status
+      description: Get overall OBS status and connection info
+      returns: obs_status
+
+    # Scene Design - Source Creation (Design group)
+    - name: create_text_source
+      description: Create a text/label source with customizable font and color
+      required_params: [source_name, scene_name, text]
+      optional_params: [font, size, color]
+      returns: success_message
+
+    - name: create_image_source
+      description: Create an image source from a file path
+      required_params: [source_name, scene_name, file_path]
+      returns: success_message
+
+    - name: create_color_source
+      description: Create a solid color source
+      required_params: [source_name, scene_name, color]
+      optional_params: [width, height]
+      returns: success_message
+
+    - name: create_browser_source
+      description: Create a browser source for web content
+      required_params: [source_name, scene_name, url]
+      optional_params: [width, height]
+      returns: success_message
+
+    - name: create_media_source
+      description: Create a media/video source from a file
+      required_params: [source_name, scene_name, file_path]
+      optional_params: [loop]
+      returns: success_message
+
+    # Scene Design - Layout Control (Design group)
+    - name: set_source_transform
+      description: Set position, scale, and rotation of a source
+      required_params: [scene_name, source_name]
+      optional_params: [position_x, position_y, scale_x, scale_y, rotation]
+      returns: success_message
+
+    - name: get_source_transform
+      description: Get current transform properties
+      required_params: [scene_name, source_name]
+      returns: transform_info
+
+    - name: set_source_crop
+      description: Set crop values for a source
+      required_params: [scene_name, source_name]
+      optional_params: [top, bottom, left, right]
+      returns: success_message
+
+    - name: set_source_bounds
+      description: Set bounds type and size for a source
+      required_params: [scene_name, source_name, bounds_type]
+      optional_params: [bounds_width, bounds_height]
+      returns: success_message
+
+    - name: set_source_order
+      description: Set z-order index (front-to-back ordering)
+      required_params: [scene_name, source_name, order]
+      returns: success_message
+
+    # Scene Design - Advanced (Design group)
+    - name: set_source_locked
+      description: Lock/unlock a source to prevent changes
+      required_params: [scene_name, source_name, locked]
+      returns: success_message
+
+    - name: duplicate_source
+      description: Duplicate a source within or across scenes
+      required_params: [source_name, target_scene_name]
+      optional_params: [new_name]
+      returns: success_message
+
+    - name: remove_source
+      description: Remove a source from a scene
+      required_params: [scene_name, source_name]
+      returns: success_message
+
+    - name: list_input_kinds
+      description: List all available input source types
+      returns: input_kinds
+
+    # Filters (Filters group)
+    - name: list_source_filters
+      description: List all filters applied to a source
+      required_params: [source_name]
+      returns: filter_list
+
+    - name: get_source_filter
+      description: Get filter details and settings
+      required_params: [source_name, filter_name]
+      returns: filter_details
+
+    - name: create_source_filter
+      description: Add a new filter to a source
+      required_params: [source_name, filter_name, filter_kind]
+      optional_params: [filter_settings]
+      returns: success_message
+
+    - name: remove_source_filter
+      description: Remove a filter from a source
+      required_params: [source_name, filter_name]
+      returns: success_message
+
+    - name: toggle_source_filter
+      description: Enable/disable a filter
+      required_params: [source_name, filter_name]
+      optional_params: [enabled]
+      returns: success_message
+
+    - name: set_source_filter_settings
+      description: Modify filter configuration
+      required_params: [source_name, filter_name, filter_settings]
+      returns: success_message
+
+    - name: list_filter_kinds
+      description: List all available filter types
+      returns: filter_kinds
+
+    # Transitions (Transitions group)
+    - name: list_transitions
+      description: List all available transitions and current one
+      returns: transition_list
+
+    - name: get_current_transition
+      description: Get current transition details
+      returns: transition_details
+
+    - name: set_current_transition
+      description: Change the active transition
+      required_params: [transition_name]
+      returns: success_message
+
+    - name: set_transition_duration
+      description: Set transition duration in milliseconds
+      required_params: [duration]
+      returns: success_message
+
+    - name: trigger_transition
+      description: Trigger studio mode transition (preview to program)
+      returns: success_message
+
+    # Virtual Camera & Replay Buffer (Core group)
+    - name: get_virtual_cam_status
+      description: Check if virtual camera output is active
+      returns: virtual_cam_status
+
+    - name: toggle_virtual_cam
+      description: Toggle virtual camera on/off
+      returns: success_message
+
+    - name: get_replay_buffer_status
+      description: Check if replay buffer is active
+      returns: replay_buffer_status
+
+    - name: toggle_replay_buffer
+      description: Toggle replay buffer on/off
+      returns: success_message
+
+    - name: save_replay_buffer
+      description: Save current replay buffer to file
+      returns: success_message
+
+    - name: get_last_replay
+      description: Get the file path of the last saved replay
+      returns: replay_path
+
+    # Studio Mode & Hotkeys (Core group)
+    - name: get_studio_mode_enabled
+      description: Check if studio mode is enabled
+      returns: studio_mode_status
+
+    - name: toggle_studio_mode
+      description: Enable or disable studio mode
+      returns: success_message
+
+    - name: get_preview_scene
+      description: Get the current preview scene (studio mode)
+      returns: scene_info
+
+    - name: set_preview_scene
+      description: Set the preview scene (studio mode)
+      required_params: [scene_name]
+      returns: success_message
+
+    - name: list_hotkeys
+      description: List all available OBS hotkeys
+      returns: hotkey_list
+
+    - name: trigger_hotkey_by_name
+      description: Trigger a hotkey by name
+      required_params: [hotkey_name]
+      returns: success_message
+
+    # Meta Tools (always enabled)
+    - name: help
+      description: Get detailed help on tools, resources, prompts, workflows, or troubleshooting
+      optional_params: [topic]
+      returns: help_text
+
+    - name: get_tool_config
+      description: Query current tool group configuration
+      returns: tool_config
+
+    - name: set_tool_config
+      description: Enable/disable tool groups at runtime
+      required_params: [group, enabled]
+      optional_params: [persist]
+      returns: success_message
+
+    - name: list_tool_groups
+      description: List all tool groups with descriptions and status
+      returns: tool_groups
+
+  # MCP resources exposed by the server
+  mcp_resources:
+    - uri: "obs://scene/{name}"
+      description: Scene configuration with sources and settings
+    - uri: "obs://screenshot/{name}"
+      description: Binary screenshot images from capture sources
+    - uri: "obs://screenshot-url/{name}"
+      description: HTTP URL for screenshot image access
+    - uri: "obs://preset/{name}"
+      description: Scene preset configurations with source visibility
+
+  # MCP prompts exposed by the server (13 workflows)
+  mcp_prompts:
+    - name: stream-launch
+      description: Pre-stream checklist and setup
+    - name: stream-teardown
+      description: End-stream cleanup workflow
+    - name: audio-check
+      description: Audio verification and diagnostics
+    - name: visual-check
+      description: Visual layout analysis
+    - name: health-check
+      description: Comprehensive OBS diagnostics
+    - name: problem-detection
+      description: Automated issue detection
+    - name: preset-switcher
+      description: Scene preset management
+    - name: recording-workflow
+      description: Recording session guidance
+    - name: scene-organizer
+      description: Scene organization and cleanup
+    - name: quick-status
+      description: Brief status summary
+    - name: scene-designer
+      description: Visual layout creation
+    - name: source-management
+      description: Manage source visibility and properties
+    - name: visual-setup
+      description: Configure screenshot monitoring
+
+# Default permissions
+default_permissions:
+  permission_level: write
+  rate_limit_per_minute: 120  # High for real-time production
+  allowed_tools: null  # All tools available
+
+# Tags for discovery
+tags:
+  - video
+  - streaming
+  - recording
+  - obs
+  - live-production
+  - broadcasting
+  - scenes
+  - audio
+
+# Default capability tags for agents
+default_capability_tags:
+  - media.video_produce
+  - media.stream_control
+  - media.record
+  - media.scene_manage
+  - media.audio_control

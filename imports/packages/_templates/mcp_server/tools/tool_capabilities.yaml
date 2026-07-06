@@ -1,0 +1,46 @@
+# Tool Capability Mappings
+# Maps each tool to its provided capabilities from the taxonomy
+#
+# This file enables capability-based tool discovery:
+# - Agents declare required capabilities (e.g., "memory.persist")
+# - Tool discovery matches capabilities to find relevant tools
+# - Tools are only surfaced if the MCP server is configured
+#
+# See: imports/packages/platform/system/capability_taxonomy.yaml
+
+tools:
+  # Example tool mapping
+  {{TOOL_NAME_1}}:
+    description: "{{TOOL_1_DESCRIPTION}}"
+    capabilities:
+      - "{{CATEGORY}}.{{ACTION_1}}"
+    # Optional: Override default permission level
+    permission_level: "{{PERMISSION_LEVEL}}"
+
+  {{TOOL_NAME_2}}:
+    description: "{{TOOL_2_DESCRIPTION}}"
+    capabilities:
+      - "{{CATEGORY}}.{{ACTION_2}}"
+
+  # Tools can provide multiple capabilities
+  {{TOOL_NAME_3}}:
+    description: "{{TOOL_3_DESCRIPTION}}"
+    capabilities:
+      - "{{CATEGORY}}.{{ACTION_1}}"
+      - "{{CATEGORY}}.{{ACTION_2}}"
+    # Some tools may require higher permission
+    permission_level: "write"
+
+# Capability groups (optional)
+# Define logical groupings for related tools
+capability_groups:
+  "{{CATEGORY}}_core":
+    description: "Core {{CATEGORY}} operations"
+    tools:
+      - "{{TOOL_NAME_1}}"
+      - "{{TOOL_NAME_2}}"
+
+  "{{CATEGORY}}_advanced":
+    description: "Advanced {{CATEGORY}} operations"
+    tools:
+      - "{{TOOL_NAME_3}}"

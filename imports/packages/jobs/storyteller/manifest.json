@@ -1,0 +1,65 @@
+{
+  "format_version": "1.0",
+  "package_id": "storyteller",
+  "package_type": "job",
+  "display_name": "Storyteller Job",
+  "description": "Craft narratives - fiction, lore, character backstories, world history, or brand stories. The voice that gives meaning to events.",
+  "version": "1.1.0",
+  "job_slug": "storyteller",
+  "job_display_name": "Storyteller",
+  "job_category": "creation",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "content",
+    "media",
+    "memory",
+    "social"
+  ],
+  "required_capabilities": [
+    "content.create",
+    "content.summarize",
+    "social.post",
+    "memory.persist",
+    "memory.recall"
+  ],
+  "components": {
+    "tools": 10,
+    "mcp_requirements": 4,
+    "scheduled_tasks": 0
+  },
+  "has_scheduled_tasks": false,
+  "has_workflow_policy": true,
+  "tags": [
+    "job",
+    "creation"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "content",
+    "media",
+    "memory",
+    "social"
+  ],
+  "target_ecosystems": [
+    "admin",
+    "brand",
+    "social"
+  ],
+  "signature": "b25b4151bae07ed75ea74c9601277853690ac6bd31b67faecbe669d5973823f2ff6fe86bf542cfe43a3b5e27b55d825f1d90cf09a81dda8de654da183ebc3108",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:49.433845+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

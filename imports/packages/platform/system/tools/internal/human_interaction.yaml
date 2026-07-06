@@ -1,0 +1,89 @@
+display_name: Human Interaction MCP Server
+description: Agent-to-human workflow tools including user discovery, contact, and
+  escalation. Enables human-in-the-loop workflows, approval requests, and proactive
+  agent communication with users.
+transport_type: sse
+scope: ecosystem
+is_official: false
+is_internal: true
+action_cost: 3
+required_secrets: []
+config_schema:
+  type: object
+  properties: {}
+  required: []
+default_permissions:
+  permission_level: read_write
+  rate_limit_per_minute: 10
+capability_metadata:
+  type: human_interaction
+  capabilities:
+    contact_human: true
+    user_discovery: true
+    profile_access: true
+    member_listing: true
+    approval_requests: true
+    escalations: true
+    multi_tenant: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking: null
+  mcp_connection:
+    url: http://mcp-human-interaction:8080/mcp/
+    transport: sse
+    timeout: 30
+  mcp_tools:
+  - name: contact_human
+    description: Proactively contact a human user from an agent for escalations, approvals,
+      or updates
+    required_params:
+    - user_identifier
+    - message
+    optional_params:
+    - subject
+    - priority
+    - requires_response
+    returns: contact_result_with_notification_id
+  - name: find_user
+    description: Find users by role, email, name, or ID for agent-to-human workflows
+    required_params:
+    - search_type
+    - search_value
+    optional_params:
+    - return_all
+    returns: user_list
+  - name: list_ecosystem_members
+    description: List all members in the current ecosystem for user discovery
+    required_params: []
+    optional_params:
+    - role_filter
+    - include_details
+    returns: member_list
+  - name: get_user_profile
+    description: Get detailed profile information for a specific user
+    required_params:
+    - user_id
+    optional_params: []
+    returns: user_profile
+  - name: request_approval
+    description: Request approval from a user for an action
+    required_params:
+    - user_id
+    - action_description
+    optional_params:
+    - urgency
+    - expires_in_hours
+    returns: approval_request_result
+  - name: check_approval_status
+    description: Check the status of a pending approval request
+    required_params:
+    - approval_id
+    optional_params: []
+    returns: approval_status
+  - name: health_check
+    description: Check the health status of the Human Interaction MCP Server
+    required_params: []
+    optional_params: []
+    returns: health_status
+slug: human_interaction

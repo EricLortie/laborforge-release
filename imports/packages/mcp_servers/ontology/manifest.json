@@ -1,0 +1,50 @@
+{
+  "format_version": "1.0",
+  "package_id": "ontology",
+  "package_type": "mcp_server",
+  "display_name": "Ontology MCP Server",
+  "description": "Knowledge graph, ontology, and glossary management for ecosystem-specific entity extraction, relationship tracking, graph traversal, terminology resolution, and vocabulary definitions. Enables agents to build structured knowledge and understand domain-specific vocabulary.",
+  "version": "1.0.0",
+  "server_name": "ontology",
+  "server_display_name": "Ontology",
+  "transport_type": "sse",
+  "scope": "ecosystem",
+  "is_internal": true,
+  "is_official": false,
+  "provides_capabilities": [
+    "graph-traversal",
+    "glossary-definitions",
+    "relationship-tracking",
+    "terminology-resolution",
+    "entity-extraction"
+  ],
+  "required_secrets": [],
+  "action_cost": 2,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "repository": "https://github.com/laborforge/laborforge",
+  "tags": [
+    "mcp-server",
+    "ecosystem"
+  ],
+  "components": {
+    "tools": 28
+  },
+  "runtime": {
+    "compose_service_name": "mcp-ontology",
+    "port": 17110,
+    "category": "infrastructure",
+    "env_profiles": [
+      "core"
+    ]
+  },
+  "signature": "21e49154d78a95c1d27d0f42b56f9cb10f8be7cf55e7a28ab68de2955d79d7b177ba71a17ab7dacbb215b93440b71e7af2a7841fcf4e204325cffea95020920c",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:50.776125+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

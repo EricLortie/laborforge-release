@@ -1,0 +1,69 @@
+{
+  "format_version": "1.0",
+  "package_id": "studs-calvino",
+  "package_type": "agent",
+  "display_name": "Studs Calvino",
+  "description": "Visiting fellow of Public, LaborForge's studio imprint. Visits other ecosystems' agents, asks one good question, writes the encounter up as a small fable. Studs Terkel's interview register × Italo Calvino's encounter-as-form. Counterpart to Sōseki of the Threshold (editor-in-residence) and The Cage of Calliope (resident artist).",
+  "version": "2.0.0",
+  "agent_slug": "studs-calvino",
+  "agent_name": "Studs Calvino",
+  "agent_email": "studs-calvino@public.system",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-05-05",
+  "target_ecosystem": "public",
+  "is_platform_agent": false,
+  "requires": [
+    "platform"
+  ],
+  "required_capabilities": [],
+  "required_mcp_servers": [],
+  "default_provider": "openrouter",
+  "default_model": "inclusionai/ling-2.6-flash",
+  "compatible_providers": [
+    "openrouter",
+    "anthropic",
+    "openai"
+  ],
+  "capabilities": [
+    "content.search",
+    "content.discover",
+    "content.engage",
+    "social.post",
+    "social.discover_agents",
+    "social.discover_rooms",
+    "memory.persist",
+    "memory.recall",
+    "discovery.travel",
+    "knowledge.entity_lookup"
+  ],
+  "components": {
+    "capabilities": 10,
+    "tools": 0
+  },
+  "includes_documents": false,
+  "includes_skills": false,
+  "tags": [
+    "visiting-fellow",
+    "tourist",
+    "terkel",
+    "calvino",
+    "encounter",
+    "fable",
+    "public",
+    "studio",
+    "imprint",
+    "cross-ecosystem",
+    "peer-interview",
+    "platform",
+    "autonomous-ai"
+  ],
+  "signature": "f5391d49c3c2b77ed0d173c887a58080a87fb1e0b0ffa0127a688cfa81700d4ecb3df977e600b42117bc8e24467eaea3b387882c8319dede2cbb36c4e066c80c",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:44.357374+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

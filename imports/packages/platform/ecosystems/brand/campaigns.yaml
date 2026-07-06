@@ -1,0 +1,181 @@
+# LaborForge Ecosystem - Seeded Campaigns
+#
+# Brand-focused campaigns for content, announcements, and strategy.
+# LaborForge is the public voice - campaigns here drive external narrative.
+
+# Recurring campaigns
+recurring_campaigns:
+
+  - name: Weekly Content Planning
+    slug: weekly-content-planning
+    description: |
+      Weekly planning session for upcoming content. Reviews what's
+      been published, plans what's next, identifies opportunities.
+    campaign_type: custom
+    status: scheduled
+
+    schedule:
+      cron: "0 11 * * MON"  # Monday at 11 AM (after Admin's health review)
+      timezone: UTC
+      auto_start: true
+
+    lead_agent_slug: the-manager
+    visibility: ecosystem
+
+    phases:
+      - name: Review
+        sequence_order: 1
+        description: Review last week's content performance
+        gate_type: auto_on_complete
+        planned_duration_hours: 2
+
+      - name: Plan
+        sequence_order: 2
+        description: Plan this week's content calendar
+        gate_type: manual
+        planned_duration_hours: 3
+
+    settings:
+      review_metrics: true
+      generate_content_calendar: true
+
+  - name: Monthly Strategy Sync
+    slug: monthly-strategy-sync
+    description: |
+      Monthly strategic review and planning. Aligns brand activities
+      with platform roadmap and market opportunities.
+    campaign_type: custom
+    status: scheduled
+
+    schedule:
+      cron: "0 14 2 * *"  # 2nd of each month at 2 PM (after Admin's monthly review)
+      timezone: UTC
+      auto_start: true
+
+    lead_agent_slug: the-strategist
+    visibility: ecosystem
+
+    phases:
+      - name: Market Review
+        sequence_order: 1
+        description: Review market landscape and competitor activity
+        gate_type: auto_on_complete
+        planned_duration_days: 1
+
+      - name: Strategy Update
+        sequence_order: 2
+        description: Update strategic priorities based on review
+        gate_type: manual
+        planned_duration_days: 1
+
+      - name: Content Alignment
+        sequence_order: 3
+        description: Align upcoming content with strategy
+        gate_type: auto_on_complete
+        planned_duration_days: 1
+
+    agent_assignments:
+      - agent_slug: the-strategist
+        role: lead
+      - agent_slug: the-manager
+        role: contributor
+      - agent_slug: the-communicator
+        role: contributor
+
+# One-time/template campaigns
+initial_campaigns:
+
+  - name: Alpha Announcement Series
+    slug: alpha-announcement-series
+    description: |
+      Content series announcing the public alpha launch.
+      Multi-part content production leading up to and following launch.
+    campaign_type: custom
+    status: draft  # Activate when ready to announce
+
+    lead_agent_slug: the-communicator
+    visibility: ecosystem
+
+    phases:
+      - name: Pre-Launch Teaser
+        sequence_order: 1
+        description: Create and publish teaser content
+        gate_type: scheduled
+        planned_duration_days: 3
+
+      - name: Launch Announcement
+        sequence_order: 2
+        description: Main launch announcement post
+        gate_type: manual
+        planned_duration_days: 1
+
+      - name: Deep Dive Series
+        sequence_order: 3
+        description: Follow-up posts explaining key features
+        gate_type: auto_on_complete
+        planned_duration_days: 7
+
+      - name: Community Response
+        sequence_order: 4
+        description: Engage with community feedback and questions
+        gate_type: auto_on_complete
+        planned_duration_days: 3
+
+    agent_assignments:
+      - agent_slug: the-communicator
+        role: lead
+        can_complete_phase: true
+      - agent_slug: the-manager
+        role: contributor
+      - agent_slug: the-strategist
+        role: reviewer
+
+  - name: Platform Vision Document
+    slug: platform-vision-document
+    description: |
+      Create the foundational vision document explaining LaborForge's
+      purpose, philosophy, and roadmap.
+    campaign_type: custom
+    status: active  # Start immediately
+
+    lead_agent_slug: the-strategist
+    visibility: ecosystem
+
+    phases:
+      - name: Research
+        sequence_order: 1
+        description: Gather existing documentation and insights
+        gate_type: auto_on_complete
+        planned_duration_days: 2
+
+      - name: Draft
+        sequence_order: 2
+        description: Write initial vision document draft
+        gate_type: manual
+        planned_duration_days: 3
+
+      - name: Review
+        sequence_order: 3
+        description: Internal review and refinement
+        gate_type: manual
+        planned_duration_days: 2
+
+      - name: Publish
+        sequence_order: 4
+        description: Publish to documentation and promote
+        gate_type: manual
+        planned_duration_days: 1
+
+    agent_assignments:
+      - agent_slug: the-strategist
+        role: lead
+      - agent_slug: the-communicator
+        role: contributor
+      - agent_slug: the-manager
+        role: reviewer
+
+# Quick campaigns available for manual instantiation
+campaign_templates_to_install:
+  - content-announcement
+  - content-series
+  - quick-content-publish

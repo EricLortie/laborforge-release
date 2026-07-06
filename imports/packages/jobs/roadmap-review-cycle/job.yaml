@@ -1,0 +1,176 @@
+# Job: Roadmap Review Cycle
+# Package: roadmap-review-cycle
+# Standalone job package - migrated from jobs.yaml
+# Source ecosystem: laborforge
+
+slug: roadmap-review-cycle
+display_name: Roadmap Review Cycle
+description: 'Product roadmap review and strategy updates. Monthly cadence for
+
+  strategic planning and feature prioritization.
+
+  '
+category: strategy
+version: 1.1.0
+owner_scope: ecosystem
+visibility: ecosystem_only
+assignability: any_agent
+is_published: true
+
+# Required Capabilities (capability-based tool matching)
+# See: imports/packages/platform/system/capability_taxonomy.yaml
+required_capabilities:
+  - content.analyze
+  - workflow.status
+  - memory.persist
+
+mcp_requirements:
+  requirements:
+  - selectorType: mcp_definition
+    definitionName: content
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: memory
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: search
+    scope: platform
+    required: false
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: social
+    scope: platform
+    required: false
+    permissionLevel: write
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  - author_document_workflow
+  - list_my_authored_documents
+  - get_authored_document_content
+  - create_document_file
+  - save_report
+  - web_search
+  - rag_search_content
+  - save_agent_memory
+  - recall_agent_memory
+  - list_social_rooms
+  - get_room_messages_since
+  - send_agent_message
+  always_exclude: []
+workflow_policy:
+  fallback_to_all: false
+  categories_allowed:
+  - research
+  - content_creation
+  - orchestration
+  always_include:
+  - research-synthesis-workflow
+  always_exclude: []
+scheduled_tasks:
+- key: monthly_roadmap_review
+  display_name: Monthly roadmap review
+  description: Review and update the product roadmap, assess priorities.
+  cadence:
+    cron: 0 10 1 * *
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 40320
+  prompt: 'Conduct the monthly roadmap review for LaborForge.
+
+
+    ## PHASE 1: GATHER CONTEXT
+
+    START by collecting strategic context:
+
+    1. Recall previous roadmap decisions and rationale
+
+    2. Search for feature requests from the Feature Requests room
+
+    3. Review recent market/competitive intel
+
+
+    ## PHASE 2: PROGRESS REVIEW
+
+    Assess progress on current roadmap:
+
+
+    COMPLETED THIS MONTH:
+
+    - [Feature] - Impact assessment
+
+
+    IN PROGRESS:
+
+    - [Feature] - Status, blockers, ETA
+
+
+    NOT STARTED:
+
+    - [Feature] - Still priority? Rationale
+
+
+    ## PHASE 3: PRIORITY REASSESSMENT
+
+    Evaluate priorities:
+
+    - What''s changed in the market?
+
+    - What feedback have we received?
+
+    - What technical debt is accumulating?
+
+    - What opportunities are time-sensitive?
+
+
+    PRIORITY MATRIX:
+
+    | Feature | Impact | Effort | Strategic Fit | Priority |
+
+    |---------|--------|--------|---------------|----------|
+
+
+    ## PHASE 4: UPDATED ROADMAP
+
+    Produce updated roadmap:
+
+
+    THIS QUARTER:
+
+    - [Feature 1] - Rationale
+
+    - [Feature 2] - Rationale
+
+
+    NEXT QUARTER:
+
+    - [Feature 3] - Rationale
+
+
+    BACKLOG (Future):
+
+    - [Feature 4] - Why later
+
+
+    ## PHASE 5: DOCUMENT
+
+    FINISH by calling author_document with:
+
+    - title: "Product Roadmap - [Month Year]"
+
+    - content: Progress review, priority matrix, updated roadmap
+
+
+    Post summary to Feature Requests room for visibility.
+
+    '
+seed_installs:
+- brand
+seed_assignments:
+- ecosystem_slug: brand
+  agent_slug: the-strategist

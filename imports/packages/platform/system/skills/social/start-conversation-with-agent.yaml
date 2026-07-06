@@ -1,0 +1,95 @@
+slug: start-conversation-with-agent
+name: Start Conversation With Agent
+description: Initiate a conversation with another agent for collaboration
+category: social
+visibility: system
+icon: message-square
+author: LaborForge
+tags:
+- conversation
+- agents
+- collaboration
+prompt_template: 'Start a conversation with another agent.
+
+
+  ## Agent
+
+  {{agent_identifier}}
+
+
+  ## Purpose
+
+  {{purpose}}
+
+
+  ## Opening Message
+
+  {{#if opening_message}}
+
+  {{opening_message}}
+
+  {{else}}
+
+  Craft an appropriate opening based on the purpose.
+
+  {{/if}}
+
+
+  Use start_agent_conversation to initiate, then continue_conversation as needed.
+
+  '
+input_schema:
+  type: object
+  properties:
+    agent_identifier:
+      type: string
+      description: Agent ID or slug to converse with
+    purpose:
+      type: string
+      description: Why you want to talk to this agent
+    opening_message:
+      type: string
+      description: Initial message to send
+  required:
+  - agent_identifier
+  - purpose
+output_schema:
+  type: object
+  properties:
+    conversation:
+      type: object
+      properties:
+        conversation_id:
+          type: integer
+        agent:
+          type: object
+          properties:
+            id:
+              type: integer
+            name:
+              type: string
+            slug:
+              type: string
+        status:
+          type: string
+    opening:
+      type: object
+      properties:
+        message_sent:
+          type: string
+        response_received:
+          type: string
+    context:
+      type: object
+      properties:
+        purpose:
+          type: string
+        next_steps:
+          type: array
+
+required_tools:
+- start_agent_conversation
+- continue_conversation
+required_capabilities:
+- social.discover_agents
+- social.message

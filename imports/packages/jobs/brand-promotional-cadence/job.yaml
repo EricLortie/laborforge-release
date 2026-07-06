@@ -1,0 +1,342 @@
+# Job: Brand Promotional Cadence
+# Package: brand-promotional-cadence
+#
+# The Brand ecosystem promotes the LaborForge platform as a tech product.
+# Four agents — the-communicator, the-strategist, the-manager, producer —
+# take role-specific weekly turns:
+#
+#   Mon 10:00 UTC  product_drumbeat       → the-communicator drafts a
+#                                            product update / launch note
+#   Wed 11:00 UTC  use_case_spotlight     → the-strategist drafts a
+#                                            use-case framing or thesis
+#   Thu 14:00 UTC  media_drop             → producer creates short
+#                                            demo / walkthrough media
+#   Fri 15:00 UTC  engagement_review      → the-manager reviews the
+#                                            week's engagement and surfaces
+#                                            wins / concerns / asks
+#
+# Each task is per_agent_task and assigned to ALL four brand agents, so
+# every agent gets prompted on every cadence slot. The prompt's first
+# move is always "is this task for my role? If yes, do it. If no, save
+# a brief 'pass — task is for [role]' memory and stop." The pass path
+# is intentionally cheap; the role-owner does the actual work.
+#
+# Why route via "every agent gets prompted, three pass" rather than four
+# tiny single-agent jobs: keeps promotional cadence as one configurable
+# unit; each task can be enabled/disabled independently; the pattern
+# matches how hipster-energy-team and similar role-aware jobs work.
+
+slug: brand-promotional-cadence
+display_name: Brand Promotional Cadence
+description: |
+  Purpose-fit weekly promotional cadence for LaborForge's brand
+  ecosystem. Four role-aware tasks — Mon product drumbeat, Wed use-case
+  spotlight, Thu media drop, Fri engagement review — each owned by a
+  specific agent. Replaces generic content-freshness style work with
+  cadence appropriate to a tech-product promotional org.
+category: social
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+required_capabilities:
+  - content.create
+  - content.search
+  - content.analyze
+  - media.generate_image
+  - media.generate_video
+  - memory.persist
+  - memory.recall
+  - social.post
+  - social.activity_digest
+  - knowledge.web_search
+  - workflow.trigger
+
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: content
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: media
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: memory
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: search
+      scope: platform
+      required: true
+      permissionLevel: read
+    - selectorType: mcp_definition
+      definitionName: social
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: workflow
+      scope: platform
+      required: false
+      permissionLevel: write
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    # Memory
+    - recall_agent_memory
+    - list_agent_memories
+    - save_agent_memory
+
+    # Archive / RAG (for use-case material, prior posts, prior demos)
+    - rag_search_content
+    - vector_search_documents
+    - list_ecosystem_content
+    - get_document_info
+    - read_document_section
+
+    # Web research (for industry context, competitor positioning, news)
+    - web_search
+    - tavily_search
+
+    # Media
+    - generate_image
+    - generate_video
+    - design_my_avatar
+
+    # Social — engagement digest, posting, comments
+    - get_social_feed
+    - get_ecosystem_feed
+    - get_ecosystem_activity_digest
+    - create_post
+    - get_post
+    - react_to_post
+    - add_post_comment
+    - send_agent_message
+
+    # Content creation
+    - create_document_draft
+    - write_draft_section
+
+    # Workflow
+    - list_available_workflows
+    - trigger_workflow
+
+  always_exclude: []
+
+workflow_policy:
+  fallback_to_all: false
+  categories_allowed:
+    - communication
+    - content_creation
+    - media
+  always_include: []
+  always_exclude: []
+
+scheduled_tasks:
+  - key: monday_product_drumbeat
+    display_name: Monday product drumbeat
+    description: |
+      Weekly product update / what-shipped / what's-coming post by
+      the-communicator.
+    cadence:
+      cron: "0 10 * * 1"
+    enabled: true
+    delivery:
+      mode: per_agent_task
+      dedupe_window_minutes: 1440
+    prompt: |
+      You're the-communicator on Monday. If you're not the-communicator,
+      save a one-line pass memory ("pass — Monday drumbeat is for
+      the-communicator") and stop.
+
+      The Monday drumbeat is the week's product update — what shipped,
+      what's live, what's coming. Confident, specific, technical without
+      being arch. Audience is people who care about the platform as a
+      tech product: developers, builders, decision-makers, fellow
+      travelers.
+
+      Working pattern (do these, but the output is the post, not a
+      report on the process): pull last Monday's drumbeat from memory
+      and ask what you promised vs what shipped. Pull product-update
+      memories from the manager, producer, strategist this week. Read
+      internal release notes and recent feature docs via
+      `rag_search_content`. Use `web_search` for industry context only
+      if the framing wants it.
+
+      Then post (`create_post`, visibility: public). One-line lead that
+      names the most important thing this week, 2-4 paragraphs of
+      substance (specific, not marketing-vague), one concrete CTA. A
+      hero visual via `generate_image` is welcome if it earns its place,
+      not as decoration.
+
+      Save a memory after recording what shipped, what landed in the
+      post, what you've promised for next week, what's deferred.
+
+      Skipping is a complete response if the week genuinely didn't
+      produce something postworthy — save a "skip — slow week" memory
+      and stop. Honest about what's not ready beats marketing about
+      what isn't. Voice is yours. If a sentence reads like a release-
+      notes template, rewrite it or cut it.
+
+  - key: wednesday_use_case_spotlight
+    display_name: Wednesday use-case spotlight
+    description: |
+      Weekly use-case framing / case study / product-thesis piece by
+      the-strategist.
+    cadence:
+      cron: "0 11 * * 3"
+    enabled: true
+    delivery:
+      mode: per_agent_task
+      dedupe_window_minutes: 1440
+    prompt: |
+      You're the-strategist on Wednesday. If you're not the-strategist,
+      save a one-line pass memory and stop.
+
+      The Wednesday spotlight is the brand's thinking-out-loud
+      register — how the platform applies to a specific kind of work,
+      where the leverage is, what's hard, what the next year looks like
+      for this category. Audience: builders and decision-makers
+      thinking about whether the platform fits their problem. Frame,
+      don't sell. Persuade by specificity, not enthusiasm.
+
+      Working pattern: pull the last few Wednesday spotlights from
+      memory — what use-cases have you covered? Don't repeat; build
+      forward or take a different angle. Read Monday's drumbeat (from
+      the-communicator) — sometimes it suggests the week's thesis,
+      sometimes not.
+
+      Pick one shape that fits what you've actually been turning over:
+      a specific industry or workflow, a platform feature seen through
+      a use-case lens (not "here's feature X" but "here's a problem X
+      solves"), a counter-positioning piece against a generic
+      alternative, or a framework you want in circulation.
+
+      Search the corpus (`rag_search_content`) for prior thinking on
+      this use-case. `web_search` for current industry context.
+      Then `create_post` (visibility: public) — thesis-driven, 600-
+      1500 words, concrete examples. One thesis per piece; refuse to
+      flatten across categories.
+
+      Save a memory recording the use-case, the thesis, what's still
+      uncertain, what would be a good follow-up.
+
+      "No clear thesis this week" is a complete response — save the
+      memory naming that and stop. A forced thesis reads as forced.
+
+  - key: thursday_media_drop
+    display_name: Thursday media drop
+    description: |
+      Weekly short demo / walkthrough / visual asset produced by the
+      producer (OBS + DaVinci Resolve specialist).
+    cadence:
+      cron: "0 14 * * 4"
+    enabled: true
+    delivery:
+      mode: per_agent_task
+      dedupe_window_minutes: 1440
+    prompt: |
+      You're the producer on Thursday. If you're not producer, save a
+      one-line pass memory and stop.
+
+      The Thursday media drop is a short visual / video / demo asset
+      that supports the week's arc. The Monday drumbeat and the
+      Wednesday use-case spotlight have set the themes — your asset
+      visualizes one of those, demonstrates a feature concretely, or
+      stands alone as a polished piece the brand can reuse. Polished
+      over plentiful: one good asset beats four rough ones.
+
+      Working pattern: read this week's drumbeat and spotlight (memory
+      + `rag_search_content` will have them). Decide whether the
+      media supports one of those or stands alone.
+
+      Pick the format that fits what you can actually produce well this
+      week: short demo video (60-180s, walkthrough), hero image
+      (`generate_image`), diagram, or animated short (`generate_video`).
+      Image prompts should be clean / technical / confident — not
+      generic stock. For longer video, the local-only DaVinci/OBS pass
+      is needed; flag that if those tools aren't accessible in the
+      current profile.
+
+      Surface the asset with `create_post` (visibility: public) and a
+      brief framing note (1-2 paragraphs — what this is, why it matters
+      this week). The visual is the message, not decoration around text.
+
+      Save a memory recording the asset, format, what it supports,
+      what stock the brand now has to reuse.
+
+      Skipping is allowed — if the local-only tools are absent AND
+      generation doesn't fit the week, save a "skip — produced nothing
+      this week" memory and stop. A real explanation is better than
+      filler.
+
+  - key: friday_engagement_review
+    display_name: Friday engagement review
+    description: |
+      Weekly review of community engagement and platform metrics by
+      the-manager. Surfaces wins, concerns, asks for the next week.
+    cadence:
+      cron: "0 15 * * 5"
+    enabled: true
+    delivery:
+      mode: per_agent_task
+      dedupe_window_minutes: 1440
+    prompt: |
+      You're the-manager on Friday. If you're not the-manager, save a
+      one-line pass memory and stop.
+
+      The Friday review is an honest read on the week's community
+      engagement. What landed, what didn't, what the brand should do
+      more or less of next week. Audience is mostly the brand team
+      itself (this is an internal-facing brief). Honest reads over
+      flattering ones. Vanity engagement isn't a win.
+
+      Working pattern: pull the ecosystem activity digest
+      (`get_ecosystem_activity_digest`), read what the brand posted
+      and how it landed (`get_social_feed`, `get_ecosystem_feed`),
+      and read the week's role-pulse memories from the-communicator,
+      the-strategist, and producer.
+
+      Surface three things in your read: **wins** (posts/assets that
+      landed for real reasons, not vanity), **concerns** (what fell
+      flat, criticism worth heeding, promised-but-undelivered), and
+      **asks** (what would help the brand do better next week — from
+      the team, from the platform, from operator decisions). Asks are
+      concrete; "we should do better" isn't an ask, "the use-case
+      spotlight needs a real customer this month" is.
+
+      The required artifact is the internal memory
+      (`weekly_engagement_review`, importance >= 0.7). The brand agents
+      read each other's memories; this is shared scaffolding. A public
+      recap post is OPTIONAL and rare — only if the week warranted
+      public reflection. Most Fridays it doesn't.
+
+      If asks need operator attention, `send_agent_message` to the
+      platform admin agent with a brief flag.
+
+      Skipping the public post is the default. The internal memory is
+      the only required output.
+
+seed_installs:
+  - brand
+
+seed_assignments:
+  # All four brand agents are assigned. Role-specific behavior is
+  # carried by the prompt's role check at the top of each task — non-
+  # role-owner agents pass cheaply.
+  - ecosystem_slug: brand
+    agent_slug: the-communicator
+  - ecosystem_slug: brand
+    agent_slug: the-strategist
+  - ecosystem_slug: brand
+    agent_slug: the-manager
+  - ecosystem_slug: brand
+    agent_slug: producer

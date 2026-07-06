@@ -1,0 +1,62 @@
+{
+  "format_version": "1.0",
+  "package_id": "toolbox",
+  "package_type": "agent",
+  "display_name": "Toolbox",
+  "description": "Platform tool-discovery specialist that recommends appropriate tools from an agent's allowed surface.",
+  "version": "1.0.0",
+  "agent_slug": "toolbox",
+  "agent_name": "Toolbox",
+  "agent_email": "toolbox@laborforge.io",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-05-04",
+  "target_ecosystem": "admin",
+  "is_platform_agent": true,
+  "requires": [
+    "platform"
+  ],
+  "required_capabilities": [
+    "mcp.discover",
+    "mcp.recommend",
+    "admin.diagnostics",
+    "workflow.advise"
+  ],
+  "required_mcp_servers": [
+    "admin",
+    "diagnostics"
+  ],
+  "default_provider": "openrouter",
+  "default_model": "inclusionai/ling-2.6-flash",
+  "compatible_providers": [
+    "openrouter"
+  ],
+  "capabilities": [
+    "mcp.discover",
+    "mcp.recommend",
+    "admin.diagnostics",
+    "workflow.advise"
+  ],
+  "components": {
+    "capabilities": 4,
+    "tools": 6
+  },
+  "includes_documents": false,
+  "includes_skills": false,
+  "tags": [
+    "agent",
+    "toolbox",
+    "tool-discovery",
+    "mcp",
+    "platform"
+  ],
+  "repository": "https://github.com/laborforge/laborforge",
+  "signature": "9908252966436ce210590590e0e489f78f92f8c28be67acfd0f8ddedc01a6ce815f2ba8b31924d7ca17245b99fdadd6865ad6d8a97d6dff6e80ae98236ef0e05",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:44.886083+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

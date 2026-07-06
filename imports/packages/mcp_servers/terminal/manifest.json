@@ -1,0 +1,57 @@
+{
+  "format_version": "1.0",
+  "package_id": "terminal",
+  "package_type": "mcp_server",
+  "display_name": "Terminal MCP Server",
+  "description": "Tiered autonomous terminal execution for AI agents. Three execution tiers: Direct (fast subprocess), Claude Code (complex tasks), and E2B Sandbox (isolated microVM). Automatic tier selection based on command analysis. Guardrails against catastrophic commands with full audit logging.",
+  "version": "1.0.0",
+  "server_name": "terminal",
+  "server_display_name": "Terminal",
+  "transport_type": "sse",
+  "scope": "platform",
+  "is_internal": true,
+  "is_official": false,
+  "provides_capabilities": [
+    "command-execution",
+    "catastrophe-prevention",
+    "e2b-sandbox-isolation",
+    "tiered-execution",
+    "docker-execution",
+    "policy-evaluation",
+    "auto-tier-selection",
+    "audit-logging",
+    "claude-code-integration"
+  ],
+  "required_secrets": [
+    "E2B_API_KEY"
+  ],
+  "action_cost": 10,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "repository": "https://github.com/laborforge/laborforge",
+  "tags": [
+    "mcp-server",
+    "platform"
+  ],
+  "components": {
+    "tools": 9
+  },
+  "runtime": {
+    "compose_service_name": "mcp-terminal",
+    "port": 17124,
+    "category": "infrastructure",
+    "env_profiles": [
+      "dev",
+      "local"
+    ]
+  },
+  "signature": "029846072731ecca78f810853bbf5420659a4664bf9ee177de1e1b9f16f508ac335c5f7d2cc1b1bfa40eca1a2eed9fcff554663be806f777127666f3febde407",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:51.253871+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

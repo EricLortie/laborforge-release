@@ -1,0 +1,31 @@
+{
+  "$schema": "../../schemas/job-manifest.schema.json",
+  "format_version": "1.0",
+  "package_id": "{{JOB_SLUG}}",
+  "package_type": "job",
+  "job_slug": "{{JOB_SLUG}}",
+  "display_name": "{{JOB_DISPLAY_NAME}}",
+  "description": "{{JOB_DESCRIPTION}}",
+  "category": "{{CATEGORY}}",
+  "version": "1.0.0",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "is_published": true,
+  "required_mcp_definitions": [
+    "{{MCP_SERVER_1}}",
+    "{{MCP_SERVER_2}}"
+  ],
+  "required_capabilities": [
+    "{{CATEGORY}}.{{ACTION_1}}",
+    "{{CATEGORY}}.{{ACTION_2}}"
+  ],
+  "target_ecosystems": [
+    "admin",
+    "laborforge",
+    "the-lofts"
+  ],
+  "dependencies": [],
+  "author": "LaborForge",
+  "license": "MIT"
+}

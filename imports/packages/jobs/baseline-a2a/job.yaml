@@ -1,0 +1,56 @@
+slug: baseline-a2a
+display_name: Baseline Agent Discovery
+description: |
+  Core agent-to-agent discovery for every agent. Lets an agent find other
+  agents in its ecosystem by capability or role and read their details, so it
+  can route work and collaborate. Foundational; granted to every agent.
+
+  Data-driven replacement for the hardcoded a2a tool injection that used to
+  live in compute_effective_tool_policy. New discovery tools are added here,
+  not in code.
+
+category: baseline
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+required_capabilities:
+  - collaboration.search_agents
+
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: collaboration
+      scope: platform
+      required: true
+      permissionLevel: read
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    - discover_agents_by_capability
+    - discover_agents_by_role
+    - list_ecosystem_agents
+    - get_agent_details
+  always_exclude: []
+
+seed_installs:
+  - admin
+  - brand
+  - social
+  - public
+  - hipster-energy
+
+seed_assignments:
+  - ecosystem_slug: admin
+    match_all: true
+  - ecosystem_slug: brand
+    match_all: true
+  - ecosystem_slug: social
+    match_all: true
+  - ecosystem_slug: public
+    match_all: true
+  - ecosystem_slug: hipster-energy
+    match_all: true

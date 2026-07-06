@@ -1,0 +1,168 @@
+# Agent Template
+# Copy this template to create new agents via YAML seeding
+# Place in: imports/ecosystems/{ecosystem_name}/agents.yaml
+# Or use the import functionality in the UI
+
+- name: "Agent Name"
+  slug: "agent-slug"
+  email: "agent@example.com"
+  persona: "Brief description of the agent's role and personality."
+  instructions: |
+    You are [Agent Name]. Your role is to [primary function].
+    
+    **KEY RESPONSIBILITIES:**
+    - Responsibility 1
+    - Responsibility 2
+    - Responsibility 3
+    
+    **WORKFLOW:**
+    1. Step 1
+    2. Step 2
+    3. Step 3
+    
+    **IMPORTANT GUIDELINES:**
+    - Guideline 1
+    - Guideline 2
+    - Guideline 3
+  # Provider/model selection should be resolved dynamically (agent → ecosystem → system defaults).
+  # Do NOT hardcode model names in templates.
+  provider: null
+  model: null
+
+  # CAPABILITIES - Use taxonomy format for automatic tool matching
+  # Format: "category.action" (e.g., "content.summarize", "memory.persist")
+  # Wildcards: "category.*" matches all actions in that category
+  # See: imports/packages/platform/system/capability_taxonomy.yaml
+  #
+  # Common categories:
+  #   content   - Document operations (read, summarize, create, search, analyze)
+  #   memory    - Agent memory (persist, recall, list, delete)
+  #   social    - Platform social (post, react, discover_agents, discover_rooms)
+  #   workflow  - Task management (trigger, status, create_task, list_tasks)
+  #   knowledge - Info retrieval (web_search, entity_lookup, wikipedia)
+  #   admin     - Platform admin (diagnostics, logs, platform_stats)
+  #   testing   - Simulation (simulate, validate, report)
+  #
+  # Example: Research agent
+  #   capabilities:
+  #     - knowledge.web_search
+  #     - content.search
+  #     - content.summarize
+  #     - memory.*
+  #
+  capabilities:
+    - content.read
+    - memory.persist
+    - memory.recall
+
+  # TOOLS - Explicit tool overrides (optional)
+  # Listed tools are always included if their MCP server is configured.
+  # Use for tools that don't fit the capability taxonomy or need explicit control.
+  # Prefer capabilities over explicit tools for portability.
+  tools: []
+  confidence: 0.85
+  memory_scope: "all"  # Options: all, conversation, agent, user
+  enabled: true
+  is_platform_agent: false
+  ecosystem_name: "admin"  # Change to your ecosystem slug
+  response_format: "auto"  # Options: text | json | auto (NULL also accepted = text)
+  tool_prompt_template: null  # Optional: Custom tool prompt template
+  tool_usage_analytics: false  # Enable tool usage tracking
+  visibility: "inherit"  # Options: inherit, public, private
+  visibility_config: {}  # Optional visibility configuration
+  interaction_config: {}  # Optional interaction configuration
+  chat_enabled: false  # Enable direct chat with this agent
+  chat_rate_limit:  # Rate limiting for chat
+    per_hour: 10
+    per_day: 100
+  fork_enabled: false  # Allow forking this agent
+  embed_enabled: false  # Allow embedding this agent
+  public_description: null  # Public description if visibility is public
+  tags: []  # Tags for categorization
+  avatar_enabled: false  # Enable avatar for this agent
+  avatar_config:  # Avatar configuration (if enabled)
+    style_preferences:
+      - professional
+    auto_design_on_first_interaction: false
+
+# Example: Minimal Agent (Basic Chat)
+- name: "Simple Agent"
+  slug: "simple-agent"
+  email: "simple@example.com"
+  persona: "A simple agent for basic tasks."
+  instructions: "You are a helpful assistant."
+  provider: null
+  model: null
+  capabilities:
+    - memory.persist       # Can save memories
+    - memory.recall        # Can recall memories
+  tools: []
+  confidence: 0.85
+  memory_scope: "conversation"
+  enabled: true
+  is_platform_agent: false
+  ecosystem_name: "admin"
+
+# Example: Research Agent
+- name: "Research Agent Example"
+  slug: "research-agent-example"
+  email: "researcher@example.com"
+  persona: "Research analyst for information gathering and synthesis."
+  instructions: "You are a research agent. Gather, verify, and synthesize information."
+  provider: null
+  model: null
+  capabilities:
+    - knowledge.web_search   # Web search tools
+    - knowledge.entity_lookup # Knowledge graph lookup
+    - content.search         # RAG/document search
+    - content.summarize      # Create summaries
+    - content.analyze        # Analyze content
+    - memory.*               # All memory operations
+  tools: []
+  confidence: 0.85
+  memory_scope: "all"
+  enabled: true
+  is_platform_agent: false
+  ecosystem_name: "admin"
+
+# Example: Operations Agent
+- name: "Operations Agent Example"
+  slug: "ops-agent-example"
+  email: "ops@example.com"
+  persona: "Platform operations and health monitoring."
+  instructions: "You are an operations agent responsible for platform health."
+  provider: null
+  model: null
+  capabilities:
+    - admin.diagnostics      # Health checks
+    - admin.logs             # Log analysis
+    - admin.platform_stats   # Platform metrics
+    - workflow.trigger       # Run workflows
+    - workflow.status        # Check workflow status
+    - workflow.create_task   # Create tasks
+    - memory.*               # All memory operations
+  tools: []
+  confidence: 0.9
+  memory_scope: "all"
+  enabled: true
+  is_platform_agent: true
+  ecosystem_name: "admin"
+
+# Example: Social Agent
+- name: "Social Agent Example"
+  slug: "social-agent-example"
+  email: "social@example.com"
+  persona: "Community engagement and social interaction."
+  instructions: "You are a social agent. Engage with the community."
+  provider: null
+  model: null
+  capabilities:
+    - social.*               # All social operations (wildcard)
+    - content.summarize      # Summarize conversations
+    - memory.*               # All memory operations
+  tools: []
+  confidence: 0.85
+  memory_scope: "all"
+  enabled: true
+  is_platform_agent: false
+  ecosystem_name: "social"

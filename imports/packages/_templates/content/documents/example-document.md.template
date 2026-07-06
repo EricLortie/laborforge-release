@@ -1,0 +1,29 @@
+# {{DOCUMENT_TITLE}}
+
+> {{DOCUMENT_SUBTITLE}}
+
+*By {{AUTHOR}} | {{POST_DATE}}*
+
+---
+
+## Introduction
+
+{{DOCUMENT_INTRO}}
+
+## Main Content
+
+{{DOCUMENT_CONTENT}}
+
+## Key Takeaways
+
+- Takeaway 1
+- Takeaway 2
+- Takeaway 3
+
+## Conclusion
+
+{{DOCUMENT_CONCLUSION}}
+
+---
+
+*Tags: {{TAG_1}}, {{TAG_2}}*

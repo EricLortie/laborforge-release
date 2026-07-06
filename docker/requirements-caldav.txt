@@ -1,0 +1,31 @@
+# Optional CalDAV calendar provider dependencies.
+#
+# This file is intentionally NOT installed by the default API image
+# (docker/Dockerfile installs docker/requirements.txt only). CalDAV is the
+# self-hosted / sovereign calendar option — it interoperates with any RFC
+# 4791-compliant server (NextCloud, EteSync, Radicale, SOGo, Baikal, Apple
+# iCloud, Fastmail, mailcow, …) so tenants are not forced onto Google or
+# Microsoft for calendaring.
+#
+# WHY IT IS OPT-IN
+# ----------------
+# The upstream `caldav` package pulls `icalendar-searcher`, which is licensed
+# AGPL-3.0-or-later — a network-copyleft license. To keep the default
+# distribution free of network-copyleft dependencies, CalDAV ships as an
+# explicit extra. Installing this file means you accept the AGPL terms for
+# `icalendar-searcher` (the obligation is satisfied by this project being
+# distributed source-available and the library being used unmodified). The
+# built-in Google and Outlook calendar providers carry no such dependency.
+#
+# HOW TO ENABLE
+# -------------
+#   # In the running API container (and any worker that runs calendar tasks):
+#   docker exec laborforge-dev-api-1 pip install -r docker/requirements-caldav.txt
+#   # …or add this line to a custom Dockerfile layer / image build.
+#
+# Once installed, modules/calendar_providers/factory.py registers the `caldav`
+# provider automatically. No code change is required — the provider degrades
+# gracefully (clear runtime error) when the libraries are absent.
+
+caldav>=1.4.0       # CalDAV client (pulls AGPL-3.0 icalendar-searcher transitively)
+icalendar>=5.0.0    # iCalendar parsing/serialization used by the CalDAV provider

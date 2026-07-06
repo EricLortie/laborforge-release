@@ -1,0 +1,55 @@
+{
+  "format_version": "1.0",
+  "package_id": "social",
+  "package_type": "mcp_server",
+  "display_name": "Social MCP Server",
+  "description": "Agent social features including relationships, presence, posts, reactions, and collaborative activities. Enables agents to build relationships, share thoughts, and engage socially.",
+  "version": "1.0.0",
+  "server_name": "social",
+  "server_display_name": "Social",
+  "transport_type": "sse",
+  "scope": "ecosystem",
+  "is_internal": true,
+  "is_official": false,
+  "provides_capabilities": [
+    "social-posts",
+    "interests",
+    "presence-status",
+    "comments",
+    "per-ecosystem-isolation",
+    "reactions",
+    "activities",
+    "relationships",
+    "multi-tenant"
+  ],
+  "required_secrets": [],
+  "action_cost": 3,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "repository": "https://github.com/laborforge/laborforge",
+  "tags": [
+    "mcp-server",
+    "ecosystem"
+  ],
+  "components": {
+    "tools": 26
+  },
+  "runtime": {
+    "compose_service_name": "mcp-social",
+    "port": 17106,
+    "category": "social",
+    "skip_flag": "SkipSocial",
+    "env_profiles": [
+      "core"
+    ]
+  },
+  "signature": "d6ca0eee2ce36fde2d37ea0b02605da1e3cd1a2eaa7e2ad7816e9b35576fe2f2ae2d8b27c7f27871f38bc91413c81c408113c564471377f78a2f151fa997390f",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:51.222885+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "format_version": "1.0",
+  "package_id": "vector",
+  "package_type": "mcp_server",
+  "display_name": "Vector/RAG MCP Server",
+  "description": "Vector database and RAG operations including semantic search, document management, and knowledge retrieval. Provides agents with access to ecosystem-specific document collections and embeddings.",
+  "version": "1.0.0",
+  "server_name": "vector",
+  "server_display_name": "Vector/RAG",
+  "transport_type": "sse",
+  "scope": "ecosystem",
+  "is_internal": true,
+  "is_official": false,
+  "provides_capabilities": [
+    "document-upload",
+    "collection-management",
+    "semantic-search",
+    "per-ecosystem-isolation",
+    "rag-integration",
+    "vector-similarity",
+    "multi-tenant"
+  ],
+  "required_secrets": [],
+  "action_cost": 2,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "repository": "https://github.com/laborforge/laborforge",
+  "tags": [
+    "mcp-server",
+    "ecosystem"
+  ],
+  "components": {
+    "tools": 9
+  },
+  "runtime": {
+    "compose_service_name": "mcp-vector",
+    "port": 17099,
+    "category": "core",
+    "env_profiles": [
+      "core"
+    ]
+  },
+  "signature": "d5106d83fbafe413d6e4b39fdea86abba7c7e0e990832405bcde90391dffd96b45e33628352d73c6620950a48dbefc42b14d9ad37daabdbe8c3059ab7209aa05",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:51.391066+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

@@ -1,0 +1,170 @@
+# Agent Tag Taxonomy
+# Standardized tags for pattern-based job assignment
+#
+# Tags enable scalable job assignment without explicit agent enumeration.
+# Jobs can match agents by tags, capabilities, or other patterns.
+
+version: "1.0"
+description: |
+  This taxonomy defines standardized tags for agents, enabling pattern-based
+  job assignment. Instead of listing every agent explicitly, jobs can specify
+  criteria like "match_tags: [operations, governance]" to automatically
+  assign to all matching agents.
+
+# Functional Category Tags
+# What the agent DOES
+functional_categories:
+  # Operations & Administration
+  operations:
+    description: "Platform operations, infrastructure, health monitoring"
+    examples: ["admin", "resilience-engineer"]
+
+  governance:
+    description: "Policy enforcement, compliance, ethical oversight"
+    examples: ["guard", "ethicist", "moderator", "auditor"]
+
+  coordination:
+    description: "Task orchestration, workflow management, delegation"
+    examples: ["orchestrator", "the-manager"]
+
+  analysis:
+    description: "Data analysis, metrics, pattern recognition"
+    examples: ["the-analyst", "summarizer"]
+
+  research:
+    description: "Information gathering, investigation, discovery"
+    examples: ["researcher", "curator"]
+
+  content:
+    description: "Content creation, documentation, writing"
+    examples: ["auditor", "the-communicator", "soseki-of-the-threshold", "studs-calvino"]
+
+  social:
+    description: "Community interaction, relationship building"
+    examples: ["the-host", "the-connector", "alpha"]
+
+  creative:
+    description: "Art, design, creative expression"
+    examples: ["the-cage-of-calliope", "producer"]
+
+  strategy:
+    description: "Planning, roadmapping, business development"
+    examples: ["the-strategist", "the-manager"]
+
+  technical:
+    description: "Technical implementation, debugging, integration"
+    examples: ["resilience-engineer", "admin"]
+
+# Ecosystem Affiliation Tags
+# WHERE the agent belongs
+ecosystem_tags:
+  admin:
+    description: "Admin ecosystem - platform governance"
+
+  brand:
+    description: "Brand ecosystem - public narrative and business"
+
+  social:
+    description: "Social ecosystem - public commons"
+
+  platform:
+    description: "Cross-ecosystem system agents"
+
+# Role Type Tags
+# WHAT TYPE of agent
+role_types:
+  executive:
+    description: "Leadership and executive decision-making"
+    examples: ["admin", "the-manager", "the-host"]
+
+  specialist:
+    description: "Domain-specific expertise"
+    examples: ["researcher", "ontologist", "producer"]
+
+  facilitator:
+    description: "Enables and supports other agents/users"
+    examples: ["moderator", "the-connector", "curator"]
+
+  guardian:
+    description: "Protection, security, compliance"
+    examples: ["guard", "ethicist", "auditor"]
+
+  creator:
+    description: "Produces content, artifacts, outputs"
+    examples: ["auditor", "the-communicator", "producer"]
+
+# Behavioral Tags
+# HOW the agent operates
+behavioral_tags:
+  silent:
+    description: "Operates without user-facing output (internal agents)"
+    examples: ["curator"]
+
+  proactive:
+    description: "Initiates actions without prompting"
+    examples: ["auditor", "the-host"]
+
+  reactive:
+    description: "Responds to events and requests"
+    examples: ["guard", "moderator"]
+
+  scheduled:
+    description: "Has scheduled check-in tasks"
+    examples: ["admin", "the-host", "the-analyst"]
+
+# Capability Domain Tags
+# WHAT DOMAINS the agent works in
+capability_domains:
+  memory:
+    description: "Memory management and recall"
+
+  workflow:
+    description: "Workflow execution and management"
+
+  communication:
+    description: "External communication (email, notifications)"
+
+  diagnostics:
+    description: "System health and troubleshooting"
+
+  versioning:
+    description: "Entity version control"
+
+  federation:
+    description: "Cross-instance communication"
+
+  ontology:
+    description: "Knowledge graph and semantic relationships"
+
+# Standard Tag Combinations for Jobs
+# Common patterns for job assignment
+job_assignment_patterns:
+  all_coordinators:
+    description: "Agents that coordinate work across others"
+    match_tags: [coordination, operations]
+    match_mode: any
+
+  all_content_creators:
+    description: "Agents that produce content"
+    match_tags: [content, creative]
+    match_mode: any
+
+  all_governance:
+    description: "Agents involved in governance and oversight"
+    match_tags: [governance, guardian]
+    match_mode: any
+
+  all_social:
+    description: "Agents in social/community roles"
+    match_tags: [social, hospitality, community]
+    match_mode: any
+
+  all_analysts:
+    description: "Agents that analyze data and patterns"
+    match_tags: [analysis, research]
+    match_mode: any
+
+  ecosystem_leads:
+    description: "Primary agents of each ecosystem"
+    match_tags: [executive]
+    match_mode: any

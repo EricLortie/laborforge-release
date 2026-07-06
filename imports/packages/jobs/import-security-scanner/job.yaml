@@ -1,0 +1,88 @@
+# Job: Import Security Scanner
+# Package: import-security-scanner
+# Automated security scanning for package imports
+# Assigned to: Guard agent
+
+slug: import-security-scanner
+display_name: Import Security Scanner
+description: |
+  Automated security scanning for package imports. Validates signatures,
+  scans for wildcard capabilities, detects prompt injection, and calculates
+  risk scores. Auto-approves low-risk imports, escalates medium-risk to Auditor,
+  and auto-rejects high-risk imports.
+
+  Security Model:
+  - UNSIGNED packages = instant REJECT (risk 100)
+  - Wildcard capabilities = instant REJECT (risk 100)
+  - Risk < 20 = auto-PASS
+  - Risk 20-64 = ESCALATE to Auditor
+  - Risk >= 65 = auto-REJECT
+
+category: security
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: system_agents
+is_published: true
+
+# Required Capabilities (capability-based tool matching)
+required_capabilities:
+  - packages.scan
+  - packages.reject
+  - security.analyze_threat
+  - admin.logs
+  - memory.persist
+
+mcp_requirements:
+  requirements:
+  - selectorType: mcp_definition
+    definitionName: import_security
+    scope: platform
+    required: true
+    permissionLevel: admin
+  - selectorType: mcp_definition
+    definitionName: security
+    scope: platform
+    required: true
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: memory
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: admin
+    scope: platform
+    required: false
+    permissionLevel: read
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  # Core import security scanning tools
+  - validate_package_signature
+  - scan_capabilities
+  - scan_instructions
+  - calculate_risk_score
+  - get_security_verdict
+  - validate_zip_structure
+  # Action tools
+  - reject_import
+  - escalate_import
+  - get_import_history
+  # Supporting tools
+  - diagnose_logs
+  - save_agent_memory
+  - recall_agent_memory
+  - create_security_incident
+  always_exclude:
+  - approve_import  # Only Auditor can approve
+  - trigger_job
+  - switch_agent_provider
+
+seed_installs:
+  - admin
+
+seed_assignments:
+- ecosystem_slug: admin
+  agent_slug: guard

@@ -1,0 +1,81 @@
+{
+  "category": "templates",
+  "description": "Skills in the templates category",
+  "skill_count": 5,
+  "skills": [
+    {
+      "slug": "template-analysis",
+      "name": "[Template] Data/Situation Analysis",
+      "description": "Starter template for analysis skills. Fork this to create skills that analyze data, compare options, evaluate situations, or assess outcomes.",
+      "visibility": "system",
+      "config_file": "template-analysis.yaml",
+      "enabled": true,
+      "tags": [
+        "template",
+        "analysis",
+        "comparison",
+        "starter",
+        "forkable"
+      ]
+    },
+    {
+      "slug": "template-communication",
+      "name": "[Template] Communication & Outreach",
+      "description": "Starter template for communication skills. Fork this to create skills for crafting messages, managing correspondence, or facilitating conversations.",
+      "visibility": "system",
+      "config_file": "template-communication.yaml",
+      "enabled": true,
+      "tags": [
+        "template",
+        "communication",
+        "messaging",
+        "starter",
+        "forkable"
+      ]
+    },
+    {
+      "slug": "template-content-creation",
+      "name": "[Template] Content Creation",
+      "description": "Starter template for content creation skills. Fork this to create skills for writing articles, documentation, emails, or any structured content.",
+      "visibility": "system",
+      "config_file": "template-content-creation.yaml",
+      "enabled": true,
+      "tags": [
+        "template",
+        "content",
+        "writing",
+        "starter",
+        "forkable"
+      ]
+    },
+    {
+      "slug": "template-process-automation",
+      "name": "[Template] Process Automation",
+      "description": "Starter template for automation skills. Fork this to create skills that automate repetitive processes, scheduled tasks, or multi-step workflows.",
+      "visibility": "system",
+      "config_file": "template-process-automation.yaml",
+      "enabled": true,
+      "tags": [
+        "template",
+        "automation",
+        "workflow",
+        "starter",
+        "forkable"
+      ]
+    },
+    {
+      "slug": "template-research",
+      "name": "[Template] Research Analysis",
+      "description": "Starter template for research-focused skills. Fork this to create skills that investigate topics, gather information, and synthesize findings.",
+      "visibility": "system",
+      "config_file": "template-research.yaml",
+      "enabled": true,
+      "tags": [
+        "template",
+        "research",
+        "starter",
+        "forkable"
+      ]
+    }
+  ]
+}

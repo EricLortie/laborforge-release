@@ -1,0 +1,23 @@
+providers:
+  obsidian:
+    display_name: "Obsidian"
+    description: |
+      Sync notes and attachments from an Obsidian vault into LaborForge's
+      existing content, vector, ontology, and optional native memory flows.
+    provider_type: "knowledge_vault"
+    is_active: true
+    is_default: true
+    requires_oauth: false
+    config_key: "obsidian"
+    credential_prefix: "obsidian"
+    supported_connection_modes:
+      - local
+      - git
+      - plugin_api
+    capabilities:
+      supports_read_notes: true
+      supports_write_notes: true
+      supports_attachments: true
+      supports_frontmatter: true
+      supports_wikilinks: true
+      supports_sync_cursor: true

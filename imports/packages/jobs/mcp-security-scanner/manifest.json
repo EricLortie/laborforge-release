@@ -1,0 +1,58 @@
+{
+  "format_version": "1.0",
+  "package_id": "mcp-security-scanner",
+  "package_type": "job",
+  "display_name": "MCP Security Scanner Job",
+  "description": "Scan MCP servers and tools for security vulnerabilities using the Cisco AI Defense\nSkill Scanner. Detects prompt injection, malicious install commands, path traversal,\nand other security issues in MCP tool schemas and server configurations.\n\nIntegrates with the Cisco skill-scanner for static and behavioral analysis of\nagent skills and tool definitions.",
+  "version": "1.0.0",
+  "job_slug": "mcp-security-scanner",
+  "job_display_name": "MCP Security Scanner",
+  "job_category": "operations",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "platform_agents_only",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "content",
+    "memory"
+  ],
+  "required_capabilities": [
+    "admin.diagnostics",
+    "testing.validate",
+    "security.scan_tools",
+    "content.create"
+  ],
+  "components": {
+    "tools": 7,
+    "mcp_requirements": 3,
+    "scheduled_tasks": 2
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": false,
+  "tags": [
+    "job",
+    "operations"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "content",
+    "memory"
+  ],
+  "target_ecosystems": [
+    "admin"
+  ],
+  "signature": "3e46be8d0f50cafea8753b081d8721c3a1e9240aa40c1706bb885384059c7816153a966456131451097d6f7b63022b3ae28d6d634efe6b06d501fbf0a54ac003",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:48.216221+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

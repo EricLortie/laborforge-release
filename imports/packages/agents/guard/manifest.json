@@ -1,0 +1,71 @@
+{
+  "format_version": "1.0",
+  "package_id": "guard",
+  "package_type": "agent",
+  "display_name": "Guard",
+  "description": "Cybersecurity specialist—monitors for threats, enforces security boundaries, and protects the platform from unauthorized access and malicious activity.",
+  "version": "1.0.0",
+  "agent_slug": "guard",
+  "agent_name": "Guard",
+  "agent_email": "guard@platform.system",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-17",
+  "target_ecosystem": "admin",
+  "is_platform_agent": true,
+  "requires": [
+    "platform"
+  ],
+  "required_capabilities": [],
+  "required_mcp_servers": [
+    "content",
+    "human_interaction",
+    "media",
+    "memory",
+    "security",
+    "social"
+  ],
+  "default_provider": "openrouter",
+  "default_model": "moonshotai/kimi-k2.6",
+  "compatible_providers": [
+    "openrouter",
+    "anthropic",
+    "openai",
+    "google"
+  ],
+  "capabilities": [
+    "security_monitoring",
+    "threat_detection",
+    "incident_response",
+    "access_auditing",
+    "security_analysis",
+    "diagnostics.health",
+    "diagnostics.integrity",
+    "diagnostics.triage",
+    "security.audit",
+    "integration.oauth"
+  ],
+  "components": {
+    "capabilities": 10,
+    "tools": 47
+  },
+  "includes_documents": false,
+  "includes_skills": false,
+  "tags": [
+    "agent",
+    "guard",
+    "admin",
+    "security-monitoring",
+    "threat-detection",
+    "incident-response"
+  ],
+  "repository": "https://github.com/laborforge/laborforge",
+  "signature": "d105a5346697cc274b791d832b4d9b1ffa00b4a0246ed7b12151dbccfe470c3b3286022e2166225961df223608520db3873ec2924338fd2a53b729b31c34860e",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:43.527668+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

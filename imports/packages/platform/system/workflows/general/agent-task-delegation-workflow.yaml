@@ -1,0 +1,203 @@
+name: Agent Task Delegation
+slug: agent-task-delegation-workflow
+description: 'Intelligently delegates tasks to appropriate agents using Agent Discovery
+  Protocol (ADP) for capability matching. Supports local and federated delegation.
+
+  '
+is_active: true
+is_public: true
+is_system: true
+can_be_called_as_subworkflow: true
+timeout_seconds: 600
+max_retries: 2
+version: 1
+workflow_category: orchestration
+input_schema:
+  type: object
+  properties:
+    task_description:
+      type: string
+    context:
+      type: string
+    required_capabilities:
+      type: array
+      items:
+        type: string
+    preferred_role:
+      type: string
+    priority:
+      type: string
+      default: normal
+    expected_output:
+      type: string
+    delegation_strategy:
+      type: string
+      enum:
+      - best_match
+      - load_balanced
+      - round_robin
+      default: best_match
+    exclude_agent_ids:
+      type: array
+      items:
+        type: integer
+    ecosystem_id:
+      type: integer
+    requester_agent_id:
+      type: integer
+  required:
+  - task_description
+  - ecosystem_id
+output_schema:
+  type: object
+  properties:
+    delegated_to:
+      type: object
+    task_result:
+      type: string
+    success:
+      type: boolean
+reactflow_definition:
+  nodes:
+  - id: trigger_1
+    type: manual_trigger
+    position:
+      x: 100
+      y: 200
+    data:
+      label: Start Delegation
+      config:
+        input_schema:
+          task_description: string
+          required_capabilities: array
+          ecosystem_id: integer
+  - id: discover_agents
+    type: agent_call
+    position:
+      x: 400
+      y: 200
+    data:
+      label: Discover Agents
+      config:
+        agent_slug: admin
+        ecosystem_id: '{{input.ecosystem_id}}'
+        message: 'Find agents capable of handling this task:
+
+
+          TASK: {{input.task_description}}
+
+          {% if input.required_capabilities %}
+
+          REQUIRED CAPABILITIES: {{input.required_capabilities | join(", ")}}
+
+          {% endif %}
+
+          {% if input.preferred_role %}
+
+          PREFERRED ROLE: {{input.preferred_role}}
+
+          {% endif %}
+
+
+          Use discover_agents_by_capability or list_ecosystem_agents to find suitable
+          agents.
+
+          Return a list of agent options with their capabilities.
+
+          '
+        tools:
+        - discover_agents_by_capability
+        - discover_agents_by_role
+        - list_ecosystem_agents
+        output_key: discovered_agents
+  - id: format_task
+    type: function_call
+    position:
+      x: 700
+      y: 200
+    data:
+      label: Format Task
+      config:
+        function: modules.workflows.helpers.delegation.workflow_format_task
+        arguments:
+          task_description: '{{input.task_description}}'
+          context: '{{input.context | default("")}}'
+          priority: '{{input.priority | default("normal")}}'
+          expected_output: '{{input.expected_output | default("")}}'
+        output_key: formatted_task
+  - id: delegate_task
+    type: agent_call
+    position:
+      x: 1000
+      y: 200
+    data:
+      label: Delegate Task
+      config:
+        agent_slug: admin
+        ecosystem_id: '{{input.ecosystem_id}}'
+        message: 'Delegate this task to the most suitable agent from the discovered
+          options.
+
+
+          TASK SUMMARY:
+
+          {{formatted_task.formatted_summary}}
+
+
+          AVAILABLE AGENTS:
+
+          {{discovered_agents.response}}
+
+
+          Use create_agent_task to assign the task to the best match.
+
+          Consider capabilities, workload, and expertise.
+
+          '
+        tools:
+        - create_agent_task
+        output_key: delegation_result
+  - id: assess_result
+    type: function_call
+    position:
+      x: 1300
+      y: 200
+    data:
+      label: Assess Result
+      config:
+        function: modules.workflows.helpers.delegation.workflow_assess_result
+        arguments:
+          result: '{{delegation_result}}'
+          expected_output: '{{input.expected_output | default("")}}'
+        output_key: assessment
+  - id: log_complete
+    type: log
+    position:
+      x: 1600
+      y: 200
+    data:
+      label: Log Completion
+      config:
+        message_template: 'Task delegation complete. Success: {{assessment.overall_success}}
+
+          '
+        log_level: info
+  edges:
+  - id: e1
+    source: start
+    target: trigger_1
+  - id: e2
+    source: trigger_1
+    target: discover_agents
+  - id: e3
+    source: discover_agents
+    target: format_task
+  - id: e4
+    source: format_task
+    target: delegate_task
+  - id: e5
+    source: delegate_task
+    target: assess_result
+  - id: e6
+    source: assess_result
+    target: log_complete

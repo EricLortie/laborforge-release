@@ -1,0 +1,87 @@
+{
+  "format_version": "1.0",
+  "package_id": "ci-engineer",
+  "package_type": "job",
+  "display_name": "CI Engineer",
+  "description": "Complete CI/CD toolkit for Git operations, GitHub Actions, PR management,\nand automated testing. Enables agents to manage code repositories, trigger\nbuilds, review pull requests, and coordinate development workflows.\n\nIncludes GitHub storage for artifact management with full version history.",
+  "version": "1.0.0",
+  "job_slug": "ci-engineer",
+  "job_display_name": "CI Engineer",
+  "job_category": "development",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "required_capabilities": [
+    "integration.git",
+    "integration.ci",
+    "integration.code",
+    "integration.storage",
+    "integration.project",
+    "terminal.execute",
+    "terminal.read_file",
+    "terminal.list_files",
+    "versioning.create_version",
+    "versioning.history",
+    "versioning.deploy_version",
+    "collaboration.search_agents",
+    "collaboration.send_message",
+    "collaboration.check_messages",
+    "memory.persist",
+    "memory.recall",
+    "memory.list",
+    "workflow.trigger",
+    "workflow.status"
+  ],
+  "required_mcp_definitions": [
+    "coding_agent",
+    "collaboration",
+    "memory",
+    "projects",
+    "terminal",
+    "versioning",
+    "workflow"
+  ],
+  "tool_count": 35,
+  "scheduled_task_count": 2,
+  "seed_ecosystems": [],
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-03-15",
+  "tags": [
+    "job",
+    "development",
+    "ci-cd",
+    "git",
+    "github",
+    "testing",
+    "devops"
+  ],
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "coding_agent",
+    "collaboration",
+    "memory",
+    "projects",
+    "terminal",
+    "versioning",
+    "workflow"
+  ],
+  "components": {
+    "tools": 40,
+    "mcp_requirements": 7,
+    "scheduled_tasks": 2
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": true,
+  "target_ecosystems": [],
+  "signature": "a33ba70194e2f98c1522458399ffab4d63ff78d11c80bf56b8a0d697c7d55d6c704c18abaead06ab0ab4f68c8fb04275d09b876331b62dbd2b52240091858904",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-07-05T17:45:39.285525+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

@@ -1,0 +1,125 @@
+name: jobs
+display_name: Jobs MCP Server
+description: Job management and external registry operations. Provides job listing, assignment management,
+  external registry search, import, and sync capabilities.
+transport_type: sse
+scope: platform
+is_internal: true
+is_official: false
+action_cost: 2
+config_schema:
+  type: object
+  properties: {}
+  required: []
+default_permissions:
+  permission_level: read_write
+  rate_limit_per_minute: 60
+capability_metadata:
+  type: job_management
+  capabilities:
+    job_list: true
+    job_details: true
+    category_list: true
+    assignment_view: true
+    registry_list: true
+    job_search: true
+    job_preview: true
+    job_import: true
+    job_sync: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking: null
+  mcp_connection:
+    url: http://mcp-jobs:8080/mcp/
+    transport: sse
+    timeout: 60
+  mcp_tools:
+  - name: list_jobs
+    description: List jobs available in the ecosystem
+    required_params: []
+    optional_params:
+    - ecosystem_id
+    - category
+    - include_system
+    - limit
+    returns: job_list
+  - name: get_job_details
+    description: Get detailed information about a specific job
+    required_params:
+    - job_slug
+    optional_params:
+    - ecosystem_id
+    returns: job_details
+  - name: list_job_categories
+    description: List all job categories with counts
+    required_params: []
+    optional_params:
+    - ecosystem_id
+    returns: category_list
+  - name: get_agent_jobs
+    description: Get jobs assigned to a specific agent
+    required_params:
+    - agent_slug
+    optional_params:
+    - ecosystem_id
+    returns: agent_job_list
+  - name: get_job_assignments
+    description: Get all agent assignments for a job
+    required_params:
+    - job_slug
+    optional_params:
+    - ecosystem_id
+    returns: assignment_list
+  - name: list_job_registries
+    description: List available external job registries
+    required_params: []
+    optional_params:
+    - ecosystem_id
+    returns: registry_list
+  - name: search_external_jobs
+    description: Search for jobs in an external registry
+    required_params:
+    - registry
+    - query
+    optional_params:
+    - category
+    - limit
+    - ecosystem_id
+    returns: job_search_results
+  - name: preview_external_job
+    description: Preview a job from an external registry with compatibility check
+    required_params:
+    - registry
+    - job_slug
+    optional_params:
+    - ecosystem_id
+    returns: job_preview
+  - name: import_external_job
+    description: Import a job from an external registry
+    required_params:
+    - registry
+    - job_slug
+    optional_params:
+    - local_slug
+    - visibility
+    - install_in_current_ecosystem
+    - ecosystem_id
+    returns: import_result
+  - name: sync_imported_job
+    description: Sync an imported job with its external source
+    required_params:
+    - job_slug
+    optional_params:
+    - ecosystem_id
+    returns: sync_result
+  - name: jobs_health_check
+    description: Check health of the jobs system
+    required_params: []
+    optional_params: []
+    returns: health_status
+default_capability_tags:
+- jobs.search
+- jobs.manage
+- jobs.import
+- agents.view

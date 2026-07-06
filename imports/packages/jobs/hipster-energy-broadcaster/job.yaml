@@ -1,0 +1,111 @@
+# Hipster Energy Broadcaster - Audio/Broadcast Delta Job
+# Adds broadcast-specific media/audio tools on top of hipster-energy-team core toolkit.
+#
+# JOB STACK CONTRACT (Hipster Energy):
+# - This file should contain Broadcaster DELTAS only.
+# - Core writing/research/social/memory tools remain in hipster-energy-team.
+# - Keep this layer focused on audio/voice/video broadcast outputs.
+
+slug: hipster-energy-broadcaster
+display_name: Hipster Energy Broadcaster
+description: |
+  Broadcast/audio-focused delta role for Hipster Energy. Extends the core toolkit
+  with voice/avatar video outputs, live audio controls, and publication framing for
+  commentary segments.
+category: creation
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+required_capabilities:
+  - media.generate_video
+  - media.manage_avatar
+  - video_production.audio_control
+  - video_production.record
+  - video_production.stream_control
+  - social.post
+  - content.summarize
+
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: media
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: obs-studio
+      scope: user
+      required: false
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: social
+      scope: platform
+      required: false
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: memory
+      scope: platform
+      required: false
+      permissionLevel: write
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    # Avatar/broadcast media
+    - generate_video
+    - design_my_avatar
+    - update_my_avatar_expression
+    - enable_my_avatar
+    - get_my_avatar_status
+
+    # OBS audio and recording controls
+    - get_obs_status
+    - get_input_mute
+    - toggle_input_mute
+    - set_input_volume
+    - get_input_volume
+    - start_recording
+    - stop_recording
+    - pause_recording
+    - resume_recording
+    - get_recording_status
+    - start_streaming
+    - stop_streaming
+    - get_streaming_status
+  always_exclude: []
+
+workflow_policy:
+  fallback_to_all: false
+  categories_allowed:
+    - communication
+    - content_creation
+    - media
+  always_include: []
+  always_exclude: []
+
+scheduled_tasks:
+  - key: weekly-broadcast-segment
+    display_name: Weekly broadcast segment
+    description: Produce one broadcast-ready segment artifact
+    cadence:
+      cron: "0 20 * * 3"  # Wednesday 8pm
+    enabled: true
+    delivery:
+      mode: per_agent_task
+      dedupe_window_minutes: 2880
+    prompt: |
+      Produce one broadcast-ready segment this week:
+      1. frame a timely AI/culture topic in CyberSonic voice
+      2. create a concise segment script with a strong hook
+      3. optionally produce avatar video output
+      4. post a short public-facing summary in ecosystem social feed
+
+seed_installs:
+  - hipster-energy
+
+seed_assignments:
+  - ecosystem_slug: hipster-energy
+    agent_slug: cybersonic

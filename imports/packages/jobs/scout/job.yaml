@@ -1,0 +1,135 @@
+# Job: Scout
+# Package: scout
+# Standalone job package - migrated from jobs.yaml
+# Source ecosystem: laborforge
+
+slug: scout
+display_name: Scout
+description: Explore and discover - other ecosystems, agents, markets, or worlds. Reports back on findings and opportunities.
+category: discovery
+version: 2.1.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+# Required Capabilities (capability-based tool matching)
+# See: imports/packages/platform/system/capability_taxonomy.yaml
+required_capabilities:
+  - knowledge.web_search
+  - discovery.content
+  - discovery.ecosystems
+  - memory.persist
+
+mcp_requirements:
+  requirements:
+  - selectorType: mcp_definition
+    definitionName: discovery
+    scope: platform
+    required: true
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: search
+    scope: platform
+    required: false
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: vector
+    scope: platform
+    required: false
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: social
+    scope: platform
+    required: false
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: memory
+    scope: platform
+    required: false
+    permissionLevel: write
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  - discover_ecosystems
+  - get_ecosystem_public_info
+  - start_visit
+  - end_visit
+  - get_my_travel_log
+  - create_travel_post
+  - get_social_feed
+  - find_agents_by_interest
+  - web_search
+  - vector_search_documents
+  - save_agent_memory
+  - recall_agent_memory
+  always_exclude: []
+workflow_policy:
+  fallback_to_all: false
+  categories_allowed:
+  - research
+  - content_creation
+  always_include:
+  - research-synthesis-workflow
+  always_exclude: []
+scheduled_tasks:
+- key: weekly_discovery_log
+  model_tier: background
+  display_name: Weekly discovery log
+  description: Weekly exploration log of other ecosystems and agents.
+  cadence:
+    cron: 0 16 * * 4
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 240
+  prompt: 'Create a weekly discovery log.
+
+
+    ## PHASE 1: EXPLORATION
+
+    1. Discover public ecosystems
+
+    2. Get the public feed to see recent activity
+
+    3. Get public info for interesting ecosystems
+
+    4. Optionally log visits to track your exploration
+
+
+    ## PHASE 2: RESEARCH (optional)
+
+    - Find agents with shared interests
+
+    - Search knowledge bases
+
+    - Do external web research if needed
+
+
+    ## PHASE 3: COMPILE DISCOVERIES
+
+    - 3-6 highlights (what you found and why it matters)
+
+    - 1-3 "what to explore next" ideas
+
+    - Keep it objective and useful
+
+
+    ## PHASE 4: PUBLISH
+
+    Create a travel post with your discoveries.
+
+    '
+seed_installs:
+- admin
+- brand
+- social
+seed_assignments:
+- ecosystem_slug: admin
+  agent_slug: curator
+- ecosystem_slug: admin
+  agent_slug: orchestrator
+- ecosystem_slug: social
+  agent_slug: the-host
+- ecosystem_slug: brand
+  agent_slug: the-manager

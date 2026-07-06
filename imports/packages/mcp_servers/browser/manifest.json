@@ -1,0 +1,56 @@
+{
+  "format_version": "1.0",
+  "package_id": "browser",
+  "package_type": "mcp_server",
+  "display_name": "Browser MCP Server",
+  "description": "Unified browser automation with automatic backend selection. Uses Playwright (free, local) by default, or Browserbase (cloud) when configured. Agents get a consistent interface regardless of backend.",
+  "version": "1.0.0",
+  "server_name": "browser",
+  "server_display_name": "Browser",
+  "transport_type": "sse",
+  "scope": "platform",
+  "is_internal": true,
+  "is_official": false,
+  "provides_capabilities": [
+    "playwright-support",
+    "browser.screenshot",
+    "natural-language-tasks",
+    "browser.extraction",
+    "browser.automation",
+    "form-filling",
+    "browser.navigation",
+    "data-extraction",
+    "automatic-backend-selection",
+    "screenshot-capture",
+    "browserbase-support",
+    "unified-interface"
+  ],
+  "required_secrets": [],
+  "action_cost": 5,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "repository": "https://github.com/laborforge/laborforge",
+  "tags": [
+    "mcp-server",
+    "platform"
+  ],
+  "components": {
+    "tools": 7
+  },
+  "runtime": {
+    "compose_service_name": "mcp-browser",
+    "port": 17130,
+    "category": "browser",
+    "skip_flag": "SkipBrowser",
+    "env_profiles": []
+  },
+  "signature": "3ffc88c17e830b2d8035d9d21e8775da56a1cdda280222e054cbf60885273babdc6a71f984edfebd14b7cae23304102ba1ccdc83bc29ffa20c4ba7b8242ecd08",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:49.865543+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

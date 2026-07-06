@@ -1,0 +1,80 @@
+# Low-memory override for development on constrained systems
+# Use with: docker compose -f docker-compose.dev.yml -f docker-compose.lowmem.yml up -d
+
+services:
+  # --- infra ---
+  postgres:
+    mem_limit: 512m
+    cpus: "0.5"
+    environment:
+      # optional: make writes less aggressive for dev
+      - PGAPPNAME=laborforge-dev
+    # keep your healthcheck
+
+  redis:
+    mem_limit: 256m
+    cpus: "0.25"
+    command: >
+      redis-server --appendonly yes
+                   --appendfsync everysec
+                   --maxmemory 256mb
+                   --maxmemory-policy allkeys-lru
+
+  # --- vector DBs (enable ONE profile only) ---
+  chroma:
+    profiles: ["vdb_chroma"]
+    mem_limit: 512m
+    cpus: "0.5"
+
+  qdrant:
+    profiles: ["vdb_qdrant"]
+    mem_limit: 512m
+    cpus: "0.5"
+
+  milvus:
+    profiles: ["vdb_milvus"]
+    mem_limit: 1g
+    cpus: "1.0"
+
+  # --- app ---
+  api:
+    mem_limit: 1g
+    cpus: "1.0"
+    environment:
+      UVICORN_WORKERS: "1"
+      UVICORN_LOOP: "asyncio"
+      MAX_WORKERS: "1"
+      WORKER_MEMORY_LIMIT: "512m"
+
+  frontend:
+    mem_limit: 1024m      # down from 3g
+    cpus: "0.75"
+    environment:
+      NODE_OPTIONS: --max-old-space-size=1024
+    command: >
+      sh -lc "npm ci --include=optional --legacy-peer-deps &&
+              npm run dev -- --host 0.0.0.0 --port 3000"
+
+  nginx:
+    mem_limit: 128m
+    cpus: "0.25"
+    # optional extra healthcheck if you have /health upstreamed:
+    # healthcheck:
+    #   test: ["CMD", "wget", "-qO-", "http://127.0.0.1/health"]
+    #   interval: 30s
+    #   timeout: 10s
+    #   retries: 3
+    #   start_period: 40s
+
+  minio:
+    mem_limit: 256m
+    cpus: "0.25"
+    # disable entirely unless you need it for a test run
+
+  ollama:
+    mem_limit: 1g          # protects the rest of the stack
+    cpus: "1.0"
+    environment:
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_KEEP_ALIVE: "10m" 

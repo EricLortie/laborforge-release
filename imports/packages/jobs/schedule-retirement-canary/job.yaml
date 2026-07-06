@@ -1,0 +1,85 @@
+# Job: Schedule Retirement Canary
+# Package: schedule-retirement-canary
+#
+# A platform self-test for the temporary-schedule machinery (until / expires_at
+# / max_runs auto-retirement). Two bounded schedules that retire on the first
+# runner ticks, so every reseed deterministically proves retirement works in
+# this environment — no waiting on real cadences. Admin-internal (Bucket A).
+
+slug: schedule-retirement-canary
+display_name: Schedule Retirement Canary
+description: |
+  Platform self-test for temporary/self-retiring schedules. One schedule fires
+  exactly once then retires (max_runs); another is already past its deadline and
+  retires on the first tick without firing (expires_at). Verifies the
+  retirement machinery + the retired_schedules record on every reseed.
+category: operations
+owner_scope: system
+visibility: system
+assignability: platform_agents_only
+version: 1.0.0
+is_published: true
+
+required_capabilities:
+  - memory.persist
+
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: memory
+      scope: platform
+      required: true
+      permissionLevel: write
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    - save_agent_memory
+  always_exclude: []
+
+scheduled_tasks:
+  # max_runs: fires once (writes a marker), then retires on the next tick when
+  # run_count (1) >= max_runs (1).
+  - key: canary_max_runs
+    model_tier: background
+    display_name: Canary — max_runs
+    description: Writes one marker memory, then the schedule self-retires (max_runs).
+    cadence:
+      interval_minutes: 10
+      max_runs: 1
+    enabled: true
+    delivery:
+      mode: per_agent_task
+      dedupe_window_minutes: 10
+    prompt: |
+      Schedule-retirement canary (max_runs path). Save one short memory and stop:
+      save_agent_memory(category="platform_canary",
+      content="schedule-retirement canary fired once via max_runs; the
+      temporary-schedule machinery is live.")
+      This schedule retires after this single run — that is the point.
+
+  # expires_at in the past: retires on the FIRST runner tick, before ever firing.
+  # If this task ever runs, the expires_at bound is broken.
+  - key: canary_expires
+    model_tier: background
+    display_name: Canary — expires_at
+    description: Already past deadline; retires on the first tick without firing.
+    cadence:
+      interval_minutes: 10
+      expires_at: "2020-01-01T00:00:00Z"
+    enabled: true
+    delivery:
+      mode: per_agent_task
+      dedupe_window_minutes: 10
+    prompt: |
+      If you are reading this, the expires_at retirement bound FAILED — this
+      schedule should have retired before firing. Save a memory:
+      save_agent_memory(category="platform_canary",
+      content="ALERT: expires_at canary fired; retirement bound is not working.")
+
+seed_installs:
+  - admin
+
+seed_assignments:
+  - ecosystem_slug: admin
+    agent_slug: admin

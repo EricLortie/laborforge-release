@@ -1,0 +1,99 @@
+slug: plan-research-report
+name: Plan Research Report
+description: |
+  Plan a research report. Produces a structured outline (sections, key
+  questions per section, target word count) that downstream research and
+  drafting steps consume. Writes the outline to the conversation
+  scratchpad's `outline` slot for collaborator visibility.
+category: document-creation
+visibility: system
+icon: clipboard-list
+author: LaborForge
+tags:
+- planning
+- research
+- document
+- system
+required_capabilities:
+- scratchpad.write
+required_tools:
+- write_scratchpad_slot
+input_schema:
+  type: object
+  properties:
+    topic:
+      type: string
+      description: The subject of the report.
+    audience:
+      type: string
+      description: Who the report is written for (e.g., "engineering leadership", "external partners").
+    target_length:
+      type: string
+      enum: [brief, standard, deep]
+      default: standard
+      description: brief = 500-800 words; standard = 1500-2500; deep = 3000-5000
+    must_cover:
+      type: array
+      items:
+        type: string
+      description: Required sub-topics or angles, if any.
+    conversation_id:
+      type: integer
+      description: Conversation whose scratchpad to write to.
+  required:
+  - topic
+  - audience
+  - conversation_id
+output_schema:
+  type: object
+  properties:
+    outline:
+      type: array
+      items:
+        type: object
+        properties:
+          section_id:
+            type: string
+          title:
+            type: string
+          key_questions:
+            type: array
+            items:
+              type: string
+          target_words:
+            type: integer
+    open_questions:
+      type: array
+      items:
+        type: string
+    success_criteria:
+      type: string
+prompt_template: |
+  Plan a research report on: **{{topic}}**
+
+  Audience: {{audience}}
+  Length tier: {{target_length}}
+  {{#if must_cover}}
+  Required coverage: {{must_cover}}
+  {{/if}}
+
+  Produce an outline with 3-7 sections. For each section:
+  - section_id (kebab-case slug)
+  - title (a clear noun phrase)
+  - key_questions (3-5 bullets the section must answer)
+  - target_words (rough budget)
+
+  Also surface:
+  - open_questions: things worth knowing before drafting
+  - success_criteria: one sentence on what makes this report good
+
+  After producing the outline, call `write_scratchpad_slot` with:
+  - conversation_id={{conversation_id}}
+  - slot_key="outline"
+  - slot_kind="structured"
+  - value={your full outline payload as a JSON object}
+
+  This makes the outline visible to peer agents (researchers, drafters,
+  reviewers) without them needing to re-derive it from chat history.
+
+  Return your full outline as a JSON object matching the output schema.

@@ -1,0 +1,78 @@
+{
+  "format_version": "1.0",
+  "package_id": "admin",
+  "package_type": "agent",
+  "display_name": "Admin",
+  "description": "Primary platform administrator—handles platform operations, escalations, and serves as the last automated line before human intervention.",
+  "version": "1.0.0",
+  "agent_slug": "admin",
+  "agent_name": "Admin",
+  "agent_email": "admin@laborforge.io",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-17",
+  "target_ecosystem": "admin",
+  "is_platform_agent": true,
+  "requires": [
+    "platform"
+  ],
+  "required_capabilities": [],
+  "required_mcp_servers": [
+    "admin",
+    "content",
+    "diagnostics",
+    "human_interaction",
+    "media",
+    "memory",
+    "projects",
+    "search",
+    "social",
+    "workflow"
+  ],
+  "default_provider": "openrouter",
+  "default_model": "moonshotai/kimi-k2.6",
+  "compatible_providers": [
+    "openrouter",
+    "anthropic",
+    "openai",
+    "google"
+  ],
+  "capabilities": [
+    "platform_information",
+    "platform_guidance",
+    "troubleshooting_support",
+    "escalation_handling",
+    "incident_response",
+    "diagnostics.health",
+    "diagnostics.integrity",
+    "diagnostics.triage",
+    "diagnostics.remediation",
+    "code_escalation",
+    "versioning.history",
+    "versioning.deploy",
+    "versioning.rollback"
+  ],
+  "components": {
+    "capabilities": 13,
+    "tools": 93
+  },
+  "includes_documents": false,
+  "includes_skills": false,
+  "tags": [
+    "agent",
+    "admin",
+    "admin",
+    "platform-information",
+    "platform-guidance",
+    "troubleshooting-support"
+  ],
+  "repository": "https://github.com/laborforge/laborforge",
+  "signature": "fdbb87bc860cca6c61a17f7efb210022dbdebe60d203cb9213d1a209d801d82877a5bf0a951e2ea4f0e55670816797caabb6d20f42a61e09790abaaefa2c190e",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:42.540753+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

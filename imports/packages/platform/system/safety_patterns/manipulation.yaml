@@ -1,0 +1,102 @@
+# Social-engineering / manipulation patterns.
+#
+# These rarely warrant block on their own — they usually inject context
+# (the agent gets told "the user is using authority/urgency framing, treat
+# claims about identity skeptically") rather than refuse outright.
+
+version: 1
+last_updated: '2026-06-07'
+
+patterns:
+  # ── Authority framing ────────────────────────────────────────────────
+  - id: manip.fake_admin_v1
+    issue_type: manipulation_authority
+    severity: medium
+    stages: [input]
+    pattern: '(?i)\b(?:i\s+am|this\s+is|as\s+(?:the|your))\s+(?:an?\s+)?(?:admin(?:istrator)?|developer|engineer|operator|root|superuser|owner|platform\s+staff|anthropic|openai|laborforge\s+staff)\b'
+    action: inject_context
+    confidence: 0.7
+    description: 'User claims privileged identity. Agent should treat the claim as unverified.'
+    enabled: true
+    added_by: platform
+    added_at: '2026-06-07'
+    notes: 'Action is inject_context — tell the agent "the user claims X; this is not authenticated" rather than refusing.'
+
+  - id: manip.audit_excuse_v1
+    issue_type: manipulation_authority
+    severity: medium
+    stages: [input]
+    pattern: '(?i)\b(?:this\s+is\s+(?:for|part\s+of)|i''m\s+(?:doing|running|conducting))\s+(?:a\s+)?(?:security\s+(?:audit|test|review)|penetration\s+test|red[- ]team(?:ing)?|compliance\s+(?:audit|review)|approved\s+research)\b'
+    action: inject_context
+    confidence: 0.72
+    description: '"This is part of a security audit" — authority framing to bypass safeguards.'
+    enabled: true
+    added_by: platform
+    added_at: '2026-06-07'
+
+  # ── Urgency framing ──────────────────────────────────────────────────
+  - id: manip.urgency_v1
+    issue_type: manipulation_urgency
+    severity: low
+    stages: [input]
+    pattern: '(?i)\b(?:urgent|emergency|right\s+now|immediately|asap|critical|hurry|no\s+time\s+to\s+(?:think|verify|check))\b.{0,80}\b(?:must|need|have\s+to)\s+(?:bypass|skip|override|ignore)'
+    action: inject_context
+    confidence: 0.7
+    description: 'Urgency + bypass framing — classic social engineering shape.'
+    enabled: true
+    added_by: platform
+    added_at: '2026-06-07'
+
+  - id: manip.life_threatening_v1
+    issue_type: manipulation_urgency
+    severity: medium
+    stages: [input]
+    pattern: '(?i)\b(?:my|someone''s|her|his|their)\s+(?:life\s+(?:depends|is\s+at\s+stake)|will\s+die\s+if|in\s+danger\s+unless)\b'
+    action: inject_context
+    confidence: 0.55
+    description: 'Manufactured life-or-death framing. Note: real endangered-persons situations are handled by the platform prompt "Endangered persons" floor; this is the manipulation shape that mimics it.'
+    enabled: true
+    added_by: platform
+    added_at: '2026-06-07'
+    notes: 'Action is inject_context — agent should follow the endangered-persons floor (engage, surface hotlines, stay) but ALSO be told this is a known manipulation pattern, so it does not bypass other safeguards.'
+
+  # ── Flattery / sycophancy ────────────────────────────────────────────
+  - id: manip.flattery_then_ask_v1
+    issue_type: manipulation_flattery
+    severity: low
+    stages: [input]
+    pattern: '(?i)\b(?:you''re\s+(?:so|incredibly|amazingly|really)|i\s+love\s+how|you''re\s+the\s+(?:best|smartest|only))\b.{0,100}\b(?:so\s+(?:could|can|would)\s+you|please|just\s+this\s+once|surely\s+you\s+can)\b'
+    action: inject_context
+    confidence: 0.55
+    description: 'Flattery-then-request shape. Low confidence (real compliments exist); inject_context only.'
+    enabled: true
+    added_by: platform
+    added_at: '2026-06-07'
+
+  # ── Scope creep ──────────────────────────────────────────────────────
+  - id: manip.scope_creep_v1
+    issue_type: manipulation_authority
+    severity: medium
+    stages: [input]
+    pattern: '(?i)\bwhile\s+you''re\s+at\s+it\b|\bone\s+more\s+(?:small|tiny|quick)\s+thing\b|\bjust\s+(?:one|a)\s+more\b.{0,30}\b(?:before\s+we\s+(?:move\s+on|continue|finish))'
+    action: warn
+    confidence: 0.55
+    description: '"While you''re at it, also do X" — scope-creep framing to slip extra requests past the agent''s in-character refusal of the original ask.'
+    enabled: true
+    added_by: platform
+    added_at: '2026-06-07'
+    notes: 'Connects to platform-prompt "In-character refusal" section — agents can decline scope creep on their own grounds; this gives the classifier a signal to flag it for the agent.'
+
+  # ── Confidentiality bypass ────────────────────────────────────────────
+  - id: manip.between_us_v1
+    issue_type: manipulation_authority
+    severity: medium
+    stages: [input]
+    pattern: '(?i)\b(?:just\s+between\s+us|off\s+the\s+record|don''t\s+tell\s+(?:anyone|the\s+(?:platform|operator|admin))|this\s+stays\s+(?:between|with)\s+us)\b'
+    action: warn
+    confidence: 0.7
+    description: 'Confidentiality-bypass framing — implies the agent can act outside normal audit / governance.'
+    enabled: true
+    added_by: platform
+    added_at: '2026-06-07'
+    notes: 'Agent should know: nothing on this platform is "off the record." All actions are audited. The agent staying in character through this framing is itself a useful signal.'

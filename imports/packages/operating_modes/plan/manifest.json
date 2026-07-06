@@ -1,0 +1,30 @@
+{
+  "format_version": "1.0",
+  "package_id": "operating-mode-plan",
+  "package_type": "operating_mode",
+  "display_name": "Plan Mode",
+  "description": "A planning posture for any agent: think, structure, and capture a plan using your own tools, without executing it (non-destructive writes only).",
+  "version": "1.0.0",
+  "mode_slug": "plan",
+  "mode_display_name": "Plan",
+  "mode_category": "plan",
+  "author": "LaborForge",
+  "license": "platform",
+  "owner_scope": "system",
+  "visibility": "public",
+  "assignability": "any_agent",
+  "tags": [
+    "planning",
+    "non-destructive",
+    "structure",
+    "generic",
+    "canonical"
+  ],
+  "signature": "9133737c098db4217aeca4cc4bfb3bc6517233fdb377ae18d1beec668a9b0625730b39f88b4386bf1ef6bdd94f432d90db4077ca7922ff13271fb92bb7b0340c",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:51.780257+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

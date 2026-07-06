@@ -1,0 +1,60 @@
+# Plan — canonical planning operating mode (Capability A / A8).
+#
+# GENERIC by design: system-scoped, cascades to EVERY agent. Plan YOUR work and
+# capture it — don't execute. Scope is by BEHAVIOUR: reads + non-destructive
+# create/draft verbs across every server; NO publish/send/delete.
+slug: plan
+display_name: Plan
+description: >-
+  A planning posture for any agent: think, structure, and capture a plan — notes,
+  drafts, todos, structure — using your own tools, without executing it. Tools are
+  narrowed to reads plus non-destructive create/draft/update across every surface;
+  no publishing, sending, or destructive actions.
+category: plan
+visibility: public
+assignability: any_agent
+enforcement: strict
+
+prompt_addition: >-
+  You are operating in PLAN mode: a focused effort to think and structure, not to
+  execute. Use whatever tools you have to break the work down, organize it, and
+  capture the plan durably — notes, drafts, todos, structure. Lay out the
+  approach, the steps, and the open questions. You can create and refine planning
+  artifacts, but you do not have tools to publish, send, or delete in this mode.
+  Capture the plan; execution happens in another mode.
+
+tool_policy:
+  allowed_tools:
+    # core safety net
+    - list_available_tools
+    - search_available_tools
+    - consult_toolbox
+    - list_available_workflows
+    - get_recovery_context
+    # generic READ surface
+    - "mcp__*__get_*"
+    - "mcp__*__list_*"
+    - "mcp__*__search_*"
+    - "mcp__*__recall_*"
+    - "mcp__*__discover_*"
+    - "mcp__*__read_*"
+    - "mcp__*__fetch_*"
+    - "mcp__*__find_*"
+    - "mcp__*__view_*"
+    - "mcp__*__browse_*"
+    - "mcp__*__lookup_*"
+    - "mcp__*__query_*"
+    - "mcp__*__describe_*"
+    - "mcp__*__preview_*"
+    - "mcp__*__count_*"
+    # generic NON-DESTRUCTIVE drafting (create / update; NOT publish/send/delete)
+    - "mcp__*__create_*"
+    - "mcp__*__add_*"
+    - "mcp__*__update_*"
+    - "mcp__*__edit_*"
+    - "mcp__*__save_*"
+    - "mcp__*__draft_*"
+    - "mcp__*__write_*"
+    - "mcp__*__append_*"
+    - "mcp__*__note_*"
+    - "mcp__*__record_*"

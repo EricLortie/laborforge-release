@@ -1,0 +1,55 @@
+{
+  "format_version": "1.0",
+  "package_id": "memory",
+  "package_type": "mcp_server",
+  "display_name": "Memory MCP Server",
+  "description": "Agent long-term memory management with semantic search. Enables agents to save, recall, and manage persistent memories across conversations with per-agent isolation.",
+  "version": "1.0.0",
+  "server_name": "memory",
+  "server_display_name": "Memory",
+  "transport_type": "sse",
+  "scope": "ecosystem",
+  "is_internal": true,
+  "is_official": false,
+  "provides_capabilities": [
+    "per-agent-isolation",
+    "rate-limiting",
+    "memory.recall",
+    "category-organization",
+    "semantic-search",
+    "memory.delete",
+    "memory.persist",
+    "memory.list",
+    "importance-weighting",
+    "multi-tenant"
+  ],
+  "required_secrets": [],
+  "action_cost": 2,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "repository": "https://github.com/laborforge/laborforge",
+  "tags": [
+    "mcp-server",
+    "ecosystem"
+  ],
+  "components": {
+    "tools": 5
+  },
+  "runtime": {
+    "compose_service_name": "mcp-memory",
+    "port": 17097,
+    "category": "core",
+    "env_profiles": [
+      "core"
+    ]
+  },
+  "signature": "655274566a83ef55ed36f6ab1345e4e7ed6f8a81f07a33f152480d689d146ffa43910bbd1f1992e0ef5910422c95aa8c7e44bdb1a84a271a987f26d9ec050709",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:50.706872+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

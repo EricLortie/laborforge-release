@@ -1,0 +1,62 @@
+# Research Node Archetype
+# Use case: Deep research with RAG, web search, document analysis
+
+archetype: research_node
+name: Research Node
+description: >
+  A research-focused deployment with comprehensive RAG capabilities,
+  web search, and document analysis. Optimized for knowledge work
+  and information gathering.
+
+# Ecosystem filtering
+ecosystems:
+  - research
+
+# Agent filtering
+agent_tags:
+  - research
+  - analyst
+  - librarian
+
+# Capability patterns
+capabilities:
+  - research.*
+  - documents.*
+  - search.*
+  - rag.*
+
+# MCP server configuration
+mcp_servers:
+  include:
+    - core
+    - memory
+    - vector
+    - content
+    - browser
+    - search
+  skip:
+    - social
+    - video
+    - voice
+    - federation
+
+# Feature flags
+features:
+  browser:
+    enabled: true  # Web research capabilities
+  rag:
+    enabled: true
+    full_indexing: true
+  documents:
+    enabled: true
+    limit: false  # Full document seeding
+  skip:
+    - social
+    - video
+    - voice
+    - federation
+
+# Resource requirements
+requirements:
+  min_memory_gb: 8
+  min_disk_gb: 50

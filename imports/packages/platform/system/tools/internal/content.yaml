@@ -1,0 +1,162 @@
+display_name: Content MCP Server
+description: Document and file management operations including creation, storage,
+  and retrieval. Enables agents to save reports, manage files, and access ecosystem-specific
+  content.
+transport_type: sse
+scope: ecosystem
+is_official: false
+is_internal: true
+action_cost: 3
+required_secrets: []
+default_capability_tags:
+- content.read
+- content.create
+- content.search
+- content.summarize
+- content.analyze
+config_schema:
+  type: object
+  properties: {}
+  required: []
+default_permissions:
+  permission_level: read_write
+  rate_limit_per_minute: 30
+capability_metadata:
+  type: content_management
+  capabilities:
+    file_creation: true
+    file_storage: true
+    document_management: true
+    report_generation: true
+    per_ecosystem_isolation: true
+    multi_tenant: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking: null
+  mcp_connection:
+    url: http://mcp-content:8080/mcp/
+    transport: sse
+    timeout: 30
+  mcp_tools:
+  - name: create_document_file
+    description: |
+      Create and save a document file using the configured storage provider.
+      Files are automatically queued for vectorization if eligible.
+
+      File types that will be vectorized for semantic search:
+      - Text: .txt, .md, .csv, .html, .xml, .json, .yaml/.yml
+      - Documents: .pdf
+      - Code: .py, .js, .ts, .sh, .sql, .css
+
+      Other file types will be stored but NOT searchable via vector search.
+    required_params:
+    - filename
+    - content
+    optional_params:
+    - content_type
+    - kind
+    - metadata
+    returns: file_creation_result
+  - name: get_file_info
+    description: Get information about a previously saved file
+    required_params:
+    - file_id
+    optional_params: []
+    returns: file_metadata
+  - name: list_agent_files
+    description: List files created by the current agent
+    required_params: []
+    optional_params:
+    - kind
+    returns: file_list
+  - name: save_report
+    description: Save a report document with standardized formatting
+    required_params:
+    - title
+    - content
+    optional_params:
+    - report_type
+    returns: report_save_result
+  - name: create_summary
+    description: Create or update a summary for an entity (conversation, task, workflow,
+      etc.)
+    required_params:
+    - subject_type
+    - subject_id
+    - title
+    - summary
+    - key_points
+    optional_params:
+    - sentiment
+    - status
+    - category
+    - tags
+    - extended_data
+    - confidence
+    - expires_in_days
+    returns: summary_create_or_update_result
+  - name: get_summary
+    description: Retrieve a summary by subject type and subject ID
+    required_params:
+    - subject_type
+    - subject_id
+    optional_params: []
+    returns: summary_or_not_found
+  - name: list_summaries
+    description: List summaries in the ecosystem with optional filtering
+    required_params: []
+    optional_params:
+    - subject_type
+    - status
+    - category
+    - sentiment
+    - only_stale
+    - limit
+    returns: summaries_list
+  - name: search_summaries
+    description: Search summaries by content, title, or key points
+    required_params:
+    - query
+    optional_params:
+    - subject_type
+    - status
+    - category
+    - limit
+    - include_content
+    returns: summary_search_results
+  - name: update_summary_feedback
+    description: Record feedback on a summary (helpful/unhelpful) for quality tracking
+    required_params:
+    - summary_id
+    - feedback
+    optional_params: []
+    returns: summary_feedback_update_result
+  - name: author_document_workflow
+    description: Create a complete document using multi-step AI authoring workflow
+      (outline → sections → polish → quality check → save → vectorize)
+    required_params:
+    - document_type
+    - topic
+    - target_audience
+    - length_target
+    optional_params: []
+    returns: document_authoring_result
+  - name: list_my_authored_documents
+    description: List documents you have previously authored with the workflow
+    required_params: []
+    optional_params:
+    - limit
+    returns: authored_documents_list
+  - name: get_authored_document_content
+    description: Retrieve the full content of a document you previously authored
+    required_params:
+    - file_id
+    optional_params: []
+    returns: document_content
+  - name: health_check
+    description: Check the health status of the Content MCP Server
+    required_params: []
+    optional_params: []
+    returns: health_status
+slug: content

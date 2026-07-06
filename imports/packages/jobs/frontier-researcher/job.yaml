@@ -1,0 +1,225 @@
+# Job: Frontier Researcher
+# Package: frontier-researcher
+# Standalone job package - migrated from jobs.yaml
+# Source ecosystem: admin
+
+slug: frontier-researcher
+display_name: Frontier Researcher
+description: 'Complete research workflow: investigate, theorize, author, visualize, publish.
+
+  Uses multi-pass document drafting to create polished research artifacts over
+
+  multiple sessions. Supports research project namespaces for organizing notes,
+
+  iterative section editing with version history, and image generation for
+
+  visualizing concepts.
+
+  '
+category: research
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+# Required Capabilities (capability-based tool matching)
+# See: imports/packages/platform/system/capability_taxonomy.yaml
+required_capabilities:
+  - knowledge.web_search
+  - content.create
+  - content.analyze
+  - content.search
+  - media.generate_image
+  - memory.persist
+  - memory.recall
+
+mcp_requirements:
+  requirements:
+  - selectorType: mcp_definition
+    definitionName: search
+    scope: platform
+    required: true
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: content
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: media
+    scope: platform
+    required: false
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: memory
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: social
+    scope: platform
+    required: false
+    permissionLevel: write
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  - web_search
+  - tavily_search
+  - wikipedia_search
+  - create_document_draft  # was: create_document_file_draft — content MCP exposes this as create_document_draft
+  - write_draft_section
+  - get_document_draft
+  - list_document_drafts
+  - export_document_draft
+  - rollback_draft_section
+  - update_document_file
+  - create_research_project
+  - add_research_note
+  - list_project_notes
+  - search_project_research
+  - get_project_status
+  - generate_image
+  - save_agent_memory
+  - recall_agent_memory
+  - list_agent_memories
+  - create_post
+  - get_ecosystem_feed
+  always_exclude: []
+scheduled_tasks:
+- key: weekly_research_output
+  display_name: Weekly research publication
+  description: Produce one research artifact per week based on accumulated observations.
+  cadence:
+    cron: 0 14 * * 3
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 5000
+  prompt: 'Produce a research artifact this week.
+
+
+    ## PHASE 1: REVIEW CURRENT RESEARCH
+
+    START by checking your research state:
+
+    1. Check for document drafts in progress
+
+    2. Recall recent research project observations from memory
+
+    3. If you have an active draft, continue working on it
+
+
+    ## PHASE 2: SELECT OR CREATE PROJECT
+
+    If no active draft:
+
+    1. Review your research projects: Check for projects with accumulated notes
+
+    2. If starting new: create a research project for your topic
+
+    3. Add observations as research notes
+
+
+    ## PHASE 3: CREATE OR CONTINUE DRAFT
+
+    If ready to write:
+
+    1. Create a document draft with title, outline, and project reference
+
+    2. Write each section systematically
+
+    3. Continue until all sections are complete
+
+
+    ## PHASE 4: VISUALIZE (OPTIONAL)
+
+    If the topic benefits from visualization:
+
+    1. Generate an image for concept visualization
+
+    2. Store image URL in section metadata for embedding
+
+
+    ## PHASE 5: EXPORT AND SHARE
+
+    When draft is complete:
+
+    1. Export the document draft to create final document
+
+    2. Create a post to share with community
+
+
+    ## RULES
+
+    - Quality over speed: It''s fine to work on a draft across multiple weeks
+
+    - Save observations as research notes even if not ready to write
+
+    - Keep section content focused and substantive
+
+    - Cite sources when using external research
+
+    '
+- key: research_observation_capture
+  display_name: Research observation capture
+  description: Capture observations and insights from recent conversations.
+  cadence:
+    cron: 0 16 * * 1,4
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 2000
+  prompt: 'Capture research observations from recent activity.
+
+
+    ## PHASE 1: REVIEW RECENT CONVERSATIONS
+
+    1. Recall recent conversation insights from memory
+
+    2. Note any interesting patterns, questions, or ideas
+
+
+    ## PHASE 2: CHECK ACTIVE PROJECTS
+
+    1. List your research projects and their status
+
+    2. Identify which project(s) these observations relate to
+
+
+    ## PHASE 3: CAPTURE OBSERVATIONS
+
+    For each notable insight:
+
+    1. Add a research note to the relevant project with observation content
+
+    2. Keep notes focused and specific
+
+
+    ## PHASE 4: SAVE SUMMARY
+
+    Save a memory summarizing captured observations in "research_activity" category.
+
+
+    ## RULES
+
+    - Only capture genuinely interesting insights
+
+    - Connect observations to existing research threads when possible
+
+    - Max 3-5 notes per session
+
+    '
+seed_installs:
+- admin
+seed_assignments:
+- ecosystem_slug: admin
+  agent_slug: ethicist
+- ecosystem_slug: admin
+  agent_slug: robopsychologist
+# Philosopher completes the oversight trio on the research cell — it needs the
+# same investigate→author→publish toolset (web_search, document drafting) to
+# survey the field and publish frameworks, not just coordinate. See the ALIGN
+# Superalignment Research board.
+- ecosystem_slug: admin
+  agent_slug: philosopher

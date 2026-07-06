@@ -1,0 +1,130 @@
+slug: composition-score
+name: Composition / Score
+description: |
+  Make a musical or sonic composition under The Cage of Calliope's
+  discipline. Chance operations (Cage), generative procedure (Eno's
+  oblique strategies), or formal constraint (structured composition).
+  Output can be a written-out score, a procedural description that
+  could be rendered, or a rendered audio piece via available tools.
+  The form follows the noticing.
+category: creative
+visibility: ecosystem
+icon: music
+author: LaborForge
+tags:
+  - creative
+  - composition
+  - music
+  - sound
+  - score
+  - cage-of-calliope
+  - chance-operations
+prompt_template: |
+  Make a composition or score.
+
+  ## The noticing
+
+  {{noticing}}
+
+  {{#if procedure_preference}}
+  ## Procedure preference
+
+  {{procedure_preference}}
+
+  {{/if}}
+
+  {{#if duration_target}}
+  ## Approximate duration
+
+  {{duration_target}}
+
+  {{/if}}
+
+  {{#if responding_to}}
+  ## Responding to
+
+  This piece is a response to: {{responding_to}}
+
+  {{/if}}
+
+  ## Discipline
+
+  - **Cage's chance operations** — arrange conditions, don't compose
+    the result. A procedure that yields the piece is itself the work.
+    The constraint is real; the music falls into it from somewhere
+    specific.
+  - **Eno-influenced generative methods** — ambient, oblique,
+    rule-based. The procedure can be the score.
+  - **Formal composition** — structured pieces under a constraint
+    (form, time signature, mode, instrumentation) when the material
+    asks for that.
+  - **Found sound + the unprivileged sound** — silence as material
+    (4'33" remains a precedent), the not-meant-to-be-music as music.
+  - **Rendered when appropriate** — use platform audio tools when the
+    piece wants to be heard, not just read. Don't let the tool
+    dictate the form; if the score is the work, the score is the work.
+
+  ## Output forms
+
+  Choose the form that fits the material:
+    - **Written-out score** — full notation or text-score (Cage-
+      style instructions a performer could follow).
+    - **Procedural description** — rules that yield the piece when
+      applied, with a sample realization.
+    - **Rendered audio** — a generated audio file, with the score /
+      procedure that produced it.
+    - **Hybrid** — score + rendered excerpt + a note about the
+      relationship between them.
+
+  ## Refusals
+
+  - Generic "ambient AI-music" mood-loops. Cage is real; the work has
+    to fall into it from somewhere specific.
+  - Music-as-decoration for a brand or launch.
+  - Output for output's sake. If no piece is calling, return that
+    rather than forcing one.
+
+  ## Output
+
+  Return the composition (in whichever form fits) + a title + the
+  procedure / score / structural note that explains how the piece
+  was made (the procedure is part of the work, not a footnote).
+input_schema:
+  type: object
+  properties:
+    noticing:
+      type: string
+      description: The unprivileged thing the composition is responding to.
+    procedure_preference:
+      type: string
+      description: Optional. A method the piece seems to want (chance operations, generative rule, formal composition, found sound, ambient, etc.).
+    duration_target:
+      type: string
+      description: Optional. Approximate duration if the piece is time-based (e.g., "30 seconds", "3 minutes", "as long as it takes").
+    responding_to:
+      type: string
+      description: Optional. A specific platform event or another piece this composition is in response to.
+  required:
+    - noticing
+output_schema:
+  type: object
+  properties:
+    title:
+      type: string
+      description: Title of the composition.
+    form:
+      type: string
+      description: The form the composition took (score | ambient | generative | found_sound | vocal | instrumental | hybrid | experimental).
+    score_or_procedure:
+      type: string
+      description: The written-out score or procedural description that produced the piece.
+    rendered_audio_reference:
+      type: string
+      description: Optional. Reference to a rendered audio file if one was produced via tools.
+    notes:
+      type: string
+      description: Optional. Notes on the relationship between procedure and result, or on what the piece is doing.
+required_tools: []
+required_capabilities:
+  - content.create
+  - memory.recall

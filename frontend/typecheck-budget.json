@@ -1,0 +1,4 @@
+{
+  "$comment": "Ratcheting ceiling on pre-existing `tsc --noEmit` errors, enforced by scripts/check-typecheck-budget.mjs (CI: frontend-unit job). Fails only when the count EXCEEDS maxErrors, so new type errors cannot ship while the historical pile burns down. When your change lowers the count, run `npm run typecheck:budget -- --update` and commit this file. This number must only ever decrease. Plan: docs/development/FRONTEND_TYPECHECK_BURNDOWN.md",
+  "maxErrors": 397
+}

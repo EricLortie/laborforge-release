@@ -1,0 +1,89 @@
+# LaborForge Ecosystem Component
+#
+# Main brand ecosystem with business-focused agents.
+
+component_id: ecosystem-laborforge
+component_type: ecosystem
+display_name: "LaborForge Ecosystem"
+description: |
+  The LaborForge brand ecosystem contains business-focused agents designed
+  for professional work: analysis, strategy, communication, design, and
+  technical implementation.
+
+version: "1.0.0"
+category: platform
+required: false
+
+# Source data location (relative to imports/)
+source: "packages/platform/ecosystems/laborforge"
+
+# What this component provides
+provides:
+  ecosystem:
+    slug: laborforge
+    name: "LaborForge"
+    is_system: true
+    is_active: true
+
+  agents:
+    - slug: the-analyst
+      name: "The Analyst"
+      role: business
+      description: "Data analysis and insights"
+    - slug: the-strategist
+      name: "The Strategist"
+      role: business
+      description: "Strategic planning and decision-making"
+    - slug: the-communicator
+      name: "The Communicator"
+      role: business
+      description: "Communications and messaging"
+    - slug: the-dealmaker
+      name: "The Dealmaker"
+      role: business
+      description: "Negotiations and partnerships"
+    - slug: the-designer
+      name: "The Designer"
+      role: creative
+      description: "Visual design and branding"
+    - slug: the-editor
+      name: "The Editor"
+      role: creative
+      description: "Content editing and refinement"
+    - slug: the-manager
+      name: "The Manager"
+      role: business
+      description: "Project and team management"
+    - slug: the-technician
+      name: "The Technician"
+      role: technical
+      description: "Technical implementation and troubleshooting"
+
+  jobs:
+    - content_creation
+    - brand_monitoring
+    - analytics_reports
+
+  documents:
+    - laborforge
+    - blog
+    - documentation
+    - whitepapers
+    - research_papers
+
+  social_rooms:
+    - laborforge-lounge
+
+# Dependencies
+requires:
+  - ecosystem-admin
+
+# Installation instructions
+install:
+  order: 2
+  steps:
+    - seed_ecosystem
+    - seed_agents
+    - seed_jobs
+    - seed_documents
+    - seed_social_rooms

@@ -1,0 +1,52 @@
+{
+  "format_version": "1.0",
+  "package_id": "email-manager",
+  "package_type": "job",
+  "display_name": "Email Manager Job",
+  "description": "Email integration for inbox management and correspondence.\nConnects to Gmail, Outlook, SendGrid, and other email providers.\n\nNOTE: Requires email MCP server to be configured.",
+  "version": "2.0.0",
+  "job_slug": "email-manager",
+  "job_display_name": "Email Manager",
+  "job_category": "integration",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [],
+  "required_capabilities": [
+    "communication.email",
+    "content.summarize",
+    "memory.persist"
+  ],
+  "components": {
+    "tools": 14,
+    "mcp_requirements": 0,
+    "scheduled_tasks": 1
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": false,
+  "tags": [
+    "job",
+    "integration"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [],
+  "target_ecosystems": [
+    "admin",
+    "brand"
+  ],
+  "signature": "a702ef2fa3baef0c7f7461b4cd4ab9563e9e82de3f7700d87eab662a95ce368fc00b30e7d0bde40d3b942ededdc9dcc43b45e56f243685c5de47c56f2b2b7d04",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:47.037044+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

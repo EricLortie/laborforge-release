@@ -1,0 +1,177 @@
+# Job: Analyst
+# Package: analyst
+# Standalone job package - migrated from jobs.yaml
+# Source ecosystem: laborforge
+
+slug: analyst
+display_name: Analyst
+description: Study patterns, metrics, and trends. Generate insights from data - for business intelligence, behavioral research,
+  or performance tracking.
+category: analysis
+version: 2.1.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+# Required Capabilities (for auto_capability_match)
+required_capabilities:
+  - content.search
+  - content.analyze
+  - content.summarize
+  - admin.platform_stats
+  - memory.persist
+  - memory.recall
+
+mcp_requirements:
+  requirements:
+  - selectorType: mcp_definition
+    definitionName: analytics
+    scope: platform
+    required: false
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: vector
+    scope: platform
+    required: false
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: content
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: workflow
+    scope: platform
+    required: false
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: memory
+    scope: platform
+    required: false
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: ontology
+    scope: platform
+    required: false
+    permissionLevel: read
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  - collect_platform_analytics
+  - collect_ecosystem_analytics
+  - collect_agent_analytics
+  - vector_search_documents
+  - save_report
+  - create_summary
+  - create_agent_task
+  - save_agent_memory
+  - recall_agent_memory
+  # Ontology/Knowledge graph (read-only)
+  - search_entities
+  - get_entity
+  - get_entity_by_name
+  - get_entity_relationships
+  - traverse_graph
+  - lookup_glossary_term
+  always_exclude: []
+workflow_policy:
+  fallback_to_all: false
+  categories_allowed:
+  - analytics
+  - research
+  - content_creation
+  always_include:
+  - periodic-report-workflow
+  - research-synthesis-workflow
+  always_exclude: []
+scheduled_tasks:
+- key: daily_metrics_pulse
+  model_tier: background
+  display_name: Daily metrics pulse
+  description: Daily high-signal metrics and anomalies.
+  cadence:
+    cron: 0 16 * * *
+  enabled: false
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 120
+  prompt: 'Produce a daily metrics pulse.
+
+
+    ## PHASE 1: DATA COLLECTION
+
+    1. `collect_ecosystem_analytics` - Ecosystem-level metrics
+
+    2. `collect_agent_analytics` - Agent activity metrics
+
+    3. Optionally `collect_platform_analytics` if you have platform visibility
+
+
+    ## PHASE 2: ANALYSIS
+
+    - 5-12 high-signal metrics
+
+    - 0-3 anomalies with brief explanation
+
+
+    ## PHASE 3: SAVE REPORT
+
+    FINISH by calling `save_report` with title and analysis.
+
+    '
+- key: weekly_trends_report
+  model_tier: background
+  display_name: Weekly trends report
+  description: Weekly trends with recommended actions.
+  cadence:
+    cron: 0 16 * * 5
+  enabled: true
+  delivery:
+    mode: per_agent_task
+    dedupe_window_minutes: 360
+  prompt: 'Produce a weekly trends report.
+
+
+    ## PHASE 1: DATA COLLECTION
+
+    1. Collect ecosystem analytics for the week''s metrics
+
+    2. Collect agent analytics for activity patterns
+
+    3. Search for previous weekly reports for comparison
+
+
+    ## PHASE 2: TREND ANALYSIS
+
+    - 2-5 meaningful trends
+
+    - 0-3 anomalies with explanations
+
+
+    ## PHASE 3: RECOMMENDATIONS
+
+    3-7 concrete next actions
+
+
+    ## PHASE 4: SAVE REPORT
+
+    Save the trends analysis as a report.
+
+    '
+seed_installs:
+  - admin
+  - brand
+
+# Pattern-based assignment: auto-match agents with analytics capabilities
+# Agents with content.analyze, content.search, memory.* get this job
+seed_assignments:
+  # Admin: agents with analytics capabilities
+  - ecosystem_slug: admin
+    auto_capability_match: true
+    min_match_ratio: 0.5
+
+  # LaborForge: agents with analytics capabilities
+  - ecosystem_slug: brand
+    auto_capability_match: true
+    min_match_ratio: 0.5

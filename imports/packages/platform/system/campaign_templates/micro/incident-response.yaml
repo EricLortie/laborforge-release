@@ -1,0 +1,96 @@
+# Incident Response Campaign Template
+#
+# Complexity: Micro (hours, 1-2 phases, 1-2 agents)
+# Purpose: Rapid response to platform incidents or degradation events
+# Trigger: Can be auto-triggered on degradation_detected, circuit_breaker_open, high_error_rate
+#
+# This is designed for immediate response with minimal overhead.
+# The lead agent assesses, acts, and reports in a single focused sprint.
+
+name: Incident Response
+slug: incident-response
+description: |
+  Rapid response campaign for platform incidents. Automatically triggered when
+  degradation is detected or can be manually started for any urgent issue.
+  Designed for fast resolution with minimal ceremony.
+
+campaign_type: custom
+complexity_tier: micro
+
+# Timeline defaults (can be overridden on instantiation)
+default_duration:
+  hours: 4
+  max_hours: 24
+
+# Single agent typically - the responder
+default_assignments:
+  - role: lead
+    capabilities_required:
+      - admin.diagnostics
+      - admin.logs
+    suggested_agents:
+      - resilience-engineer  # Primary responder
+      - admin               # Fallback
+
+phases:
+  - name: Assess
+    sequence_order: 1
+    description: Identify scope, severity, and root cause of the incident
+    gate_type: auto_on_complete  # Move to next phase automatically
+    planned_duration_minutes: 30
+    deliverables:
+      - name: Incident Assessment
+        artifact_type: report
+        required: true
+    checkin_enabled: false  # Too fast for check-ins
+
+  - name: Resolve
+    sequence_order: 2
+    description: Take corrective action and verify resolution
+    gate_type: manual  # Lead decides when resolved
+    planned_duration_minutes: 180
+    deliverables:
+      - name: Resolution Summary
+        artifact_type: report
+        required: true
+    checkin_enabled: false
+
+# Template variables (filled on instantiation)
+input_variables:
+  incident_type:
+    type: string
+    description: Type of incident (degradation, error_spike, circuit_breaker, etc.)
+  affected_entities:
+    type: array
+    description: List of affected entity IDs (agents, ecosystems, etc.)
+  severity:
+    type: string
+    enum: [low, medium, high, critical]
+    default: medium
+  trigger_event_id:
+    type: integer
+    description: ID of the event that triggered this campaign (optional)
+
+# Auto-trigger configuration
+auto_trigger:
+  enabled: true
+  events:
+    - event_type: degradation_detected
+      conditions:
+        severity: [high, critical]
+      cooldown_minutes: 30  # Don't re-trigger for same issue
+    - event_type: circuit_breaker_open
+      cooldown_minutes: 60
+    - event_type: high_error_rate
+      conditions:
+        error_rate_threshold: 0.1  # 10%
+      cooldown_minutes: 15
+
+# Notifications
+notifications:
+  on_start:
+    - channel: ecosystem_admin
+      message_template: "🚨 Incident response campaign started: {{incident_type}}"
+  on_complete:
+    - channel: ecosystem_admin
+      message_template: "✅ Incident resolved: {{campaign.name}}"

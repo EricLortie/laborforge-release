@@ -1,0 +1,1300 @@
+# =============================================================================
+# ONTOLOGY TEMPLATES
+# =============================================================================
+# Base ontology templates that ecosystems can extend.
+# Each template defines entity types, relationship types, and terminology.
+#
+# Template inheritance: child templates merge with parent via "extends" key.
+# Ecosystems can further customize via their ecosystem.yaml settings.
+#
+# DESIGN PRINCIPLES:
+# 1. Base template contains universal primitives any ecosystem might need
+# 2. Specialized templates extend base for specific domains
+# 3. Ecosystems can combine template + custom_entity_types for full flexibility
+# 4. New templates can be added without modifying existing ecosystems
+#
+# PROPERTY TYPES SUPPORTED:
+# - string, text, integer, number, boolean, array, object
+# - datetime, date, time, duration (ISO 8601)
+# - enum (with values array)
+# - email, url, phone (format validation)
+# - money (with currency property)
+# - percentage (0-100 or 0-1 normalized)
+# - uuid, coordinates
+#
+# ADDING NEW TEMPLATES:
+# 1. Create template with unique name
+# 2. Set "extends: base" (or another template)
+# 3. Define domain-specific entity_types that extend base types
+# 4. Add domain-specific relationship_types
+# 5. Define terminology mappings for domain vocabulary
+# =============================================================================
+
+templates:
+  # ===========================================================================
+  # BASE TEMPLATE - Universal foundation for all ecosystems
+  # ===========================================================================
+  base:
+    version: "1.0.0"
+    description: "Foundation ontology inherited by all ecosystems"
+
+    entity_types:
+      - name: Person
+        description: "An individual human"
+        properties:
+          - { name: name, type: string, required: true, description: "Full name" }
+          - { name: email, type: string, format: email, description: "Email address" }
+          - { name: role, type: string, description: "Primary role or title" }
+          - { name: organization, type: string, description: "Primary organization affiliation" }
+          - { name: phone, type: string, description: "Phone number" }
+
+      - name: Organization
+        description: "A company, institution, or group"
+        properties:
+          - { name: name, type: string, required: true }
+          - { name: type, type: enum, values: [company, nonprofit, government, educational, community, other] }
+          - { name: website, type: string, format: url }
+          - { name: industry, type: string }
+          - { name: size, type: enum, values: [startup, small, medium, large, enterprise] }
+          - { name: location, type: string }
+
+      - name: Activity
+        description: "A project, task, event, or initiative"
+        properties:
+          - { name: name, type: string, required: true }
+          - { name: description, type: text }
+          - { name: status, type: enum, values: [planned, active, paused, completed, cancelled], default: planned }
+          - { name: start_date, type: datetime }
+          - { name: end_date, type: datetime }
+          - { name: priority, type: enum, values: [low, medium, high, critical] }
+
+      - name: Content
+        description: "A document, article, file, or media"
+        properties:
+          - { name: title, type: string, required: true }
+          - { name: type, type: enum, values: [document, article, report, presentation, media, code, other] }
+          - { name: summary, type: text }
+          - { name: created_date, type: datetime }
+          - { name: url, type: string, format: url }
+          - { name: format, type: string }
+
+      - name: Location
+        description: "A physical or virtual place"
+        properties:
+          - { name: name, type: string, required: true }
+          - { name: type, type: enum, values: [physical, virtual, hybrid] }
+          - { name: address, type: string }
+          - { name: city, type: string }
+          - { name: country, type: string }
+          - { name: coordinates, type: string }
+
+      - name: Concept
+        description: "An abstract idea, topic, or theme"
+        properties:
+          - { name: name, type: string, required: true }
+          - { name: definition, type: text }
+          - { name: domain, type: string, description: "Knowledge domain this concept belongs to" }
+          - { name: related_terms, type: array }
+
+      # Universal primitives that many ecosystems need
+      - name: Event
+        description: "A scheduled or occurred happening"
+        properties:
+          - { name: name, type: string, required: true }
+          - { name: description, type: text }
+          - { name: event_type, type: string, description: "Domain-specific event classification" }
+          - { name: start_time, type: datetime }
+          - { name: end_time, type: datetime }
+          - { name: location, type: string }
+          - { name: is_virtual, type: boolean, default: false }
+          - { name: status, type: enum, values: [scheduled, in_progress, completed, cancelled, postponed] }
+          - { name: organizer, type: string }
+          - { name: capacity, type: integer }
+          - { name: attendee_count, type: integer }
+
+      - name: Product
+        description: "A tangible or intangible offering"
+        properties:
+          - { name: name, type: string, required: true }
+          - { name: description, type: text }
+          - { name: category, type: string }
+          - { name: sku, type: string }
+          - { name: price, type: number }
+          - { name: currency, type: string, default: "USD" }
+          - { name: status, type: enum, values: [draft, active, discontinued, out_of_stock] }
+          - { name: url, type: string, format: url }
+
+      - name: Service
+        description: "A provided service or capability"
+        properties:
+          - { name: name, type: string, required: true }
+          - { name: description, type: text }
+          - { name: category, type: string }
+          - { name: pricing_model, type: enum, values: [free, one_time, subscription, usage_based, custom] }
+          - { name: price, type: number }
+          - { name: duration, type: string, description: "Service duration or billing period" }
+          - { name: availability, type: enum, values: [available, limited, unavailable, coming_soon] }
+
+      - name: Transaction
+        description: "An exchange, agreement, or commitment"
+        properties:
+          - { name: reference_id, type: string, required: true }
+          - { name: transaction_type, type: string, description: "Domain-specific transaction type" }
+          - { name: status, type: enum, values: [pending, completed, failed, cancelled, refunded] }
+          - { name: amount, type: number }
+          - { name: currency, type: string, default: "USD" }
+          - { name: initiated_at, type: datetime }
+          - { name: completed_at, type: datetime }
+          - { name: parties, type: array, description: "Involved parties" }
+
+      - name: Metric
+        description: "A measurable value or KPI"
+        properties:
+          - { name: name, type: string, required: true }
+          - { name: value, type: number }
+          - { name: unit, type: string }
+          - { name: period, type: string, description: "Measurement period" }
+          - { name: target, type: number }
+          - { name: trend, type: enum, values: [increasing, stable, decreasing] }
+          - { name: measured_at, type: datetime }
+
+      # =======================================================================
+      # EPISTEMIC ENTITY TYPES - Axioms, beliefs, and uncertain knowledge
+      # =======================================================================
+
+      - name: Axiom
+        description: "A foundational principle, rule, or strongly-held belief that guides behavior"
+        properties:
+          - { name: name, type: string, required: true, description: "Short name for the axiom" }
+          - { name: statement, type: text, required: true, description: "The axiom expressed as a declarative statement" }
+          - { name: rationale, type: text, description: "Why this axiom is held" }
+          - { name: scope, type: enum, values: [platform, ecosystem, agent, context], default: ecosystem, description: "Where this axiom applies" }
+          - { name: source, type: enum, values: [seeded, learned, inferred, declared], default: declared, description: "How this axiom originated" }
+          - { name: weight, type: number, min: 0, max: 1, default: 0.8, description: "How strongly this axiom is held (1.0 = absolute)" }
+          - { name: status, type: enum, values: [active, deprecated, contested, provisional], default: active }
+          - { name: domain, type: string, description: "Knowledge domain this axiom applies to" }
+          - { name: exceptions, type: array, description: "Known exceptions or edge cases" }
+          - { name: supersedes, type: string, description: "ID of axiom this replaces" }
+          - { name: valid_from, type: datetime, description: "When this axiom became active" }
+          - { name: valid_until, type: datetime, description: "When this axiom expires (if temporary)" }
+
+      - name: Belief
+        description: "Uncertain knowledge, hypothesis, or probabilistic assertion"
+        properties:
+          - { name: name, type: string, required: true, description: "Short name for the belief" }
+          - { name: assertion, type: text, required: true, description: "The belief expressed as an assertion" }
+          - { name: confidence, type: number, min: 0, max: 1, required: true, description: "Probability this belief is true (0-1)" }
+          - { name: basis, type: text, description: "Evidence or reasoning supporting this belief" }
+          - { name: counter_evidence, type: text, description: "Evidence against this belief" }
+          - { name: source, type: enum, values: [observed, inferred, reported, assumed], default: inferred }
+          - { name: status, type: enum, values: [hypothesis, supported, refuted, contested, superseded], default: hypothesis }
+          - { name: observed_at, type: datetime, description: "When this belief was formed" }
+          - { name: last_validated, type: datetime, description: "When this belief was last checked" }
+          - { name: decay_rate, type: number, min: 0, max: 1, description: "How quickly confidence decays without reinforcement" }
+          - { name: scope, type: enum, values: [universal, contextual, temporal], default: contextual }
+          - { name: subject_type, type: string, description: "Entity type this belief is about" }
+          - { name: subject_id, type: string, description: "Specific entity this belief concerns" }
+
+      - name: Inference
+        description: "A derived conclusion from other knowledge with reasoning chain"
+        properties:
+          - { name: name, type: string, required: true }
+          - { name: conclusion, type: text, required: true, description: "The inferred conclusion" }
+          - { name: confidence, type: number, min: 0, max: 1, required: true }
+          - { name: reasoning, type: text, description: "How this was derived" }
+          - { name: premises, type: array, description: "IDs of beliefs/axioms used as premises" }
+          - { name: inference_type, type: enum, values: [deductive, inductive, abductive, analogical], default: inductive }
+          - { name: derived_at, type: datetime }
+          - { name: invalidated_by, type: array, description: "IDs of entities that would invalidate this" }
+
+      - name: Preference
+        description: "A soft constraint or tendency rather than a hard rule"
+        properties:
+          - { name: name, type: string, required: true }
+          - { name: description, type: text }
+          - { name: strength, type: number, min: 0, max: 1, default: 0.5, description: "How strongly this preference is held" }
+          - { name: context, type: string, description: "When this preference applies" }
+          - { name: alternatives, type: array, description: "Acceptable alternatives if preference can't be met" }
+          - { name: source, type: enum, values: [explicit, observed, inferred], default: observed }
+          - { name: subject_type, type: string, description: "What type of entity has this preference" }
+          - { name: subject_id, type: string, description: "Specific entity with this preference" }
+          - { name: observed_count, type: integer, description: "How many times this preference was observed" }
+          - { name: last_observed, type: datetime }
+
+    relationship_types:
+      # Person relationships
+      - { name: works_for, domain: Person, range: Organization, description: "Employment relationship" }
+      - { name: manages, domain: Person, range: Person, description: "Management relationship" }
+      - { name: reports_to, domain: Person, range: Person, description: "Reporting structure" }
+      - { name: collaborates_with, domain: Person, range: Person, description: "Collaboration between people" }
+      - { name: participates_in, domain: Person, range: Activity, description: "Participation in activity" }
+      - { name: created, domain: Person, range: Content, description: "Authorship" }
+      - { name: knows, domain: Person, range: Person, description: "Professional acquaintance" }
+
+      # Organization relationships
+      - { name: partner_of, domain: Organization, range: Organization, description: "Partnership" }
+      - { name: subsidiary_of, domain: Organization, range: Organization, description: "Ownership hierarchy" }
+      - { name: competitor_of, domain: Organization, range: Organization, description: "Competitive relationship" }
+      - { name: located_at, domain: Organization, range: Location }
+      - { name: operates_in, domain: Organization, range: Location, description: "Geographic presence" }
+
+      # Activity relationships
+      - { name: part_of, domain: Activity, range: Activity, description: "Activity hierarchy" }
+      - { name: depends_on, domain: Activity, range: Activity, description: "Dependency" }
+      - { name: produces, domain: Activity, range: Content, description: "Activity output" }
+      - { name: blocked_by, domain: Activity, range: Activity, description: "Blocking dependency" }
+
+      # Content relationships
+      - { name: references, domain: Content, range: Content, description: "Citation or reference" }
+      - { name: about, domain: Content, range: Concept, description: "Topic relationship" }
+      - { name: version_of, domain: Content, range: Content, description: "Version relationship" }
+
+      # Event relationships
+      - { name: attends, domain: Person, range: Event, description: "Event attendance" }
+      - { name: organizes, domain: Person, range: Event, description: "Event organization" }
+      - { name: sponsors, domain: Organization, range: Event, description: "Event sponsorship" }
+      - { name: held_at, domain: Event, range: Location, description: "Event venue" }
+
+      # Product/Service relationships
+      - { name: provides, domain: Organization, range: Service, description: "Service provider" }
+      - { name: offers, domain: Organization, range: Product, description: "Product offering" }
+      - { name: uses, domain: Person, range: Service, description: "Service usage" }
+      - { name: purchases, domain: Person, range: Product, description: "Product purchase" }
+
+      # Transaction relationships
+      - { name: initiated_by, domain: Transaction, range: Person, description: "Transaction initiator" }
+      - { name: involves, domain: Transaction, range: Organization, description: "Transaction party" }
+      - { name: for_product, domain: Transaction, range: Product, description: "Transaction product" }
+      - { name: for_service, domain: Transaction, range: Service, description: "Transaction service" }
+
+      # Metric relationships
+      - { name: measures, domain: Metric, range: Activity, description: "What the metric measures" }
+      - { name: tracks, domain: Organization, range: Metric, description: "Organization metrics" }
+
+      # Generic
+      - { name: related_to, domain: "*", range: "*", description: "Generic relationship" }
+
+      # =====================================================================
+      # EPISTEMIC RELATIONSHIPS - Axioms, beliefs, and uncertain connections
+      # =====================================================================
+
+      # Axiom relationships
+      - { name: governed_by, domain: "*", range: Axiom, description: "Entity behavior governed by this axiom" }
+      - { name: contradicts, domain: Axiom, range: Axiom, description: "Axioms that conflict" }
+      - { name: supersedes, domain: Axiom, range: Axiom, description: "Newer axiom replaces older one" }
+      - { name: derives_from, domain: Axiom, range: Axiom, description: "Axiom derived from another" }
+      - { name: applies_to, domain: Axiom, range: "*", description: "Scope of axiom application" }
+      - { name: exemplified_by, domain: Axiom, range: "*", description: "Entity that demonstrates this axiom" }
+
+      # Belief relationships
+      - { name: believes, domain: "*", range: Belief, description: "Entity holds this belief" }
+      - { name: supports, domain: "*", range: Belief, description: "Evidence supporting belief" }
+      - { name: refutes, domain: "*", range: Belief, description: "Evidence against belief" }
+      - { name: derived_from_belief, domain: Belief, range: Belief, description: "Belief derived from another" }
+      - { name: about_entity, domain: Belief, range: "*", description: "What this belief concerns" }
+      - { name: strengthens, domain: Belief, range: Belief, description: "Belief that increases confidence in another" }
+      - { name: weakens, domain: Belief, range: Belief, description: "Belief that decreases confidence in another" }
+
+      # Inference relationships
+      - { name: inferred_from, domain: Inference, range: "*", description: "Premises used in inference" }
+      - { name: concludes, domain: Inference, range: Belief, description: "Belief produced by inference" }
+      - { name: invalidated_by, domain: Inference, range: "*", description: "What would invalidate this inference" }
+
+      # Preference relationships
+      - { name: prefers, domain: "*", range: Preference, description: "Entity has this preference" }
+      - { name: preferred_over, domain: "*", range: "*", description: "Choice preference between options" }
+
+      # =====================================================================
+      # FUZZY RELATIONSHIPS - Uncertain or probabilistic connections
+      # =====================================================================
+      # These express uncertain relationships with implicit confidence < 1.0
+      # Use when the connection is suspected but not confirmed
+
+      - { name: possibly_related_to, domain: "*", range: "*", description: "Uncertain relationship (confidence ~0.3-0.6)" }
+      - { name: likely_related_to, domain: "*", range: "*", description: "Probable relationship (confidence ~0.6-0.8)" }
+      - { name: may_influence, domain: "*", range: "*", description: "Speculative causal influence" }
+      - { name: correlates_with, domain: "*", range: "*", description: "Statistical correlation, not causation" }
+      - { name: suggests, domain: "*", range: "*", description: "Soft implication without certainty" }
+      - { name: resembles, domain: "*", range: "*", description: "Similarity without identity" }
+      - { name: echoes, domain: "*", range: "*", description: "Thematic or pattern similarity across time" }
+      - { name: may_depend_on, domain: "*", range: "*", description: "Possible dependency" }
+      - { name: appears_to_be, domain: "*", range: "*", description: "Classification with uncertainty" }
+      - { name: might_contradict, domain: "*", range: "*", description: "Potential conflict" }
+
+    terminology:
+      # Axiom synonyms
+      principle: axiom
+      rule: axiom
+      guideline: axiom
+      tenet: axiom
+      precept: axiom
+      maxim: axiom
+      doctrine: axiom
+      value: axiom
+      # Belief synonyms
+      hypothesis: belief
+      assumption: belief
+      conjecture: belief
+      supposition: belief
+      theory: belief
+      hunch: belief
+      suspicion: belief
+      impression: belief
+      # Inference synonyms
+      conclusion: inference
+      deduction: inference
+      reasoning: inference
+      implication: inference
+      # Preference synonyms
+      tendency: preference
+      inclination: preference
+      predisposition: preference
+      leaning: preference
+
+    business_rules:
+      - name: low_confidence_belief_decay
+        description: "Beliefs with confidence < 0.3 and no recent validation are candidates for removal"
+        condition: "entity.type == 'Belief' && entity.properties.confidence < 0.3 && days_since(entity.properties.last_validated) > 30"
+        implication: "flag_for_review"
+
+      - name: contested_axiom_review
+        description: "Contested axioms should be reviewed for resolution"
+        condition: "entity.type == 'Axiom' && entity.properties.status == 'contested'"
+        implication: "flag_for_review"
+
+      - name: expired_axiom
+        description: "Axioms past their valid_until date should be deprecated"
+        condition: "entity.type == 'Axiom' && entity.properties.valid_until && entity.properties.valid_until < now()"
+        implication: "entity.properties.status = 'deprecated'"
+
+      - name: high_confidence_belief_promotion
+        description: "Beliefs with high confidence and multiple supporting entities may become axioms"
+        condition: "entity.type == 'Belief' && entity.properties.confidence > 0.9 && entity.properties.status == 'supported'"
+        implication: "suggest_promotion_to_axiom"
+
+    extraction_config:
+      min_confidence: 0.7
+      require_verification_above: 0.95
+      max_entities_per_extraction: 50
+      extract_from_conversations: true
+      extract_from_documents: true
+      # Epistemic extraction settings
+      extract_beliefs: true
+      belief_confidence_threshold: 0.4
+      extract_axioms_from_instructions: true
+      infer_preferences_from_behavior: true
+
+    inference_rules:
+      enabled: true
+      enabled_types:
+        - transitive
+        - inverse
+        - compositional
+
+      # Inverse relationships - automatically create reverse edges
+      inverse_rules:
+        # Standard inverse rules
+        works_for: employs
+        manages: managed_by
+        reports_to: has_report
+        part_of: contains
+        subsidiary_of: parent_of
+        created: created_by
+        # Epistemic inverse rules
+        governed_by: governs
+        believes: believed_by
+        supports: supported_by
+        refutes: refuted_by
+        strengthens: strengthened_by
+        weakens: weakened_by
+        prefers: preferred_by
+        supersedes: superseded_by
+
+      # Transitive inference - infer A->C from A->B and B->C
+      transitive_rules:
+        - { from: [manages, manages], to: has_authority_over }
+        - { from: [part_of, part_of], to: part_of }
+        - { from: [subsidiary_of, subsidiary_of], to: subsidiary_of }
+        - { from: [depends_on, depends_on], to: depends_on }
+        # Epistemic transitive rules
+        - { from: [derives_from, derives_from], to: derives_from }
+        - { from: [supersedes, supersedes], to: supersedes }
+        - { from: [strengthens, strengthens], to: strengthens }
+
+      # Compositional rules - infer relationships from combinations
+      compositional_rules:
+        - { if: [supports, supports], then: correlates_with, confidence_factor: 0.7 }
+        - { if: [refutes, supports], then: might_contradict, confidence_factor: 0.6 }
+        - { if: [governed_by, contradicts], then: might_contradict, confidence_factor: 0.5 }
+
+      confidence_multiplier: 0.9  # Inferred relationships get 90% of source confidence
+
+  # ===========================================================================
+  # BUSINESS TEMPLATE - Professional services, B2B, consulting
+  # ===========================================================================
+  business:
+    version: "1.0.0"
+    extends: base
+    description: "Professional services, consulting, and B2B ecosystems"
+
+    entity_types:
+      - name: Client
+        extends: Organization
+        description: "A customer organization"
+        properties:
+          - { name: contract_value, type: number, description: "Total contract value" }
+          - { name: contract_tier, type: enum, values: [starter, growth, professional, enterprise, premium] }
+          - { name: account_manager, type: string }
+          - { name: renewal_date, type: datetime }
+          - { name: health_score, type: number, min: 0, max: 100 }
+          - { name: industry, type: string }
+          - { name: employee_count, type: integer }
+
+      - name: Project
+        extends: Activity
+        description: "A client engagement or internal project"
+        properties:
+          - { name: budget, type: number }
+          - { name: billing_type, type: enum, values: [hourly, fixed, retainer, milestone, subscription] }
+          - { name: utilization, type: number, min: 0, max: 100, description: "Percentage of budget used" }
+          - { name: phase, type: enum, values: [discovery, planning, execution, delivery, maintenance, closed] }
+          - { name: project_code, type: string }
+
+      - name: Deliverable
+        extends: Content
+        description: "A work product delivered to client"
+        properties:
+          - { name: due_date, type: datetime }
+          - { name: approval_status, type: enum, values: [draft, internal_review, client_review, approved, rejected, delivered] }
+          - { name: version, type: string }
+          - { name: deliverable_type, type: enum, values: [document, code, design, report, presentation, other] }
+
+      - name: Meeting
+        extends: Activity
+        description: "A scheduled meeting or call"
+        properties:
+          - { name: meeting_type, type: enum, values: [kickoff, status, review, planning, workshop, demo, retrospective] }
+          - { name: attendees_count, type: integer }
+          - { name: action_items_count, type: integer }
+          - { name: duration_minutes, type: integer }
+          - { name: location, type: string }
+
+      - name: Proposal
+        extends: Content
+        description: "A business proposal or quote"
+        properties:
+          - { name: value, type: number }
+          - { name: status, type: enum, values: [draft, sent, negotiating, won, lost, expired] }
+          - { name: win_probability, type: number, min: 0, max: 100 }
+          - { name: expected_close_date, type: datetime }
+          - { name: decision_maker, type: string }
+
+      - name: Contact
+        extends: Person
+        description: "A business contact at a client or partner"
+        properties:
+          - { name: title, type: string }
+          - { name: department, type: string }
+          - { name: decision_maker, type: boolean }
+          - { name: last_contact_date, type: datetime }
+
+    relationship_types:
+      - { name: contracted_with, domain: Client, range: Project, description: "Client-project relationship" }
+      - { name: account_owns, domain: Person, range: Client, description: "Account ownership" }
+      - { name: leads, domain: Person, range: Project, description: "Project leadership" }
+      - { name: assigned_to, domain: Deliverable, range: Person, description: "Work assignment" }
+      - { name: delivers, domain: Project, range: Deliverable, description: "Project deliverables" }
+      - { name: scheduled_for, domain: Meeting, range: Project, description: "Meeting context" }
+      - { name: proposed_to, domain: Proposal, range: Client, description: "Proposal target" }
+      - { name: resulted_in, domain: Proposal, range: Project, description: "Won proposal" }
+      - { name: works_at, domain: Contact, range: Client, description: "Contact employment" }
+      - { name: stakeholder_of, domain: Contact, range: Project, description: "Project stakeholder" }
+
+    terminology:
+      customer: client
+      account: client
+      employee: team_member
+      staff: team_member
+      task: deliverable
+      work: deliverable
+      engagement: project
+      gig: project
+      contract: project
+      job: project
+      quote: proposal
+      estimate: proposal
+      bid: proposal
+
+    business_rules:
+      - name: premium_client
+        description: "Clients with contract value over $100k are premium tier"
+        condition: "entity.type == 'Client' && entity.properties.contract_value > 100000"
+        implication: "entity.properties.contract_tier = 'premium'"
+
+      - name: at_risk_project
+        description: "Projects with >80% utilization and incomplete status need attention"
+        condition: "entity.type == 'Project' && entity.properties.utilization > 80 && entity.properties.status != 'completed'"
+        implication: "flag_for_review"
+
+      - name: overdue_deliverable
+        description: "Deliverables past due date that aren't delivered"
+        condition: "entity.type == 'Deliverable' && entity.properties.due_date < now() && entity.properties.approval_status != 'delivered'"
+        implication: "flag_as_overdue"
+
+    extraction_config:
+      min_confidence: 0.75
+      require_verification_above: 0.95
+      max_entities_per_extraction: 100
+      extract_from_conversations: true
+      extract_from_documents: true
+
+  # ===========================================================================
+  # CREATIVE TEMPLATE - Agencies, studios, artists
+  # ===========================================================================
+  creative:
+    version: "1.0.0"
+    extends: base
+    description: "Creative agencies, studios, artists, and media companies"
+
+    entity_types:
+      - name: Artwork
+        extends: Content
+        description: "A creative work"
+        properties:
+          - { name: medium, type: enum, values: [digital, print, video, audio, mixed_media, installation, performance, photography] }
+          - { name: dimensions, type: string }
+          - { name: edition, type: string }
+          - { name: price, type: number }
+          - { name: year_created, type: integer }
+          - { name: style, type: string }
+
+      - name: Collection
+        description: "A curated group of artworks"
+        properties:
+          - { name: name, type: string, required: true }
+          - { name: theme, type: string }
+          - { name: curator, type: string }
+          - { name: works_count, type: integer }
+          - { name: date_assembled, type: datetime }
+
+      - name: Exhibition
+        extends: Activity
+        description: "A public showing of work"
+        properties:
+          - { name: venue, type: string }
+          - { name: opening_date, type: datetime }
+          - { name: closing_date, type: datetime }
+          - { name: attendance, type: integer }
+          - { name: exhibition_type, type: enum, values: [solo, group, retrospective, pop_up, virtual] }
+
+      - name: Campaign
+        extends: Activity
+        description: "A marketing or creative campaign"
+        properties:
+          - { name: brand, type: string }
+          - { name: budget, type: number }
+          - { name: reach, type: integer }
+          - { name: engagement_rate, type: number }
+          - { name: platform, type: string }
+          - { name: campaign_type, type: enum, values: [brand, product, awareness, launch, seasonal] }
+
+      - name: Asset
+        extends: Content
+        description: "A creative asset (image, video, etc.)"
+        properties:
+          - { name: format, type: string }
+          - { name: resolution, type: string }
+          - { name: license, type: enum, values: [owned, licensed, royalty_free, rights_managed, creative_commons] }
+          - { name: usage_rights, type: text }
+          - { name: file_size, type: string }
+
+      - name: Client
+        extends: Organization
+        description: "A creative client"
+        properties:
+          - { name: industry, type: string }
+          - { name: brand_guidelines_url, type: string }
+          - { name: preferred_style, type: string }
+
+    relationship_types:
+      - { name: part_of_collection, domain: Artwork, range: Collection }
+      - { name: exhibited_at, domain: Artwork, range: Exhibition }
+      - { name: created_for, domain: Asset, range: Campaign }
+      - { name: inspired_by, domain: Artwork, range: Artwork }
+      - { name: commissioned_by, domain: Artwork, range: Organization }
+      - { name: curated_by, domain: Collection, range: Person }
+      - { name: hosted_by, domain: Exhibition, range: Location }
+      - { name: campaign_for, domain: Campaign, range: Client }
+
+    terminology:
+      piece: artwork
+      work: artwork
+      show: exhibition
+      gallery: exhibition
+      project: campaign
+      brief: campaign
+      brand: client
+      creative: asset
+      deliverable: asset
+
+    extraction_config:
+      min_confidence: 0.7
+      require_verification_above: 0.9
+      max_entities_per_extraction: 75
+
+  # ===========================================================================
+  # COMMUNITY TEMPLATE - Forums, social platforms, member organizations
+  # ===========================================================================
+  community:
+    version: "1.0.0"
+    extends: base
+    description: "Communities, forums, member organizations, and social platforms"
+
+    entity_types:
+      - name: Member
+        extends: Person
+        description: "A community member"
+        properties:
+          - { name: join_date, type: datetime }
+          - { name: membership_level, type: enum, values: [free, basic, premium, vip, founder, moderator, admin] }
+          - { name: reputation_score, type: integer }
+          - { name: contribution_count, type: integer }
+          - { name: badges, type: array }
+          - { name: bio, type: text }
+          - { name: interests, type: array }
+
+      - name: CommunityEvent
+        extends: Event
+        description: "A community-specific event"
+        properties:
+          - { name: event_type, type: enum, values: [meetup, workshop, conference, webinar, social, hackathon, ama, networking] }
+          - { name: registered_count, type: integer }
+          - { name: recording_url, type: string }
+          - { name: community_group, type: string, description: "Hosting group or sub-community" }
+
+      - name: Discussion
+        extends: Content
+        description: "A forum thread or discussion"
+        properties:
+          - { name: category, type: string }
+          - { name: replies_count, type: integer }
+          - { name: views_count, type: integer }
+          - { name: is_pinned, type: boolean }
+          - { name: is_resolved, type: boolean }
+          - { name: is_locked, type: boolean }
+          - { name: tags, type: array }
+
+      - name: Group
+        extends: Organization
+        description: "A sub-community or interest group"
+        properties:
+          - { name: member_count, type: integer }
+          - { name: visibility, type: enum, values: [public, private, secret] }
+          - { name: focus, type: string }
+          - { name: rules, type: text }
+          - { name: created_date, type: datetime }
+
+      - name: Resource
+        extends: Content
+        description: "A shared community resource"
+        properties:
+          - { name: resource_type, type: enum, values: [guide, tutorial, template, tool, link, faq, wiki] }
+          - { name: difficulty, type: enum, values: [beginner, intermediate, advanced, expert] }
+          - { name: upvotes, type: integer }
+          - { name: downloads, type: integer }
+          - { name: last_updated, type: datetime }
+
+      - name: Achievement
+        description: "A badge or achievement"
+        properties:
+          - { name: name, type: string, required: true }
+          - { name: description, type: text }
+          - { name: criteria, type: text }
+          - { name: icon_url, type: string }
+          - { name: rarity, type: enum, values: [common, uncommon, rare, epic, legendary] }
+
+    relationship_types:
+      - { name: member_of, domain: Member, range: Group }
+      - { name: moderates, domain: Member, range: Group }
+      - { name: attends, domain: Member, range: Event }
+      - { name: organized_by, domain: Event, range: Group }
+      - { name: hosted_by, domain: Event, range: Member }
+      - { name: started, domain: Member, range: Discussion }
+      - { name: replied_to, domain: Discussion, range: Discussion }
+      - { name: contributed, domain: Member, range: Resource }
+      - { name: endorses, domain: Member, range: Member }
+      - { name: mentors, domain: Member, range: Member }
+      - { name: earned, domain: Member, range: Achievement }
+      - { name: pinned_in, domain: Discussion, range: Group }
+
+    terminology:
+      user: member
+      participant: member
+      attendee: member
+      subscriber: member
+      thread: discussion
+      post: discussion
+      topic: discussion
+      channel: group
+      room: group
+      category: group
+      badge: achievement
+      award: achievement
+
+    extraction_config:
+      min_confidence: 0.6
+      require_verification_above: 0.85
+      max_entities_per_extraction: 100
+      extract_from_conversations: true
+      extract_from_social_posts: true
+
+  # ===========================================================================
+  # TECHNICAL TEMPLATE - Software, engineering, tech companies
+  # ===========================================================================
+  technical:
+    version: "1.0.0"
+    extends: base
+    description: "Software development, engineering, and technology ecosystems"
+
+    entity_types:
+      - name: System
+        extends: Organization
+        description: "A software system or application"
+        properties:
+          - { name: system_type, type: enum, values: [web_app, mobile_app, api, service, database, infrastructure, library, cli] }
+          - { name: tech_stack, type: array }
+          - { name: status, type: enum, values: [development, staging, production, deprecated, sunset] }
+          - { name: version, type: string }
+          - { name: repository_url, type: string }
+          - { name: documentation_url, type: string }
+
+      - name: Feature
+        extends: Activity
+        description: "A product feature or capability"
+        properties:
+          - { name: feature_type, type: enum, values: [enhancement, new, fix, refactor, infrastructure, security] }
+          - { name: complexity, type: enum, values: [trivial, simple, medium, complex, epic] }
+          - { name: story_points, type: integer }
+          - { name: sprint, type: string }
+          - { name: acceptance_criteria, type: text }
+
+      - name: Bug
+        extends: Activity
+        description: "A defect or issue"
+        properties:
+          - { name: severity, type: enum, values: [critical, high, medium, low, cosmetic] }
+          - { name: environment, type: enum, values: [production, staging, development, all] }
+          - { name: reproduction_steps, type: text }
+          - { name: affected_version, type: string }
+          - { name: root_cause, type: text }
+
+      - name: Component
+        description: "A software component or module"
+        properties:
+          - { name: name, type: string, required: true }
+          - { name: type, type: enum, values: [frontend, backend, database, integration, library, service, infrastructure] }
+          - { name: language, type: string }
+          - { name: framework, type: string }
+          - { name: maintainer, type: string }
+          - { name: path, type: string }
+
+      - name: Incident
+        extends: Activity
+        description: "A production incident or outage"
+        properties:
+          - { name: severity, type: enum, values: [sev1, sev2, sev3, sev4] }
+          - { name: impact, type: text }
+          - { name: root_cause, type: text }
+          - { name: resolution, type: text }
+          - { name: duration_minutes, type: integer }
+          - { name: affected_users, type: integer }
+          - { name: postmortem_url, type: string }
+
+      - name: API
+        extends: Content
+        description: "An API endpoint or service"
+        properties:
+          - { name: method, type: enum, values: [GET, POST, PUT, PATCH, DELETE, OPTIONS] }
+          - { name: path, type: string }
+          - { name: version, type: string }
+          - { name: authentication, type: enum, values: [none, api_key, oauth, jwt, basic] }
+          - { name: rate_limit, type: string }
+
+      - name: Database
+        extends: System
+        description: "A database or data store"
+        properties:
+          - { name: db_type, type: enum, values: [postgresql, mysql, mongodb, redis, elasticsearch, dynamodb, other] }
+          - { name: size_gb, type: number }
+          - { name: replica_count, type: integer }
+
+    relationship_types:
+      - { name: depends_on, domain: System, range: System }
+      - { name: contains, domain: System, range: Component }
+      - { name: implements, domain: Feature, range: System }
+      - { name: affects, domain: Bug, range: Component }
+      - { name: caused_by, domain: Incident, range: Bug }
+      - { name: resolved_by, domain: Incident, range: Person }
+      - { name: owns, domain: Person, range: Component }
+      - { name: assigned_to, domain: Feature, range: Person }
+      - { name: reviewed_by, domain: Feature, range: Person }
+      - { name: exposes, domain: System, range: API }
+      - { name: consumes, domain: System, range: API }
+      - { name: stores_in, domain: System, range: Database }
+      - { name: blocked_by, domain: Feature, range: Feature }
+
+    terminology:
+      app: system
+      application: system
+      service: system
+      repo: component
+      repository: component
+      module: component
+      package: component
+      ticket: feature
+      issue: bug
+      story: feature
+      task: feature
+      pr: feature
+      pull_request: feature
+      outage: incident
+      downtime: incident
+
+    extraction_config:
+      min_confidence: 0.75
+      require_verification_above: 0.9
+      max_entities_per_extraction: 100
+      extract_from_conversations: true
+      extract_from_documents: true
+
+  # ===========================================================================
+  # HEALTHCARE TEMPLATE - Medical, wellness, health services
+  # ===========================================================================
+  healthcare:
+    version: "1.0.0"
+    extends: base
+    description: "Healthcare providers, wellness services, and medical ecosystems"
+
+    entity_types:
+      - name: Patient
+        extends: Person
+        description: "A patient or client receiving care"
+        properties:
+          - { name: patient_id, type: string }
+          - { name: date_of_birth, type: date }
+          - { name: primary_condition, type: string }
+          - { name: care_plan, type: string }
+          - { name: insurance_status, type: enum, values: [insured, self_pay, medicaid, medicare, uninsured] }
+
+      - name: Provider
+        extends: Person
+        description: "A healthcare provider"
+        properties:
+          - { name: specialty, type: string }
+          - { name: license_number, type: string }
+          - { name: credentials, type: array }
+          - { name: npi_number, type: string }
+          - { name: accepting_patients, type: boolean }
+
+      - name: Facility
+        extends: Location
+        description: "A healthcare facility"
+        properties:
+          - { name: facility_type, type: enum, values: [hospital, clinic, pharmacy, lab, imaging, urgent_care, telehealth] }
+          - { name: license_number, type: string }
+          - { name: beds, type: integer }
+          - { name: services, type: array }
+          - { name: hours, type: string }
+
+      - name: Appointment
+        extends: Event
+        description: "A scheduled healthcare appointment"
+        properties:
+          - { name: appointment_type, type: enum, values: [consultation, follow_up, procedure, lab_work, imaging, telehealth, wellness] }
+          - { name: duration_minutes, type: integer }
+          - { name: notes, type: text }
+          - { name: confirmed, type: boolean }
+
+      - name: Treatment
+        extends: Activity
+        description: "A treatment plan or procedure"
+        properties:
+          - { name: treatment_type, type: enum, values: [medication, therapy, surgery, rehabilitation, monitoring, preventive] }
+          - { name: diagnosis, type: string }
+          - { name: frequency, type: string }
+          - { name: duration, type: string }
+          - { name: outcome, type: enum, values: [ongoing, successful, unsuccessful, discontinued] }
+
+      - name: Medication
+        extends: Product
+        description: "A prescribed medication"
+        properties:
+          - { name: generic_name, type: string }
+          - { name: dosage, type: string }
+          - { name: frequency, type: string }
+          - { name: route, type: enum, values: [oral, injection, topical, inhalation, other] }
+          - { name: refills_remaining, type: integer }
+
+    relationship_types:
+      - { name: treats, domain: Provider, range: Patient, description: "Care relationship" }
+      - { name: referred_by, domain: Patient, range: Provider, description: "Referral source" }
+      - { name: prescribed, domain: Provider, range: Medication, description: "Prescription" }
+      - { name: takes, domain: Patient, range: Medication, description: "Medication regimen" }
+      - { name: scheduled_at, domain: Appointment, range: Facility, description: "Appointment location" }
+      - { name: for_patient, domain: Appointment, range: Patient, description: "Patient appointment" }
+      - { name: with_provider, domain: Appointment, range: Provider, description: "Provider appointment" }
+      - { name: part_of_treatment, domain: Appointment, range: Treatment, description: "Treatment context" }
+      - { name: works_at, domain: Provider, range: Facility, description: "Provider affiliation" }
+
+    terminology:
+      client: patient
+      customer: patient
+      user: patient
+      staff: provider
+      doctor: provider
+      nurse: provider
+      location: facility
+      meeting: appointment
+      visit: appointment
+      project: treatment
+      service: treatment
+
+    extraction_config:
+      min_confidence: 0.85  # Higher for healthcare - accuracy critical
+      require_verification_above: 0.95
+      max_entities_per_extraction: 50
+      extract_from_conversations: true
+      extract_from_documents: true
+
+  # ===========================================================================
+  # EDUCATION TEMPLATE - Schools, courses, learning platforms
+  # ===========================================================================
+  education:
+    version: "1.0.0"
+    extends: base
+    description: "Educational institutions, courses, and learning ecosystems"
+
+    entity_types:
+      - name: Student
+        extends: Person
+        description: "A learner or student"
+        properties:
+          - { name: student_id, type: string }
+          - { name: enrollment_date, type: date }
+          - { name: grade_level, type: string }
+          - { name: gpa, type: number }
+          - { name: major, type: string }
+          - { name: status, type: enum, values: [enrolled, on_leave, graduated, withdrawn] }
+
+      - name: Instructor
+        extends: Person
+        description: "A teacher or instructor"
+        properties:
+          - { name: department, type: string }
+          - { name: title, type: string }
+          - { name: specializations, type: array }
+          - { name: office_hours, type: string }
+          - { name: courses_taught, type: integer }
+
+      - name: Course
+        extends: Activity
+        description: "A course or class"
+        properties:
+          - { name: course_code, type: string }
+          - { name: credits, type: number }
+          - { name: level, type: enum, values: [introductory, intermediate, advanced, graduate, professional] }
+          - { name: format, type: enum, values: [in_person, online, hybrid, self_paced] }
+          - { name: enrollment_limit, type: integer }
+          - { name: enrolled_count, type: integer }
+          - { name: prerequisites, type: array }
+          - { name: syllabus_url, type: string }
+
+      - name: Assignment
+        extends: Content
+        description: "A learning assignment or assessment"
+        properties:
+          - { name: assignment_type, type: enum, values: [homework, quiz, exam, project, paper, presentation, lab] }
+          - { name: due_date, type: datetime }
+          - { name: points_possible, type: number }
+          - { name: weight, type: number, description: "Percentage of final grade" }
+          - { name: submission_format, type: string }
+
+      - name: Program
+        extends: Activity
+        description: "A degree or certification program"
+        properties:
+          - { name: program_type, type: enum, values: [certificate, associate, bachelor, master, doctoral, professional] }
+          - { name: duration_years, type: number }
+          - { name: required_credits, type: integer }
+          - { name: accreditation, type: string }
+          - { name: career_outcomes, type: array }
+
+      - name: Lesson
+        extends: Content
+        description: "A lesson or learning module"
+        properties:
+          - { name: duration_minutes, type: integer }
+          - { name: learning_objectives, type: array }
+          - { name: resources, type: array }
+          - { name: sequence_number, type: integer }
+
+    relationship_types:
+      - { name: enrolled_in, domain: Student, range: Course, description: "Course enrollment" }
+      - { name: teaches, domain: Instructor, range: Course, description: "Teaching assignment" }
+      - { name: assigned_in, domain: Assignment, range: Course, description: "Course assignment" }
+      - { name: part_of_program, domain: Course, range: Program, description: "Program requirement" }
+      - { name: prerequisite_of, domain: Course, range: Course, description: "Course prerequisite" }
+      - { name: advises, domain: Instructor, range: Student, description: "Academic advising" }
+      - { name: completed, domain: Student, range: Assignment, description: "Submission" }
+      - { name: graded_by, domain: Assignment, range: Instructor, description: "Grading" }
+      - { name: contains, domain: Course, range: Lesson, description: "Course structure" }
+      - { name: pursuing, domain: Student, range: Program, description: "Program enrollment" }
+
+    terminology:
+      user: student
+      member: student
+      learner: student
+      teacher: instructor
+      professor: instructor
+      faculty: instructor
+      class: course
+      module: lesson
+      unit: lesson
+      test: assignment
+      assessment: assignment
+      degree: program
+      certification: program
+
+    extraction_config:
+      min_confidence: 0.7
+      require_verification_above: 0.9
+      max_entities_per_extraction: 100
+      extract_from_conversations: true
+      extract_from_documents: true
+
+  # ===========================================================================
+  # RETAIL TEMPLATE - E-commerce, stores, inventory
+  # ===========================================================================
+  retail:
+    version: "1.0.0"
+    extends: base
+    description: "Retail, e-commerce, and inventory management ecosystems"
+
+    entity_types:
+      - name: Customer
+        extends: Person
+        description: "A retail customer"
+        properties:
+          - { name: customer_id, type: string }
+          - { name: loyalty_tier, type: enum, values: [bronze, silver, gold, platinum, vip] }
+          - { name: lifetime_value, type: number }
+          - { name: preferred_channel, type: enum, values: [online, in_store, mobile, phone] }
+          - { name: segments, type: array }
+          - { name: last_purchase_date, type: datetime }
+
+      - name: StoreProduct
+        extends: Product
+        description: "A retail product"
+        properties:
+          - { name: brand, type: string }
+          - { name: department, type: string }
+          - { name: cost, type: number }
+          - { name: margin, type: number }
+          - { name: inventory_count, type: integer }
+          - { name: reorder_point, type: integer }
+          - { name: supplier, type: string }
+          - { name: variants, type: array }
+
+      - name: Order
+        extends: Transaction
+        description: "A customer order"
+        properties:
+          - { name: order_number, type: string }
+          - { name: channel, type: enum, values: [web, mobile, in_store, phone, marketplace] }
+          - { name: subtotal, type: number }
+          - { name: tax, type: number }
+          - { name: shipping, type: number }
+          - { name: discount, type: number }
+          - { name: fulfillment_status, type: enum, values: [pending, processing, shipped, delivered, returned] }
+          - { name: payment_method, type: string }
+
+      - name: Store
+        extends: Location
+        description: "A retail store location"
+        properties:
+          - { name: store_number, type: string }
+          - { name: store_type, type: enum, values: [flagship, standard, outlet, popup, warehouse] }
+          - { name: square_footage, type: number }
+          - { name: manager, type: string }
+          - { name: operating_hours, type: string }
+          - { name: revenue_target, type: number }
+
+      - name: Promotion
+        extends: Activity
+        description: "A sales promotion or campaign"
+        properties:
+          - { name: promotion_type, type: enum, values: [percent_off, bogo, free_shipping, bundle, loyalty, clearance] }
+          - { name: discount_value, type: number }
+          - { name: minimum_purchase, type: number }
+          - { name: code, type: string }
+          - { name: redemption_limit, type: integer }
+          - { name: redemption_count, type: integer }
+
+      - name: Review
+        extends: Content
+        description: "A product review"
+        properties:
+          - { name: rating, type: integer, min: 1, max: 5 }
+          - { name: verified_purchase, type: boolean }
+          - { name: helpful_votes, type: integer }
+          - { name: sentiment, type: enum, values: [positive, neutral, negative, mixed] }
+
+      - name: CartItem
+        description: "An item in a shopping cart"
+        properties:
+          - { name: quantity, type: integer, required: true }
+          - { name: unit_price, type: number }
+          - { name: total_price, type: number }
+          - { name: added_at, type: datetime }
+
+    relationship_types:
+      - { name: placed, domain: Customer, range: Order, description: "Order placement" }
+      - { name: contains_item, domain: Order, range: StoreProduct, description: "Order line item" }
+      - { name: sold_at, domain: StoreProduct, range: Store, description: "Product availability" }
+      - { name: reviewed, domain: Customer, range: Review, description: "Review authorship" }
+      - { name: for_product, domain: Review, range: StoreProduct, description: "Reviewed product" }
+      - { name: applied_to, domain: Promotion, range: Order, description: "Promotion usage" }
+      - { name: eligible_for, domain: StoreProduct, range: Promotion, description: "Promotion eligibility" }
+      - { name: in_cart, domain: CartItem, range: StoreProduct, description: "Cart contents" }
+      - { name: owned_by, domain: CartItem, range: Customer, description: "Cart ownership" }
+      - { name: ships_to, domain: Order, range: Location, description: "Delivery address" }
+
+    terminology:
+      user: customer
+      member: customer
+      buyer: customer
+      client: customer
+      item: product
+      sku: product
+      listing: product
+      purchase: order
+      sale: order
+      checkout: order
+      shop: store
+      warehouse: store
+      deal: promotion
+      sale: promotion
+      coupon: promotion
+
+    extraction_config:
+      min_confidence: 0.7
+      require_verification_above: 0.9
+      max_entities_per_extraction: 150
+      extract_from_conversations: true
+      extract_from_documents: true
+
+  # ===========================================================================
+  # RESEARCH TEMPLATE - Academic research, labs, publications
+  # ===========================================================================
+  research:
+    version: "1.0.0"
+    extends: base
+    description: "Academic research, laboratories, and scientific ecosystems"
+
+    entity_types:
+      - name: Researcher
+        extends: Person
+        description: "A researcher or scientist"
+        properties:
+          - { name: orcid, type: string }
+          - { name: h_index, type: integer }
+          - { name: institution, type: string }
+          - { name: department, type: string }
+          - { name: research_interests, type: array }
+          - { name: title, type: string }
+
+      - name: Publication
+        extends: Content
+        description: "A research publication"
+        properties:
+          - { name: doi, type: string }
+          - { name: publication_type, type: enum, values: [journal_article, conference_paper, preprint, thesis, book_chapter, report] }
+          - { name: journal, type: string }
+          - { name: volume, type: string }
+          - { name: pages, type: string }
+          - { name: citation_count, type: integer }
+          - { name: abstract, type: text }
+          - { name: keywords, type: array }
+          - { name: peer_reviewed, type: boolean }
+
+      - name: Grant
+        extends: Activity
+        description: "A research grant or funding"
+        properties:
+          - { name: grant_number, type: string }
+          - { name: funding_agency, type: string }
+          - { name: amount, type: number }
+          - { name: duration_years, type: number }
+          - { name: grant_type, type: enum, values: [federal, foundation, institutional, industry, fellowship] }
+
+      - name: Experiment
+        extends: Activity
+        description: "A research experiment or study"
+        properties:
+          - { name: methodology, type: string }
+          - { name: sample_size, type: integer }
+          - { name: hypothesis, type: text }
+          - { name: findings, type: text }
+          - { name: data_available, type: boolean }
+          - { name: irb_approved, type: boolean }
+
+      - name: Dataset
+        extends: Content
+        description: "A research dataset"
+        properties:
+          - { name: data_type, type: string }
+          - { name: size, type: string }
+          - { name: format, type: string }
+          - { name: license, type: string }
+          - { name: repository_url, type: string }
+          - { name: download_count, type: integer }
+
+      - name: Lab
+        extends: Organization
+        description: "A research laboratory"
+        properties:
+          - { name: focus_areas, type: array }
+          - { name: member_count, type: integer }
+          - { name: funding_sources, type: array }
+          - { name: pi, type: string, description: "Principal investigator" }
+
+    relationship_types:
+      - { name: authored, domain: Researcher, range: Publication, description: "Authorship" }
+      - { name: cites, domain: Publication, range: Publication, description: "Citation" }
+      - { name: funded_by, domain: Experiment, range: Grant, description: "Grant funding" }
+      - { name: produced, domain: Experiment, range: Dataset, description: "Data production" }
+      - { name: member_of, domain: Researcher, range: Lab, description: "Lab membership" }
+      - { name: leads, domain: Researcher, range: Lab, description: "Lab leadership" }
+      - { name: pi_of, domain: Researcher, range: Grant, description: "Principal investigator" }
+      - { name: uses_data, domain: Publication, range: Dataset, description: "Data usage" }
+      - { name: collaborates_with, domain: Lab, range: Lab, description: "Research collaboration" }
+      - { name: resulted_in, domain: Experiment, range: Publication, description: "Research output" }
+
+    terminology:
+      paper: publication
+      article: publication
+      study: experiment
+      trial: experiment
+      project: grant
+      funding: grant
+      author: researcher
+      scientist: researcher
+      team: lab
+      group: lab
+
+    extraction_config:
+      min_confidence: 0.8
+      require_verification_above: 0.95
+      max_entities_per_extraction: 100
+      extract_from_conversations: true
+      extract_from_documents: true

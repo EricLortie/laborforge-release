@@ -1,0 +1,419 @@
+slug: comprehensive-platform-audit
+name: Comprehensive Platform Audit
+description: |
+  Run a complete platform audit covering infrastructure health, ecosystem status,
+  agent readiness, MCP server availability, degradation status, and feature testing.
+  This skill guides you through a systematic check of all platform components with
+  remediation recommendations.
+category: operations
+visibility: ecosystem
+icon: clipboard-check
+author: LaborForge
+tags:
+- audit
+- diagnostics
+- health
+- monitoring
+- remediation
+- operations
+- comprehensive
+
+prompt_template: |
+  # Comprehensive Platform Audit
+
+  Perform a systematic audit of the entire LaborForge platform. This audit covers
+  infrastructure, ecosystems, agents, MCP servers, degradation status, and feature testing.
+
+  {{#if quick_mode}}
+  ## Quick Mode
+  Running abbreviated checks - skip detailed feature testing.
+  {{/if}}
+
+  ---
+
+  ## Phase 1: Infrastructure Health
+
+  Start with infrastructure checks using these tools in sequence:
+
+  1. **Quick Health Check** - Run `platform_debug_snapshot` for fast, redacted overview
+     - Database connectivity
+     - Redis health
+     - Celery worker status
+     - MCP server availability
+
+  2. **Focused Triage** - Run `platform_debug_triage` for full analysis
+     - All service health
+     - Provider status and circuit breakers
+     - Resource utilization (CPU, memory, disk)
+     - Degradation summary
+
+  {{#if include_resources}}
+  3. **System Resources** - Check `system_resources` or platform-debug snapshot quality metadata for detailed resource metrics
+  {{/if}}
+
+  ---
+
+  ## Phase 2: Platform Statistics
+
+  Gather platform-wide statistics using `get_platform_stats`:
+
+  - Total ecosystems (active vs inactive)
+  - Total agents (enabled vs disabled)
+  - Total users
+  - Conversation and message counts (24h)
+  - Document count
+  - Tool count
+  - Workflow count
+
+  Compare these against expected baselines and note any anomalies.
+
+  ---
+
+  ## Phase 3: Ecosystem Status
+
+  For each ecosystem, verify:
+
+  1. **Active Status** - Is the ecosystem active?
+  2. **Agent Count** - Does it have enabled agents?
+  3. **Model Configuration** - Are LLM providers properly configured?
+  4. **Recent Activity** - Conversation and message counts
+
+  Use `list_ecosystem_agents` with `include_disabled: true` to see all agents.
+
+  {{#if ecosystem_slug}}
+  Focus specifically on ecosystem: **{{ecosystem_slug}}**
+  {{/if}}
+
+  ---
+
+  ## Phase 4: Degradation Analysis
+
+  Check for degraded or disabled entities using `get_degradation_status`:
+
+  1. **Summary** - Count of degraded entities by status and scope
+  2. **Details** - For each degraded entity:
+     - Scope (ecosystem, agent, mcp_instance, platform)
+     - Status (degraded, disabled)
+     - Reason for degradation
+     - Triggered by (threshold_monitor, circuit_breaker, startup_orchestrator)
+     - Recovery mode (auto, manual, agent)
+     - Recovery attempts
+
+  For critical issues, use `diagnose_degradation` with the scope and entity_id.
+
+  ---
+
+  ## Phase 5: MCP Server Health
+
+  Verify MCP servers are operational:
+
+  1. **List Instances** - Use admin tools to check all MCP instances
+  2. **Tool Discovery** - Verify tools have been discovered for each server
+  3. **Circuit Breakers** - Check for any open circuit breakers
+
+  Critical MCP servers that must be healthy:
+  - content (RAG, document operations)
+  - memory (agent memory persistence)
+  - workflow (workflow execution)
+  - social (social features)
+  - admin (platform administration)
+  - diagnostics (health monitoring)
+
+  ---
+
+  ## Phase 6: Workflow System
+
+  Verify the workflow system using `list_available_workflows`:
+
+  1. Count total workflows
+  2. Check for any workflows in error state
+  3. Test triggering the `admin-system-health-check` workflow
+
+  Use `trigger_workflow` with:
+  - workflow_slug: admin-system-health-check
+  - input_data: { "triggered_by": "platform_audit" }
+
+  Then check execution status with `get_workflow_execution_status`.
+
+  ---
+
+  {{#unless quick_mode}}
+  ## Phase 7: Feature Testing
+
+  Test key platform features to verify end-to-end functionality:
+
+  ### Memory System
+  1. **Save Memory** - Use `save_agent_memory` with a test entry
+  2. **Recall Memory** - Use `recall_agent_memory` to verify retrieval
+  3. **List Memories** - Use `list_agent_memories` to verify listing
+
+  ### Content Search
+  1. **RAG Search** - Use `rag_search_content` with a test query
+  2. **Trending Content** - Use `get_trending_content` to check content metrics
+
+  ### Social Features
+  1. **List Rooms** - Use `list_social_rooms` to check social availability
+
+  ### VM Templates (if applicable)
+  1. **List Templates** - Use `list_vm_templates` to verify VM provisioning
+
+  {{/unless}}
+
+  ---
+
+  ## Phase 8: Error Log Analysis
+
+  Use `system_triage` to analyze recent errors:
+
+  1. Recent ERROR level log entries
+  2. Activity summary (conversations, messages, tool calls)
+  3. Tool success rate
+  4. Any patterns in failures
+
+  {{#if time_range}}
+  Analyze logs from: **{{time_range}}**
+  {{else}}
+  Analyze logs from the last 24 hours.
+  {{/if}}
+
+  ---
+
+  ## Phase 9: Generate Report
+
+  Compile findings into a structured report:
+
+  ### Overall Status
+  - **HEALTHY**: All checks pass, no degraded entities
+  - **DEGRADED**: Some issues but core functionality works
+  - **CRITICAL**: Major issues affecting platform operation
+
+  ### Findings Summary
+  1. Infrastructure health status
+  2. Ecosystem status (X active, Y inactive)
+  3. Agent status (X enabled, Y disabled)
+  4. MCP server status (X healthy, Y degraded)
+  5. Degradation count and types
+  6. Error rate and patterns
+
+  ### Issues Found
+  List each issue with:
+  - Severity (critical, warning, info)
+  - Component affected
+  - Description
+  - Root cause (if determined)
+
+  ### Recommendations
+  Prioritized list of remediation actions.
+
+  ---
+
+  {{#if include_remediation}}
+  ## Phase 10: Remediation Actions
+
+  If issues are found, consider these remediation tools:
+
+  ### For Degraded Entities
+  - `attempt_recovery` - Attempt automatic recovery
+  - `bulk_recover_entities` - Recover multiple entities
+  - `manual_recover_entity` - Manual recovery with override
+
+  ### For MCP Issues
+  - `reset_provider_circuit` - Reset circuit breakers
+  - `refresh_tool_embeddings` - Refresh tool discovery
+
+  ### For Provider Issues
+  - `diagnose_provider_issue` - Diagnose provider problems
+  - `switch_ecosystem_provider` - Switch to different provider
+  - `validate_provider_config` - Validate configuration
+
+  ### For Task Failures
+  - `retry_failed_task` - Retry specific failed task
+  - `retry_all_ecosystem_tasks` - Retry all retriable tasks
+
+  Only perform remediation if you understand the root cause.
+  {{/if}}
+
+  ---
+
+  ## Audit Checklist
+
+  Use this checklist to ensure comprehensive coverage:
+
+  - [ ] Infrastructure health verified (DB, Redis, Celery)
+  - [ ] Platform statistics gathered
+  - [ ] All ecosystems checked for activity
+  - [ ] Degradation status reviewed
+  - [ ] MCP servers verified operational
+  - [ ] Workflow system tested
+  {{#unless quick_mode}}
+  - [ ] Memory system tested
+  - [ ] Content search tested
+  - [ ] Social features checked
+  {{/unless}}
+  - [ ] Error logs analyzed
+  - [ ] Report generated
+  {{#if include_remediation}}
+  - [ ] Remediation actions taken (if needed)
+  {{/if}}
+
+input_schema:
+  type: object
+  properties:
+    quick_mode:
+      type: boolean
+      default: false
+      description: Skip detailed feature testing for faster audit
+    include_remediation:
+      type: boolean
+      default: true
+      description: Include remediation tools and guidance if issues found
+    include_resources:
+      type: boolean
+      default: true
+      description: Include detailed resource utilization metrics
+    ecosystem_slug:
+      type: string
+      description: Focus on a specific ecosystem (optional)
+    time_range:
+      type: string
+      enum:
+      - last_hour
+      - last_24_hours
+      - last_7_days
+      - last_30_days
+      default: last_24_hours
+      description: Time range for log analysis
+  required: []
+
+output_schema:
+  type: object
+  properties:
+    overall_status:
+      type: string
+      enum:
+      - healthy
+      - degraded
+      - critical
+      description: Overall platform status
+    infrastructure:
+      type: object
+      properties:
+        database:
+          type: boolean
+        redis:
+          type: boolean
+        celery:
+          type: boolean
+        vector_db:
+          type: boolean
+        llm_providers:
+          type: boolean
+      description: Infrastructure component health
+    statistics:
+      type: object
+      properties:
+        ecosystems:
+          type: object
+          properties:
+            total:
+              type: integer
+            active:
+              type: integer
+        agents:
+          type: object
+          properties:
+            total:
+              type: integer
+            enabled:
+              type: integer
+        conversations_24h:
+          type: integer
+        messages_24h:
+          type: integer
+        tools:
+          type: integer
+        workflows:
+          type: integer
+    degradation:
+      type: object
+      properties:
+        total_degraded:
+          type: integer
+        by_status:
+          type: object
+        by_scope:
+          type: object
+        entities:
+          type: array
+          items:
+            type: object
+    mcp_servers:
+      type: object
+      properties:
+        total:
+          type: integer
+        healthy:
+          type: integer
+        degraded:
+          type: integer
+    issues:
+      type: array
+      items:
+        type: object
+        properties:
+          severity:
+            type: string
+            enum:
+            - critical
+            - warning
+            - info
+          component:
+            type: string
+          description:
+            type: string
+          recommendation:
+            type: string
+    recommendations:
+      type: array
+      items:
+        type: string
+    audit_timestamp:
+      type: string
+      format: date-time
+
+required_tools:
+- platform_debug_snapshot
+- platform_debug_triage
+- platform_logs_query
+- platform_integrity_latest
+- platform_mcp_audit
+- platform_recovery_plan
+- health_quick
+- health_comprehensive
+- system_triage
+- get_platform_stats
+- get_degradation_status
+- list_available_workflows
+- trigger_workflow
+- get_workflow_execution_status
+- list_ecosystem_agents
+- save_agent_memory
+- recall_agent_memory
+- list_agent_memories
+- rag_search_content
+- list_social_rooms
+- attempt_recovery
+- diagnose_degradation
+
+required_capabilities:
+- admin.diagnostics
+- admin.platform_stats
+- admin.integrity
+- diagnostics.health
+- diagnostics.integrity
+- memory.persist
+- memory.recall
+- content.search
+- social.discover_rooms
+- workflow.trigger
+- workflow.status

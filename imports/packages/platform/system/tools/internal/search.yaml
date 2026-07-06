@@ -1,0 +1,65 @@
+display_name: Search MCP Server
+description: Multi-tenant web search with Tavily AI and Wikipedia. Provides real-time
+  information retrieval with per-ecosystem API keys, rate limiting, and usage tracking.
+transport_type: sse
+scope: ecosystem
+is_official: false
+action_cost: 3
+is_internal: true
+required_secrets:
+- TAVILY_API_KEY
+default_capability_tags:
+- knowledge.web_search
+- knowledge.wikipedia
+config_schema:
+  type: object
+  properties:
+    tavily_api_key:
+      type: string
+      description: Tavily API key for this ecosystem
+  required: []
+default_permissions:
+  permission_level: read
+  rate_limit_per_minute: 10
+capability_metadata:
+  type: information_retrieval
+  capabilities:
+    web_search: true
+    instant_answers: true
+    wikipedia_search: true
+    multi_tenant: true
+    rate_limiting: true
+    usage_tracking: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking: null
+  mcp_connection:
+    url: http://mcp-search:8080/mcp/
+    transport: sse
+    timeout: 30
+  mcp_tools:
+  - name: tavily_search
+    description: AI-powered web search with instant answers for current information
+    required_params:
+    - query
+    optional_params: []
+    returns: search_results_with_answer
+  - name: wikipedia_search
+    description: Search Wikipedia for encyclopedic information and article summaries
+    required_params:
+    - query
+    optional_params: []
+    returns: wikipedia_article_summary
+  - name: web_search
+    description: Generic web search with automatic provider fallback (Tavily → Wikipedia)
+    required_params:
+    - query
+    optional_params: []
+    returns: search_results
+  - name: health_check
+    description: Check the health status of the Search MCP Server
+    required_params: []
+    optional_params: []
+    returns: health_status
+slug: search

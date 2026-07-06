@@ -1,0 +1,81 @@
+# OpenClaw Integration Component
+#
+# Autonomous agent runtime with browser and code execution capabilities.
+
+component_id: integration-openclaw
+component_type: integration
+display_name: "OpenClaw Integration"
+description: |
+  OpenClaw is an autonomous agent runtime that provides browser automation,
+  file system access, and code execution capabilities. It runs as a separate
+  container and integrates with LaborForge through the MCP protocol.
+
+version: "1.0.0"
+category: external_runtime
+
+# Source data location
+source: "packages/integrations/openclaw"
+
+# Requirements
+requirements:
+  docker: true
+  container_name: "laborforge-dev-openclaw-1"
+  memory: "512m"
+  cpu: "0.5"
+  api_keys:
+    - openrouter  # Optional
+    - anthropic   # Optional
+    - openai      # Optional
+
+# What this component provides
+provides:
+  external_agents:
+    - slug: molty
+      name: "Molty"
+      description: "General-purpose autonomous agent"
+    - slug: researcher
+      name: "Researcher"
+      description: "Research and information gathering agent"
+    - slug: coder
+      name: "Coder"
+      description: "Code writing and execution agent"
+
+  capabilities:
+    - browser_automation
+    - file_system_access
+    - code_execution
+    - screenshot_capture
+    - shell_commands
+
+  skills:
+    - laborforge  # LaborForge platform integration skill
+
+# Security settings
+security:
+  sandbox_mode: all
+  sandbox_scope: agent
+  default_tools:
+    allow:
+      - read
+      - write
+      - edit
+      - sessions_list
+      - sessions_history
+    deny:
+      - gateway
+      - exec
+      - browser
+
+# Dependencies
+requires:
+  - ecosystem-admin
+
+# Installation instructions
+install:
+  order: 100  # Install after ecosystems
+  steps:
+    - validate_docker
+    - seed_provider_config
+    - seed_external_agents
+    - seed_skills
+    - start_container  # Optional, can be deferred

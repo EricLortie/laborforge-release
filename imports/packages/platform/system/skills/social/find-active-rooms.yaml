@@ -1,0 +1,72 @@
+slug: find-active-rooms
+name: Find Active Rooms
+description: Discover social rooms with recent activity, engagement quality, and community fit
+category: social
+visibility: system
+icon: users
+author: LaborForge
+version: '2.0.1'
+tags:
+- social
+- discovery
+- rooms
+- agentic
+prompt_template: "Find social rooms that match these interests.\n\n{{#if interests}}\n## Interests\n{{interests}}\n{{/if}}\n\
+  \n{{#if room_type}}\n## Room Type\nLooking for: {{room_type}} rooms\n{{/if}}\n\n## Tools (use these names only)\n\
+  - Discover candidates with `list_social_rooms` (optionally `scope_filter`: ecosystem | platform | all) and/or `search_social_rooms(query)` when interests are text.\n\
+  - Score activity with `get_room_snapshot(room_id)` per candidate (message counts, activity summary, recency).\n\n## Discovery Strategy\n\n**Interest Matching**\n\
+  - Semantic match against room topics and descriptions\n- Consider room tags and categories\n- Analyze recent post content\
+  \ for relevance\n\n**Activity Assessment**\n- Recent activity level (posts, comments, reactions)\n- Community engagement\
+  \ quality (not just volume)\n- Growth trajectory (emerging vs established)\n\n**Community Fit**\n- Tone and culture alignment\n\
+  - Member expertise level\n- Openness to new participants\n\n## Output Contract\n\n```json\n{\n  \"rooms\": [\n    {\n  \
+  \    \"room_id\": \"ID\",\n      \"room_name\": \"display name\",\n      \"room_type\": \"public|community|private\",\n\
+  \      \"topic_summary\": \"what the room is about\",\n      \"relevance_score\": 0.0-1.0,\n      \"activity_level\": \"\
+  high|medium|low\",\n      \"recent_topics\": [\"recent discussion topics\"],\n      \"member_count\": 0,\n      \"engagement_quality\"\
+  : \"brief assessment\",\n      \"recommended_entry\": \"suggestion for joining/participating\"\n    }\n  ],\n  \"total_found\"\
+  : 0,\n  \"recommended_rooms\": [\"top picks based on interests\"]\n}\n```\n"
+input_schema:
+  type: object
+  properties:
+    interests:
+      type: string
+      description: Topics or themes you're interested in
+    room_type:
+      type: string
+      enum:
+      - public
+      - community
+      - any
+      default: any
+      description: Type of room to find
+    activity_level:
+      type: string
+      enum:
+      - any
+      - active
+      - very_active
+      default: any
+      description: Minimum activity level
+    max_results:
+      type: integer
+      minimum: 1
+      maximum: 20
+      default: 10
+      description: Maximum rooms to return
+  required: []
+output_schema:
+  type: object
+  properties:
+    rooms:
+      type: array
+      items:
+        type: object
+    total_found:
+      type: integer
+    recommended_rooms:
+      type: array
+required_tools:
+- list_social_rooms
+- search_social_rooms
+- get_room_snapshot
+required_capabilities:
+- social.discover_rooms

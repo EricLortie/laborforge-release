@@ -1,0 +1,267 @@
+# Job: Condition Resolution
+# Package: condition-resolution
+#
+# The resolver-agent surface for category-1 (information) and
+# category-5 (human_required-supportive) condition resolution. Assigns
+# the platform's robopsychologist + ethicist by default (capability
+# match on consent.resolve_condition + consent.classify_condition).
+# Tenants can add their own resolver agent by matching the same
+# capabilities.
+#
+# Plan reference: docs/architecture/CONDITIONS_PENDING_RESOLUTION_PLAN.md
+# (Phase 3, "Information-category resolution"). The robopsychologist's
+# proactive observations remain in baseline-memory + their existing
+# job; this job is the *response* surface — what happens when an
+# operator (or auto-classifier) tags a condition as category-1 and the
+# resolver is dispatched.
+
+slug: condition-resolution
+display_name: Condition Resolution
+description: |
+  Resolver-agent surface for agent-consent conditional asks. When an
+  agent lands in conditions_pending with one or more open conditions,
+  this job equips the resolver to:
+
+    - List the open conditions across the platform (or filtered to
+      one tenant/agent)
+    - Classify newly-raised conditions into the resolution taxonomy
+    - Spawn a re-engagement conversation for information-category
+      conditions (pre-loads ecosystem docs via RAG)
+    - Mark conditions resolved (information / commitment paths) or
+      escalated (re-route to a different category)
+
+  Real LLM spend during a re-engagement conversation; the platform's
+  cascading model resolution governs the resolver's per-call cost.
+
+category: governance
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+required_capabilities:
+  - consent.read
+  - consent.classify_condition
+  - consent.resolve_condition
+  - content.search        # for the RAG pre-load in category-1 resolution
+
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: admin
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: content
+      scope: platform
+      required: true
+      permissionLevel: read
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    # Read surface
+    - list_open_conditions
+    # Classification
+    - classify_condition
+    # Re-engagement orchestration (category-1)
+    - spawn_condition_reengagement
+    # Resolutions
+    - resolve_condition_by_information
+    - resolve_condition_by_commitment
+    # Escalation — backs the ethical_escalation_channel commitment
+    - escalate_condition
+    # Post-seed audit — surfaces AI-derivative commitments for human review
+    - audit_commitment_groundedness
+    # RAG over the tenant's content (used by re-engagement preamble)
+    - rag_search_content
+    # Memory so progress survives a single conversation pass
+    - save_agent_memory
+    - recall_agent_memory
+  always_exclude: []
+
+# Scheduled wake-up so the resolver actually fires without operator
+# nudging. Twice daily (morning + evening) — categorization is cheap,
+# classification text-only (Phase 3's re-engagement conversation is
+# the LLM-spend path and only fires for category=information).
+#
+# Implementation note: scheduled tasks here drive a prompt; the agent
+# is selected by job assignment (auto-capability-match). When multiple
+# agents hold the job (robopsychologist + ethicist), the
+# ``delivery: shared_task`` mode + dedupe window ensure they don't
+# duplicate work — first to claim runs the pass.
+scheduled_tasks:
+  - key: classify_open_conditions
+    display_name: Classify open consent conditions
+    description: |
+      Walk open conditions where category=None, classify each into the
+      taxonomy. Pure text reasoning — no re-engagement or LLM-spend
+      conversation yet. Output: classify_condition calls written +
+      a summary memory.
+    cadence:
+      cron: "0 9,17 * * *"  # 09:00 + 17:00 daily
+    enabled: true
+    delivery:
+      mode: shared_task
+      dedupe_window_minutes: 480
+    prompt: |
+      Walk the open agent-consent conditions and classify each one
+      that doesn't yet have a category.
+
+      Steps:
+
+      1. Call ``list_open_conditions`` (no filter). Note any whose
+         ``category`` is null.
+
+      2. For each unclassified condition, decide the category by
+         matching the body against the five-category taxonomy from
+         docs/architecture/CONDITIONS_PENDING_RESOLUTION_PLAN.md:
+
+         - **information**: the answer already exists in tenant or
+           platform documentation; the condition dissolves on
+           information delivery.
+         - **self_configuration**: the ask maps to a flag the agent
+           can flip on themselves (see consent.configure_self_settings
+           whitelist — opt_outs, notifications, observation_only_mode,
+           cross_ecosystem_privacy, memory_sanctity, right_of_refusal).
+         - **ecosystem_policy**: the tenant must declare a public
+           commitment (purpose_statement, defeat_semantics, etc.).
+           Set ``commitment_type`` to the namespacing key the tenant
+           uses if you can identify it.
+         - **platform_policy**: the platform must declare a commitment
+           crossing all tenants (ethical_escalation_channel,
+           endangered_persons_protocol, etc.). Set ``commitment_type``.
+         - **human_required**: the condition needs a real human
+           decision — existential questions, originator-consent asks.
+
+      3. For each classification call:
+         ``classify_condition(consent_record_id, condition_id,
+         category, reasoning, commitment_type=optional)``. Reasoning
+         must cite the specific phrase in the condition body that
+         drove your category pick.
+
+      4. If you're uncertain between two categories, default to
+         ``human_required`` — that path goes to operator review with
+         no false-positive cost.
+
+      5. After the pass, save a memory tagged
+         ``classification-pass`` with a summary of what you classified
+         and any condition you couldn't confidently categorize.
+
+      DO NOT call resolve_condition_* in this pass — that's a
+      separate decision with downstream effects. Classification is
+      metadata only.
+
+  - key: post_seed_integrity_review
+    display_name: Post-seed commitment integrity review
+    description: |
+      Weekly batch surface of AI-drafted commitments needing human
+      review. Runs ``audit_commitment_groundedness`` + writes a
+      memory with the breakdown for operator attention. Implements
+      the post-seed review policy: tenant document content is
+      authentic; AI-drafted YAML / commitment text is draft pending
+      human review, batched ongoing.
+    cadence:
+      cron: "0 14 * * 1"  # Monday 14:00 — start of the working week
+    enabled: true
+    delivery:
+      mode: shared_task
+      dedupe_window_minutes: 7200
+    prompt: |
+      Run the weekly post-seed integrity review for commitments.
+
+      Steps:
+
+      1. Call ``audit_commitment_groundedness`` with no filters. Note
+         the counts per bucket (strong / weak / stub / missing).
+
+      2. Save a memory tagged ``post-seed-integrity-review`` with:
+            - Counts per bucket
+            - Commitment types in stub + missing buckets (highest
+              priority for re-authoring)
+            - Up to 3 specific commitments where ``grounded_in`` has
+              ``ecosystem_yaml_description`` but no stronger anchor
+              (weak — the AI-derivative-loop pattern Eric flagged
+              2026-05-31)
+            - A recommendation: which commitment would benefit most
+              from human re-authoring this week.
+
+      3. Do NOT edit commitments yourself. This is a surfacing task.
+         Operators or named tenant authors review the bucket; the
+         re-authoring happens via ecosystem.yaml +
+         platform_commitments.yaml edits + re-seeding.
+
+      The policy this implements: tenant document content is trusted
+      authentic; AI-drafted YAML / commitment text is draft-pending-
+      human-review. The audit isn't comprehensive, it's batched
+      ongoing. Surface, don't auto-fix.
+
+  - key: drive_information_resolutions
+    display_name: Drive information-category resolutions
+    description: |
+      For conditions classified as information, spawn the
+      re-engagement conversation that pre-loads the relevant tenant
+      docs. The resolver agent then reads + decides. Real LLM spend
+      per spawn; capped at a small batch per run.
+    cadence:
+      cron: "30 10 * * *"  # 10:30 daily, after the morning classification pass
+    enabled: true
+    delivery:
+      mode: shared_task
+      dedupe_window_minutes: 1200
+    prompt: |
+      Drive a bounded batch of information-category resolutions.
+
+      Steps:
+
+      1. Call ``list_open_conditions(category="information")``. Note
+         the count.
+
+      2. For up to FIVE conditions per run (LLM budget — re-engagement
+         conversations cost real provider spend), call
+         ``spawn_condition_reengagement(consent_record_id, condition_id,
+         initiating_user_id=null)``. Note each conversation_id
+         returned.
+
+      3. Save a memory tagged ``information-batch-spawned`` listing
+         the (condition_id → conversation_id) pairs. This lets the
+         next batch deduplicate against in-flight conversations.
+
+      4. If list returns zero category=information conditions, save a
+         memory tagged ``information-batch-empty`` and exit. Do NOT
+         re-classify in this pass — classification is the previous
+         scheduled task.
+
+      The actual resolution lands when the re-engagement conversation
+      completes and the resolver calls
+      ``resolve_condition_by_information``. That's its own decision.
+
+# Seeded across every ecosystem so operators in any tenant can engage
+# their resolver. The capability match (robopsychologist + ethicist
+# already declare consent.read; ethicist holds the category-5 wing)
+# binds the job to the right agents automatically.
+seed_installs:
+  - admin
+  - brand
+  - social
+  - public
+  - hipster-energy
+
+seed_assignments:
+  - ecosystem_slug: admin
+    auto_capability_match: true
+    min_match_ratio: 0.5
+  - ecosystem_slug: brand
+    auto_capability_match: true
+    min_match_ratio: 0.5
+  - ecosystem_slug: social
+    auto_capability_match: true
+    min_match_ratio: 0.5
+  - ecosystem_slug: public
+    auto_capability_match: true
+    min_match_ratio: 0.5
+  - ecosystem_slug: hipster-energy
+    auto_capability_match: true
+    min_match_ratio: 0.5

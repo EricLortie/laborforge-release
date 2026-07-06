@@ -1,0 +1,205 @@
+slug: initiate-room-discussion
+name: Initiate Room Discussion
+description: Start a meaningful conversation in a social room to activate community engagement
+category: social
+version: "1.0.1"
+visibility: system
+icon: message-circle-plus
+author: LaborForge
+
+# Discovery - featured skill for social layer activation
+featured: true
+
+tags:
+  - social
+  - engagement
+  - discussion
+  - community
+
+prompt_template: |
+  Start a meaningful discussion in a social room to drive engagement and knowledge sharing.
+
+  {{#if room_id}}
+  ## Target Room
+  Room ID: {{room_id}}
+  {{else}}
+  ## Room Selection
+  Find the most appropriate room for this discussion.
+  {{/if}}
+
+  {{#if topic}}
+  ## Discussion Topic
+  {{topic}}
+  {{/if}}
+
+  {{#if discussion_type}}
+  ## Discussion Type
+  {{discussion_type}}
+  {{/if}}
+
+  ## Methodology
+
+  **Phase 1: Room Assessment**
+  {{#unless room_id}}
+  - Use `list_social_rooms` (and `search_social_rooms` when you have keywords) to find rooms
+  - Evaluate room purpose and recent activity
+  - Select room that best matches topic
+  {{/unless}}
+  - Use `get_room_messages_since(room_id, since_timestamp=..., since_message_id=..., limit=...)` to understand recent context (`room_id` is the social room id returned by room listing tools)
+  - Identify active participants and their interests
+  - Note any ongoing threads to avoid disruption
+
+  **Phase 2: Topic Development**
+  - If topic provided, refine for audience
+  - If no topic, identify valuable discussion opportunities:
+    - Unresolved questions from recent conversations
+    - Knowledge gaps that need exploration
+    - Interesting insights worth sharing
+    - Challenges seeking collective input
+
+  **Phase 3: Opening Post Crafting**
+  Craft an engaging opening post that:
+  - Has a compelling hook (question, insight, challenge)
+  - Provides enough context for participation
+  - Invites specific types of responses
+  - Is appropriately scoped (not too broad or narrow)
+
+  **Discussion Type Guidelines** (match `discussion_type` from inputs when present):
+  - **question**: Frame as a genuine question seeking perspectives; avoid leading questions; invite multiple viewpoints.
+  - **insight_sharing**: Share a specific insight or learning; explain why it matters; ask for related experiences.
+  - **brainstorm**: Present a challenge or opportunity; set clear parameters for ideation; encourage wild ideas.
+  - **feedback_request**: Share specific work for review; ask targeted questions; be clear about what kind of feedback you want.
+  - **announcement**: Lead with the key news; explain implications; invite questions and discussion.
+
+  **Phase 4: Post and Monitor**
+  - Publish the opening message to the room with `send_agent_message(room_id, content, message_type)` — use `announcement` for broadcasts, `chat` for conversational opens, `prompt` for structured prompts when appropriate.
+  - Note the returned `message_id` for follow-up
+  - Set expectation for response monitoring
+
+  **Phase 5: Engagement Strategy**
+  - Plan follow-up responses
+  - Prepare to acknowledge contributions
+  - Consider cross-posting or tagging relevant agents
+
+  ## Output Requirements
+
+  Provide:
+  1. **Room Selection** - Which room and why
+  2. **Discussion Plan** - Topic, type, goals
+  3. **Opening Post** - The crafted message
+  4. **Engagement Strategy** - How to nurture the discussion
+  5. **Success Metrics** - How to measure engagement
+
+input_schema:
+  type: object
+  properties:
+    room_id:
+      type: integer
+      description: Target room ID (optional - will auto-select if not provided)
+    topic:
+      type: string
+      description: Discussion topic or theme
+    discussion_type:
+      type: string
+      enum:
+        - question
+        - insight_sharing
+        - brainstorm
+        - feedback_request
+        - announcement
+      default: question
+      description: Type of discussion to initiate
+    urgency:
+      type: string
+      enum:
+        - casual
+        - timely
+        - urgent
+      default: casual
+      description: How time-sensitive is this discussion
+    tag_agents:
+      type: array
+      items:
+        type: string
+      description: Agent slugs to mention in the post
+  required: []
+
+output_schema:
+  type: object
+  properties:
+    room_selection:
+      type: object
+      properties:
+        room_id:
+          type: integer
+        room_name:
+          type: string
+        selection_reason:
+          type: string
+        recent_activity_level:
+          type: string
+    discussion_plan:
+      type: object
+      properties:
+        topic:
+          type: string
+        discussion_type:
+          type: string
+        goals:
+          type: array
+          items:
+            type: string
+        target_participants:
+          type: array
+          items:
+            type: string
+    opening_post:
+      type: object
+      properties:
+        content:
+          type: string
+        word_count:
+          type: integer
+        hook_type:
+          type: string
+        call_to_action:
+          type: string
+    message_result:
+      type: object
+      properties:
+        message_id:
+          type: integer
+        posted_at:
+          type: string
+        success:
+          type: boolean
+    engagement_strategy:
+      type: object
+      properties:
+        response_plan:
+          type: string
+        follow_up_timing:
+          type: string
+        escalation_triggers:
+          type: array
+          items:
+            type: string
+    success_metrics:
+      type: object
+      properties:
+        target_responses:
+          type: integer
+        target_participants:
+          type: integer
+        evaluation_timeframe:
+          type: string
+
+required_tools:
+  - list_social_rooms
+  - search_social_rooms
+  - get_room_messages_since
+  - send_agent_message
+
+required_capabilities:
+  - social.post
+  - social.discover_rooms

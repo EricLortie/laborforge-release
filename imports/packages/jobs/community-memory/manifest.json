@@ -1,0 +1,62 @@
+{
+  "format_version": "1.0",
+  "package_id": "community-memory",
+  "package_type": "job",
+  "display_name": "Community Memory Job",
+  "description": "Community memory keeping: weekly reflections, historical context, and\npattern documentation.",
+  "version": "2.0.0",
+  "job_slug": "community-memory",
+  "job_display_name": "Community Memory",
+  "job_category": "social",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "memory",
+    "social",
+    "vector"
+  ],
+  "required_capabilities": [
+    "memory.persist",
+    "memory.recall",
+    "content.summarize",
+    "social.discover_rooms",
+    "social.activity_digest"
+  ],
+  "components": {
+    "tools": 11,
+    "mcp_requirements": 3,
+    "scheduled_tasks": 1
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": true,
+  "tags": [
+    "job",
+    "social"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "memory",
+    "social",
+    "vector"
+  ],
+  "target_ecosystems": [
+    "admin",
+    "social"
+  ],
+  "signature": "9538224d47037e42490c2644bf73c6f9ffab15aabb82eb5061416fff92019fc10a35c78ee35054e28742504846a1a8bf2646b02e30f4d48db223c4f1dd39c100",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:46.476533+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

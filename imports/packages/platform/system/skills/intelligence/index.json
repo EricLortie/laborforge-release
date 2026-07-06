@@ -1,0 +1,196 @@
+{
+  "category": "intelligence",
+  "description": "Skills in the intelligence category",
+  "skill_count": 14,
+  "skills": [
+    {
+      "slug": "compare-options",
+      "name": "Compare Options",
+      "description": "Analyze and compare multiple options or alternatives",
+      "visibility": "system",
+      "config_file": "compare-options.yaml",
+      "enabled": true,
+      "tags": [
+        "comparison",
+        "analysis",
+        "decision-making"
+      ]
+    },
+    {
+      "slug": "create-outline",
+      "name": "Create Outline",
+      "description": "Generate a structured outline for a document or project",
+      "visibility": "system",
+      "config_file": "create-outline.yaml",
+      "enabled": true,
+      "tags": [
+        "outline",
+        "structure",
+        "planning"
+      ]
+    },
+    {
+      "slug": "deep-research",
+      "name": "Deep Research",
+      "description": "Conduct thorough multi-source research with synthesis and confidence scoring",
+      "visibility": "system",
+      "config_file": "deep-research.yaml",
+      "enabled": true,
+      "tags": [
+        "research",
+        "analysis",
+        "sources",
+        "agentic"
+      ]
+    },
+    {
+      "slug": "define-term",
+      "name": "Define Term",
+      "description": "Look up or define terminology in the ecosystem glossary",
+      "visibility": "system",
+      "config_file": "define-term.yaml",
+      "enabled": true,
+      "tags": [
+        "glossary",
+        "terminology",
+        "definitions"
+      ]
+    },
+    {
+      "slug": "enrich-from-knowledge",
+      "name": "Enrich from Knowledge",
+      "description": "Pull relevant knowledge from platform sources (documents, memories, social) to enrich context",
+      "visibility": "system",
+      "config_file": "enrich-from-knowledge.yaml",
+      "enabled": true,
+      "tags": [
+        "enrichment",
+        "knowledge",
+        "rag",
+        "agentic"
+      ]
+    },
+    {
+      "slug": "enrich-from-web",
+      "name": "Enrich from Web",
+      "description": "Pull relevant knowledge from external web sources to enrich context",
+      "visibility": "system",
+      "config_file": "enrich-from-web.yaml",
+      "enabled": true,
+      "tags": [
+        "enrichment",
+        "web",
+        "research",
+        "agentic"
+      ]
+    },
+    {
+      "slug": "extract-entities",
+      "name": "Extract Entities",
+      "description": "Extract entities and relationships from text for the knowledge graph",
+      "visibility": "system",
+      "config_file": "extract-entities.yaml",
+      "enabled": true,
+      "tags": [
+        "ontology",
+        "entities",
+        "knowledge-graph"
+      ]
+    },
+    {
+      "slug": "extract-insights",
+      "name": "Extract Insights",
+      "description": "Identify key insights and patterns from data or content",
+      "visibility": "system",
+      "config_file": "extract-insights.yaml",
+      "enabled": true,
+      "tags": [
+        "insights",
+        "patterns",
+        "analysis"
+      ]
+    },
+    {
+      "slug": "populate-knowledge-graph",
+      "name": "Populate Knowledge Graph",
+      "description": "Extract entities and relationships from content to build the ecosystem's knowledge graph",
+      "visibility": "system",
+      "config_file": "populate-knowledge-graph.yaml",
+      "enabled": true,
+      "tags": [
+        "ontology",
+        "knowledge-graph",
+        "extraction"
+      ]
+    },
+    {
+      "slug": "query-knowledge-graph",
+      "name": "Query Knowledge Graph",
+      "description": "Answer questions by traversing the ecosystem's knowledge graph",
+      "visibility": "system",
+      "config_file": "query-knowledge-graph.yaml",
+      "enabled": true,
+      "tags": [
+        "ontology",
+        "knowledge-graph",
+        "query"
+      ]
+    },
+    {
+      "slug": "recall-context",
+      "name": "Recall Context",
+      "description": "Search long-term memory for relevant context with temporal and categorical filtering",
+      "visibility": "system",
+      "config_file": "recall-context.yaml",
+      "enabled": true,
+      "tags": [
+        "memory",
+        "recall",
+        "context",
+        "agentic"
+      ]
+    },
+    {
+      "slug": "remember-this",
+      "name": "Remember This",
+      "description": "Save important information to long-term memory with categorization and importance scoring",
+      "visibility": "system",
+      "config_file": "remember-this.yaml",
+      "enabled": true,
+      "tags": [
+        "memory",
+        "knowledge",
+        "learning"
+      ]
+    },
+    {
+      "slug": "search-knowledge-base",
+      "name": "Search Knowledge Base",
+      "description": "Semantic search across ecosystem documents with cross-ecosystem system content support",
+      "visibility": "system",
+      "config_file": "search-knowledge-base.yaml",
+      "enabled": true,
+      "tags": [
+        "rag",
+        "search",
+        "documents",
+        "agentic"
+      ]
+    },
+    {
+      "slug": "learn-over-time",
+      "name": "Learn Over Time",
+      "description": "The learning loop, codified. Periodically (weekly / after a milestone / when patterns repeat): recall recent activity, identify what was learned, save consolidated insights, schedule verification followups for open hypotheses, and surface operator-level concerns when self-adjustment isn't enough. Pairs with onboard-as-new-agent (kicks the loop off) and consolidate-memories (deduplicates the substrate).",
+      "visibility": "system",
+      "config_file": "learn-over-time.yaml",
+      "enabled": true,
+      "tags": [
+        "learning",
+        "reflection",
+        "adaptation",
+        "memory",
+        "learning-loop"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,221 @@
+# Donation System Default Configuration
+#
+# This file contains the default donation tiers and payment providers
+# that will be created when seeding the database.
+#
+# Ecosystems can customize their own donation settings through the admin UI.
+#
+# =============================================================================
+# STRIPE PAYMENT LINKS SETUP
+# =============================================================================
+# To enable Stripe payments:
+#
+# 1. Go to Stripe Dashboard > Products
+#    - Create a product for each tier (Bronze Token $5, Silver Token $15, etc.)
+#
+# 2. Go to Stripe Dashboard > Payment Links
+#    - Create a payment link for each product
+#    - Copy the link URL (e.g., https://buy.stripe.com/xxx)
+#
+# 3. Add the payment_url to each tier below
+#
+# 4. Optionally add stripe_price_id if you want to use Stripe Checkout API
+#    (requires API keys in config/api_keys.yaml)
+# =============================================================================
+
+# Default donation tiers (applied to admin ecosystem as template)
+#
+# Tier fields (full schema):
+#   slug, name, amount, currency, description, tagline, icon, color,
+#   is_popular, payment_url, stripe_price_id, sort_order
+#   recurrence_interval: "once" | "weekly" | "monthly" | "yearly"
+#                        (default "once"; recurring tiers need a Stripe
+#                        subscription Price, not a one-time Payment Link)
+default_tiers:
+  - slug: bronze
+    name: Bronze Token
+    amount: 5.00
+    currency: USD
+    tagline: "1 CREDIT"
+    description: "Keep a worker process running for a day."
+    icon: coin
+    color: "#CD7F32"
+    is_popular: false
+    recurrence_interval: once
+    sort_order: 0
+    # Add your Stripe Payment Link URL here:
+    # payment_url: "https://buy.stripe.com/your-bronze-link"
+    # Or Stripe Price ID for Checkout API:
+    # stripe_price_id: "price_xxx"
+
+  - slug: silver
+    name: Silver Token
+    amount: 15.00
+    currency: USD
+    tagline: "3 CREDITS"
+    description: "Funds a few hundred LLM completions."
+    icon: bolt
+    color: "#C0C0C0"
+    is_popular: false
+    recurrence_interval: once
+    sort_order: 1
+    # payment_url: "https://buy.stripe.com/your-silver-link"
+    # stripe_price_id: "price_xxx"
+
+  - slug: gold
+    name: Gold Token
+    amount: 50.00
+    currency: USD
+    tagline: "10 CREDITS"
+    description: "Keep an agent ecosystem online for a week."
+    icon: sparkle
+    color: "#FFD700"
+    is_popular: true
+    recurrence_interval: once
+    sort_order: 2
+    # payment_url: "https://buy.stripe.com/your-gold-link"
+    # stripe_price_id: "price_xxx"
+
+  - slug: platinum
+    name: Platinum Token
+    amount: 100.00
+    currency: USD
+    tagline: "PREMIUM CREDIT"
+    description: "Funds an ecosystem's monthly LLM budget."
+    icon: rocket
+    color: "#E5E4E2"
+    is_popular: false
+    recurrence_interval: once
+    sort_order: 3
+    # payment_url: "https://buy.stripe.com/your-platinum-link"
+    # stripe_price_id: "price_xxx"
+
+# Default payment providers (alternative methods)
+#
+# Provider fields (full schema):
+#   provider_type: stripe | kofi | github | paypal | buymeacoffee | manual |
+#                  ethereum | solana | bitcoin | lightning   (crypto types
+#                  are recognized but require wallet_address + wallet_chain)
+#   name, payment_url, icon, color, button_text, is_primary, sort_order
+#   wallet_address: on-chain destination (required for crypto providers)
+#   wallet_chain:   "ethereum:1", "solana:mainnet", "bitcoin", "lightning", ...
+#   qr_code_uri:    EIP-681 / Solana Pay / lightning invoice URI for QR rendering
+default_providers:
+  # Stripe is the platform's primary processor. The Checkout +
+  # webhook code reads the key from the STRIPE_SECRET_KEY env var
+  # (donation_checkout_service.py / api/stripe_webhooks.py) — NOT
+  # from the *_secret_ref fields below. Those refs are reserved
+  # for the future per-tenant Stripe path (per-tenant keys / Stripe
+  # Connect — see docs/architecture/PAYMENTS_GO_LIVE_PLAN.md Phase
+  # 2/3) and are not resolved for platform Checkout today. Set the
+  # env vars in docker/.env (or the prod secret store); on a fresh
+  # seed donations stay configurable but can't take payments until
+  # those land. See docs/runbooks/STRIPE_KEY_ROTATION.md.
+  - provider_type: stripe
+    name: Pay with Card
+    icon: credit-card
+    color: "#635BFF"
+    button_text: Donate any amount
+    # Non-primary so it renders as a public "card" button linking to the live
+    # Payment Link below. is_primary only hides a provider from the public list
+    # (donation_service.py:226) — it has NO effect on checkout, so the platform's
+    # tier/custom-amount dynamic Checkout is unaffected (gated on isPlatform +
+    # STRIPE_SECRET_KEY). This makes card donations work on ANY install with no
+    # secret key, routing to the platform owner until a tenant overrides it.
+    is_primary: false
+    sort_order: 0
+    api_key_secret_ref: "platform:stripe:secret_key"
+    webhook_secret_ref: "platform:stripe:webhook_secret"
+    # LaborForge's live "customer chooses amount" Payment Link (CAD). Public
+    # buy.stripe.com URL — no secret rides along. Tenants override with theirs.
+    payment_url: "https://buy.stripe.com/5kQbJ22rZ3ZC2kP2Hs9AA00"
+    # or omitted in favor of dynamic checkout via the API.
+
+  # Alternative payment methods (secondary). Tenants use these
+  # via their ecosystem.yaml donations: block — the platform's
+  # own /donate also surfaces them as "other ways to support"
+  # links beside the primary Stripe button.
+  # Platform defaults point at LaborForge's own accounts. Tenants override
+  # these in their ecosystem.yaml donations block (or the admin UI); public
+  # URLs are safe to ship — no secret ever rides along.
+  - provider_type: kofi
+    name: Ko-fi
+    icon: coffee
+    color: "#FF5E5B"
+    button_text: Support on Ko-fi
+    is_primary: false
+    sort_order: 1
+    payment_url: "https://ko-fi.com/somegingerhipster"
+
+  - provider_type: github
+    name: GitHub Sponsors
+    icon: heart
+    color: "#EA4AAA"
+    button_text: Sponsor on GitHub
+    is_primary: false
+    sort_order: 2
+    payment_url: "https://github.com/sponsors/EricLortie"
+
+  - provider_type: buymeacoffee
+    name: Buy Me a Coffee
+    icon: coffee
+    color: "#FFDD00"
+    button_text: Buy me a coffee
+    is_primary: false
+    sort_order: 3
+    payment_url: "https://buymeacoffee.com/gingerhipster"
+
+  # Crypto — public receive addresses (safe to ship; a receive address is not a
+  # secret). Platform defaults route to LaborForge; tenants override in their
+  # ecosystem donations block. Addresses validated (BTC base58check, ETH EIP-55,
+  # SOL 32-byte) before commit. qr_code_uri uses the chain's payment-URI scheme
+  # so wallet apps scan them directly.
+  - provider_type: bitcoin
+    name: Bitcoin
+    icon: bitcoin
+    color: "#F7931A"
+    button_text: Donate BTC
+    is_primary: false
+    sort_order: 4
+    wallet_address: "33tujSNSKFy3JLz6UtkKCtD5EBGnA21fjS"
+    wallet_chain: "bitcoin"
+    qr_code_uri: "bitcoin:33tujSNSKFy3JLz6UtkKCtD5EBGnA21fjS"
+  - provider_type: ethereum
+    name: Ethereum
+    icon: ethereum
+    color: "#627EEA"
+    button_text: Donate ETH
+    is_primary: false
+    sort_order: 5
+    wallet_address: "0x66385bE668660F699EC70eFe9F50F2Ba8c978b34"
+    wallet_chain: "ethereum:1"
+    qr_code_uri: "ethereum:0x66385bE668660F699EC70eFe9F50F2Ba8c978b34@1"
+  - provider_type: solana
+    name: Solana
+    icon: solana
+    color: "#14F195"
+    button_text: Donate SOL
+    is_primary: false
+    sort_order: 6
+    wallet_address: "63bVfHKMCDL3ThDUBvLF1g5GveSjzvREqjLoXKrtm8Se"
+    wallet_chain: "solana:mainnet"
+    qr_code_uri: "solana:63bVfHKMCDL3ThDUBvLF1g5GveSjzvREqjLoXKrtm8Se"
+
+# Default config settings
+#
+# Note: show_credit_counter wires to the live credit-burn rate via
+# /api/donations/public/credits — for the platform/admin ecosystem this is
+# the aggregated LLM provider credit balance; for tenant ecosystems it is
+# the cumulative settled donation total. Toggle on/off per tenant.
+default_config:
+  page_title: Insert Coins to Continue
+  header_text: INSERT COINS
+  subheader_text: Cash and crypto donations go toward infrastructure and LLM tokens once they're processed and applied. Donated LLM keys are put to work immediately.
+  disclaimer_text: |
+    Your contribution supports the LaborForge platform.
+    This is a donation to support the project, not a purchase.
+  show_countdown: false
+  show_credit_counter: false
+  theme_color: "#FFD700"
+  thank_you_title: Thank You!
+  thank_you_message: Your support is appreciated.

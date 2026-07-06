@@ -1,0 +1,52 @@
+{
+  "format_version": "1.0",
+  "package_id": "analytics",
+  "package_type": "mcp_server",
+  "display_name": "Analytics MCP Server",
+  "description": "Cost tracking, performance metrics, and analytics for agents, conversations, and ecosystems. Provides comprehensive reporting and business intelligence capabilities.",
+  "version": "1.0.0",
+  "server_name": "analytics",
+  "server_display_name": "Analytics",
+  "transport_type": "sse",
+  "scope": "platform",
+  "is_internal": true,
+  "is_official": false,
+  "provides_capabilities": [
+    "trend-analysis",
+    "cost-tracking",
+    "platform-analytics",
+    "agent-analytics",
+    "performance-metrics",
+    "usage-analytics",
+    "ecosystem-analytics"
+  ],
+  "required_secrets": [],
+  "action_cost": 1,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "repository": "https://github.com/laborforge/laborforge",
+  "tags": [
+    "mcp-server",
+    "platform"
+  ],
+  "components": {
+    "tools": 7
+  },
+  "runtime": {
+    "compose_service_name": "mcp-analytics",
+    "port": 17100,
+    "category": "infrastructure",
+    "env_profiles": [
+      "core"
+    ]
+  },
+  "signature": "5d2467a2401b06c08cf69cba38207fdde531ceacedc833d9c16509dad1a17f7db863f06f8eeb164a5172fcc409701452b1e9b31d04dbbc22a4207ed1b1431d09",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:49.834988+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

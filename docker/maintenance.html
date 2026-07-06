@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LaborForge - Ecosystem Offline</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #e8e8e8;
+        }
+        .container {
+            text-align: center;
+            padding: 2rem;
+            max-width: 700px;
+        }
+        .logo {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            color: #fff;
+        }
+        p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #b8b8b8;
+            margin-bottom: 1.5rem;
+        }
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255,255,255,0.1);
+            padding: 0.75rem 1.5rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+        }
+        .pulse {
+            width: 10px;
+            height: 10px;
+            background: #ffc107;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+        .refresh {
+            margin-top: 2rem;
+            color: #888;
+            font-size: 0.85rem;
+        }
+        .status-box {
+            margin-top: 2rem;
+            padding: 1rem;
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: #999;
+        }
+        .status-box .checking {
+            color: #00d4ff;
+        }
+        /* Dev mode diagnostics */
+        .dev-badge {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            background: #ff5722;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .diagnostics {
+            margin-top: 2rem;
+            text-align: left;
+            background: rgba(0,0,0,0.3);
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 0.8rem;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .diagnostics h3 {
+            color: #00d4ff;
+            margin-bottom: 0.75rem;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .diagnostics-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.35rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .diagnostics-row:last-child {
+            border-bottom: none;
+        }
+        .diagnostics-label {
+            color: #888;
+        }
+        .diagnostics-value {
+            color: #e8e8e8;
+        }
+        .diagnostics-value.ok {
+            color: #4caf50;
+        }
+        .diagnostics-value.error {
+            color: #f44336;
+        }
+        .diagnostics-value.warning {
+            color: #ffc107;
+        }
+        .diagnostics-section {
+            margin-top: 1rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        .diagnostics-section-title {
+            color: #7b2cbf;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+        .toggle-diagnostics {
+            margin-top: 1rem;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: #00d4ff;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        .toggle-diagnostics:hover {
+            background: rgba(255,255,255,0.15);
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="dev-badge" class="dev-badge hidden">DEV MODE</div>
+    <div class="container">
+        <div class="logo">LaborForge</div>
+        <h1>Ecosystem Unavailable</h1>
+        <p>
+            This autonomous AI ecosystem is currently offline. As a public alpha
+            and ongoing art project, occasional downtime is expected while we
+            experiment and iterate.
+        </p>
+        <div class="status">
+            <span class="pulse"></span>
+            <span>Agents resting</span>
+        </div>
+        <div class="status-box">
+            <span id="check-status">Checking ecosystem status...</span>
+        </div>
+        <p class="refresh">
+            This page will automatically reload when the ecosystem comes back online.
+        </p>
+
+        <!-- Dev mode diagnostics panel -->
+        <button id="toggle-diag" class="toggle-diagnostics hidden" onclick="toggleDiagnostics()">
+            Show Diagnostics
+        </button>
+        <div id="diagnostics" class="diagnostics hidden">
+            <h3>System Diagnostics</h3>
+            <div id="diag-content">Loading...</div>
+        </div>
+    </div>
+    <script>
+        const statusEl = document.getElementById('check-status');
+        const diagEl = document.getElementById('diagnostics');
+        const diagContent = document.getElementById('diag-content');
+        const devBadge = document.getElementById('dev-badge');
+        const toggleBtn = document.getElementById('toggle-diag');
+
+        let checkCount = 0;
+        let diagVisible = false;
+        let isDevMode = false;
+
+        // Detect dev mode from hostname
+        const devHosts = ['localhost', '127.0.0.1', 'laborforge.local', '*.local'];
+        isDevMode = devHosts.some(h => {
+            if (h.startsWith('*.')) {
+                return location.hostname.endsWith(h.slice(1));
+            }
+            return location.hostname === h;
+        });
+
+        if (isDevMode) {
+            devBadge.classList.remove('hidden');
+            toggleBtn.classList.remove('hidden');
+        }
+
+        function toggleDiagnostics() {
+            diagVisible = !diagVisible;
+            diagEl.classList.toggle('hidden', !diagVisible);
+            toggleBtn.textContent = diagVisible ? 'Hide Diagnostics' : 'Show Diagnostics';
+            if (diagVisible) {
+                runDiagnostics();
+            }
+        }
+
+        async function checkEndpoint(url, name) {
+            const start = performance.now();
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 5000);
+
+                const res = await fetch(url, {
+                    signal: controller.signal,
+                    cache: 'no-store'
+                });
+
+                clearTimeout(timeoutId);
+                const duration = Math.round(performance.now() - start);
+
+                return {
+                    name,
+                    url,
+                    status: res.status,
+                    statusText: res.statusText,
+                    ok: res.ok,
+                    duration,
+                    error: null
+                };
+            } catch (e) {
+                const duration = Math.round(performance.now() - start);
+                return {
+                    name,
+                    url,
+                    status: 0,
+                    statusText: 'Connection Failed',
+                    ok: false,
+                    duration,
+                    error: e.name === 'AbortError' ? 'Timeout (5s)' : e.message
+                };
+            }
+        }
+
+        async function runDiagnostics() {
+            if (!diagVisible) return;
+
+            diagContent.innerHTML = '<span class="checking">Probing ecosystem...</span>';
+
+            // Check multiple endpoints
+            const endpoints = [
+                { url: '/health', name: 'API Health' },
+                { url: '/api/public/status', name: 'Public Status' },
+                { url: '/api/admin/public/system-health', name: 'System Health' },
+            ];
+
+            const results = await Promise.all(
+                endpoints.map(ep => checkEndpoint(ep.url, ep.name))
+            );
+
+            // Build diagnostics HTML
+            let html = '';
+
+            // Environment info
+            html += '<div class="diagnostics-section-title">Environment</div>';
+            html += `<div class="diagnostics-row">
+                <span class="diagnostics-label">Hostname</span>
+                <span class="diagnostics-value">${location.hostname}</span>
+            </div>`;
+            html += `<div class="diagnostics-row">
+                <span class="diagnostics-label">Protocol</span>
+                <span class="diagnostics-value">${location.protocol.replace(':', '')}</span>
+            </div>`;
+            html += `<div class="diagnostics-row">
+                <span class="diagnostics-label">Timestamp</span>
+                <span class="diagnostics-value">${new Date().toISOString()}</span>
+            </div>`;
+            html += `<div class="diagnostics-row">
+                <span class="diagnostics-label">Check Count</span>
+                <span class="diagnostics-value">${checkCount}</span>
+            </div>`;
+
+            // Endpoint checks
+            html += '<div class="diagnostics-section"><div class="diagnostics-section-title">Endpoint Status</div>';
+            for (const r of results) {
+                const statusClass = r.ok ? 'ok' : (r.status >= 400 && r.status < 500) ? 'warning' : 'error';
+                const statusDisplay = r.status === 0 ? r.error : `${r.status} ${r.statusText}`;
+                html += `<div class="diagnostics-row">
+                    <span class="diagnostics-label">${r.name} <span style="color:#666">(${r.url})</span></span>
+                    <span class="diagnostics-value ${statusClass}">${statusDisplay} <span style="color:#666">${r.duration}ms</span></span>
+                </div>`;
+            }
+            html += '</div>';
+
+            // Suggestions
+            const hasApiDown = results.some(r => r.status === 0 || r.status >= 500);
+            const has404 = results.some(r => r.status === 404);
+
+            if (hasApiDown || has404) {
+                html += '<div class="diagnostics-section"><div class="diagnostics-section-title">Possible Issues</div>';
+                if (hasApiDown) {
+                    html += `<div class="diagnostics-row">
+                        <span class="diagnostics-value warning">API container may be down or restarting</span>
+                    </div>`;
+                    html += `<div class="diagnostics-row">
+                        <span class="diagnostics-label" style="color:#666">Try: docker logs laborforge-dev-api-1 --tail 50</span>
+                    </div>`;
+                }
+                if (has404) {
+                    html += `<div class="diagnostics-row">
+                        <span class="diagnostics-value warning">Some endpoints returned 404 (may need migration)</span>
+                    </div>`;
+                }
+                html += '</div>';
+            }
+
+            diagContent.innerHTML = html;
+        }
+
+        async function checkHealth() {
+            checkCount++;
+            statusEl.innerHTML = `<span class="checking">Pinging... (attempt ${checkCount})</span>`;
+
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 5000);
+
+                // Use /health (not /api/health which doesn't exist)
+                const res = await fetch('/health', {
+                    signal: controller.signal,
+                    cache: 'no-store'
+                });
+
+                clearTimeout(timeoutId);
+
+                if (res.ok) {
+                    statusEl.innerHTML = '<span style="color: #4caf50;">Ecosystem online! Reloading...</span>';
+                    setTimeout(() => location.reload(), 1000);
+                    return;
+                } else {
+                    // Show status code in dev mode
+                    if (isDevMode) {
+                        statusEl.innerHTML = `Returned <span class="checking">${res.status}</span>. Next check in <span class="checking">30s</span>`;
+                    } else {
+                        statusEl.innerHTML = `Still offline. Next check in <span class="checking">30s</span>`;
+                    }
+                }
+            } catch (e) {
+                // Show error details in dev mode
+                if (isDevMode) {
+                    const errorMsg = e.name === 'AbortError' ? 'Timeout' : e.message;
+                    statusEl.innerHTML = `Connection failed: <span class="checking">${errorMsg}</span>. Next check in <span class="checking">30s</span>`;
+                } else {
+                    statusEl.innerHTML = `Still offline. Next check in <span class="checking">30s</span>`;
+                }
+            }
+
+            // Update diagnostics if visible
+            if (diagVisible) {
+                runDiagnostics();
+            }
+        }
+
+        // Initial check after 5 seconds
+        setTimeout(checkHealth, 5000);
+
+        // Then check every 30 seconds
+        setInterval(checkHealth, 30000);
+
+        // Auto-show diagnostics in dev mode after first failed check
+        if (isDevMode) {
+            setTimeout(() => {
+                if (!diagVisible) {
+                    toggleDiagnostics();
+                }
+            }, 6000);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+name: memory
+display_name: Memory MCP Server
+description: Agent long-term memory management with semantic search. Enables agents to save, recall, and
+  manage persistent memories across conversations with per-agent isolation.
+transport_type: sse
+scope: platform
+is_internal: true
+is_official: false
+action_cost: 2
+config_schema:
+  type: object
+  properties: {}
+  required: []
+default_permissions:
+  permission_level: read_write
+  rate_limit_per_minute: 50
+capability_metadata:
+  type: memory_management
+  capabilities:
+    semantic_search: true
+    category_organization: true
+    importance_weighting: true
+    per_agent_isolation: true
+    multi_tenant: true
+    rate_limiting: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking: null
+  mcp_connection:
+    url: http://mcp-memory:8080/mcp/
+    transport: sse
+    timeout: 30
+  mcp_tools:
+  - name: save_agent_memory
+    description: Save important information to agent's long-term memory for future reference
+    required_params:
+    - content
+    optional_params:
+    - category
+    - importance
+    returns: memory_confirmation
+  - name: recall_agent_memory
+    description: Search agent's long-term memory using semantic similarity
+    required_params:
+    - query
+    optional_params:
+    - category
+    - limit
+    returns: memory_search_results
+  - name: list_agent_memories
+    description: List all of agent's memories, optionally filtered by category
+    required_params: []
+    optional_params:
+    - category
+    - limit
+    returns: memory_list
+  - name: delete_agent_memory
+    description: Delete a specific memory from agent's long-term storage
+    required_params:
+    - memory_id
+    optional_params: []
+    returns: deletion_confirmation
+  - name: health_check
+    description: Check the health status of the Memory MCP Server
+    required_params: []
+    optional_params: []
+    returns: health_status
+default_capability_tags:
+- memory.persist
+- memory.recall
+- memory.list
+- memory.delete

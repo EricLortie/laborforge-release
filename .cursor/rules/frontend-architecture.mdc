@@ -1,0 +1,195 @@
+# Frontend Architecture and React Components
+
+## Core Frontend Structure
+
+### Main Application Files
+- **App Entry**: [frontend/src/App.tsx](mdc:frontend/src/App.tsx) - Main application component with routing
+- **Main Entry**: [frontend/src/main.tsx](mdc:frontend/src/main.tsx) - Application entry point
+- **API Client**: [frontend/src/api/index.ts](mdc:frontend/src/api/index.ts) - Centralized API client with Axios
+- **Types**: [frontend/src/types/index.ts](mdc:frontend/src/types/index.ts) - TypeScript type definitions
+
+### Key Components
+- **Chat Interface**: [frontend/src/components/ChatWindow.tsx](mdc:frontend/src/components/ChatWindow.tsx) - Real-time chat with streaming
+- **Dashboard**: [frontend/src/components/Dashboard.tsx](mdc:frontend/src/components/Dashboard.tsx) - Analytics dashboard
+- **Agent Management**: [frontend/src/components/AgentForm.tsx](mdc:frontend/src/components/AgentForm.tsx) - Agent creation/editing
+- **System Monitoring**: [frontend/src/components/SystemMonitoringPanel.tsx](mdc:frontend/src/components/SystemMonitoringPanel.tsx) - Real-time system metrics
+- **Settings ? Tests**: [frontend/src/components/settings/TestsTab.tsx](mdc:frontend/src/components/settings/TestsTab.tsx) - Manage suites/prompts/variables, multi-tenant executions, and in-app history
+- **Ecosystem Provider**: [frontend/src/components/EcosystemProvider.tsx](mdc:frontend/src/components/EcosystemProvider.tsx) - Multi-ecosystem context
+
+### Page Components
+- **Dashboard Page**: [frontend/src/pages/DashboardPage.tsx](mdc:frontend/src/pages/DashboardPage.tsx) - Main dashboard with analytics
+- **Chat Page**: [frontend/src/pages/ChatPage.tsx](mdc:frontend/src/pages/ChatPage.tsx) - Chat interface
+- **Agents Page**: [frontend/src/pages/AgentsPage.tsx](mdc:frontend/src/pages/AgentsPage.tsx) - Agent management
+- **Analytics Page**: [frontend/src/pages/AdminAnalyticsPage.tsx](mdc:frontend/src/pages/AdminAnalyticsPage.tsx) - Advanced analytics
+
+## State Management
+
+### React Query Integration
+- **Query Keys**: Consistent caching with predefined query keys
+- **Custom Hooks**: `useAgents()`, `useConversations()`, `useAnalytics()`
+- **Mutations**: `useCreateAgent()`, `useCreateConversation()`
+- **Cache Management**: Automatic invalidation and background updates
+
+### Ecosystem Context
+- **Global State**: Current ecosystem, user permissions, navigation
+- **API Integration**: Automatic `X-Ecosystem-ID` header injection
+- **Multi-Ecosystem Support**: Switch between ecosystems seamlessly
+
+## API Integration
+
+### Axios Configuration
+```typescript
+// Request interceptor for ecosystem ID
+const injectEcosystemId = (config: any) => {
+  let ecosystemId = window.getCurrentEcosystemId() || localStorage.getItem('ecosystemId');
+  if (ecosystemId && config.headers) {
+    config.headers['X-Ecosystem-ID'] = ecosystemId;
+  }
+  return config;
+};
+
+// Response interceptor for error handling
+const handleResponseError = (error: any) => {
+  if (error.response?.status === 401) {
+    localStorage.removeItem('access_token');
+    window.location.href = '/login';
+  }
+  return Promise.reject(error);
+};
+```
+
+### API Functions
+- **Agents**: `getAgents()`, `createAgent()`, `updateAgent()`, `deleteAgent()`
+- **Conversations**: `getConversations()`, `createConversation()`, `sendMessage()`
+- **Analytics**: `getPlatformStats()`, `getSystemMonitoring()`, `getPlatformCosts()`
+
+## Real-Time Features
+
+### WebSocket Integration
+- **Chat Streaming**: Real-time message streaming
+- **System Monitoring**: Live system metrics updates
+- **Analytics**: Real-time dashboard updates
+
+### Streaming Chat Handler
+```typescript
+const useStreamingChat = (conversationId: number) => {
+  const [isStreaming, setIsStreaming] = useState(false);
+  const [streamingMessage, setStreamingMessage] = useState<string>('');
+
+  const startStreaming = async (message: string) => {
+    // WebSocket implementation for real-time chat
+  };
+
+  return { isStreaming, streamingMessage, startStreaming };
+};
+```
+
+## UI/UX Patterns
+
+### Material-UI Integration
+- **Theme**: Dark mode with custom color palette
+- **Components**: Consistent MUI component usage
+- **Responsive Design**: Mobile-first responsive patterns
+- **Loading States**: Skeleton loaders and progress indicators
+
+### Navigation Menu Pattern (BlockMenu)
+**Location**: `frontend/src/components/layout/BlockMenu/`
+
+**Double-Width Button Style** (Standard as of v0.31.24):
+- **Layout**: Horizontal (icon-left, label + description-right)
+- **Dimensions**: Full-width (12-column grid), 80px tall
+- **Icon**: 32px, fixed on left, flexShrink: 0
+- **Label**: 0.875rem, bold (600), single-line truncation
+- **Description**: 0.7rem, lighter (400), 2-line truncation, 80% opacity
+- **Grid**: `{ xs: 12, sm: 12, md: 12 }` for full-width items
+
+**Description Guidelines**:
+- **Style**: Objective, non-technical, accessible
+- **Length**: ~40-60 characters (fits 2 lines)
+- **Tone**: Explains what feature IS/DOES, not user actions
+- **No Personal Pronouns**: Avoid "your", "you", "see", "track"
+- **Examples**:
+  - ✅ "How agents find and access information" (Vector Database)
+  - ✅ "Files agents use for context" (Content)
+  - ✅ "What agents remember and recall" (Memory)
+  - ❌ "Upload files for your agents to learn from"
+  - ❌ "See what your agents remember"
+
+**Component Structure**:
+```typescript
+// BlockMenuItem.tsx - Individual menu item
+interface BlockMenuItemProps {
+  itemKey: string;
+  label: string;
+  description?: string; // Optional, triggers double-width layout
+  icon: React.ReactNode;
+  path?: string;
+  // ... other props
+}
+
+// Usage in menu sections
+{
+  itemKey: 'vector-db',
+  label: 'Vector Database',
+  description: 'How agents find and access information',
+  icon: <CloudIcon />,
+  path: '/ecosystem/admin/vector-db'
+}
+```
+
+**When to Use**:
+- **Main Navigation**: All sidebar menu items (Ecosystem, Life, Body, Mind)
+- **Settings Submenu**: All settings sections (Account, System, Providers, AI & ML)
+- **Custom Menus**: Any BlockMenu implementation
+
+**Backward Compatibility**:
+- If `description` is omitted, reverts to vertical icon-over-text layout
+- Maintains square button style for menus without descriptions
+
+### Error Handling
+- **Error Boundaries**: Global error catching
+- **Toast Notifications**: User feedback system
+- **Form Validation**: Real-time input validation
+- **Network Error Handling**: Graceful degradation
+
+## Development Tools
+
+### Build Configuration
+- **Vite**: Fast development server and build tool
+- **TypeScript**: Type-safe development
+- **ESLint/Prettier**: Code quality and formatting
+- **Vitest**: Unit testing framework
+
+### Environment Variables
+```bash
+# Development
+VITE_API_URL=http://localhost:8080
+VITE_WS_URL=ws://localhost:8080
+VITE_ENABLE_ANALYTICS=true
+
+# Production
+VITE_API_URL=https://api.laborforge.com
+VITE_WS_URL=wss://api.laborforge.com
+```
+
+## Key Features
+
+### Multi-Ecosystem Navigation
+- **Ecosystem Switcher**: Dropdown for ecosystem selection
+- **Context-Aware UI**: Different views based on ecosystem
+- **Permission-Based Access**: UI adapts to user permissions
+
+### Real-Time Analytics
+- **Live Dashboards**: Real-time metrics display
+- **Chart Updates**: Automatic data refresh
+- **System Monitoring**: CPU, memory, disk usage
+
+### Chat System
+- **Streaming Responses**: Real-time AI responses
+- **Message History**: Persistent conversation storage
+- **Agent Selection**: Choose different AI agents
+- **Conversation Management**: Create, clone, archive conversations
+description:
+globs:
+alwaysApply: false
+---

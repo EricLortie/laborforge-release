@@ -1,0 +1,211 @@
+# Web Framework (Updated for anyio 4.x compatibility)
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+starlette>=0.40.0
+
+# AI/ML Libraries (runtime clients only)
+openai>=1.100.0
+anthropic>=0.64.0
+cohere>=5.0.0  # Cohere Rerank API for cost-effective RAG reranking (~$1/1000 reranks)
+langchain>=0.3.27
+langchain-openai>=0.3.30
+langchain-anthropic>=0.3.19
+langchain-ollama>=0.3.6
+langchain-google-genai==2.1.9
+# Removed langchain-huggingface to avoid pulling transformers/torch transitively
+# langchain-huggingface==0.3.1
+langchain-community>=0.3.27
+langchain-core>=0.3.80
+langchain-text-splitters>=0.3.9
+langgraph>=0.6.11
+langgraph-checkpoint-postgres
+langgraph-supervisor>=0.0.29
+google-genai>=1.31.0
+
+# HuggingFace Integration (client only)
+huggingface_hub>=0.33.4
+
+# LiteLLM + LangChain adapter
+# v1.81.12: 25% CPU reduction, better reasoning model support, Gemini 2.5, web search
+# Pin to specific version to avoid dependency resolution backtracking
+litellm==1.81.12
+langchain-litellm>=0.3.5
+
+# Pin jinja2 to avoid backtracking (required by litellm)
+# CVE-2025-27516: Sandbox escape via str.format - fixed in 3.1.6
+jinja2>=3.1.6
+
+# MCP (Model Context Protocol) for agent-driven infrastructure
+# CVE-2025-53366, CVE-2025-53365, CVE-2025-66416: Security fixes in 1.23.0+
+mcp>=1.23.0
+nest-asyncio>=1.6.0  # Allow nested event loops for MCP tools in Celery workers
+
+# MCP Security Scanning (Cisco AI Defense)
+# Scans MCP tool schemas, install commands, runtime arguments, and skill prompts
+# NOTE: Installed separately in Dockerfile due to google-ai-generativelanguage version conflict
+# with langchain-google-genai. See Dockerfile for installation.
+
+# Search Providers (for MCP search server)
+tavily-python>=0.5.0  # Tavily AI-powered web search
+wikipedia>=1.4.0  # Wikipedia search
+
+# Payments / Billing — Stripe (Checkout, Billing, Metered usage, Customer
+# Portal, Connect, webhook signature verification). The donation + subscription
+# code already imports `stripe` lazily and 503s without it.
+# See docs/architecture/MONETIZATION_ARCHITECTURE.md.
+# Upper bound: don't auto-adopt the next Stripe major into the billing path
+# without a deliberate test pass (resolves to 15.x today).
+stripe>=11.0.0,<16
+
+# Vector DB clients (servers run separately)
+# IMPORTANT: Client version must match server version in docker-compose (0.5.4)
+# ChromaDB 1.x clients require v2 API not available in 0.5.x servers
+chromadb==0.5.4  # ChromaDB client for vector operations - pinned to match server
+pinecone>=7.0.0  # Pinecone serverless vector database
+pymilvus>=2.5.0  # Milvus vector database client
+weaviate-client>=4.16.0  # Weaviate vector database client
+psycopg2-binary>=2.9.0
+psycopg[binary,pool]>=3.1.0
+asyncpg>=0.29.0  # Required for async SQLAlchemy operations
+alembic>=1.7.0
+pgvector>=0.2.4
+
+# Additional Database Providers
+pymysql>=1.1.0  # MySQL/MariaDB driver for SQLAlchemy
+pymongo>=4.6.0  # MongoDB client for document database support
+
+# Schema Introspection & Analysis Tools
+eralchemy2>=1.4.0  # Generate ERD diagrams from SQLAlchemy models
+sqlacodegen>=3.0.0  # Reverse engineer SQLAlchemy models from database
+# Note: eralchemy2 also requires system-level graphviz package (installed in Dockerfile)
+
+# Utilities
+PyYAML>=6.0
+typer>=0.9.0
+cryptography>=41.0.0
+pyotp>=2.9.0  # TOTP/MFA support
+tiktoken>=0.7.0
+python-slugify>=8.0.0
+httpx>=0.28.0
+PyJWT>=2.8.0
+requests>=2.31.0
+twilio>=8.0.0  # Phone/SMS transport (Programmable Voice + Messaging)
+livekit-api>=1.0.0  # LiveKit server SDK — token signing + Agent Dispatch API. The bare `livekit` package is the RTC client and doesn't expose `livekit.api`; we need `livekit-api` here.
+# CalDAV calendar provider (NextCloud, EteSync, Radicale, SOGo, etc.) is an
+# OPT-IN extra — see docker/requirements-caldav.txt. It is kept out of the
+# default install because it pulls a transitive AGPL-3.0 dependency
+# (icalendar-searcher), and the base distribution stays free of network-copyleft
+# deps. The built-in Google and Outlook calendar providers are unaffected.
+# Self-hosting / sovereign deployments enable CalDAV with:
+#   pip install -r docker/requirements-caldav.txt
+beautifulsoup4>=4.12.0
+lxml>=4.9.3
+nltk>=3.8.1
+aiofiles>=23.2.1
+python-magic>=0.4.27
+watchdog>=3.0.0
+python-multipart>=0.0.6
+python-jose[cryptography]>=3.3.0
+python-dotenv>=1.0.0
+pydantic>=2.5.0
+pydantic-settings>=2.1.0
+
+# Caching & Performance
+aioredis>=2.0.1
+cachetools>=5.3.2
+
+# Monitoring & Logging
+prometheus-client>=0.19.0
+structlog>=23.2.0
+sentry-sdk>=1.38.0
+apscheduler>=3.10.4
+
+# OpenTelemetry (Distributed Tracing)
+opentelemetry-distro>=0.45b0
+opentelemetry-instrumentation>=0.45b0
+opentelemetry-instrumentation-fastapi>=0.45b0
+opentelemetry-instrumentation-sqlalchemy>=0.45b0
+opentelemetry-instrumentation-httpx>=0.45b0
+opentelemetry-instrumentation-redis>=0.45b0
+opentelemetry-exporter-otlp-proto-grpc>=1.21.0
+opentelemetry-sdk>=1.21.0
+
+# Celery (Background Task Queue - Production Grade)
+celery[redis]>=5.4.0
+celery-types>=0.22.0
+flower>=2.0.1  # Web UI for monitoring Celery tasks
+redis>=5.0.0  # Already in stack, but explicit for Celery
+kombu>=5.4.0  # Message library (Celery dependency)
+
+# Auth helpers and integration
+# Note: chromadb requires bcrypt>=4.0.1; keep bcrypt compatible with Chroma.
+bcrypt>=4.0.1
+passlib>=1.7.4
+fastapi-users>=12.0.0
+fastapi-users-db-sqlalchemy==7.0.0
+authlib>=1.2.0  # OAuth 2.0/OIDC client library for SSO (Google, Microsoft, Apple)
+
+# Security: Explicit version pins for transitive dependencies with known CVEs
+ecdsa>=0.19.1  # CVE-2024-23342: Timing attack - NOTE: check for 0.20.0+ when available
+wheel>=0.46.2  # CVE-2026-24049: Path traversal in wheel extraction
+
+# System
+psutil>=5.9.0
+prometheus-fastapi-instrumentator>=6.1.0
+croniter>=4.8.0
+redis>=4.5.0
+
+# Optional vectorizer helpers (kept light)
+pypdf>=3.17.0  # Modern PDF library (replaces PyPDF2)
+pdfplumber>=0.11.0  # Better PDF extraction for complex layouts (fallback to pypdf)
+python-docx>=1.1.0
+openpyxl>=3.1.0  # Required by pandas/Office extractor for .xlsx workbooks
+# Image OCR for ContentExtractionService.ImageExtractor — extracts text from
+# uploaded JPG/PNG/scanned-PDF assets so they're searchable / RAG-indexable.
+# Pillow loads the image; pytesseract is a thin wrapper over the `tesseract`
+# system binary (installed via apt in the Dockerfiles, NOT a pip dep).
+Pillow>=10.0.0
+pytesseract>=0.3.10
+
+# Storage Providers (optional - only needed if using these providers)
+minio>=7.2.0  # MinIO/S3-compatible object storage
+boto3>=1.34.0  # AWS S3
+azure-storage-blob>=12.19.0  # Azure Blob Storage
+google-cloud-storage>=2.14.0  # Google Cloud Storage
+google-cloud-secret-manager>=2.18.0  # GCP Secret Manager (persistent secrets across resets)
+google-analytics-data>=0.18.0  # GA4 Data API read path (audience stats) — see docs/features/GA4_ANALYTICS_READPATH.md
+
+# Audio/STT Providers (Local)
+faster-whisper>=1.1.0  # Local STT via OpenAI Whisper models (CPU/GPU inference)
+
+# Voice: moved to sidecar. No native audio deps in API image.
+
+# Codebase Analysis (for static analysis and documentation generation)
+pathspec>=0.12.0  # Gitignore pattern matching for file scanning
+radon>=6.0.0  # Code complexity metrics (cyclomatic complexity, maintainability)
+
+# Testing
+pytest>=8.0.0
+pytest-asyncio>=0.23.0
+pytest-json-report>=1.5.0
+pytest-cov>=4.1.0
+# pytest-timeout is required by the reset script's `--timeout=120` flag
+# (cli/internal/tools/lifecycle/reset.go). Without it pytest errors with
+# "unrecognized arguments: --timeout=..." and the reset reports exit 4.
+pytest-timeout>=2.2.0
+playwright>=1.40.0
+pytest-playwright>=0.4.0
+mongomock>=4.1.0  # Mock MongoDB for testing
+
+# Code quality & docs (excluded from runtime image)
+# vulture
+# pycodestyle
+# flake8
+# bandit
+# black
+# isort
+# sphinx
+# sphinx-rtd-theme
+# mkdocs
+# mkdocs-material
+docker>=7.0.0

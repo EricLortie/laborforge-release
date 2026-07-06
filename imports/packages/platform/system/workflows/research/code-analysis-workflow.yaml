@@ -1,0 +1,71 @@
+name: Code Analysis Workflow
+slug: code-analysis-workflow
+description: Execute Python code for data analysis and generate insights
+is_active: false
+is_public: false
+schedule_cron: null
+timeout_seconds: 600
+max_retries: 3
+version: 1
+reactflow_definition:
+  nodes:
+  - id: trigger_1
+    type: manual_trigger
+    position:
+      x: 100
+      y: 200
+    data:
+      label: Manual Trigger
+      config:
+        input_schema:
+          python_code: string
+          agent_id: integer
+  - id: code_1
+    type: code_execution
+    position:
+      x: 400
+      y: 200
+    data:
+      label: Execute Code
+      config:
+        code_key: python_code
+        allowed_imports:
+        - json
+        - math
+        - datetime
+        - re
+        output_key: code_result
+  - id: agent_1
+    type: agent_call
+    position:
+      x: 700
+      y: 200
+    data:
+      label: Analyze Results
+      config:
+        agent_id: '{{state.agent_id}}'
+        message: 'Analyze these code execution results and provide insights: {{state.code_result}}'
+        output_key: analysis
+  - id: log_1
+    type: log
+    position:
+      x: 1000
+      y: 200
+    data:
+      label: Log Analysis
+      config:
+        message_template: Code analysis complete
+        level: info
+  edges:
+  - id: e_start
+    source: start
+    target: trigger_1
+  - id: e1
+    source: trigger_1
+    target: code_1
+  - id: e2
+    source: code_1
+    target: agent_1
+  - id: e3
+    source: agent_1
+    target: log_1

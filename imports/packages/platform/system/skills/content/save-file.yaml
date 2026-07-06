@@ -1,0 +1,100 @@
+slug: save-file
+name: Save File
+description: Save content as a file to ecosystem storage
+category: content
+visibility: system
+icon: save
+author: LaborForge
+tags:
+- files
+- storage
+- save
+prompt_template: 'Save this content as a file.
+
+
+  ## Content
+
+  {{content}}
+
+
+  ## File Details
+
+  Filename: {{filename}}
+
+  {{#if file_type}}
+
+  Type: {{file_type}}
+
+  {{/if}}
+
+
+  {{#if description}}
+
+  ## Description
+
+  {{description}}
+
+  {{/if}}
+
+
+  Use create_document_file to save with appropriate metadata.
+
+  '
+input_schema:
+  type: object
+  properties:
+    content:
+      type: string
+      description: Content to save
+    filename:
+      type: string
+      description: Name for the file
+    file_type:
+      type: string
+      description: File type/extension
+    description:
+      type: string
+      description: Description of the file contents
+  required:
+  - content
+  - filename
+output_schema:
+  type: object
+  properties:
+    file:
+      type: object
+      properties:
+        id:
+          type: string
+        filename:
+          type: string
+        file_type:
+          type: string
+        size_bytes:
+          type: integer
+        path:
+          type: string
+    save_result:
+      type: object
+      properties:
+        success:
+          type: boolean
+        created_at:
+          type: string
+        storage_location:
+          type: string
+        rag_indexed:
+          type: boolean
+    metadata:
+      type: object
+      properties:
+        content_hash:
+          type: string
+        word_count:
+          type: integer
+        encoding:
+          type: string
+required_tools:
+- create_document_file
+required_capabilities:
+- content.save

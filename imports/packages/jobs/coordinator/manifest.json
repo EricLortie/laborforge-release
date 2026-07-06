@@ -1,0 +1,61 @@
+{
+  "format_version": "1.0",
+  "package_id": "coordinator",
+  "package_type": "job",
+  "job_slug": "coordinator",
+  "job_display_name": "Coordinator",
+  "job_category": "operations",
+  "display_name": "Coordinator Job",
+  "description": "Manage tasks, workflows, and collaboration between agents. Keeps work moving across sessions and delegates appropriately.",
+  "version": "2.1.0",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "is_published": true,
+  "required_mcp_definitions": [
+    "memory",
+    "versioning",
+    "workflow"
+  ],
+  "required_capabilities": [
+    "workflow.trigger",
+    "workflow.status",
+    "workflow.create_task",
+    "workflow.list_tasks",
+    "memory.persist",
+    "memory.recall",
+    "versioning.history",
+    "versioning.compare_versions"
+  ],
+  "target_ecosystems": [
+    "admin",
+    "brand",
+    "social"
+  ],
+  "dependencies": [],
+  "author": "LaborForge",
+  "license": "MIT",
+  "required_mcp_servers": [
+    "memory",
+    "versioning",
+    "workflow"
+  ],
+  "components": {
+    "tools": 15,
+    "mcp_requirements": 3,
+    "scheduled_tasks": 0
+  },
+  "has_scheduled_tasks": false,
+  "has_workflow_policy": true,
+  "tags": [
+    "job",
+    "operations"
+  ],
+  "signature": "765edb25335f4406897bf3c32aff193f8e06635f89bd0f2cc9e1cf6e41dbb1e7d03145ed61326b9e38ed1a03e5330a36109a932d9c029a6bc73cc80985caac0f",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:46.703865+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

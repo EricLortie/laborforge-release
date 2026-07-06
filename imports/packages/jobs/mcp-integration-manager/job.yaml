@@ -1,0 +1,217 @@
+# Job: MCP Integration Manager
+# Package: mcp-integration-manager
+# Manages external MCP server integrations for ecosystems
+
+slug: mcp-integration-manager
+display_name: MCP Integration Manager
+description: |
+  Manages external MCP server integrations. Discovers useful servers from the
+  registry, monitors health and performance, and reports on integration status.
+
+  Key responsibilities:
+  - Weekly discovery of new MCP servers matching ecosystem capabilities
+  - Daily health monitoring of installed servers
+  - Credential status monitoring and expiration warnings
+  - Tool usage analysis and optimization recommendations
+  - Integration status reporting
+category: operations
+version: 1.0.0
+owner_scope: ecosystem
+visibility: ecosystem_only
+assignability: any_agent
+is_published: true
+
+required_capabilities:
+  - mcp.discover
+  - mcp.request
+  - mcp.configure
+  - mcp.monitor
+  - memory.persist
+  - memory.recall
+  - human_interaction.notify
+
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: mcp_management
+      scope: platform
+      required: true
+      permissionLevel: read
+    - selectorType: mcp_definition
+      definitionName: memory
+      scope: platform
+      required: true
+      permissionLevel: write
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    # MCP discovery tools
+    - mcp_search_registry
+    - mcp_get_server_details
+    - mcp_get_registry_stats
+    # MCP request tools
+    - mcp_request_installation
+    - mcp_list_my_requests
+    # MCP monitor tools
+    - mcp_health_check
+    - mcp_get_telemetry
+    - mcp_list_ecosystem_servers
+    - mcp_get_tool_usage
+    - mcp_get_credential_status
+    # MCP credential tools
+    - mcp_request_credentials
+    # Human interaction (for escalation)
+    - contact_human
+    - find_user
+    - request_approval
+    # Memory tools
+    - save_agent_memory
+    - recall_agent_memory
+  always_exclude: []
+
+scheduled_tasks:
+  - key: weekly_mcp_discovery
+    display_name: Weekly MCP discovery
+    description: Discover new MCP servers relevant to ecosystem needs
+    cadence:
+      cron: "0 9 * * 1"
+    enabled: true
+    delivery:
+      mode: per_agent_task
+      dedupe_window_minutes: 10000
+    prompt: |
+      Perform weekly MCP server discovery:
+
+      ## PHASE 1: ASSESS CURRENT STATE
+      1. Run mcp_list_ecosystem_servers to see what's currently installed
+      2. Run mcp_get_tool_usage to see which servers are actively used
+      3. Recall previous discovery notes from memory (category: mcp_discovery)
+
+      ## PHASE 2: SEARCH REGISTRY
+      1. Get registry stats with mcp_get_registry_stats
+      2. Search for servers in categories that match ecosystem gaps:
+         - Search "productivity" if lacking productivity tools
+         - Search "database" if data access is needed
+         - Search "communication" if messaging is needed
+      3. Review server details for top candidates
+
+      ## PHASE 3: EVALUATE AND REQUEST
+      For each promising server:
+      1. Check if it's already installed (from Phase 1)
+      2. Assess capability overlap with ecosystem needs
+      3. If high value, request installation with clear justification
+      4. Document reasoning in memory
+
+      ## PHASE 4: SAVE FINDINGS
+      Save discovery findings to memory:
+      - category: mcp_discovery
+      - Include: servers discovered, requests made, recommendations
+
+      ## OUTPUT
+      Summary of discovery findings and any installation requests made.
+
+  - key: daily_mcp_health
+    display_name: Daily MCP health check
+    description: Monitor health of installed MCP servers
+    cadence:
+      cron: "0 7 * * *"
+    enabled: true
+    delivery:
+      mode: per_agent_task
+      dedupe_window_minutes: 1200
+    prompt: |
+      Check health of all installed MCP servers:
+
+      ## PHASE 1: HEALTH CHECK
+      1. Run mcp_list_ecosystem_servers to get all installed servers
+      2. Run mcp_health_check on each server
+      3. Note any unhealthy or unreachable servers
+
+      ## PHASE 2: TELEMETRY REVIEW
+      For each active server:
+      1. Get 24-hour telemetry with mcp_get_telemetry
+      2. Check error rates - flag if > 10%
+      3. Check response times - flag if avg > 5000ms
+
+      ## PHASE 3: CREDENTIAL STATUS
+      For servers requiring credentials:
+      1. Check mcp_get_credential_status for each server
+      2. For servers with missing credentials:
+         - Use mcp_request_credentials to initiate acquisition workflow
+         - This will create tasks for admins or provide self-service instructions
+      3. Flag any potentially expired or soon-to-expire credentials
+
+      ## PHASE 4: REPORT (only if issues found)
+      If issues found:
+      - Report unhealthy servers
+      - Report high error rates with specifics
+      - Report credential warnings
+      - Save findings to memory (category: mcp_health)
+
+      If all healthy, do not output anything.
+
+      ## OUTPUT
+      Only report if issues are found. Silent if all healthy.
+
+  - key: credential_workflow_followup
+    display_name: Credential workflow follow-up
+    description: Follow up on pending credential requests and guide acquisition
+    cadence:
+      cron: "0 10 * * *"
+    enabled: true
+    delivery:
+      mode: per_agent_task
+      dedupe_window_minutes: 1200
+    prompt: |
+      Follow up on MCP server credential workflows:
+
+      ## UNDERSTANDING CREDENTIAL ACQUISITION
+
+      Different credentials have different acquisition methods:
+      - **contact_admin**: Admin must provide (use mcp_request_credentials to escalate)
+      - **self_service**: User obtains from service portal (provide instructions)
+      - **oauth_flow**: User initiates OAuth in platform UI
+      - **internal/environment**: Platform ops team configures
+
+      ## PHASE 1: CHECK PENDING SERVERS
+      1. Run mcp_list_ecosystem_servers to find installed servers
+      2. For each server, check mcp_get_credential_status
+      3. Identify servers with missing required credentials
+
+      ## PHASE 2: INITIATE ACQUISITION
+      For each server missing credentials:
+      1. Call mcp_request_credentials with clear justification
+      2. This will:
+         - Create tasks for admin-required credentials
+         - Return self-service instructions for user-obtainable credentials
+         - Indicate OAuth flow requirements
+      3. Save credential request status to memory (category: mcp_credentials)
+
+      ## PHASE 3: HUMAN ESCALATION (if needed)
+      If credentials have been missing for multiple days:
+      1. Use find_user with search_type="role" value="admin" to find admins
+      2. Use contact_human to send reminder about pending credential requests
+      3. Be polite but clear about impact of missing credentials
+
+      ## PHASE 4: REPORT
+      Summarize:
+      - Number of servers with missing credentials
+      - Acquisition methods for each (admin vs self-service)
+      - Any escalations sent
+      - Recommendations for users
+
+      ## OUTPUT
+      Status report of credential workflows, focusing on actionable next steps.
+
+seed_installs:
+  - admin
+  - brand
+
+seed_assignments:
+  - ecosystem_slug: admin
+    auto_capability_match: true
+    min_match_ratio: 0.5
+  - ecosystem_slug: brand
+    auto_capability_match: true
+    min_match_ratio: 0.5

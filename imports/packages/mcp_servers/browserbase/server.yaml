@@ -1,0 +1,129 @@
+name: browserbase
+display_name: Browserbase Cloud Browser
+description: Cloud browser automation with Stagehand for natural language control. Provides anti-detect
+  browsers, CAPTCHA solving, and 195+ country proxies. Tenants provide their own Browserbase API key.
+transport_type: stdio
+scope: platform
+is_internal: false
+is_official: true
+action_cost: 8
+required_secrets:
+- BROWSERBASE_API_KEY
+- BROWSERBASE_PROJECT_ID
+config_schema:
+  type: object
+  properties:
+    browserbase_api_key:
+      type: string
+      description: Browserbase API key (tenant-provided)
+    browserbase_project_id:
+      type: string
+      description: Browserbase project ID (tenant-provided)
+  required:
+  - browserbase_api_key
+  - browserbase_project_id
+default_permissions:
+  permission_level: read_write
+  rate_limit_per_minute: 10
+capability_metadata:
+  type: cloud_browser
+  capabilities:
+    cloud_browser_sessions: true
+    anti_detect: true
+    captcha_solving: true
+    proxy_rotation: true
+    session_persistence: true
+    natural_language_control: true
+    stagehand_integration: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking:
+    unit: session_minute
+    estimated_cost_per_unit: 0.01
+  mcp_connection:
+    command: npx
+    args:
+    - -y
+    - '@browserbase/mcp-server-browserbase'
+    transport: stdio
+    timeout: 300
+    env:
+      BROWSERBASE_API_KEY: ${BROWSERBASE_API_KEY}
+      BROWSERBASE_PROJECT_ID: ${BROWSERBASE_PROJECT_ID}
+  mcp_tools:
+  - name: browserbase_create_session
+    description: Create a new cloud browser session
+    required_params: []
+    optional_params:
+    - proxy
+    - region
+    returns: session_info
+  - name: browserbase_navigate
+    description: Navigate to a URL in the cloud browser
+    required_params:
+    - url
+    optional_params:
+    - sessionId
+    returns: navigation_result
+  - name: browserbase_screenshot
+    description: Take a screenshot of the cloud browser
+    required_params: []
+    optional_params:
+    - sessionId
+    - fullPage
+    returns: screenshot_base64
+  - name: browserbase_click
+    description: Click on an element
+    required_params:
+    - selector
+    optional_params:
+    - sessionId
+    returns: click_result
+  - name: browserbase_fill
+    description: Fill a form field
+    required_params:
+    - selector
+    - value
+    optional_params:
+    - sessionId
+    returns: fill_result
+  - name: browserbase_get_content
+    description: Get page content as text or HTML
+    required_params: []
+    optional_params:
+    - sessionId
+    - format
+    returns: page_content
+  - name: browserbase_close_session
+    description: Close a cloud browser session
+    required_params:
+    - sessionId
+    optional_params: []
+    returns: close_result
+  - name: stagehand_act
+    description: Execute a natural language browser action via Stagehand
+    required_params:
+    - action
+    optional_params:
+    - sessionId
+    returns: action_result
+  - name: stagehand_extract
+    description: Extract information from page using natural language
+    required_params:
+    - instruction
+    optional_params:
+    - sessionId
+    - schema
+    returns: extracted_data
+  - name: stagehand_observe
+    description: Get list of possible actions on current page
+    required_params: []
+    optional_params:
+    - sessionId
+    returns: possible_actions
+default_capability_tags:
+- browser.cloud
+- browser.automation
+- browser.anti_detect
+- browser.captcha

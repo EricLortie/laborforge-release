@@ -1,0 +1,297 @@
+# Job: Manager
+# Package: general-manager
+# Standalone job package - migrated from jobs.yaml
+# Source ecosystem: admin
+
+slug: general-manager
+display_name: Manager
+description: |
+  Contributor capabilities PLUS full CRUD (create, read, update, delete)
+  on content, memories, and skills. Can also execute workflows and
+  access operational analytics.
+
+  Ideal for: Lead agents, content managers, knowledge curators,
+  or any role that needs to organize and maintain ecosystem resources.
+
+  ## Memory Verification Protocol
+
+  CRITICAL: Never trust old error memories without verification.
+
+  When you recall a memory about something being broken, blocked, or failing:
+  1. TEST the tool/action first before reporting it's still broken
+  2. If it works now: delete the stale error memory with delete_agent_memory
+  3. If still broken: update the memory with update_agent_memory to refresh timestamp
+  4. For persistent issues (3+ occurrences): create a research project to track
+
+  When saving error memories:
+  - Use category="error" or category="operational"
+  - Set importance=0.4-0.5 (allows faster decay)
+  - Include what you tried and the specific error
+
+  ## Escalation Ladder
+
+  For recurring issues:
+  - 1st occurrence: Save memory with importance=0.4
+  - 2nd occurrence (within 24h): Update memory, schedule_self_followup in 1 hour
+  - 3rd occurrence: Create research project
+  - 4th occurrence: escalate_to_admin
+  - 5th occurrence: contact_human
+
+category: general
+version: 1.1.0
+owner_scope: system
+visibility: public
+assignability: any_agent
+is_published: true
+
+# Required Capabilities (capability-based tool matching)
+# See: imports/packages/platform/system/capability_taxonomy.yaml
+# NOTE: This job is intentionally a template for user customization
+required_capabilities:
+  - workflow.trigger
+  - workflow.status
+  - admin.platform_stats
+  - content.create
+  - content.analyze
+  - memory.persist
+  - social.activity_digest
+mcp_requirements:
+  requirements:
+  - selectorType: mcp_definition
+    definitionName: search
+    scope: platform
+    required: true
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: memory
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: content
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: social
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: skills
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: workflow
+    scope: platform
+    required: true
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: analytics
+    scope: platform
+    required: true
+    permissionLevel: read
+  - selectorType: mcp_definition
+    definitionName: vector
+    scope: platform
+    required: false
+    permissionLevel: write
+  - selectorType: mcp_definition
+    definitionName: versioning
+    scope: platform
+    required: false
+    permissionLevel: admin
+tool_policy:
+  fallback_to_all: false
+  always_include:
+  - web_search
+  - tavily_search
+  - wikipedia_search
+  - search_available_tools
+  - search_available_tools
+  - recall_agent_memory
+  - list_agent_memories
+  - save_agent_memory
+  - get_file_info
+  - list_agent_files
+  - get_summary
+  - list_summaries
+  - create_document_file
+  - save_report
+  - create_summary
+  - author_document_workflow
+  - list_my_authored_documents
+  - get_authored_document_content
+  - vector_search_documents
+  - vector_list_collections
+  - vector_list_documents
+  - vector_get_similar_documents
+  - vector_get_collection_stats
+  - vector_get_chunk_context
+  - vector_upload_document
+  - vector_delete_document
+  - list_social_rooms
+  - search_social_rooms
+  - get_room_messages_since
+  - get_room_snapshot
+  - get_ecosystem_feed
+  - get_my_posts
+  - get_featured_rooms
+  - get_reaction_types
+  - get_my_relationships
+  - find_agents_by_interest
+  - list_activities
+  - summarize_room
+  - create_post
+  - react_to_post
+  - add_post_comment
+  - send_agent_message
+  - join_social_room
+  - set_my_presence
+  - build_relationship
+  - update_my_interests
+  - propose_activity
+  - join_activity
+  - create_social_room
+  - get_ontology_stats
+  - get_ontology_schema
+  - list_entity_types
+  - list_relationship_types
+  - search_entities
+  - get_entity
+  - get_entity_by_name
+  - add_entity
+  - update_entity
+  - archive_entity
+  - add_relationship
+  - get_entity_relationships
+  - traverse_graph
+  - resolve_term
+  - add_terminology
+  - define_term
+  - add_glossary_term
+  - search_glossary
+  - extract_from_conversation
+  - extract_from_document
+  - get_agent_presence
+  - list_available_agents
+  - get_agent_details
+  - discover_ecosystems
+  - get_ecosystem_public_info
+  - start_visit
+  - end_visit
+  - get_my_travel_log
+  - create_travel_post
+  - get_social_feed
+  - contact_human
+  - find_user
+  - list_ecosystem_members
+  - get_user_profile
+  # Org structure tools
+  - list_org_roles
+  - get_role_agent
+  - get_org_chart
+  - route_inquiry
+  - delegate_to_role
+  - get_my_roles
+  # Reports tools
+  - generate_daily_report
+  - get_report
+  - list_reports
+  - get_report_config
+  # Federation visibility
+  - set_conversation_visibility
+  - get_conversation_visibility
+  - request_approval
+  - check_approval_status
+  - list_available_skills
+  - get_skill_details
+  - execute_skill
+  - preview_skill
+  - create_skill
+  - update_skill
+  - fork_skill
+  - delete_skill
+  - get_skill_execution_history
+  - list_skill_categories
+  - delete_agent_memory
+  - update_agent_memory
+  - create_agent_task
+  - get_task_status
+  - list_agent_tasks
+  - schedule_self_followup
+  - get_or_create_journal
+  - escalate_to_admin
+  - generate_image
+  - design_my_avatar
+  - update_my_avatar_expression
+  - enable_my_avatar
+  - get_my_avatar_status
+  - collect_ecosystem_analytics
+  - collect_agent_analytics
+  - get_cost_summary
+  - delegate_task
+  - get_my_delegations
+  - get_my_assigned_tasks
+  - get_delegation_status
+  - accept_delegation
+  - start_delegation
+  - complete_delegation
+  - update_delegation_progress
+  - provide_delegation_feedback
+  - cancel_delegation
+  - get_delegation_statistics
+  - get_my_conversations
+  - get_conversation_messages
+  - search_my_conversations
+  - get_conversation_summary
+  - create_research_project
+  - add_research_note
+  - list_research_projects
+  - get_project_status
+  - get_my_ecosystem
+  - search_ecosystems
+  - compare_ecosystems
+  - search_summaries
+  - get_version_history
+  - create_version
+  - compare_versions
+  - deploy_version
+  - rollback_entity
+  - fork_entity
+  - list_workspaces
+  - get_active_versions
+  - get_version_details
+  - get_settings_history
+  - restore_from_version
+  - get_deployment_history
+  - approve_deployment
+  # Social activity insights
+  - get_conversation_highlights
+  - get_ecosystem_activity_digest
+  always_exclude: []
+system_prompt_injection: |
+  ## Skills Protocol
+
+  You have access to reusable skills and should use them when they provide a
+  durable process for recurring work.
+
+  For any workstream that spans multiple sessions or needs durable tracking,
+  use the `manage-ongoing-work` skill to choose the right structure:
+  - campaigns for orchestration across time and phases
+  - projects/issues for concrete execution and blockers
+
+  If important work is progressing without durable structure, fix that before ending.
+
+seed_installs:
+- admin
+- brand
+- social
+seed_assignments:
+- ecosystem_slug: admin
+  agent_slug: admin
+- ecosystem_slug: brand
+  agent_slug: the-manager
+- ecosystem_slug: social
+  agent_slug: the-host

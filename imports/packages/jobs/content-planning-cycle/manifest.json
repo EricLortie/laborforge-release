@@ -1,0 +1,60 @@
+{
+  "format_version": "1.0",
+  "package_id": "content-planning-cycle",
+  "package_type": "job",
+  "display_name": "Content Planning Cycle Job",
+  "description": "Content calendar planning and review. Weekly cadence for content strategy\nand publication scheduling.",
+  "version": "1.1.0",
+  "job_slug": "content-planning-cycle",
+  "job_display_name": "Content Planning Cycle",
+  "job_category": "content",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "content",
+    "memory",
+    "social"
+  ],
+  "required_capabilities": [
+    "content.analyze",
+    "workflow.trigger",
+    "memory.persist"
+  ],
+  "components": {
+    "tools": 10,
+    "mcp_requirements": 3,
+    "scheduled_tasks": 1
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": true,
+  "tags": [
+    "job",
+    "content"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "content",
+    "memory",
+    "social"
+  ],
+  "target_ecosystems": [
+    "admin",
+    "brand"
+  ],
+  "signature": "d711f61e7f19ca02d38ea9b58669ee9e869ef49ca34fb252efdb6efe738bd6b17ad727608f5030427b6bc0d31e0ce635d4552d0af2c4ee7862f9f28c533d150c",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:46.659578+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

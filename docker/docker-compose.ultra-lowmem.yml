@@ -1,0 +1,54 @@
+# Ultra-low-memory override for docker-compose.dev.yml
+# Use when system is critically low on memory
+# Run with: docker-compose -f docker/docker-compose.dev.yml -f docker/docker-compose.ultra-lowmem.yml up -d
+
+services:
+  # Disable all vector DBs to save memory
+  chroma:
+    profiles: ["disabled"]
+  qdrant:
+    profiles: ["disabled"]
+  milvus:
+    profiles: ["disabled"]
+  
+  # Minimal Ollama
+  ollama:
+    mem_limit: 512m
+    cpus: "0.5"
+    environment:
+      OLLAMA_NUM_PARALLEL: "1"
+      OLLAMA_MAX_LOADED_MODELS: "1"
+      OLLAMA_KEEP_ALIVE: "5m"
+  
+  # Minimal MinIO
+  minio:
+    mem_limit: 128m
+    cpus: "0.25"
+  
+  # Aggressive API limits
+  api:
+    mem_limit: 512m
+    cpus: "0.5"
+    environment:
+      - UVICORN_WORKERS=1
+      - MAX_WORKERS=1
+      - WORKER_MEMORY_LIMIT=128m
+      - UVICORN_RELOAD=false
+  
+  # Minimal frontend
+  frontend:
+    mem_limit: 512m
+    cpus: "0.5"
+    environment:
+      - NODE_OPTIONS=--max-old-space-size=512
+  
+  # Minimal database
+  postgres:
+    mem_limit: 128m
+    cpus: "0.25"
+  
+  # Minimal Redis
+  redis:
+    mem_limit: 64m
+    cpus: "0.25"
+    command: redis-server --appendonly yes --maxmemory 64mb --maxmemory-policy allkeys-lru 

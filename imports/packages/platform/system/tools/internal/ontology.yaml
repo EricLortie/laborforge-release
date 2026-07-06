@@ -1,0 +1,252 @@
+display_name: Ontology MCP Server
+description: Knowledge graph, ontology, and glossary management for ecosystem-specific
+  entity extraction, relationship tracking, graph traversal, terminology resolution,
+  and vocabulary definitions. Enables agents to build structured knowledge and understand
+  domain-specific vocabulary.
+transport_type: sse
+scope: ecosystem
+is_official: false
+is_internal: true
+action_cost: 2
+required_secrets: []
+config_schema:
+  type: object
+  properties: {}
+  required: []
+default_permissions:
+  permission_level: standard
+  rate_limit_per_minute: 60
+capability_metadata:
+  type: knowledge_management
+  capabilities:
+    entity_extraction: true
+    relationship_tracking: true
+    graph_traversal: true
+    terminology_resolution: true
+    glossary_definitions: true
+    semantic_search: false
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking:
+    llm_calls: true
+    storage: true
+  mcp_connection:
+    url: http://mcp-ontology:8080/mcp/
+    transport: sse
+    timeout: 120
+  mcp_tools:
+  - name: get_ontology_schema
+    description: Get the complete ontology schema for this ecosystem including entity
+      types, relationship types, terminology, and extraction config
+    required_params: []
+    optional_params: []
+    returns: ontology_schema_object
+  - name: list_entity_types
+    description: List all valid entity types for this ecosystem's ontology with their
+      properties and descriptions
+    required_params: []
+    optional_params: []
+    returns: entity_types_list
+  - name: list_relationship_types
+    description: List all valid relationship types for this ecosystem's ontology with
+      domain/range constraints
+    required_params: []
+    optional_params: []
+    returns: relationship_types_list
+  - name: get_terminology
+    description: Get terminology mappings that translate domain-specific terms to
+      canonical forms (e.g., 'customer' -> 'client')
+    required_params: []
+    optional_params: []
+    returns: terminology_mapping
+  - name: search_entities
+    description: Search for entities in the knowledge graph by text query and/or entity
+      type
+    required_params: []
+    optional_params:
+    - query
+    - entity_type
+    - limit
+    - offset
+    - include_archived
+    returns: entity_search_results
+  - name: get_entity
+    description: Get a specific entity by ID with all its properties
+    required_params:
+    - entity_id
+    optional_params: []
+    returns: entity_details
+  - name: get_entity_by_name
+    description: Find an entity by type and name
+    required_params:
+    - entity_type
+    - name
+    optional_params: []
+    returns: entity_details
+  - name: add_entity
+    description: Add a new entity to the knowledge graph (or update if exists)
+    required_params:
+    - entity_type
+    - name
+    optional_params:
+    - properties
+    - description
+    - source_context
+    - confidence
+    returns: created_entity
+  - name: update_entity
+    description: Update an existing entity's properties or description
+    required_params:
+    - entity_id
+    optional_params:
+    - properties
+    - description
+    returns: updated_entity
+  - name: archive_entity
+    description: Archive an entity (soft delete)
+    required_params:
+    - entity_id
+    optional_params: []
+    returns: archive_confirmation
+  - name: verify_entity
+    description: Mark an entity as verified or unverified
+    required_params:
+    - entity_id
+    optional_params:
+    - is_verified
+    - verification_notes
+    returns: updated_entity
+  - name: add_relationship
+    description: Add a relationship between two entities
+    required_params:
+    - source_entity_id
+    - target_entity_id
+    - relationship_type
+    optional_params:
+    - properties
+    - confidence
+    returns: created_relationship
+  - name: get_entity_relationships
+    description: Get relationships for an entity (incoming, outgoing, or both)
+    required_params:
+    - entity_id
+    optional_params:
+    - direction
+    - relationship_types
+    returns: relationship_list
+  - name: get_relationships
+    description: Alias for get_entity_relationships - get relationships for an entity
+    required_params:
+    - entity_id
+    optional_params:
+    - direction
+    - relationship_types
+    returns: relationship_list
+  - name: remove_relationship
+    description: Remove a relationship from the knowledge graph (soft delete)
+    required_params:
+    - relationship_id
+    optional_params: []
+    returns: removal_confirmation
+  - name: traverse_graph
+    description: Traverse the knowledge graph from an entity using BFS, returns connected
+      subgraph
+    required_params:
+    - entity_id
+    optional_params:
+    - max_hops
+    - relationship_types
+    - direction
+    returns: graph_subgraph
+  - name: get_connected_entities
+    description: Get entities directly connected to an entity (immediate neighbors)
+    required_params:
+    - entity_id
+    optional_params:
+    - relationship_type
+    - direction
+    returns: connected_entities_list
+  - name: resolve_term
+    description: Resolve a term to its canonical form using ecosystem terminology
+    required_params:
+    - term
+    optional_params: []
+    returns: term_resolution
+  - name: add_terminology
+    description: Add or update terminology mappings - map aliases to a canonical term
+    required_params:
+    - canonical_term
+    - aliases
+    optional_params: []
+    returns: terminology_update_result
+  - name: extract_from_conversation
+    description: Extract entities and relationships from a conversation using LLM
+    required_params:
+    - conversation_id
+    optional_params: []
+    returns: extraction_results
+  - name: extract_from_document
+    description: Extract entities and relationships from a document using LLM
+    required_params:
+    - document_id
+    optional_params: []
+    returns: extraction_results
+  - name: get_extraction_history
+    description: Get extraction history for this ecosystem
+    required_params: []
+    optional_params:
+    - source_type
+    - status
+    - limit
+    returns: extraction_logs
+  - name: get_ontology_stats
+    description: Get ontology statistics including entity counts by type, relationship
+      counts, and version info
+    required_params: []
+    optional_params: []
+    returns: ontology_statistics
+  - name: lookup_glossary_term
+    description: Look up a term in the glossary with cascading resolution (ecosystem
+      terms override platform terms). Use this when you encounter an unfamiliar term
+      to get its definition.
+    required_params:
+    - term
+    optional_params: []
+    returns: glossary_term_lookup
+  - name: define_term
+    description: Get just the definition for a term (convenience method for quick
+      lookups)
+    required_params:
+    - term
+    optional_params: []
+    returns: definition_string
+  - name: add_glossary_term
+    description: Add or update a glossary term for this ecosystem. Creates vocabulary
+      definitions that agents can use to understand domain concepts.
+    required_params:
+    - term
+    - definition
+    optional_params:
+    - aliases
+    - domain
+    - short_definition
+    - example
+    - broader_term
+    returns: glossary_term_result
+  - name: search_glossary
+    description: Search glossary terms by text. Returns matching terms from both ecosystem
+      and platform vocabularies.
+    required_params: []
+    optional_params:
+    - query
+    - domain
+    - limit
+    returns: glossary_search_results
+  - name: get_glossary_stats
+    description: Get glossary statistics including platform vs ecosystem term counts
+      and available domains
+    required_params: []
+    optional_params: []
+    returns: glossary_statistics
+slug: ontology

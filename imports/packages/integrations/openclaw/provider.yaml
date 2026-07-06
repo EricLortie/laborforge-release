@@ -1,0 +1,99 @@
+# OpenClaw Provider Configuration
+#
+# Configures the OpenClaw local runtime integration.
+# OpenClaw provides autonomous AI agent capabilities including browser
+# automation, file system access, and code execution.
+#
+# Documentation: https://docs.openclaw.ai
+# GitHub: https://github.com/anthropics/claude-code
+
+# Provider identification
+id: openclaw
+type: local_runtime
+enabled: true
+
+# Connection settings
+container: laborforge-dev-openclaw-1
+gateway_url: http://openclaw:18789
+health_endpoint: /health
+
+# Interaction mode: OpenClaw is an HTTP service that can also access MCP via callbacks
+interaction_mode: hybrid
+
+# Capabilities supported by this provider
+capabilities:
+  declared:
+    - mcp_tools
+    - memory_access
+    - rag_search
+    - receive_tasks
+    - callback_tools
+    - streaming
+    - code_execution
+    - file_system
+    - browser
+    - long_running
+    - multi_turn
+    - agent_collaboration
+  # Capabilities requiring explicit elevation
+  elevated:
+    - shell_access
+    - git_operations
+  # Default MCP servers accessible
+  allowed_mcp_servers:
+    - search
+    - memory
+    - content
+    - social
+    - workflow
+
+# Use same LLM providers as LaborForge
+# API keys are pulled from config/api_keys.yaml
+llm_providers:
+  - openrouter
+  - anthropic
+  - openai
+
+# Default agent configuration
+defaults:
+  model: deepseek/deepseek-v4-pro  # Tier 1 working — see docs/architecture/LAUNCH_MODELS.md
+  sandbox_mode: all      # all, off, agent
+  sandbox_scope: agent   # agent, session
+  memory_limit: 512m
+  cpu_limit: "0.5"
+
+  # Tool permissions
+  tools:
+    # Safe tools - enabled by default
+    allow:
+      - read          # File reading
+      - write         # File writing
+      - edit          # File editing
+      - sessions_list # List sessions
+      - sessions_history # Session history
+
+    # Dangerous tools - denied by default
+    deny:
+      - gateway       # Cross-session messaging
+      - exec          # Shell execution
+      - browser       # Browser automation
+
+  # LaborForge platform access (SaaS for agents)
+  laborforge_access:
+    mcp_tools: true     # Access LaborForge MCP tools
+    memory: true        # Read/write memories
+    rag: true           # Search content via RAG
+    rate_limits:
+      requests_per_minute: 30
+      tool_calls_per_minute: 60
+
+# Elevated capabilities (require explicit grant per-agent)
+elevated_capabilities:
+  browser:
+    tools: [browser, screenshot]
+    requires_approval: true
+    description: "Browser automation for web scraping and testing"
+  code_execution:
+    tools: [exec, shell]
+    requires_approval: true
+    description: "Execute shell commands and scripts"

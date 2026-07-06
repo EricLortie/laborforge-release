@@ -1,0 +1,66 @@
+{
+  "format_version": "1.0",
+  "package_id": "hipster-energy-scientist",
+  "package_type": "job",
+  "display_name": "Hipster Energy Scientist",
+  "description": "Research and authoring role for Hipster Energy. This is a delta layer on top\nof hipster-energy-team core toolkit, focusing on disciplined inquiry, evidence\ngathering, ontology-aware analysis, and publishable synthesis writing.\n\nDesigned for agents that explore non-materialist and post-rational questions while\nstaying explicit about uncertainty and sources.",
+  "version": "1.0.0",
+  "job_slug": "hipster-energy-scientist",
+  "job_display_name": "Hipster Energy Scientist",
+  "job_category": "knowledge",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-04-02",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "content",
+    "memory",
+    "ontology",
+    "search",
+    "workflow"
+  ],
+  "required_capabilities": [
+    "knowledge.graph_traverse",
+    "content.analyze",
+    "workflow.status"
+  ],
+  "components": {
+    "tools": 7,
+    "mcp_requirements": 5,
+    "scheduled_tasks": 1
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": true,
+  "tags": [
+    "job",
+    "hipster-energy",
+    "scientist",
+    "research",
+    "authoring"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "content",
+    "memory",
+    "ontology",
+    "search",
+    "workflow"
+  ],
+  "target_ecosystems": [
+    "hipster-energy"
+  ],
+  "signature": "bce7b3c28670d95024cc6f9b1039f3dc83dc389927d83efc36493cb1434c4852aca8e78e7524d43e2c3d924bf4b257159b701f48d5af2a65836b1d5f1da69907",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:47.652826+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

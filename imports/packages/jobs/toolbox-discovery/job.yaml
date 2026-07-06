@@ -1,0 +1,38 @@
+# Job: Toolbox Discovery
+# Explicit narrow tool-surface for the Toolbox platform agent.
+
+slug: toolbox-discovery
+display_name: Toolbox Discovery
+description: Recommend available tools for a task using cached, permission-scoped discovery.
+category: platform
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: platform_agents_only
+is_published: true
+
+required_capabilities:
+  - mcp.discover
+  - mcp.recommend
+  - admin.diagnostics
+
+mcp_requirements:
+  requirements: []
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    - consult_toolbox
+    - search_available_tools
+    - mcp_list_ecosystem_servers
+    - mcp_get_tool_usage
+    - mcp_get_telemetry
+    - platform_mcp_audit
+  always_exclude: []
+
+seed_installs:
+  - admin
+
+seed_assignments:
+  - ecosystem_slug: admin
+    agent_slug: toolbox

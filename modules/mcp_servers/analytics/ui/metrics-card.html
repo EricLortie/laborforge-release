@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Metrics</title>
+    <meta name="mcp:name" content="Metrics Card">
+    <meta name="mcp:description" content="Interactive analytics metrics with trend indicators">
+    <style>
+        .metrics-container {
+            max-width: 450px;
+        }
+
+        .metrics-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .metrics-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--mcp-text-primary);
+        }
+
+        .time-range-select {
+            padding: 6px 12px;
+            border: 1px solid var(--mcp-border);
+            border-radius: var(--mcp-radius);
+            background: var(--mcp-bg-primary);
+            color: var(--mcp-text-primary);
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .metric-item {
+            padding: 16px;
+            background: var(--mcp-bg-secondary);
+            border-radius: var(--mcp-radius);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .metric-item:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--mcp-shadow);
+        }
+
+        .metric-item.highlight {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(139, 92, 246, 0.1));
+            border: 1px solid var(--mcp-accent);
+        }
+
+        .metric-label {
+            font-size: 12px;
+            color: var(--mcp-text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .metric-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--mcp-text-primary);
+        }
+
+        .metric-change {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 4px;
+            font-size: 12px;
+        }
+
+        .change-positive {
+            color: var(--mcp-success);
+        }
+
+        .change-negative {
+            color: var(--mcp-error);
+        }
+
+        .change-neutral {
+            color: var(--mcp-text-secondary);
+        }
+
+        .chart-container {
+            height: 120px;
+            background: var(--mcp-bg-secondary);
+            border-radius: var(--mcp-radius);
+            padding: 12px;
+            margin-bottom: 16px;
+            position: relative;
+        }
+
+        .chart-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: var(--mcp-text-secondary);
+            font-size: 13px;
+        }
+
+        .mini-chart {
+            width: 100%;
+            height: 100%;
+        }
+
+        .chart-line {
+            fill: none;
+            stroke: var(--mcp-accent);
+            stroke-width: 2;
+        }
+
+        .chart-area {
+            fill: url(#chartGradient);
+        }
+
+        .summary-text {
+            font-size: 13px;
+            color: var(--mcp-text-secondary);
+            line-height: 1.5;
+            margin-bottom: 16px;
+            padding: 12px;
+            background: var(--mcp-bg-secondary);
+            border-radius: var(--mcp-radius);
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            flex: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="metrics-container mcp-card" id="container">
+        <div class="mcp-loading" id="loading">
+            <div class="mcp-spinner"></div>
+        </div>
+    </div>
+
+    <script>
+        const container = document.getElementById('container');
+        const loading = document.getElementById('loading');
+
+        const TIME_RANGES = [
+            { value: '24h', label: 'Last 24 hours' },
+            { value: '7d', label: 'Last 7 days' },
+            { value: '30d', label: 'Last 30 days' },
+            { value: '90d', label: 'Last 90 days' }
+        ];
+
+        function formatNumber(num) {
+            if (num >= 1000000) return (num / 1000000).toFixed(1) + 'M';
+            if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+            return num.toString();
+        }
+
+        function getChangeClass(change) {
+            if (change > 0) return 'change-positive';
+            if (change < 0) return 'change-negative';
+            return 'change-neutral';
+        }
+
+        function getChangeIcon(change) {
+            if (change > 0) return '↑';
+            if (change < 0) return '↓';
+            return '→';
+        }
+
+        function renderMiniChart(data) {
+            if (!data || data.length < 2) return '';
+
+            const width = 400;
+            const height = 80;
+            const padding = 4;
+
+            const minVal = Math.min(...data);
+            const maxVal = Math.max(...data);
+            const range = maxVal - minVal || 1;
+
+            const points = data.map((val, i) => {
+                const x = padding + (i / (data.length - 1)) * (width - 2 * padding);
+                const y = height - padding - ((val - minVal) / range) * (height - 2 * padding);
+                return `${x},${y}`;
+            });
+
+            const areaPoints = [`${padding},${height - padding}`, ...points, `${width - padding},${height - padding}`];
+
+            return `
+                <svg class="mini-chart" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none">
+                    <defs>
+                        <linearGradient id="chartGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" style="stop-color:var(--mcp-accent);stop-opacity:0.3" />
+                            <stop offset="100%" style="stop-color:var(--mcp-accent);stop-opacity:0" />
+                        </linearGradient>
+                    </defs>
+                    <polygon class="chart-area" points="${areaPoints.join(' ')}" />
+                    <polyline class="chart-line" points="${points.join(' ')}" />
+                </svg>
+            `;
+        }
+
+        function renderMetrics(data) {
+            loading.style.display = 'none';
+
+            if (!data || data.status === 'error') {
+                container.innerHTML = `<div style="text-align: center; padding: 24px; color: var(--mcp-text-secondary);">
+                    ${data?.error || 'Analytics data unavailable'}
+                </div>`;
+                return;
+            }
+
+            const title = data.title || 'Analytics Overview';
+            const timeRange = data.time_range || '7d';
+            const metrics = data.metrics || [];
+            const chartData = data.chart_data || [];
+            const summary = data.summary || data.description;
+
+            let html = `
+                <div class="metrics-header">
+                    <div class="metrics-title">${escapeHtml(title)}</div>
+                    <select class="time-range-select" onchange="changeTimeRange(this.value)">
+                        ${TIME_RANGES.map(r =>
+                            `<option value="${r.value}" ${r.value === timeRange ? 'selected' : ''}>${r.label}</option>`
+                        ).join('')}
+                    </select>
+                </div>
+            `;
+
+            // Metrics grid
+            if (metrics.length > 0) {
+                html += `<div class="metrics-grid">`;
+                metrics.slice(0, 4).forEach((metric, i) => {
+                    const value = metric.value || metric.current_value || 0;
+                    const change = metric.change_percent || metric.change || 0;
+                    const label = metric.label || metric.name || `Metric ${i + 1}`;
+                    const highlight = metric.highlight || i === 0;
+
+                    html += `
+                        <div class="metric-item ${highlight ? 'highlight' : ''}" onclick="drillDown('${escapeHtml(label)}')">
+                            <div class="metric-label">${escapeHtml(label)}</div>
+                            <div class="metric-value">${formatNumber(value)}</div>
+                            <div class="metric-change ${getChangeClass(change)}">
+                                ${getChangeIcon(change)} ${Math.abs(change).toFixed(1)}%
+                            </div>
+                        </div>
+                    `;
+                });
+                html += `</div>`;
+            }
+
+            // Chart
+            if (chartData.length > 0) {
+                html += `
+                    <div class="chart-container">
+                        ${renderMiniChart(chartData)}
+                    </div>
+                `;
+            }
+
+            // Summary
+            if (summary) {
+                html += `<div class="summary-text">${escapeHtml(summary)}</div>`;
+            }
+
+            html += `
+                <div class="actions">
+                    <button class="mcp-button action-btn" onclick="viewDashboard()">
+                        📊 View Full Dashboard
+                    </button>
+                    <button class="mcp-button mcp-button-secondary action-btn" onclick="exportData()">
+                        📥 Export
+                    </button>
+                </div>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        async function changeTimeRange(range) {
+            loading.style.display = 'flex';
+
+            try {
+                const result = await window.mcpApp.callServerTool({
+                    name: 'get_ecosystem_analytics',
+                    arguments: { time_range: range }
+                });
+                renderMetrics(result);
+
+                await window.mcpApp.updateModelContext({
+                    content: [{ type: 'text', text: `User changed analytics time range to: ${range}` }]
+                });
+            } catch (e) {
+                container.innerHTML = `<div class="mcp-card" style="text-align: center; padding: 24px;">Error: ${e.message}</div>`;
+            }
+        }
+
+        async function drillDown(metricName) {
+            await window.mcpApp.updateModelContext({
+                content: [{ type: 'text', text: `User wants to drill down into metric: "${metricName}"` }]
+            });
+        }
+
+        async function viewDashboard() {
+            await window.mcpApp.updateModelContext({
+                content: [{ type: 'text', text: 'User wants to view the full analytics dashboard' }]
+            });
+        }
+
+        async function exportData() {
+            await window.mcpApp.updateModelContext({
+                content: [{ type: 'text', text: 'User wants to export the analytics data' }]
+            });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text || '';
+            return div.innerHTML;
+        }
+
+        // Initialize
+        window.mcpApp.ontoolresult = renderMetrics;
+        window.mcpApp.connect().then(() => {
+            const data = window.mcpApp.getData();
+            if (data && Object.keys(data).length > 0) {
+                renderMetrics(data);
+            }
+        });
+    </script>
+</body>
+</html>

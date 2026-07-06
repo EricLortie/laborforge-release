@@ -1,0 +1,111 @@
+# Job: OAuth Auditing
+# Package: oauth-auditor
+# OAuth security monitoring and compliance job (executed by Auditor agent)
+
+slug: oauth-auditor
+display_name: OAuth Auditing
+description: |
+  OAuth security monitoring and compliance job. Monitors OAuth token usage
+  patterns, detects anomalies, enforces ecosystem policies, and ensures
+  compliance with security requirements. Assigned to Auditor agent.
+
+category: security
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: specific_agents
+is_published: true
+
+# Required Capabilities (capability-based tool matching)
+# See: imports/packages/platform/system/capability_taxonomy.yaml
+required_capabilities:
+  - security.audit
+  - integration.oauth
+  - admin.diagnostics
+  - communication.notify
+  - memory.persist
+  - memory.recall
+
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: admin
+      scope: platform
+      required: true
+      permissionLevel: admin
+    - selectorType: mcp_definition
+      definitionName: human_interaction
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: memory
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: security
+      scope: platform
+      required: false
+      permissionLevel: read
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    # OAuth monitoring tools (SEC-021)
+    - list_oauth_grants
+    - get_token_usage_stats
+    - get_oauth_audit_log
+    - revoke_oauth_grant
+    - restrict_agent_oauth
+    # Security response
+    - create_security_incident
+    - apply_user_restriction
+    # Notifications
+    - send_notification
+    - contact_human
+    # Memory for pattern tracking
+    - save_agent_memory
+    - recall_agent_memory
+  always_exclude:
+    - trigger_job
+    - switch_agent_provider
+
+# Scheduled tasks for periodic auditing
+scheduled_tasks:
+  - name: oauth_compliance_check
+    schedule: "0 */6 * * *"  # Every 6 hours
+    prompt: |
+      Perform OAuth compliance check:
+      1. List all active OAuth grants in the ecosystem
+      2. Check for unused grants (no access in 30 days)
+      3. Verify scope compliance with ecosystem policies
+      4. Flag any anomalies for investigation
+      5. Generate compliance summary
+
+  - name: token_anomaly_scan
+    schedule: "*/30 * * * *"  # Every 30 minutes
+    prompt: |
+      Scan for token usage anomalies:
+      1. Get token usage stats for last 30 minutes
+      2. Compare against baseline patterns from memory
+      3. Flag statistical outliers (>3 std dev)
+      4. Create incidents for confirmed anomalies
+      5. Update baseline patterns in memory
+
+  - name: daily_oauth_report
+    schedule: "0 9 * * *"  # Daily at 9 AM
+    prompt: |
+      Generate daily OAuth security report:
+      1. Summarize OAuth grants created/revoked in last 24 hours
+      2. List scope restriction events
+      3. Report on any security incidents
+      4. Identify grants approaching expiration
+      5. Recommend grants for review or revocation
+
+seed_installs:
+  - admin
+
+seed_assignments:
+  - ecosystem_slug: admin
+    agent_slug: auditor

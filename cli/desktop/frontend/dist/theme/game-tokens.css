@@ -1,0 +1,291 @@
+/**
+ * LaborForge GameTheme — resolved CSS custom properties
+ *
+ * Preset: "forge" (Forge Cinematic) — the platform default.
+ *   - `defaultPreset` = forgePreset in frontend/src/components/game/theme/presets/index.ts
+ *   - App.tsx wraps everything in <GameThemeProvider preset={adminPreset}> where
+ *     useAdminTheme() falls back to the forge preset when the admin ecosystem
+ *     defines no theme override (frontend/src/components/game/theme/useAdminTheme.ts).
+ *
+ * Generated from:
+ *   - frontend/src/components/game/theme/presets/forge.ts       (token data)
+ *   - frontend/src/components/game/theme/utils.ts               (presetToCSSVariables +
+ *     normalizePresetAccessibility — the provider runs BOTH, and this file reflects
+ *     the normalized output; for forge the only effect is that the three
+ *     --game-semantic-* tokens resolve to the semantic BASE colors instead of the
+ *     preset's `light` variants)
+ *   - frontend/src/components/game/animations.ts                (gameKeyframes injected
+ *     by GlobalGameStyles via injectGameKeyframes())
+ *   - frontend/src/components/game/GlobalGameStyles.tsx         (body/scrollbar/typography
+ *     conventions, reduced-motion collapse)
+ *
+ * Derivation notes (from presetToCSSVariables):
+ *   - effects.animationSpeed = 'normal'  → transitions 150 / 250 / 400 ms
+ *   - effects.borderStyle    = 'rounded' → radius 8 / 12 / 16 px
+ *   - effects.glowIntensity  = 'low'     → glow multiplier 0.5
+ *       → --game-shadow-glow = 0 0 round(20*0.5)px primary.glow
+ *       → --game-shadow-elevated alpha = 0.3 + 0.5*0.1 = 0.35
+ *   - effects.enableBackdropBlur = true  → blur 8 / 12 / 20 px
+ *   - effects.enableAnimatedBorders = false → --game-animated-borders: 0
+ *   - --game-error / --game-error-glow are aliases of the danger tokens.
+ *   - --game-degraded/-disabled/-unknown are the Phase 6.6 lifecycle severity
+ *     tokens; forge defines dedicated color sets for all three (other presets
+ *     fall back to warning / text.muted / info respectively).
+ */
+
+:root {
+  /* ----- Color tokens: primary / secondary ----- */
+  --game-primary: #8fbaff;
+  --game-primary-dim: #6d93d6;
+  --game-primary-glow: rgba(143, 186, 255, 0.28);
+  --game-primary-light: #bdd7ff;
+  --game-secondary: #7fd8d4;
+  --game-secondary-dim: #58b2ae;
+  --game-secondary-glow: rgba(127, 216, 212, 0.24);
+
+  /* ----- Status colors ----- */
+  --game-success: #66d6a5;
+  --game-success-dim: #45b484;
+  --game-success-glow: rgba(102, 214, 165, 0.24);
+  --game-danger: #ff8b8b;
+  --game-danger-dim: #d66b6b;
+  --game-danger-glow: rgba(255, 139, 139, 0.24);
+  --game-error: #ff8b8b;                       /* alias of --game-danger */
+  --game-error-glow: rgba(255, 139, 139, 0.24); /* alias of --game-danger-glow */
+  --game-warning: #d9b675;
+  --game-warning-dim: #b79254;
+  --game-warning-glow: rgba(217, 182, 117, 0.22);
+  --game-info: #8daeea;
+  --game-info-dim: #6f8fc9;
+  --game-info-glow: rgba(141, 174, 234, 0.24);
+
+  /* ----- Lifecycle severity tokens (Phase 6.6; map to LifecycleState) ----- */
+  --game-degraded: #e8a456;        /* amber — auto-recovering, reduced capacity */
+  --game-degraded-dim: #b8803f;
+  --game-degraded-glow: rgba(232, 164, 86, 0.22);
+  --game-disabled: #7d8597;        /* neutral slate — intentionally off, not a fault */
+  --game-disabled-dim: #5e6675;
+  --game-disabled-glow: rgba(125, 133, 151, 0.2);
+  --game-unknown: #6b8bb0;         /* muted blue-grey — no signal yet */
+  --game-unknown-dim: #506a8a;
+  --game-unknown-glow: rgba(107, 139, 176, 0.2);
+
+  /* ----- Semantic accents (post-normalization values) ----- */
+  --game-semantic-role: #8daeea;      /* = info base after normalizePresetAccessibility */
+  --game-semantic-status: #66d6a5;    /* = success base after normalizePresetAccessibility */
+  --game-semantic-category: #a6ebe7;  /* = secondary.light (untouched by normalization) */
+
+  /* ----- Surfaces ----- */
+  --game-surface-dark: rgba(8, 12, 24, 0.985);      /* app background */
+  --game-surface-medium: rgba(18, 26, 44, 0.9);     /* cards, panels, tables */
+  --game-surface-light: rgba(33, 46, 74, 0.76);     /* elevated / hover elements */
+  --game-surface-transparent: rgba(10, 16, 30, 0.62); /* overlays, striped rows */
+
+  /* ----- Borders ----- */
+  --game-border-subtle: rgba(151, 175, 222, 0.14);
+  --game-border-medium: rgba(151, 175, 222, 0.28);
+  --game-border-bright: rgba(143, 186, 255, 0.42);
+
+  /* ----- Text ----- */
+  --game-text-primary: #e8eefc;                       /* headings, values (≥7:1) */
+  --game-text-secondary: rgba(216, 226, 247, 0.88);   /* readable metadata (≥4.5:1) */
+  --game-text-muted: rgba(161, 176, 210, 0.76);       /* optional/decorative (≥3:1) */
+  --game-text-accent: #8fbaff;                        /* links, emphasis */
+
+  /* ----- Typography ----- */
+  --game-font-display: "Orbitron", "Rajdhani", sans-serif;
+  --game-font-heading: "Rajdhani", "Orbitron", sans-serif;
+  --game-font-body: "Inter", system-ui, sans-serif;
+
+  /* ----- Motion (animationSpeed: normal) ----- */
+  --game-transition-fast: 150ms;
+  --game-transition-normal: 250ms;
+  --game-transition-slow: 400ms;
+
+  /* ----- Radius (borderStyle: rounded) ----- */
+  --game-radius-sm: 8px;
+  --game-radius-md: 12px;
+  --game-radius-lg: 16px;
+
+  /* ----- Backdrop blur (enableBackdropBlur: true) ----- */
+  --game-blur-subtle: 8px;
+  --game-blur-medium: 12px;
+  --game-blur-strong: 20px;
+
+  /* ----- Shadows (glowIntensity: low → multiplier 0.5) ----- */
+  --game-shadow-glow: 0 0 10px rgba(143, 186, 255, 0.28);
+  --game-shadow-elevated: 0 8px 32px rgba(0, 0, 0, 0.35);
+
+  /* ----- Spacing scale ----- */
+  --game-space-xs: 4px;
+  --game-space-sm: 8px;
+  --game-space-md: 12px;
+  --game-space-lg: 16px;
+  --game-space-xl: 20px;
+  --game-space-2xl: 24px;
+  --game-space-3xl: 32px;
+  --game-space-4xl: 40px;
+
+  /* ----- Effect toggles (component-level checks) ----- */
+  --game-glow-multiplier: 0.5;
+  --game-animated-borders: 0;
+}
+
+/* =============================================================================
+ * Keyframes injected by GlobalGameStyles → injectGameKeyframes()
+ * (frontend/src/components/game/animations.ts — pure CSS, framework-free)
+ * ============================================================================= */
+
+@keyframes gameGlowPulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+@keyframes gameBorderRotate {
+  0% { --gradient-angle: 0deg; }
+  100% { --gradient-angle: 360deg; }
+}
+
+@keyframes gameShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes gameFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes gameNeonFlicker {
+  0%, 100% { opacity: 1; }
+  41% { opacity: 1; }
+  42% { opacity: 0.8; }
+  43% { opacity: 1; }
+  45% { opacity: 0.3; }
+  46% { opacity: 1; }
+}
+
+@property --gradient-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+/* =============================================================================
+ * Component-local pure-CSS keyframes worth porting (defined inside styled()
+ * blocks in the web app; extracted here with the forge glow color baked in
+ * where the source interpolates $color / $glow)
+ * ============================================================================= */
+
+/* GameBadge pulse (source interpolates the badge's severity color as ${$color}30/50) */
+@keyframes gameBadgePulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 8px var(--pulse-color, rgba(143, 186, 255, 0.19)); }
+  50% { opacity: 0.8; box-shadow: 0 0 16px var(--pulse-color-strong, rgba(143, 186, 255, 0.31)); }
+}
+
+/* StatusPill pulse (source interpolates the severity glow token) */
+@keyframes statusPillPulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 8px var(--pulse-glow, var(--game-primary-glow)); }
+  50% { opacity: 0.85; box-shadow: 0 0 16px var(--pulse-glow, var(--game-primary-glow)); }
+}
+
+/* GameProgressBar animated stripes */
+@keyframes gameProgressStripes {
+  0% { background-position: 0 0; }
+  100% { background-position: 40px 0; }
+}
+
+/* GameCard animated gradient border (used with @property --gradient-angle above;
+   duration is 4s / animatedBorderSpeed, linear infinite) */
+@keyframes borderRotate {
+  0% { --gradient-angle: 0deg; }
+  100% { --gradient-angle: 360deg; }
+}
+
+/* GameCard pulsing inner glow (3s ease-in-out infinite) */
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+/* =============================================================================
+ * Global conventions from GlobalGameStyles (body + shared element treatments)
+ * ============================================================================= */
+
+body.game-mode {
+  background-color: var(--game-surface-dark);
+  color: var(--game-text-primary);
+  font-family: var(--game-font-body);
+}
+
+/* Focus ring for any game component */
+[data-game-component]:focus-visible {
+  outline: 2px solid var(--game-primary);
+  outline-offset: 2px;
+}
+
+/* Interactive lift */
+[data-game-component][data-interactive="true"] {
+  cursor: pointer;
+  transition: transform var(--game-transition-fast), box-shadow var(--game-transition-fast);
+}
+[data-game-component][data-interactive="true"]:hover { transform: translateY(-2px); }
+[data-game-component][data-interactive="true"]:active { transform: translateY(0); }
+
+/* Selected / disabled / loading states */
+[data-game-component][data-selected="true"] { box-shadow: var(--game-shadow-glow); }
+[data-game-component][data-disabled="true"] { opacity: 0.5; pointer-events: none; filter: grayscale(0.3); }
+[data-game-component][data-loading="true"] { cursor: wait; pointer-events: none; }
+
+/* Themed scrollbars */
+.game-scrollbar,
+[data-game-component] {
+  scrollbar-width: thin;
+  scrollbar-color: var(--game-primary-dim) var(--game-surface-dark);
+}
+.game-scrollbar::-webkit-scrollbar,
+[data-game-component]::-webkit-scrollbar { width: 8px; height: 8px; }
+.game-scrollbar::-webkit-scrollbar-track,
+[data-game-component]::-webkit-scrollbar-track { background: var(--game-surface-dark); border-radius: 4px; }
+.game-scrollbar::-webkit-scrollbar-thumb,
+[data-game-component]::-webkit-scrollbar-thumb {
+  background: var(--game-primary-dim);
+  border-radius: 4px;
+  border: 2px solid var(--game-surface-dark);
+}
+.game-scrollbar::-webkit-scrollbar-thumb:hover,
+[data-game-component]::-webkit-scrollbar-thumb:hover { background: var(--game-primary); }
+
+/* Heading / display typography helpers */
+.game-heading, [data-game-typography="heading"] {
+  font-family: var(--game-font-heading);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.game-display, [data-game-typography="display"] {
+  font-family: var(--game-font-display);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Glow text */
+.game-glow-text {
+  color: var(--game-primary);
+  text-shadow: 0 0 10px var(--game-primary-glow), 0 0 20px var(--game-primary-glow);
+}
+
+/* Reduced motion: collapse transitions, freeze infinite keyframes */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --game-transition-fast: 0ms;
+    --game-transition-medium: 0ms;
+    --game-transition-slow: 0ms;
+  }
+  *, *::before, *::after {
+    animation-duration: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0ms !important;
+  }
+}

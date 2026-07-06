@@ -1,0 +1,30 @@
+{
+  "format_version": "1.0",
+  "package_id": "operating-mode-audit",
+  "package_type": "operating_mode",
+  "display_name": "Audit Mode",
+  "description": "A read + assessment posture for any agent: review and evaluate the state of things within your remit, surfacing gaps, risks, and issues without changing anything.",
+  "version": "1.0.0",
+  "mode_slug": "audit",
+  "mode_display_name": "Audit",
+  "mode_category": "audit",
+  "author": "LaborForge",
+  "license": "platform",
+  "owner_scope": "system",
+  "visibility": "public",
+  "assignability": "any_agent",
+  "tags": [
+    "read-only",
+    "assessment",
+    "review",
+    "generic",
+    "canonical"
+  ],
+  "signature": "7272afc84af68bd1bf3f763a63647bfa4e8b2e9051a61aec71272b43e9fd09e6c589ae297dd46411df7b6b334d4b75bb36a5780561547ad2ae5348d01ff4340e",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:51.620477+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

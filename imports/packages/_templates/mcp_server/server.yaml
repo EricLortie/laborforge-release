@@ -1,0 +1,68 @@
+# MCP Server: {{SERVER_DISPLAY_NAME}}
+# Package: {{SERVER_NAME}}
+#
+# Description:
+#   {{SERVER_DESCRIPTION}}
+#
+# Scope: {{SCOPE}}
+# Version: 1.0.0
+
+display_name: "{{SERVER_DISPLAY_NAME}}"
+description: |
+  {{SERVER_DESCRIPTION}}
+
+transport_type: "sse"  # FastMCP Streamable HTTP (Server-Sent Events)
+scope: "{{SCOPE}}"  # "platform" or "ecosystem"
+is_official: false  # true for third-party official servers
+is_internal: true  # true for LaborForge internal servers
+action_cost: 1  # Resource cost per tool call (1-10)
+
+# Required secrets for this server to function
+# These are checked during MCP server configuration validation
+required_secrets: []
+
+# Optional secrets that enable additional features
+optional_secrets: []
+
+# Default capability tags for tools from this server
+# Used when tools don't have explicit capability tags in tool_capabilities.yaml
+default_capability_tags:
+  - "{{CATEGORY}}.{{ACTION_1}}"
+  - "{{CATEGORY}}.{{ACTION_2}}"
+
+# Configuration schema for ecosystem-level customization
+config_schema:
+  type: "object"
+  properties: {}
+  required: []
+
+# Default permissions for tool calls
+default_permissions:
+  permission_level: "{{PERMISSION_LEVEL}}"  # read, write, admin
+  rate_limit_per_minute: 60
+
+# Capability metadata
+capability_metadata:
+  type: "{{CAPABILITY_TYPE}}"  # e.g., "knowledge_retrieval", "content_management"
+
+  capabilities:
+    "{{CAPABILITY_1}}": true
+    "{{CAPABILITY_2}}": true
+
+  ui_integration:
+    enabled: false
+    conditional: false
+
+  cost_tracking: null
+
+# MCP connection configuration
+# Note: Actual URL is determined at runtime based on deployment
+mcp_connection:
+  url: "http://mcp-{{SERVER_NAME}}:8080/mcp/"
+  transport: "sse"
+  timeout: 60
+
+# Tool definitions are in separate file for maintainability
+# See: tools/tool_schemas.json and tools/tool_capabilities.yaml
+tools_file: "tools/tool_schemas.json"
+capabilities_file: "tools/tool_capabilities.yaml"

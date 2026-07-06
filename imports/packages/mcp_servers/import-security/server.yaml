@@ -1,0 +1,117 @@
+name: import_security
+display_name: Import Security MCP Server
+description: >
+  Security validation tools for package imports. Provides signature verification,
+  capability and instruction scanning, risk scoring, approval/rejection actions,
+  and audit history for Guard and Auditor agents.
+transport_type: sse
+scope: platform
+is_internal: true
+is_official: false
+enabled: true  # Guard uses the analyzer's MCP tools today, and operators want the approval/rejection actions live too.
+action_cost: 3
+config_schema:
+  type: object
+  properties: {}
+  required: []
+default_permissions:
+  permission_level: admin
+  rate_limit_per_minute: 30
+default_capability_tags:
+  - packages.scan
+  - packages.review
+  - packages.approve
+  - packages.reject
+  - security.audit
+  - security.analyze_threat
+capability_metadata:
+  type: import_security
+  capabilities:
+    package_signature_validation: true
+    capability_scanning: true
+    prompt_injection_scanning: true
+    risk_scoring: true
+    import_approval_workflow: true
+    audit_history: true
+  ui_integration:
+    enabled: false
+    conditional: false
+  cost_tracking: null
+  mcp_connection:
+    url: http://mcp-import-security:8080/mcp
+    transport: sse
+    timeout: 60
+  mcp_tools:
+  - name: validate_package_signature
+    description: Verify the Ed25519 cryptographic signature on a package manifest.
+    required_params: []
+    optional_params:
+    - manifest_path
+    - manifest_data
+    returns: signature_validation_result
+  - name: scan_capabilities
+    description: Scan package capabilities for wildcard and dangerous permission requests.
+    required_params:
+    - capabilities
+    optional_params: []
+    returns: capability_scan_result
+  - name: scan_instructions
+    description: Scan agent instructions and persona text for prompt injection patterns.
+    required_params: []
+    optional_params:
+    - instructions
+    - persona
+    returns: instruction_scan_result
+  - name: calculate_risk_score
+    description: Calculate overall package import risk score.
+    required_params:
+    - package_metadata
+    optional_params:
+    - scan_results
+    returns: risk_score_result
+  - name: get_security_verdict
+    description: Get PASS, ESCALATE, or REJECT verdict from a risk score.
+    required_params:
+    - risk_score
+    optional_params: []
+    returns: security_verdict
+  - name: validate_zip_structure
+    description: Validate ZIP archive structure for path traversal and file limit risks.
+    required_params:
+    - zip_path
+    optional_params: []
+    returns: zip_validation_result
+  - name: approve_import
+    description: Approve a pending package import and create an audit trail entry.
+    required_params:
+    - import_id
+    optional_params:
+    - reason
+    returns: approval_result
+  - name: reject_import
+    description: Reject a package import with documented reason.
+    required_params:
+    - import_id
+    - reason
+    optional_params: []
+    returns: rejection_result
+  - name: get_pending_reviews
+    description: List package imports awaiting Auditor review.
+    required_params: []
+    optional_params:
+    - limit
+    returns: pending_reviews
+  - name: get_import_history
+    description: Get package import audit history.
+    required_params: []
+    optional_params:
+    - limit
+    - status
+    returns: import_history
+  - name: escalate_import
+    description: Escalate a package import to Auditor for review.
+    required_params:
+    - import_id
+    - reason
+    optional_params: []
+    returns: escalation_result

@@ -1,0 +1,332 @@
+name: Hierarchical Document Summarization
+slug: hierarchical-document-summarization
+description: |
+  Multi-phase summarization for long documents using map-reduce pattern.
+
+  Use this workflow for documents >100 chunks where single-pass summarization
+  would exceed context limits or produce incomplete results.
+
+  Phases:
+  1. Document Analysis - Get structure and plan segmentation
+  2. Segment Summaries (Map) - Summarize each segment independently
+  3. Summary Reduction (Reduce) - Combine segment summaries
+  4. Final Synthesis - Create coherent final summary
+
+  This workflow can handle documents of arbitrary length by processing
+  them in manageable chunks and then combining the results.
+
+workflow_category: content_analysis
+is_active: true
+is_public: true
+is_system: true
+can_be_called_as_subworkflow: true
+timeout_seconds: 1800  # 30 minutes for very long documents
+max_retries: 2
+
+input_schema:
+  type: object
+  properties:
+    content_id:
+      type: integer
+      description: ID of the Content (document) to summarize
+    ecosystem_id:
+      type: integer
+      description: Ecosystem this document belongs to
+    segment_size:
+      type: integer
+      description: Number of chunks per segment for map phase
+      default: 10
+    max_tokens_per_segment:
+      type: integer
+      description: Maximum tokens to read per segment
+      default: 8000
+    target_summary_length:
+      type: string
+      description: Target length for final summary
+      enum:
+        - short   # 100-200 words
+        - medium  # 300-500 words
+        - long    # 600-1000 words
+      default: medium
+    force_hierarchical:
+      type: boolean
+      description: Force hierarchical even for small documents
+      default: false
+  required:
+    - content_id
+    - ecosystem_id
+
+output_schema:
+  type: object
+  properties:
+    success:
+      type: boolean
+      description: Whether summarization completed successfully
+    summary_id:
+      type: integer
+      description: ID of created Summary record
+    content_id:
+      type: integer
+      description: ID of summarized document
+    approach_used:
+      type: string
+      description: Summarization approach (direct/hierarchical)
+    segments_processed:
+      type: integer
+      description: Number of document segments summarized
+    total_chunks:
+      type: integer
+      description: Total chunks in document
+    coverage_percent:
+      type: number
+      description: Percentage of document content processed
+    processing_time_seconds:
+      type: number
+      description: Total workflow execution time
+
+reactflow_definition:
+  nodes:
+    # Phase 1: Analyze document and plan approach
+    - id: analyze_document
+      type: function_call
+      position:
+        x: 100
+        y: 300
+      data:
+        label: Analyze Document
+        description: Get document size and structure to plan summarization approach
+        config:
+          function: modules.content.hierarchical_summarizer.analyze_document_for_hierarchical
+          arguments:
+            content_id: '{{input.content_id}}'
+            ecosystem_id: '{{input.ecosystem_id}}'
+            segment_size: '{{input.segment_size | default(10, true)}}'
+            force_hierarchical: '{{input.force_hierarchical | default(false, true)}}'
+          output_key: document_analysis
+
+    # Phase 2: Branch based on document size
+    - id: check_approach
+      type: conditional
+      position:
+        x: 400
+        y: 300
+      data:
+        label: Choose Approach
+        description: Direct summarization for small docs, hierarchical for large
+        config:
+          condition: '{{document_analysis.needs_hierarchical}}'
+          true_target: map_segments
+          false_target: direct_summarize
+
+    # Direct path for small documents
+    - id: direct_summarize
+      type: agent_call
+      position:
+        x: 400
+        y: 500
+      data:
+        label: Direct Summarization
+        description: Summarize small document in one pass
+        config:
+          agent_slug: summarizer
+          ecosystem_id: '{{input.ecosystem_id}}'
+          output_key: direct_result
+          # Explicit tool allowlist for reliable summarization
+          tools:
+            - create_summary
+            - get_summary
+            - read_document_chunks
+            - get_document_info
+          # CRITICAL: Force tool calling - model MUST call at least one tool
+          tool_choice: required
+          message: |
+            Summarize this document using the document reading tools.
+            You MUST call the `create_summary` tool to persist your analysis.
+
+            Content ID: {{input.content_id}}
+            Total Chunks: {{document_analysis.total_chunks}}
+
+            Steps:
+            1. Use read_document_chunks to read the full document
+            2. Create a comprehensive summary
+            3. Save using create_summary with subject_type='document', subject_id={{input.content_id}}
+
+            Target length: {{input.target_summary_length | default('medium', true)}}
+          timeout_seconds: 300
+
+    # Hierarchical path - Map phase
+    - id: map_segments
+      type: function_call
+      position:
+        x: 700
+        y: 300
+      data:
+        label: Map Segment Summaries
+        description: Generate summary for each document segment
+        config:
+          function: modules.content.hierarchical_summarizer.map_segment_summaries
+          arguments:
+            content_id: '{{input.content_id}}'
+            ecosystem_id: '{{input.ecosystem_id}}'
+            segment_plan: '{{document_analysis.segment_plan}}'
+            max_tokens_per_segment: '{{input.max_tokens_per_segment | default(8000, true)}}'
+          output_key: segment_summaries
+
+    # Reduce phase - combine segment summaries
+    - id: reduce_summaries
+      type: agent_call
+      position:
+        x: 1000
+        y: 300
+      data:
+        label: Reduce Summaries
+        description: Combine segment summaries into coherent whole
+        config:
+          agent_slug: summarizer
+          ecosystem_id: '{{input.ecosystem_id}}'
+          output_key: reduced_result
+          # Explicit tool allowlist for reliable summarization
+          tools:
+            - create_summary
+            - get_summary
+          # CRITICAL: Force tool calling - model MUST call at least one tool
+          tool_choice: required
+          message: |
+            You are reducing segment summaries into a comprehensive document summary.
+            You MUST call the `create_summary` tool to persist your final summary.
+
+            Document: {{document_analysis.title}}
+            Content ID: {{input.content_id}}
+            Total Chunks: {{document_analysis.total_chunks}}
+            Segments Processed: {{segment_summaries.segment_count}}
+
+            SEGMENT SUMMARIES:
+            {{segment_summaries.summaries_formatted}}
+
+            INSTRUCTIONS:
+            1. Synthesize these segment summaries into ONE coherent summary
+            2. Preserve key information from each segment
+            3. Eliminate redundancy while maintaining completeness
+            4. Ensure the final summary reads as a unified document analysis
+            5. Save using create_summary with:
+               - subject_type: 'document'
+               - subject_id: {{input.content_id}}
+               - Include coverage_percent in extended_data: {{segment_summaries.coverage_percent}}
+
+            Target length: {{input.target_summary_length | default('medium', true)}}
+
+            The summary should feel like it was written by someone who read the entire document,
+            not a collection of fragments.
+          timeout_seconds: 600
+
+    # Merge results from both paths
+    - id: merge_results
+      type: function_call
+      position:
+        x: 1000
+        y: 500
+      data:
+        label: Merge Results
+        description: Combine results from direct or hierarchical path
+        config:
+          function: modules.content.hierarchical_summarizer.merge_summarization_results
+          arguments:
+            direct_result: '{{direct_result | default({}, true)}}'
+            reduced_result: '{{reduced_result | default({}, true)}}'
+            document_analysis: '{{document_analysis}}'
+            segment_summaries: '{{segment_summaries | default({}, true)}}'
+          output_key: merged_result
+
+    # Ensure hero image
+    - id: ensure_hero_image
+      type: function_call
+      position:
+        x: 1300
+        y: 400
+      data:
+        label: Ensure Hero Image
+        description: Generate hero image if not present
+        config:
+          function: modules.content.hero_image.ensure_document_hero_image
+          arguments:
+            content_id: '{{input.content_id}}'
+            ecosystem_id: '{{input.ecosystem_id}}'
+            summary_id: '{{merged_result.summary_id}}'
+          output_key: hero_result
+
+    # Update document status
+    - id: finalize
+      type: function_call
+      position:
+        x: 1600
+        y: 400
+      data:
+        label: Finalize
+        description: Update document status and return results
+        config:
+          function: modules.content.hierarchical_summarizer.finalize_hierarchical_summary
+          arguments:
+            content_id: '{{input.content_id}}'
+            merged_result: '{{merged_result}}'
+            document_analysis: '{{document_analysis}}'
+          output_key: final_result
+
+  edges:
+    - id: e1
+      source: start
+      target: analyze_document
+    - id: e2
+      source: analyze_document
+      target: check_approach
+    - id: e3_direct
+      source: check_approach
+      target: direct_summarize
+      condition: '{{not document_analysis.needs_hierarchical}}'
+    - id: e3_hierarchical
+      source: check_approach
+      target: map_segments
+      condition: '{{document_analysis.needs_hierarchical}}'
+    - id: e4
+      source: map_segments
+      target: reduce_summaries
+    - id: e5_direct
+      source: direct_summarize
+      target: merge_results
+    - id: e5_reduced
+      source: reduce_summaries
+      target: merge_results
+    - id: e6
+      source: merge_results
+      target: ensure_hero_image
+    - id: e7
+      source: ensure_hero_image
+      target: finalize
+    - id: e8
+      source: finalize
+      target: end
+
+langgraph_definition:
+  entry_point: start
+  nodes:
+    - start
+    - analyze_document
+    - check_approach
+    - direct_summarize
+    - map_segments
+    - reduce_summaries
+    - merge_results
+    - ensure_hero_image
+    - finalize
+    - end
+  edges:
+    - [start, analyze_document]
+    - [analyze_document, check_approach]
+  conditional_edges:
+    check_approach:
+      conditions:
+        - condition: '{{document_analysis.needs_hierarchical}}'
+          target: map_segments
+        - condition: '{{not document_analysis.needs_hierarchical}}'
+          target: direct_summarize
+
+version: 2

@@ -1,0 +1,56 @@
+{
+  "format_version": "1.0",
+  "package_id": "evaluator",
+  "package_type": "agent",
+  "display_name": "Evaluator",
+  "description": "Platform LLM-as-judge agent. Invoked by Auditor or Summarizer to re-score eval results when heuristic scoring looks noisy.",
+  "version": "1.0.0",
+  "agent_slug": "evaluator",
+  "agent_name": "Evaluator",
+  "agent_email": "evaluator@platform.system",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-04-17",
+  "target_ecosystem": "admin",
+  "is_platform_agent": true,
+  "requires": [
+    "platform"
+  ],
+  "required_capabilities": [],
+  "required_mcp_servers": [],
+  "default_provider": "openrouter",
+  "default_model": "moonshotai/kimi-k2.6",
+  "compatible_providers": [
+    "openrouter",
+    "anthropic",
+    "openai",
+    "google"
+  ],
+  "capabilities": [
+    "testing.validate",
+    "testing.report",
+    "content.analyze"
+  ],
+  "components": {
+    "capabilities": 3,
+    "tools": 0
+  },
+  "includes_documents": false,
+  "includes_skills": false,
+  "tags": [
+    "agent",
+    "evaluator",
+    "admin",
+    "llm-as-judge",
+    "testing"
+  ],
+  "repository": "https://github.com/laborforge/laborforge",
+  "signature": "f6decc6817257737e655eaf231f6c1581fd00e309564c5c33113f98296361c374a1d0bd0fc31623b80a01b84f7bcee2fc0120c329042c9aa889200ac0655e00c",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:43.262291+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

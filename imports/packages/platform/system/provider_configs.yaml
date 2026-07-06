@@ -1,0 +1,318 @@
+# Provider Configuration for LaborForge
+# MINIMAL VERSION - Only contains exact CSV data, no additions
+
+providers:
+  openai:
+    client_class: "modules.providers.openai:Client"
+    display_name: "OpenAI"
+    provider_type: "cloud"
+    default_chat_model: null
+    default_embedding_model: null
+    default_reasoning_model: null
+    api_key_env: "OPENAI_API_KEY"
+    config_data:
+      organization: null
+      base_url: null
+    is_enabled: true
+    priority: 1
+    capabilities:
+      supports_streaming: true
+      supports_embeddings: true
+      supports_vision: true
+      supports_image_generation: true
+      supports_function_calling: true
+      supports_tool_calling: true
+      supports_audio: true
+      supports_tts: true
+      supports_stt: true
+
+  gemini:
+    client_class: "modules.providers.gemini:Client"
+    display_name: "Google Gemini"
+    provider_type: "cloud"
+    default_chat_model: null
+    default_embedding_model: null
+    default_reasoning_model: null
+    api_key_env: "GEMINI_API_KEY"
+    config_data:
+      safety_settings: "default"
+      generation_config: {}
+    is_enabled: true
+    priority: 2
+    capabilities:
+      supports_streaming: true
+      supports_embeddings: true
+      supports_vision: true
+      supports_image_generation: true
+      supports_function_calling: true
+      supports_tool_calling: true
+
+  anthropic:
+    client_class: "modules.providers.anthropic:Client"
+    display_name: "Anthropic"
+    provider_type: "cloud"
+    default_chat_model: null
+    default_embedding_model: null
+    default_reasoning_model: null
+    api_key_env: "ANTHROPIC_API_KEY"
+    config_data:
+      max_tokens: 4096
+      temperature: 0.7
+    is_enabled: false  # Disabled until API key configured
+    priority: 3
+    capabilities:
+      supports_streaming: true
+      supports_embeddings: true
+      supports_vision: true
+      supports_function_calling: true
+      supports_tool_calling: true
+
+  elevenlabs:
+    client_class: "modules.providers.elevenlabs:Client"
+    display_name: "ElevenLabs"
+    provider_type: "voice"
+    api_key_env: "ELEVENLABS_API_KEY"
+    config_data:
+      base_url: "https://api.elevenlabs.io/v1"
+    is_enabled: true
+    priority: 4
+    capabilities:
+      supports_audio: true
+      supports_tts: true
+      supports_stt: true
+      supports_streaming: true
+      supports_voice_cloning: true
+      supports_multilingual: true
+
+  huggingface:
+    client_class: "modules.providers.huggingface:Client"
+    display_name: "Hugging Face"
+    provider_type: "cloud"  # Also supports local via vLLM/TGI (see hf_model_discovery.py HFBackend)
+    default_chat_model: null  # Set via model sync or manually (e.g., "mistralai/Mistral-7B-Instruct-v0.2")
+    default_embedding_model: null  # e.g., "sentence-transformers/all-MiniLM-L6-v2"
+    default_reasoning_model: null
+    api_key_env: "HUGGINGFACE_API_KEY"
+    config_data:
+      base_url: "https://api-inference.huggingface.co"
+      use_auth_token: true
+      # Local backend config (for future vLLM/TGI integration):
+      # local_endpoint: "http://host.docker.internal:8000"  # vLLM/TGI endpoint
+      # backend: "openai_compat"  # openai_compat, transformers, inference_api
+    is_enabled: true
+    priority: 4
+    capabilities:
+      supports_streaming: true
+      supports_embeddings: true
+      supports_vision: true  # Model-dependent (e.g., Llava, BLIP)
+      supports_image_generation: true  # Stable Diffusion models
+      supports_function_calling: true  # Via hf_tool_adapters.py
+      supports_tool_calling: true  # Multiple backend adapters (OpenAI-compat, prompted JSON)
+
+  ollama:
+    client_class: "modules.providers.ollama:Client"
+    display_name: "Ollama"
+    provider_type: "local"
+    default_chat_model: null
+    default_embedding_model: null
+    default_reasoning_model: null
+    api_key_env: "OLLAMA_API_KEY"
+    config_data:
+      base_url: "http://host.docker.internal:11434"  # Connect to host machine's Ollama
+      # Aligned with platform LLM_REQUEST_TIMEOUT_SECONDS=900 in
+      # modules/providers/litellm_unified.py. This value flows through
+      # _merge_provider_config -> litellm_params["timeout"] BEFORE the
+      # call-site setdefault runs, so it's the *effective* ceiling for
+      # Ollama chat calls regardless of what the constant says — keep
+      # them in lockstep.
+      #
+      # History:
+      # - 30s (original) — killed every call partway through generation.
+      # - 300s — observed p99 of 294s on qwen2.5:14b under partial CPU
+      #   offload (8 GB VRAM laptop). The cliff was hit on ~19% of
+      #   onboarding calls under load (2026-05 platform-functionality
+      #   test). PR #258 raised the rest of the cascade to a 900s
+      #   ceiling but this seed value silently kept Ollama chat clamped
+      #   to 300s via _merge_provider_config.
+      # - 900s (current) — 3x the observed p99 with comfortable headroom
+      #   for long-context cloud models too. Upstream Celery limits
+      #   (onboarding soft/hard = 2400/2460s per modules/tasks/
+      #   onboarding_tasks.py) and Postgres
+      #   idle_in_transaction_session_timeout = 1200s (modules/database.py)
+      #   both exceed this so the ceiling actually fires here, not at a
+      #   higher gate.
+      timeout: 900
+    is_enabled: false  # Disabled until local Ollama server is running
+    priority: 5
+    capabilities:
+      supports_streaming: true
+      supports_embeddings: true
+      # Vision is genuinely model-dependent across the Ollama catalog —
+      # qwen2.5:14b can't, gemma3:4b / llava-* can. Leaving false at the
+      # provider level is conservative; per-model overrides on
+      # ProviderModel rows handle the exceptions.
+      supports_vision: false
+      # Tool calling: modern Ollama (>= 0.2.x) + tool-trained models
+      # (qwen2.5:14b, llama3.1:8b, mistral-* via Ollama, etc.) support
+      # function/tool calling natively via the /api/chat `tools` field.
+      # The previous `false` here was the operational gap that blocked
+      # agents in stages 3-4 of onboarding (ecosystem_context,
+      # platform_exploration — both designed to use tools) from making
+      # any tool calls under local-mode: graph_factory consults the
+      # provider capability before binding tools to the LLM, found the
+      # flag false, and stripped tools from every call. Result: agents
+      # discussed tool names rhetorically in prose but never invoked
+      # them; the entire autonomous-agent loop was effectively text-only
+      # in local-mode (2026-05 reset: 0 rows in mcp_tool_call_logs after
+      # 30+ minutes of agent conversation activity).
+      #
+      # qwen2.5:14b — the committed local-mode chat model — is
+      # specifically chosen for "stable tool calling, no reasoning
+      # tokens" (see modules/local_models_overlay.py docstring). So
+      # provider-level true is correct for the current local lineup.
+      #
+      # FOLLOW-UP (model-granularity refactor): the provider-level
+      # flag is too coarse — some Ollama models (e.g. an unfortunate
+      # selection of older bases) don't tool-call cleanly. The right
+      # long-term shape is to consult `ProviderModel.supports_function_
+      # calling` (already a column, populated for cloud catalogs via
+      # model_catalog.py) instead of the provider-level flag, and let
+      # graph_factory's tool-binding gate decide per-model. Cloud paths
+      # already work this way for some flows (semantic_tool_selector
+      # reads model_record.supports_function_calling directly). The
+      # local-mode path doesn't yet. Filed as out-of-scope on this PR;
+      # see PR description for the design sketch.
+      supports_function_calling: true
+      supports_tool_calling: true
+
+  mistral:
+    client_class: "modules.providers.mistral:Client"
+    display_name: "Mistral AI"
+    provider_type: "cloud"
+    default_chat_model: null
+    default_embedding_model: null
+    default_reasoning_model: null
+    api_key_env: "MISTRAL_API_KEY"
+    config_data:
+      base_url: "https://api.mistral.ai"
+      timeout: 30
+    is_enabled: false  # Disabled until API key configured
+    priority: 6
+    capabilities:
+      supports_streaming: true
+      supports_embeddings: true
+      supports_vision: false
+      supports_function_calling: true
+      supports_tool_calling: true
+
+  openrouter:
+    client_class: "modules.providers.openrouter:Client"
+    display_name: "OpenRouter"
+    provider_type: "proxy"
+    default_chat_model: null
+    default_embedding_model: null
+    default_reasoning_model: null
+    api_key_env: "OPENROUTER_API_KEY"
+    config_data:
+      base_url: "https://openrouter.ai/api/v1"
+      # 120s ceiling: reasoning models (deepseek-r1, gpt-oss-thinking,
+      # claude-thinking variants) routinely take 30-90s for a single turn,
+      # and tool-call loops chain a few of those. 30s was cutting off the
+      # slow side of the cloud distribution. Operators on fast chat models
+      # (haiku, gpt-4o-mini) don't see a difference; reasoning users stop
+      # losing turns to early termination. Celery's 300s/360s task limits
+      # cap the overall turn at the layer above.
+      timeout: 120
+      http_referer: null
+      x_title: "LaborForge"
+    is_enabled: true
+    priority: 7
+    capabilities:
+      supports_streaming: true
+      supports_embeddings: true
+      supports_vision: true
+      supports_image_generation: true
+      supports_function_calling: true
+      supports_tool_calling: true
+
+  # DUPLICATE ELEVENLABS ENTRY - REMOVED TO PREVENT DUPLICATION IN UI
+  # elevenlabs:
+  #   client_class: "modules.providers.elevenlabs:Client"
+  #   display_name: "ElevenLabs"
+  #   provider_type: "voice"
+  #   default_chat_model: null
+  #   default_embedding_model: null
+  #   default_reasoning_model: null
+  #   api_key_env: "ELEVENLABS_API_KEY"
+  #   config_data:
+  #     base_url: "https://api.elevenlabs.io/v1"
+  #     timeout: 30
+  #   is_enabled: true
+  #   priority: 8
+  #   default_voice_id: "Rachel"
+  #   capabilities:
+  #     supports_streaming: true
+  #     supports_embeddings: false
+  #     supports_vision: false
+  #     supports_function_calling: false
+  #     supports_tool_calling: false
+  #     supports_audio: true
+  #     supports_tts: true
+  #     supports_stt: true
+  #     text_to_speech: true
+  #     speech_to_text: true
+  #     audio_generation: true
+  #     audio_transcription: true
+  #     voice_cloning: true
+  #     real_time_streaming: true
+
+  deepgram:
+    client_class: "modules.providers.deepgram:Client"
+    display_name: "Deepgram"
+    provider_type: "voice"
+    api_key_env: "DEEPGRAM_API_KEY"
+    config_data:
+      base_url: "https://api.deepgram.com/v1"
+      timeout: 30
+    is_enabled: true
+    priority: 9
+    capabilities:
+      supports_streaming: true
+      supports_embeddings: false
+      supports_vision: false
+      supports_function_calling: false
+      supports_tool_calling: false
+      supports_audio: true
+      supports_tts: true
+      supports_stt: true
+      text_to_speech: true
+      speech_to_text: true
+      audio_generation: true
+      audio_transcription: true
+
+  whisper:
+    client_class: "modules.providers.whisper:Client"
+    display_name: "Whisper (Local)"
+    provider_type: "local"
+    api_key_env: null  # No API key required for local models
+    config_data:
+      device: "auto"  # "cpu", "cuda", or "auto"
+      compute_type: "int8"  # int8, float16, float32
+      download_root: null  # Optional custom cache location
+      timeout: 300  # Longer timeout for model downloads
+    is_enabled: true
+    priority: 10
+    capabilities:
+      supports_streaming: false
+      supports_embeddings: false
+      supports_vision: false
+      supports_function_calling: false
+      supports_tool_calling: false
+      supports_audio: true
+      supports_tts: false
+      supports_stt: true
+      text_to_speech: false
+      speech_to_text: true
+      audio_transcription: true
+      multilingual: true
+      local_inference: true
+      offline_capable: true

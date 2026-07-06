@@ -1,0 +1,59 @@
+name: Agent Outreach Pipeline
+slug: agent-outreach-pipeline
+description: Admin Agent proactive outreach to all platform agents using ADP discovery
+is_active: true
+is_public: false
+schedule_cron: null
+timeout_seconds: 1800
+max_retries: 2
+version: 1
+workflow_category: agent_collaboration
+reactflow_definition:
+  nodes:
+  - id: discovery_1
+    type: agent_discovery
+    position:
+      x: 100
+      y: 200
+    data:
+      label: Discover Agents (ADP)
+      config:
+        use_adp: true
+        exclude_admin: true
+        include_details: false
+        output_key: discovered_agents
+  - id: spawn_1
+    type: task_spawner
+    position:
+      x: 400
+      y: 200
+    data:
+      label: Spawn Outreach Tasks
+      config:
+        source_key: discovered_agents
+        task_action: agent_outreach
+        task_category: agent_collaboration
+        task_priority: low
+        task_timeout: 300
+        description_template: Outreach to {item[name]}
+        output_key: spawned_tasks
+  - id: log_1
+    type: log
+    position:
+      x: 700
+      y: 200
+    data:
+      label: Log Summary
+      config:
+        message_template: Created {{state.task_count}} agent outreach tasks
+        level: info
+  edges:
+  - id: e_start
+    source: start
+    target: discovery_1
+  - id: e1
+    source: discovery_1
+    target: spawn_1
+  - id: e2
+    source: spawn_1
+    target: log_1

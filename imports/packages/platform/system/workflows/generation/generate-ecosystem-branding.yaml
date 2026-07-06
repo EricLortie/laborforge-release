@@ -1,0 +1,115 @@
+name: Generate Ecosystem Branding
+slug: generate-ecosystem-branding
+description: 'AI-powered workflow that generates ecosystem logos and cover photos.
+  Uses the unified EntityImageService which handles prompt templating, image generation,
+  upload to storage, and database updates in one step. Includes retry logic for transient
+  failures.
+
+  '
+is_active: true
+is_public: false
+can_be_called_as_subworkflow: true
+schedule_cron: null
+timeout_seconds: 600
+max_retries: 2
+version: 2
+workflow_category: automation
+input_schema:
+  type: object
+  properties:
+    ecosystem_id:
+      type: integer
+      description: ID of ecosystem to generate branding for
+    ecosystem_name:
+      type: string
+      description: Ecosystem name for context (optional - loaded from DB)
+    ecosystem_description:
+      type: string
+      description: Ecosystem description for visual concept (optional - loaded from
+        DB)
+    image_type:
+      type: string
+      description: Type of image to generate
+      enum:
+      - logo
+      - cover_photo
+    prompt:
+      type: string
+      description: Optional custom prompt (overrides template)
+    force:
+      type: boolean
+      description: If true, regenerate even if image already exists
+      default: false
+  required:
+  - ecosystem_id
+  - image_type
+output_schema:
+  type: object
+  properties:
+    success:
+      type: boolean
+    image_url:
+      type: string
+    updated_field:
+      type: string
+    skipped:
+      type: boolean
+    reason:
+      type: string
+    error:
+      type: string
+reactflow_definition:
+  nodes:
+  - id: trigger_1
+    type: manual_trigger
+    position:
+      x: 100
+      y: 200
+    data:
+      label: Receive Request
+      config:
+        input_schema:
+          ecosystem_id: integer
+          image_type: string
+          prompt: string
+  - id: generate_branding
+    type: function_call
+    position:
+      x: 400
+      y: 200
+    data:
+      label: Generate Branding Image
+      description: Uses EntityImageService to generate, upload, and update DB
+      config:
+        function: modules.services.entity_image_service.workflow_generate_ecosystem_branding
+        arguments:
+          ecosystem_id: '{{input.ecosystem_id}}'
+          image_type: '{{input.image_type}}'
+          prompt: '{{input.prompt | default("", true)}}'
+          force: '{{input.force | default(false, true)}}'
+        output_key: generation_result
+  - id: log_1
+    type: log
+    position:
+      x: 700
+      y: 200
+    data:
+      label: Log Result
+      config:
+        message_template: 'Branding generation for ecosystem {{input.ecosystem_id}}
+          ({{input.image_type}}): {% if generation_result.success %}SUCCESS - {{generation_result.image_url}}{%
+          elif generation_result.skipped %}SKIPPED - {{generation_result.reason}}{%
+          else %}FAILED - {{generation_result.error}}{% endif %}
+
+          '
+        log_level: info
+  edges:
+  - id: e0
+    source: start
+    target: trigger_1
+  - id: e1
+    source: trigger_1
+    target: generate_branding
+  - id: e2
+    source: generate_branding
+    target: log_1

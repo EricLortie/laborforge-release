@@ -1,0 +1,122 @@
+# Job: Persona Fidelity Audit
+# Package: persona-fidelity-audit
+# Scheduled persona-voice fidelity analysis (assigned to Auditor)
+
+slug: persona-fidelity-audit
+display_name: Persona Fidelity Audit
+description: |
+  Scheduled audit of agent persona fidelity. The mechanical scorer
+  (modules/conversations/persona_scorer.py) stamps every assistant
+  message with a persona_score at insert time. This job harvests that
+  data, escalates outliers to the LLM-as-judge sparingly, and writes
+  an evidence-based report. Pairs with the persona-fidelity-audit
+  skill which holds the run-time prompt.
+
+category: audit
+version: 1.0.0
+owner_scope: system
+visibility: system
+assignability: platform_agents_only
+is_published: true
+
+required_capabilities:
+  - admin.diagnostics
+  - content.analyze
+  - content.create
+  - memory.persist
+  - memory.recall
+
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: admin
+      scope: platform
+      required: true
+      permissionLevel: read_write
+    - selectorType: mcp_definition
+      definitionName: memory
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: content
+      scope: platform
+      required: false
+      permissionLevel: write
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    # Mechanical survey (free)
+    - survey_persona_fidelity
+    # LLM-as-judge (sampled, expensive)
+    - judge_persona_fidelity
+    # Memory for baselines + drift detection
+    - save_agent_memory
+    - recall_agent_memory
+    - list_agent_memories
+    # Reporting
+    - save_report
+    - create_document_file
+  always_exclude:
+    - trigger_job
+    - switch_agent_provider
+
+scheduled_tasks:
+  - key: weekly_persona_fidelity_audit
+    display_name: Weekly persona fidelity audit
+    description: |
+      Full audit across the platform. Surveys the mechanical scorer,
+      drives the LLM judge on outliers within budget, writes the
+      report, updates per-agent baselines in memory.
+    cadence:
+      cron: "0 9 * * 1"  # Monday 9 AM
+    enabled: true
+    delivery:
+      mode: shared_task
+      dedupe_window_minutes: 10000
+    prompt: |
+      Run the `persona-fidelity-audit` skill with these inputs:
+
+        scope: platform
+        hours: 168          # 7 days
+        judge_budget: 8     # at most 8 LLM judge calls
+
+      Save the report. Save per-agent fingerprint_mean baselines to
+      memory under category=persona_audit so next week's run can
+      compute drift.
+
+  - key: daily_persona_anomaly_scan
+    display_name: Daily persona anomaly scan
+    description: |
+      Quick mechanical-only sweep. Free (no LLM judging). Flags
+      agents whose fingerprint mean dropped sharply against
+      yesterday's baseline. The weekly run does the deep dive; this
+      is the early-warning loop.
+    cadence:
+      cron: "30 7 * * *"  # Daily 7:30 AM
+    enabled: true
+    delivery:
+      mode: shared_task
+      dedupe_window_minutes: 1400
+    prompt: |
+      Mechanical-only persona scan for the last 24 hours.
+
+      1. Call `survey_persona_fidelity(hours=24)`.
+      2. Recall yesterday's baselines from memory
+         (category=persona_audit, recent=true).
+      3. Flag agents whose fingerprint_mean dropped >2σ from their
+         own baseline, OR whose absolute fingerprint_mean is < 0.08
+         (the floor below which voice is effectively gone).
+      4. If any flagged: save a short journal note with the list and
+         hand off to the weekly run for deeper diagnosis. Do NOT
+         call `judge_persona_fidelity` here — that's the weekly
+         run's budget.
+      5. If none flagged: brief confirmation, done.
+
+seed_installs:
+  - admin
+
+seed_assignments:
+  - ecosystem_slug: admin
+    agent_slug: auditor

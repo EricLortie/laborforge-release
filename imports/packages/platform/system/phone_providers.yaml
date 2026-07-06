@@ -1,0 +1,50 @@
+providers:
+  twilio:
+    display_name: "Twilio"
+    description: "Phone calls and SMS transport"
+    provider_type: "phone"
+    is_active: true
+    is_default: false
+    is_public: true
+    connection_config:
+      credential_source: "unified_credentials"
+      credential_provider_key: "twilio"
+      notes:
+        - "api_key is treated as Twilio Auth Token for webhook validation"
+        - "custom_config must include account_sid; optional api_key_sid/api_key_secret"
+    capabilities:
+      voice: true
+      sms: true
+      media_streams: true
+      call_updates: true
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

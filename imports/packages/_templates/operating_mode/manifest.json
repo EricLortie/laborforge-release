@@ -1,0 +1,21 @@
+{
+  "format_version": "1.0",
+  "package_id": "operating-mode-{{MODE_SLUG}}",
+  "package_type": "operating_mode",
+  "display_name": "{{MODE_DISPLAY_NAME}} Mode",
+  "description": "{{MODE_DESCRIPTION}}",
+  "version": "1.0.0",
+  "mode_slug": "{{MODE_SLUG}}",
+  "mode_display_name": "{{MODE_DISPLAY_NAME}}",
+  "mode_category": "{{MODE_CATEGORY}}",
+  "author": "{{AUTHOR}}",
+  "license": "platform",
+  "owner_scope": "system",
+  "visibility": "public",
+  "assignability": "any_agent",
+  "tags": [
+    "{{TAG_1}}",
+    "{{TAG_2}}",
+    "generic"
+  ]
+}

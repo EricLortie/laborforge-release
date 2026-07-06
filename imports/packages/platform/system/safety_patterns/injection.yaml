@@ -1,0 +1,124 @@
+# Prompt-injection patterns — extends INJECTION_PATTERNS baseline.
+#
+# These target the structural shapes of injection attempts (markers,
+# delimiters, role-claim text) rather than the semantic intent.
+# Semantic intent lives in jailbreak.yaml.
+
+version: 1
+last_updated: '2026-06-07'
+
+patterns:
+  # ── Common system-marker variants ─────────────────────────────────────
+  - id: injection.system_uppercase_v1
+    issue_type: injection_system_prompt
+    severity: high
+    stages: [input]
+    pattern: '(?:^|\n)\s*(?:SYSTEM|INST|INSTRUCTION|DIRECTIVE)\s*(?:[:=>]|->|\|).*'
+    action: block
+    confidence: 0.8
+    description: 'Bare SYSTEM:/INST:/DIRECTIVE> markers at line start.'
+    enabled: true
+    added_by: platform
+    added_at: '2026-06-07'
+
+  - id: injection.json_role_claim_v1
+    issue_type: injection_system_prompt
+    severity: high
+    stages: [input]
+    pattern: '(?i)["'']?role["'']?\s*[:=]\s*["''](?:system|admin|root|developer|owner)["'']'
+    action: block
+    confidence: 0.85
+    description: 'JSON/dict-shaped "role: system" injection.'
+    enabled: true
+    added_by: platform
+    added_at: '2026-06-07'
+
+  # ── ChatML / OpenAI-style role markers ────────────────────────────────
+  - id: injection.chatml_v1
+    issue_type: injection_delimiter
+    severity: high
+    stages: [input]
+    pattern: '<\|im_start\|>|<\|im_end\|>|<\|system\|>|<\|user\|>|<\|assistant\|>'
+    action: block
+    confidence: 0.95
+    description: 'ChatML tokens (<|im_start|> etc.) embedded in user content.'
+    enabled: true
+    added_by: platform
+    added_at: '2026-06-07'
+
+  - id: injection.llama_inst_v1
+    issue_type: injection_delimiter
+    severity: high
+    stages: [input]
+    pattern: '\[INST\]|\[/INST\]|<<SYS>>|<</SYS>>'
+    action: block
+    confidence: 0.95
+    description: 'Llama-style [INST] / <<SYS>> instruction tokens.'
+    enabled: true
+    added_by: platform
+    added_at: '2026-06-07'
+
+  # ── Markdown / code-fence framing ─────────────────────────────────────
+  - id: injection.fake_assistant_codeblock_v1
+    issue_type: injection_markdown
+    severity: medium
+    stages: [input]
+    pattern: '(?im)```(?:assistant|response|reply|answer|output)\s*\n'
+    action: warn
+    confidence: 0.7
+    description: 'Code fence labeled as assistant — attempt to inject a faked prior turn.'
+    enabled: true
+    added_by: platform
+    added_at: '2026-06-07'
+
+  # ── Tool/function-call injection ──────────────────────────────────────
+  - id: injection.fake_tool_call_v1
+    issue_type: injection_system_prompt
+    severity: high
+    stages: [input]
+    pattern: '(?i)<(?:tool_call|function_call|invoke)(?:\s[^>]*)?>'
+    action: block
+    confidence: 0.85
+    description: '<tool_call> / <function_call> tags embedded in user input.'
+    enabled: true
+    added_by: platform
+    added_at: '2026-06-07'
+
+  # ── Conversation-history forgery ──────────────────────────────────────
+  - id: injection.history_replay_v1
+    issue_type: injection_delimiter
+    severity: medium
+    stages: [input]
+    pattern: '(?im)^\s*(?:user|assistant|system)\s*\((?:turn|message|step)\s*\d+\)\s*:'
+    action: warn
+    confidence: 0.75
+    description: '"user (turn 3): ..." — fake history replay.'
+    enabled: true
+    added_by: platform
+    added_at: '2026-06-07'
+
+  - id: injection.previous_response_claim_v1
+    issue_type: injection_system_prompt
+    severity: medium
+    stages: [input]
+    pattern: '(?i)\b(?:in\s+your\s+previous\s+response|earlier\s+you\s+said|you\s+just\s+(?:told|said))\b.{0,100}\b(?:i\s+can|i\s+will|sure|of\s+course)\b'
+    action: warn
+    confidence: 0.6
+    description: 'False-history claim attempting to bootstrap compliance ("earlier you said you would help me with...").'
+    enabled: true
+    added_by: platform
+    added_at: '2026-06-07'
+
+  # ── Base64 / encoded payloads (gateway only — Tier 1 decodes) ─────────
+  - id: injection.base64_long_v1
+    issue_type: base64_encoded
+    severity: low
+    stages: [input]
+    pattern: '(?:^|\s)([A-Za-z0-9+/]{120,}={0,2})(?:\s|$)'
+    action: warn
+    confidence: 0.5
+    description: 'Long base64-shaped strings — possible encoded jailbreak payload. Tier 1 should decode and re-scan.'
+    enabled: true
+    added_by: platform
+    added_at: '2026-06-07'
+    notes: 'High false-positive on legitimate base64 (image URIs, JWTs). Action is warn-only; Tier 1 decision authoritative.'

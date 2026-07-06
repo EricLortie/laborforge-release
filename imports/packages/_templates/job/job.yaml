@@ -1,0 +1,120 @@
+# Job: {{JOB_DISPLAY_NAME}}
+# Package: {{JOB_SLUG}}
+#
+# Description:
+#   {{JOB_DESCRIPTION}}
+#
+# Category: {{CATEGORY}}
+# Version: 1.0.0
+
+slug: "{{JOB_SLUG}}"
+display_name: "{{JOB_DISPLAY_NAME}}"
+description: |
+  {{JOB_DESCRIPTION}}
+
+category: "{{CATEGORY}}"
+owner_scope: system
+visibility: system
+assignability: any_agent
+version: "1.0.0"
+is_published: true
+
+# MCP Server Requirements
+# These define which MCP servers must be available for this job
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: "{{MCP_SERVER_1}}"
+      scope: ecosystem
+      required: true
+      permissionLevel: read
+
+    - selectorType: mcp_definition
+      definitionName: memory
+      scope: ecosystem
+      required: false
+      permissionLevel: write
+
+# Required Capabilities (Recommended over tool_policy)
+# Uses capability taxonomy for portable tool matching
+# See: imports/packages/platform/system/capability_taxonomy.yaml
+required_capabilities:
+  - "{{CATEGORY}}.{{ACTION_1}}"
+  - "{{CATEGORY}}.{{ACTION_2}}"
+  - memory.persist
+  - memory.recall
+
+# Tool Policy (Explicit Overrides)
+# Only use when specific tools MUST be included/excluded regardless of capabilities
+# Prefer required_capabilities for most use cases
+tool_policy:
+  fallback_to_all: false
+  always_include: []
+  always_exclude: []
+
+# Workflow Policy (Optional)
+# Define which workflows this job can trigger
+workflow_policy:
+  fallback_to_all: false
+  categories_allowed: []
+  always_include: []
+  always_exclude: []
+
+# Scheduled Tasks (Optional)
+# Define automated tasks that run on a schedule
+scheduled_tasks:
+  - key: "{{TASK_KEY}}"
+    display_name: "{{TASK_DISPLAY_NAME}}"
+    description: "{{TASK_DESCRIPTION}}"
+    cadence:
+      cron: "0 9 * * 1-5"  # 9 AM weekdays
+      # Optional bounds for a TEMPORARY / self-retiring schedule. When any is
+      # set, the runner auto-retires the schedule once a bound is hit (recorded
+      # in the install's config overrides) instead of recurring forever:
+      #   until: "2026-09-01T00:00:00Z"   # absolute ISO-8601 deadline
+      #   expires_at: "2026-09-01T00:00:00Z"  # alias for `until`
+      #   max_runs: 1                     # retire after N task instances (>0)
+    enabled: false  # Start disabled, enable when ready
+    delivery:
+      mode: per_agent_task
+      dedupe_window_minutes: 720
+    prompt: |
+      {{TASK_PROMPT}}
+
+      ## PHASE 1: GATHER CONTEXT
+      1. Check your recent memories for context
+      2. Review any relevant state
+
+      ## PHASE 2: EXECUTE
+      1. Perform the main task objective
+      2. Document progress as you go
+
+      ## PHASE 3: SAVE RESULTS
+      1. Save a memory summarizing what was done
+      2. Note any follow-ups needed
+
+      ## OUTPUT
+      Brief summary of results and any action items.
+
+# Seed Installs
+# Which ecosystems should have this job installed by default
+seed_installs:
+  - admin
+
+# Seed Assignments
+# Which agents should be assigned this job by default
+# RECOMMENDED: Use auto_capability_match for dynamic assignment based on agent capabilities
+seed_assignments:
+  # Auto-capability match: agents with ≥50% of required_capabilities qualify
+  - ecosystem_slug: admin
+    auto_capability_match: true
+    min_match_ratio: 0.5
+
+  # Alternative: Explicit assignment (for specific agents)
+  # - ecosystem_slug: admin
+  #   agent_slug: admin
+
+  # Alternative: Tag-based matching
+  # - ecosystem_slug: admin
+  #   match_tags: [operations, governance]
+  #   match_mode: any

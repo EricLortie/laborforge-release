@@ -1,0 +1,98 @@
+slug: debug-issue
+name: Debug Issue
+description: Systematically diagnose and troubleshoot technical issues
+category: development
+visibility: system
+icon: bug
+author: LaborForge
+tags:
+- debugging
+- troubleshooting
+- diagnosis
+prompt_template: "Help diagnose and resolve the following issue.\n\n## Problem Description\n{{problem}}\n\n{{#if error_message}}\n\
+  ## Error Message\n```\n{{error_message}}\n```\n{{/if}}\n\n{{#if steps_tried}}\n## Steps Already Tried\n{{steps_tried}}\n\
+  {{/if}}\n\n{{#if environment}}\n## Environment\n{{environment}}\n{{/if}}\n\n{{#if logs}}\n## Relevant Logs\n```\n{{logs}}\n\
+  ```\n{{/if}}\n\n## Diagnostic Methodology\n\n**Phase 1: Symptom Analysis**\n- Parse error messages for specific codes, line\
+  \ numbers, stack traces\n- Identify the component/layer where failure occurs\n- Determine if issue is reproducible or intermittent\n\
+  \n**Phase 2: Hypothesis Generation**\n- List potential root causes ranked by probability\n- Consider: recent changes, environmental\
+  \ factors, dependencies\n- Apply Occam's Razor - simplest explanation first\n\n**Phase 3: Systematic Verification**\n- Define\
+  \ specific tests to confirm/eliminate each hypothesis\n- Start with least invasive diagnostics\n- Document findings at each\
+  \ step\n\n**Phase 4: Resolution & Prevention**\n- Provide specific fix for confirmed cause\n- Explain why the fix works\n\
+  - Recommend safeguards against recurrence\n\n## Output Contract\n\n```json\n{\n  \"diagnosis\": {\n    \"root_cause\": \"\
+  confirmed or most likely cause\",\n    \"confidence\": 0.0-1.0,\n    \"category\": \"configuration|code|dependency|environment|data|network|permissions\"\
+  \n  },\n  \"hypotheses\": [\n    {\n      \"cause\": \"potential root cause\",\n      \"probability\": 0.0-1.0,\n      \"\
+  evidence_for\": [\"supporting evidence\"],\n      \"evidence_against\": [\"contradicting evidence\"],\n      \"diagnostic_test\"\
+  : \"how to confirm/eliminate\"\n    }\n  ],\n  \"solution\": {\n    \"steps\": [\"step-by-step fix\"],\n    \"code_changes\"\
+  : \"specific code if applicable\",\n    \"commands\": [\"shell commands if applicable\"],\n    \"estimated_effort\": \"\
+  quick|moderate|significant\"\n  },\n  \"prevention\": [\n    {\n      \"recommendation\": \"what to do\",\n      \"rationale\"\
+  : \"why this helps\"\n    }\n  ]\n}\n```\n"
+input_schema:
+  type: object
+  properties:
+    problem:
+      type: string
+      description: Description of the problem
+    error_message:
+      type: string
+      description: Error message if any
+    steps_tried:
+      type: string
+      description: Steps already attempted
+    environment:
+      type: string
+      description: Environment details
+    logs:
+      type: string
+      description: Relevant log output
+  required:
+  - problem
+output_schema:
+  type: object
+  properties:
+    diagnosis:
+      type: object
+      properties:
+        root_cause:
+          type: string
+        confidence:
+          type: number
+        category:
+          type: string
+    hypotheses:
+      type: array
+      items:
+        type: object
+        properties:
+          cause:
+            type: string
+          probability:
+            type: number
+          evidence_for:
+            type: array
+          evidence_against:
+            type: array
+          diagnostic_test:
+            type: string
+    solution:
+      type: object
+      properties:
+        steps:
+          type: array
+        code_changes:
+          type: string
+        commands:
+          type: array
+        estimated_effort:
+          type: string
+    prevention:
+      type: array
+      items:
+        type: object
+        properties:
+          recommendation:
+            type: string
+          rationale:
+            type: string
+required_tools: []
+required_capabilities:
+- integration.code

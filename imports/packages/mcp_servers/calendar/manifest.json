@@ -1,0 +1,54 @@
+{
+  "format_version": "1.0",
+  "package_id": "calendar",
+  "package_type": "mcp_server",
+  "display_name": "Calendar MCP Server",
+  "description": "Calendar management tools for scheduling and event management. Integrates with Google Calendar, Microsoft Outlook, and other calendar providers via OAuth. Enables agents to view, create, and manage calendar events.",
+  "version": "1.0.0",
+  "server_name": "calendar",
+  "server_display_name": "Calendar",
+  "transport_type": "sse",
+  "scope": "ecosystem",
+  "is_internal": true,
+  "is_official": false,
+  "provides_capabilities": [
+    "delete-events",
+    "list-calendars",
+    "create-events",
+    "oauth-integration",
+    "list-events",
+    "free-busy",
+    "find-available-slots",
+    "update-events",
+    "multi-provider"
+  ],
+  "required_secrets": [],
+  "action_cost": 4,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "repository": "https://github.com/laborforge/laborforge",
+  "tags": [
+    "mcp-server",
+    "ecosystem"
+  ],
+  "components": {
+    "tools": 8
+  },
+  "runtime": {
+    "compose_service_name": "mcp-calendar",
+    "port": 17109,
+    "category": "infrastructure",
+    "env_profiles": [
+      "core"
+    ]
+  },
+  "signature": "f78a1411a266f2f6fb4cc8ee06055982d0178b1182c9dfa15078373b4215c7bb2086ccadc7c01bbd0353f189a41acb3e7cdb11fc3c7374b186e0d229b75ab20d",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:49.922382+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

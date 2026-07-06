@@ -1,0 +1,40 @@
+{
+  "format_version": "1.0",
+  "environment": "production",
+  "description": "Production environment configuration for GCP deployment",
+  "base_package": "../platform",
+  "overlay_mode": "merge",
+  "ecosystem_overrides": [
+    "ecosystems/laborforge.yaml",
+    "ecosystems/the-lofts.yaml",
+    "ecosystems/hipster-energy.yaml"
+  ],
+  "exclude_ecosystems": [],
+  "disabled_mcp_servers": [
+    "terminal",
+    "computer-control",
+    "video-editing",
+    "claude-code"
+  ],
+  "notes": {
+    "platform_ecosystems": [
+      "admin",
+      "laborforge",
+      "the-lofts"
+    ],
+    "featured_ecosystems": [],
+    "disabled_services": [
+      "terminal - no shell access in production",
+      "computer-control - OBS/desktop control not available",
+      "video-editing - DaVinci not available",
+      "claude-code - external agent container local only"
+    ]
+  },
+  "signature": "266c2f2b57cb4e27bfb2a709a976e405a7e29451f91a7e3513269a95cdb29c0146e2f5244d34a20c39020125f6c4f7fbd60dd7b6a177cd14edb68cfbe133820d",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:45.388828+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

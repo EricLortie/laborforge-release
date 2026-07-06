@@ -1,0 +1,56 @@
+{
+  "format_version": "1.0",
+  "package_id": "projects",
+  "package_type": "mcp_server",
+  "display_name": "Projects MCP Server",
+  "description": "Project management tools for issue tracking and task management. Integrates with Linear, Jira, GitHub Issues, and other project management providers via OAuth. Enables agents to manage issues, track progress, and collaborate on projects.",
+  "version": "1.0.0",
+  "server_name": "projects",
+  "server_display_name": "Projects",
+  "transport_type": "sse",
+  "scope": "ecosystem",
+  "is_internal": true,
+  "is_official": false,
+  "provides_capabilities": [
+    "add-comments",
+    "list-projects",
+    "manage-labels",
+    "delete-issues",
+    "multi-provider",
+    "oauth-integration",
+    "manage-assignees",
+    "list-issues",
+    "create-issues",
+    "update-issues",
+    "transition-status"
+  ],
+  "required_secrets": [],
+  "action_cost": 4,
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-02-18",
+  "repository": "https://github.com/laborforge/laborforge",
+  "tags": [
+    "mcp-server",
+    "ecosystem"
+  ],
+  "components": {
+    "tools": 12
+  },
+  "runtime": {
+    "compose_service_name": "mcp-projects",
+    "port": 17111,
+    "category": "infrastructure",
+    "env_profiles": [
+      "core"
+    ]
+  },
+  "signature": "2d231a38f10bda6c8861158a429941b24260c98019c435f8c0bd092dd06673642024205969aa92978280e61046b81652221706983ac963e7ae243461a6947908",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:50.951367+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

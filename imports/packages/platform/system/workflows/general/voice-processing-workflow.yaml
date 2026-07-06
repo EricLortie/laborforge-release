@@ -1,0 +1,81 @@
+name: Voice Processing Workflow
+slug: voice-processing-workflow
+description: Transcribe audio, process with agent, generate voice response (STT →
+  Agent → TTS)
+is_active: true
+is_public: false
+schedule_cron: null
+timeout_seconds: 600
+max_retries: 3
+version: 1
+reactflow_definition:
+  nodes:
+  - id: trigger_1
+    type: manual_trigger
+    position:
+      x: 100
+      y: 200
+    data:
+      label: Manual Trigger
+      config:
+        input_schema:
+          audio_data: string
+          agent_id: integer
+  - id: stt_1
+    type: speech_to_text
+    position:
+      x: 400
+      y: 200
+    data:
+      label: Speech to Text
+      config:
+        audio_data_key: audio_data
+        output_key: transcript
+  - id: agent_1
+    type: agent_call
+    position:
+      x: 700
+      y: 200
+    data:
+      label: Agent Response
+      config:
+        agent_id: '{{state.agent_id}}'
+        message: '{{state.transcript}}'
+        output_key: agent_response
+  - id: tts_1
+    type: text_to_speech
+    position:
+      x: 1000
+      y: 200
+    data:
+      label: Text to Speech
+      config:
+        text_key: agent_response
+        agent_id: '{{state.agent_id}}'
+        output_key: response_audio
+  - id: log_1
+    type: log
+    position:
+      x: 1300
+      y: 200
+    data:
+      label: Log Complete
+      config:
+        message_template: Voice processing complete
+        level: info
+  edges:
+  - id: e_start
+    source: start
+    target: trigger_1
+  - id: e1
+    source: trigger_1
+    target: stt_1
+  - id: e2
+    source: stt_1
+    target: agent_1
+  - id: e3
+    source: agent_1
+    target: tts_1
+  - id: e4
+    source: tts_1
+    target: log_1

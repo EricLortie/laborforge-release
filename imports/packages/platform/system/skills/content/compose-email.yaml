@@ -1,0 +1,202 @@
+slug: compose-email
+name: Compose Email
+description: Draft a professional email for various purposes
+category: content
+visibility: system
+icon: mail
+author: LaborForge
+tags:
+- email
+- communication
+- professional
+prompt_template: 'Compose a {{email_type}} email.
+
+
+  ## Purpose
+
+  {{purpose}}
+
+
+  {{#if recipient}}
+
+  ## Recipient
+
+  {{recipient}}
+
+  {{/if}}
+
+
+  {{#if tone}}
+
+  ## Tone
+
+  {{tone}}
+
+  {{/if}}
+
+
+  {{#if key_points}}
+
+  ## Key Points
+
+  {{key_points}}
+
+  {{/if}}
+
+
+  {{#if context}}
+
+  ## Additional Context
+
+  {{context}}
+
+  {{/if}}
+
+
+  ## Email Composition Guidelines
+
+
+  **Subject Line Principles**
+
+  - Lead with the action or outcome needed
+
+  - Keep under 50 characters when possible
+
+  - Be specific, not vague ("Q3 Budget Approval Needed" not "Quick Question")
+
+  - For replies, modify subject if topic shifted
+
+
+  **Opening Strategy by Type**
+
+  - Introduction: Lead with connection point or referral
+
+  - Follow-up: Reference previous interaction with specific detail
+
+  - Request: State what you need in first sentence
+
+  - Thank you: Be specific about what you''re thanking them for
+
+  - Update: Lead with the news, good or bad
+
+  - Apology: Acknowledge the issue immediately
+
+
+  **Body Structure**
+
+  - One idea per paragraph
+
+  - Use whitespace liberally
+
+  - Bold or bullet key points for scanability
+
+  - Keep paragraphs to 2-3 sentences max
+
+  - Place most important information first (inverted pyramid)
+
+
+  **Tone Calibration**
+
+  - Formal: No contractions, complete sentences, proper salutations
+
+  - Professional: Light contractions okay, warm but focused
+
+  - Friendly: Conversational, personal touches, casual sign-off
+
+  - Casual: As if texting a colleague you know well
+
+
+  **Closing & Call to Action**
+
+  - Be explicit about what you want
+
+  - Include deadline if time-sensitive
+
+  - Make next step easy (provide links, suggest times)
+
+  - Match closing to relationship (Best regards vs Cheers)
+
+
+  Create a clear, professional email with:
+
+  - Appropriate subject line
+
+  - Well-structured body
+
+  - Clear call to action (if applicable)
+
+  '
+input_schema:
+  type: object
+  properties:
+    purpose:
+      type: string
+      description: The purpose of the email
+    email_type:
+      type: string
+      enum:
+      - introduction
+      - follow_up
+      - request
+      - thank_you
+      - update
+      - apology
+      - inquiry
+      default: request
+      description: Type of email
+    recipient:
+      type: string
+      description: Who the email is for
+    tone:
+      type: string
+      enum:
+      - formal
+      - professional
+      - friendly
+      - casual
+      default: professional
+      description: Email tone
+    key_points:
+      type: string
+      description: Key points to include
+    context:
+      type: string
+      description: Additional context
+  required:
+  - purpose
+output_schema:
+  type: object
+  properties:
+    email:
+      type: object
+      properties:
+        subject:
+          type: string
+        to:
+          type: string
+        body:
+          type: string
+        tone_used:
+          type: string
+    composition_notes:
+      type: object
+      properties:
+        type:
+          type: string
+        key_points_covered:
+          type: array
+        call_to_action:
+          type: string
+    quality_check:
+      type: object
+      properties:
+        subject_length:
+          type: integer
+        body_word_count:
+          type: integer
+        readability:
+          type: string
+
+required_tools: []
+required_capabilities:
+- communication.email

@@ -1,0 +1,355 @@
+{
+  "category": "operations",
+  "description": "Skills in the operations category",
+  "skill_count": 26,
+  "skills": [
+    {
+      "slug": "agent-performance-analysis",
+      "name": "Agent Performance Analysis",
+      "description": "Analyze performance metrics for agents",
+      "visibility": "ecosystem",
+      "config_file": "agent-performance-analysis.yaml",
+      "enabled": true,
+      "tags": [
+        "analytics",
+        "agents",
+        "performance"
+      ]
+    },
+    {
+      "slug": "analyze-logs",
+      "name": "Analyze Logs",
+      "description": "Analyze platform logs to identify issues and patterns",
+      "visibility": "ecosystem",
+      "config_file": "analyze-logs.yaml",
+      "enabled": true,
+      "tags": [
+        "logs",
+        "analysis",
+        "troubleshooting"
+      ]
+    },
+    {
+      "slug": "apply-user-restriction",
+      "name": "Apply User Restriction",
+      "description": "Apply security restrictions to a user account",
+      "visibility": "ecosystem",
+      "config_file": "apply-user-restriction.yaml",
+      "enabled": true,
+      "tags": [
+        "security",
+        "users",
+        "restrictions"
+      ]
+    },
+    {
+      "slug": "check-user-risk",
+      "name": "Check User Risk",
+      "description": "Assess the risk profile of a user",
+      "visibility": "ecosystem",
+      "config_file": "check-user-risk.yaml",
+      "enabled": true,
+      "tags": [
+        "security",
+        "users",
+        "risk"
+      ]
+    },
+    {
+      "slug": "claude-code-escalation",
+      "name": "Claude Code Escalation",
+      "description": "Escalate a confirmed code-level issue to Claude Code after investigation.",
+      "visibility": "ecosystem",
+      "config_file": "claude-code-escalation.yaml",
+      "enabled": true,
+      "tags": [
+        "operations",
+        "escalation",
+        "claude-code",
+        "code-fixes"
+      ]
+    },
+    {
+      "slug": "comprehensive-platform-audit",
+      "name": "Comprehensive Platform Audit",
+      "description": "Run a full platform audit covering infrastructure, agents, MCP servers, degradation state, and remediation paths",
+      "visibility": "ecosystem",
+      "config_file": "comprehensive-platform-audit.yaml",
+      "enabled": true,
+      "tags": [
+        "audit",
+        "diagnostics",
+        "health",
+        "monitoring",
+        "operations"
+      ]
+    },
+    {
+      "slug": "consolidate-memories",
+      "name": "Consolidate Memories",
+      "description": "Run memory consolidation to merge duplicates and enforce limits",
+      "visibility": "ecosystem",
+      "config_file": "consolidate-memories.yaml",
+      "enabled": true,
+      "tags": [
+        "memory",
+        "consolidation",
+        "maintenance"
+      ]
+    },
+    {
+      "slug": "cost-analysis",
+      "name": "Cost Analysis",
+      "description": "Analyze LLM and resource costs across the platform",
+      "visibility": "ecosystem",
+      "config_file": "cost-analysis.yaml",
+      "enabled": true,
+      "tags": [
+        "costs",
+        "analysis",
+        "budget"
+      ]
+    },
+    {
+      "slug": "active-incident-evidence-capture",
+      "name": "Active Incident Evidence Capture",
+      "description": "Capture live incident evidence without forcing premature root-cause conclusions",
+      "visibility": "ecosystem",
+      "config_file": "active-incident-evidence-capture.yaml",
+      "enabled": true,
+      "tags": [
+        "incident",
+        "evidence",
+        "degradation",
+        "diagnostics",
+        "operations"
+      ]
+    },
+    {
+      "slug": "diagnose-agent-failure",
+      "name": "Diagnose Agent Failure",
+      "description": "Investigate why an agent is failing or disabled",
+      "visibility": "ecosystem",
+      "config_file": "diagnose-agent-failure.yaml",
+      "enabled": true,
+      "tags": [
+        "debugging",
+        "agents",
+        "failures"
+      ]
+    },
+    {
+      "slug": "ecosystem-audit",
+      "name": "Ecosystem Audit",
+      "description": "Perform a comprehensive audit of an ecosystem's configuration and usage",
+      "visibility": "ecosystem",
+      "config_file": "ecosystem-audit.yaml",
+      "enabled": true,
+      "tags": [
+        "audit",
+        "ecosystem",
+        "configuration"
+      ]
+    },
+    {
+      "slug": "ecosystem-comparison",
+      "name": "Ecosystem Comparison",
+      "description": "Compare metrics across multiple ecosystems",
+      "visibility": "ecosystem",
+      "config_file": "ecosystem-comparison.yaml",
+      "enabled": true,
+      "tags": [
+        "analytics",
+        "comparison",
+        "ecosystems"
+      ]
+    },
+    {
+      "slug": "export-ecosystem-data",
+      "name": "Export Ecosystem Data",
+      "description": "Export ecosystem data for backup or analysis",
+      "visibility": "ecosystem",
+      "config_file": "export-ecosystem-data.yaml",
+      "enabled": true,
+      "tags": [
+        "export",
+        "backup",
+        "data"
+      ]
+    },
+    {
+      "slug": "manage-jobs",
+      "name": "Manage Jobs",
+      "description": "View and manage scheduled jobs",
+      "visibility": "ecosystem",
+      "config_file": "manage-jobs.yaml",
+      "enabled": true,
+      "tags": [
+        "jobs",
+        "scheduling",
+        "management"
+      ]
+    },
+    {
+      "slug": "mcp-server-status",
+      "name": "MCP Server Status",
+      "description": "Check the health and status of MCP servers",
+      "visibility": "ecosystem",
+      "config_file": "mcp-server-status.yaml",
+      "enabled": true,
+      "tags": [
+        "mcp",
+        "servers",
+        "health"
+      ]
+    },
+    {
+      "slug": "performance-report",
+      "name": "Performance Report",
+      "description": "Generate a performance report for the platform or specific ecosystem",
+      "visibility": "ecosystem",
+      "config_file": "performance-report.yaml",
+      "enabled": true,
+      "tags": [
+        "performance",
+        "metrics",
+        "reporting"
+      ]
+    },
+    {
+      "slug": "platform-diagnostics",
+      "name": "Platform Diagnostics",
+      "description": "Run comprehensive platform health diagnostics using the Diagnostics MCP Server",
+      "visibility": "ecosystem",
+      "config_file": "platform-diagnostics.yaml",
+      "enabled": true,
+      "tags": [
+        "diagnostics",
+        "health",
+        "monitoring",
+        "remediation"
+      ]
+    },
+    {
+      "slug": "post-incident-audit-review",
+      "name": "Post-Incident Audit Review",
+      "description": "Evidence-backed Auditor review for recovered or stabilized platform incidents",
+      "visibility": "ecosystem",
+      "config_file": "post-incident-audit-review.yaml",
+      "enabled": true,
+      "tags": [
+        "audit",
+        "incident",
+        "recovery",
+        "degradation",
+        "evidence",
+        "follow-up"
+      ]
+    },
+    {
+      "slug": "prune-memories",
+      "name": "Prune Memories",
+      "description": "Remove old, low-importance, or rarely-accessed memories",
+      "visibility": "ecosystem",
+      "config_file": "prune-memories.yaml",
+      "enabled": true,
+      "tags": [
+        "memory",
+        "cleanup",
+        "maintenance"
+      ]
+    },
+    {
+      "slug": "report-security-incident",
+      "name": "Report Security Incident",
+      "description": "Create a formal security incident report",
+      "visibility": "ecosystem",
+      "config_file": "report-security-incident.yaml",
+      "enabled": true,
+      "tags": [
+        "security",
+        "incidents",
+        "reporting"
+      ]
+    },
+    {
+      "slug": "review-flagged-content",
+      "name": "Review Flagged Content",
+      "description": "Review messages and content that have been flagged for security review",
+      "visibility": "ecosystem",
+      "config_file": "review-flagged-content.yaml",
+      "enabled": true,
+      "tags": [
+        "security",
+        "moderation",
+        "review"
+      ]
+    },
+    {
+      "slug": "run-integrity-check",
+      "name": "Run Integrity Check",
+      "description": "Run system integrity checks to identify configuration or health issues",
+      "visibility": "ecosystem",
+      "config_file": "run-integrity-check.yaml",
+      "enabled": true,
+      "tags": [
+        "integrity",
+        "health",
+        "diagnostics"
+      ]
+    },
+    {
+      "slug": "scan-mcp-tools",
+      "name": "Scan MCP Tools",
+      "description": "Run security scans on MCP tool definitions",
+      "visibility": "ecosystem",
+      "config_file": "scan-mcp-tools.yaml",
+      "enabled": true,
+      "tags": [
+        "security",
+        "mcp",
+        "scanning"
+      ]
+    },
+    {
+      "slug": "security-review",
+      "name": "Security Review",
+      "description": "Analyze a conversation or content for security issues",
+      "visibility": "ecosystem",
+      "config_file": "security-review.yaml",
+      "enabled": true,
+      "tags": [
+        "security",
+        "analysis",
+        "compliance"
+      ]
+    },
+    {
+      "slug": "sync-models",
+      "name": "Sync Models",
+      "description": "Synchronize available models from LLM providers",
+      "visibility": "ecosystem",
+      "config_file": "sync-models.yaml",
+      "enabled": true,
+      "tags": [
+        "models",
+        "sync",
+        "providers"
+      ]
+    },
+    {
+      "slug": "triage-bug-report",
+      "name": "Triage Bug Report",
+      "description": "Analyze and categorize bug reports submitted by users for prioritization and routing",
+      "visibility": "ecosystem",
+      "config_file": "triage-bug-report.yaml",
+      "enabled": true,
+      "tags": [
+        "bugs",
+        "triage",
+        "support",
+        "analysis"
+      ]
+    }
+  ]
+}

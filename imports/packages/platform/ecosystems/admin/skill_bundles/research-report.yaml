@@ -1,0 +1,63 @@
+slug: research-report
+name: Research Report
+description: |
+  End-to-end multi-agent research → draft → review pipeline. Bundles the
+  three platform skills (plan / draft / review) that the `research-report`
+  workflow chains together.
+
+  Tenant ecosystems should fork this bundle and customise:
+    - The skills' prompt_templates (voice, framing, audience defaults)
+    - The bundled SkillResources (style guides, citation conventions,
+      brand-specific outline scaffolds)
+    - The backing workflow (research subagent slug, parallel fan-out width)
+
+  The bundle itself is brand-neutral: it describes the *capability shape*,
+  not any tenant's voice.
+category: document-creation
+visibility: system
+is_system: true
+is_active: true
+is_published: true
+listed: true
+featured: true
+verified: true
+version: "1.0.0"
+author: LaborForge
+icon: file-text
+tags:
+- document
+- research
+- multi-agent
+- system
+
+# Ordered membership. The role hint guides supervisors when assigning
+# work — it doesn't restrict execution.
+members:
+- skill_slug: plan-research-report
+  ordinal: 1
+  role: planner
+  required: true
+  notes: |
+    First step. Writes outline + open_questions to scratchpad so research
+    and draft phases have a shared anchor.
+- skill_slug: draft-report-section
+  ordinal: 2
+  role: drafter
+  required: true
+  notes: |
+    Invoked once per outline section, ideally in parallel via
+    parallel_subagent_fanout. Reads scratchpad outline + research_findings;
+    writes draft text into scratchpad draft_sections (keyed by section_id).
+- skill_slug: review-report
+  ordinal: 3
+  role: reviewer
+  required: true
+  notes: |
+    Final gate. Returns verdict ∈ {publish, revise, escalate}. The
+    research-report workflow branches on this verdict — only `publish`
+    triggers the publish_assembled_report node.
+
+# Optional reference back to a workflow that orchestrates the bundle.
+# The workflow_id FK on the parent Skill is the executable binding;
+# this is for discoverability only.
+companion_workflow_slug: research-report

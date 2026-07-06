@@ -1,0 +1,226 @@
+# Job: Operator
+# Package: operator
+# Run and monitor systems - health checks, job management, log analysis
+
+slug: operator
+display_name: "Operator"
+description: >
+  Run and monitor systems - health checks, job management, log analysis,
+  and technical operations.
+
+category: operations
+version: "2.1.0"
+owner_scope: system
+visibility: system
+assignability: platform_agents_only
+is_published: true
+
+# Required Capabilities
+required_capabilities:
+  - admin.platform_stats
+  - admin.logs
+  - admin.diagnostics
+  - content.create
+  - workflow.trigger
+  - versioning.create_version
+  - versioning.deploy_version
+  - versioning.rollback
+
+# MCP Server Requirements
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_instance
+      instanceName: admin-mcp-server
+      scope: platform
+      required: true
+      permissionLevel: admin
+    - selectorType: mcp_definition
+      definitionName: platform-debug
+      scope: platform
+      required: false
+      permissionLevel: read
+      allowedTools:
+        - platform_debug_snapshot
+        - platform_debug_triage
+        - platform_logs_query
+        - platform_trace_lookup
+        - platform_integrity_latest
+        - platform_agent_diagnose
+        - platform_mcp_audit
+        - platform_test_status
+        - platform_recovery_plan
+    - selectorType: mcp_definition
+      definitionName: analytics
+      scope: platform
+      required: false
+      permissionLevel: read
+    - selectorType: mcp_definition
+      definitionName: content
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: memory
+      scope: platform
+      required: true
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: workflow
+      scope: platform
+      required: false
+      permissionLevel: write
+    - selectorType: mcp_definition
+      definitionName: versioning
+      scope: platform
+      required: false
+      permissionLevel: admin
+
+# Tool Policy
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    # Tool discovery
+    - search_available_tools
+    - search_available_tools
+    # Platform stats and health
+    - collect_platform_analytics
+    - collect_platform_analytics
+    - get_platform_health
+    - get_platform_capabilities
+    - get_deployment_info
+    - health_check
+    - health_quick
+    - health_comprehensive
+    # Logs and diagnostics
+    - get_log_analysis
+    - get_recent_logs
+    - diagnose_logs
+    - diagnose_workflow
+    - diagnose_agent
+    - system_triage
+    - system_resources
+    - platform_debug_snapshot
+    - platform_debug_triage
+    - platform_logs_query
+    - platform_trace_lookup
+    - platform_integrity_latest
+    - platform_agent_diagnose
+    - platform_mcp_audit
+    - platform_test_status
+    - platform_recovery_plan
+    - preflight_check
+    # Model and provider management
+    - sync_models_from_api  # was: sync_models_from_provider — renamed in admin MCP
+    - get_all_providers
+    # Job and task management
+    - list_scheduled_jobs
+    - trigger_job
+    - list_failed_tasks
+    - retry_failed_task
+    - retry_all_ecosystem_tasks
+    # Ecosystem and agent management
+    - create_ecosystem
+    - update_ecosystem
+    - create_agent
+    - update_agent
+    - get_agent_technical_identity
+    # Integrity reports
+    - get_latest_integrity_report
+    - integrity_report
+    - list_integrity_reports
+    - integrity_run
+    # Content and reports
+    - create_document_file
+    - save_report
+    - create_agent_task
+    - get_task_status
+    - list_agent_tasks
+    # Notifications
+    - create_agent_log
+    - report_error
+    - create_ecosystem_notice
+    - list_ecosystem_notices
+    - deactivate_notice
+    # Workflow
+    - list_available_workflows
+    - trigger_workflow
+    - get_workflow_execution_status
+    # Agent discovery and collaboration
+    - discover_agents_by_capability
+    - discover_agents_by_role
+    - get_agent_details
+    - start_agent_conversation
+    # Human interaction
+    - contact_human
+    - find_user
+    - list_ecosystem_members
+    - get_user_profile
+    - send_email
+    - list_notification_templates
+    # Memory
+    - save_agent_memory
+    - recall_agent_memory
+    - list_agent_memories
+    # Versioning
+    - get_version_history
+    - create_version
+    - compare_versions
+    - deploy_version
+    - rollback_entity
+    - fork_entity
+    - list_workspaces
+    - get_active_versions
+    - get_version_details
+    - get_settings_history
+    - restore_from_version
+    - get_deployment_history
+    - approve_deployment
+  always_exclude: []
+
+# Workflow Policy
+workflow_policy:
+  fallback_to_all: false
+  categories_allowed:
+    - automation
+    - analytics
+    - lifecycle
+  always_include:
+    - admin-system-health-check
+    - periodic-report-workflow
+    - agent-onboarding-workflow
+  always_exclude: []
+
+# Scheduled Tasks
+scheduled_tasks:
+  - key: daily_health_digest
+    display_name: "Daily health digest"
+    description: "Daily system health with notable issues."
+    cadence:
+      cron: "0 16 * * *"
+    enabled: false
+    delivery:
+      mode: per_agent_task
+      dedupe_window_minutes: 120
+    prompt: |
+      Produce a daily system health digest.
+
+      Inputs:
+      - System health and service status
+      - Recent logs and patterns
+      - Scheduled job status
+
+      Output:
+      - 5-12 bullets max
+      - Top 0-3 risks/issues
+      - 1-5 recommended follow-ups
+
+      Save as a report.
+
+seed_installs:
+  - admin
+
+seed_assignments:
+  - ecosystem_slug: admin
+    agent_slug: admin
+  - ecosystem_slug: admin
+    agent_slug: guard

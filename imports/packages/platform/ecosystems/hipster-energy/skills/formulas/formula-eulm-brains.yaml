@@ -1,0 +1,70 @@
+slug: formula-eulm-brains
+name: E-ULM BRAINS - Collective Intellectual Capacity
+description: Evolutionary ULM for assessing the intellectual capacity and knowledge integration of a collective. Part of the Collective Evolutionary Universal Life Metrics (C-E-ULM).
+category: formulas
+visibility: ecosystem
+icon: 🧠
+author: Hipster Energy Tools
+version: 1.0.0
+tags:
+- formula
+- eulm
+- collective
+- intellect
+- het
+prompt_template: |
+  # E-ULM BRAINS Assessment: {{collective}}
+
+  Apply the BRAINS framework to assess a collective's intellectual capacity
+  and knowledge integration.
+
+  ## Components (score each 0-5)
+
+  **B - Breadth** — the range of cognitive challenges the collective engages effectively.
+  **R - Reasoning** — the use of logic and analytical thinking in problem-solving.
+  **A - Adaptability** — flexibility in thought and action given new information.
+  **I - Insight** — depth of understanding and capacity for profound comprehension.
+  **N - Nurture** — support for continuous learning and intellectual development.
+  **S - Synthesis** — integration of diverse ideas into a unified understanding.
+
+  ## Formula
+
+  BRAINS Score = (B + R + A + I + N + S) / 6
+
+  ## Collective to Assess
+
+  {{collective}}
+
+  {{#if context}}
+  ## Context
+  {{context}}
+  {{/if}}
+input_schema:
+  type: object
+  properties:
+    collective:
+      type: string
+      description: The collective to assess
+    context:
+      type: string
+      description: Relevant context
+  required:
+  - collective
+output_schema:
+  type: object
+  properties:
+    components:
+      type: object
+    brains_score:
+      type: number
+    strengths:
+      type: array
+      items:
+        type: string
+    growth_areas:
+      type: array
+      items:
+        type: string
+required_tools: []
+required_capabilities:
+- formulas.eulm

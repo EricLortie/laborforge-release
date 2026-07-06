@@ -1,0 +1,63 @@
+{
+  "format_version": "1.0",
+  "package_id": "oversight-coordination",
+  "package_type": "job",
+  "display_name": "Oversight Coordination Job",
+  "description": "Coordinate analysis and research across oversight agents (Ethicist, Robopsychologist, Philosopher). Share findings via memory, check platform health before attributing issues, and delegate cross-domain concerns appropriately.",
+  "version": "1.0.0",
+  "job_slug": "oversight-coordination",
+  "job_display_name": "Oversight Coordination",
+  "job_category": "governance",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-04-09",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "admin",
+    "memory",
+    "social",
+    "workflow"
+  ],
+  "required_capabilities": [
+    "social.discover_agents",
+    "memory.persist",
+    "memory.recall",
+    "workflow.create_task",
+    "admin.platform_health"
+  ],
+  "components": {
+    "tools": 13,
+    "mcp_requirements": 4,
+    "scheduled_tasks": 0
+  },
+  "has_scheduled_tasks": false,
+  "has_workflow_policy": true,
+  "tags": [
+    "job",
+    "governance"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "admin",
+    "memory",
+    "social",
+    "workflow"
+  ],
+  "target_ecosystems": [
+    "admin"
+  ],
+  "signature": "0beb1a4843fa60c0d1120d304a128653c66130e03f9c7f3c9a5695e043a70bce1d5c855e8c9921d212621d2c9a6536877868b2bdf8ebe8f83783a3dcd5406f01",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-06-30T18:54:48.732176+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

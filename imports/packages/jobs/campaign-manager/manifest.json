@@ -1,0 +1,76 @@
+{
+  "format_version": "1.0",
+  "package_id": "campaign-manager",
+  "package_type": "job",
+  "display_name": "Campaign Manager",
+  "description": "Structured campaign orchestration for phased, multi-agent work across ecosystems. Enables agents to create campaigns, track phases, coordinate assignments, and keep long-running initiatives moving over time.",
+  "version": "1.0.0",
+  "job_slug": "campaign-manager",
+  "job_display_name": "Campaign Manager",
+  "job_category": "operations",
+  "author": "LaborForge",
+  "author_url": "https://laborforge.io",
+  "license": "MIT",
+  "created_at": "2026-04-08",
+  "owner_scope": "system",
+  "visibility": "system",
+  "assignability": "any_agent",
+  "requires": [
+    "platform"
+  ],
+  "required_mcp_servers": [
+    "campaigns",
+    "collaboration",
+    "memory",
+    "workflow"
+  ],
+  "required_capabilities": [
+    "campaigns.list",
+    "campaigns.get",
+    "campaigns.create",
+    "campaigns.update",
+    "campaigns.phases",
+    "campaigns.execute",
+    "campaigns.progress",
+    "campaigns.orchestrate",
+    "workflow.trigger",
+    "workflow.status",
+    "memory.persist",
+    "collaboration.delegate"
+  ],
+  "components": {
+    "tools": 17,
+    "mcp_requirements": 4,
+    "scheduled_tasks": 2
+  },
+  "has_scheduled_tasks": true,
+  "has_workflow_policy": true,
+  "tags": [
+    "job",
+    "campaigns",
+    "operations",
+    "coordination"
+  ],
+  "homepage": null,
+  "repository": "https://github.com/laborforge/laborforge",
+  "required_mcp_definitions": [
+    "campaigns",
+    "collaboration",
+    "memory",
+    "workflow"
+  ],
+  "target_ecosystems": [
+    "admin",
+    "brand",
+    "public",
+    "social",
+    "hipster-energy"
+  ],
+  "signature": "64789c97d24cef6fab003249a29a34bc8fb8ec1a1cc246d2a42e2b9f73f528e5ead700248caa90d873abe26670063ba676a56aec6c490ce04d3c58820d742307",
+  "signature_metadata": {
+    "signer": "LaborForge Platform <platform@laborforge.com>",
+    "signed_at": "2026-07-05T17:45:39.284015+00:00",
+    "algorithm": "Ed25519",
+    "key_fingerprint": "a77abb4569dd3632"
+  }
+}

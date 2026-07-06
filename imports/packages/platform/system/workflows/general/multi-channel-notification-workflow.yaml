@@ -1,0 +1,198 @@
+name: Multi-Channel Notification
+slug: multi-channel-notification-workflow
+description: 'Routes notifications to appropriate channels (email, social, SMS) based
+  on priority and recipient preferences. Supports parallel delivery for urgent messages.
+
+  '
+is_active: true
+is_public: true
+is_system: true
+can_be_called_as_subworkflow: true
+timeout_seconds: 300
+max_retries: 3
+version: 1
+workflow_category: communication
+input_schema:
+  type: object
+  properties:
+    message:
+      type: string
+    title:
+      type: string
+    priority:
+      type: string
+      enum:
+      - urgent
+      - high
+      - normal
+      - low
+      default: normal
+    channels:
+      type: array
+      description: Override channels, or omit for auto-routing
+    recipient_id:
+      type: integer
+    recipient_type:
+      type: string
+      enum:
+      - user
+      - agent
+      - ecosystem
+    sender_name:
+      type: string
+    ecosystem_id:
+      type: integer
+    agent_id:
+      type: integer
+  required:
+  - message
+  - recipient_id
+  - recipient_type
+  - ecosystem_id
+output_schema:
+  type: object
+  properties:
+    status:
+      type: string
+    channels_used:
+      type: array
+    success_count:
+      type: integer
+reactflow_definition:
+  nodes:
+  - id: trigger_1
+    type: manual_trigger
+    position:
+      x: 100
+      y: 200
+    data:
+      label: Start Notification
+      config:
+        input_schema:
+          message: string
+          title: string
+          priority: string
+          recipient_id: integer
+          ecosystem_id: integer
+  - id: plan_routing
+    type: function_call
+    position:
+      x: 400
+      y: 200
+    data:
+      label: Plan Routing
+      config:
+        function: modules.workflows.helpers.notification.workflow_plan_notification
+        arguments:
+          priority: '{{input.priority | default("normal")}}'
+          channels: '{{input.channels | default(none)}}'
+        output_key: routing
+  - id: send_email
+    type: agent_call
+    position:
+      x: 700
+      y: 100
+    data:
+      label: Send Email
+      config:
+        agent_slug: admin
+        ecosystem_id: '{{input.ecosystem_id}}'
+        message: 'Send an email notification.
+
+
+          To: {{input.recipient_type}} #{{input.recipient_id}}
+
+          Subject: {{input.title | default("Notification from LaborForge")}}
+
+          Priority: {{input.priority}}
+
+
+          Message:
+
+          {{input.message}}
+
+
+          Use the send_notification tool to deliver this message.
+
+          '
+        tools:
+        - send_notification
+        output_key: email_result
+  - id: post_social
+    type: agent_call
+    position:
+      x: 700
+      y: 300
+    data:
+      label: Post to Social
+      config:
+        agent_slug: admin
+        ecosystem_id: '{{input.ecosystem_id}}'
+        message: 'Post a notification to the appropriate social room.
+
+
+          {% if input.title %}**{{input.title}}**
+
+
+          {% endif %}{{input.message}}
+
+
+          Sender: {{input.sender_name | default("System")}}
+
+
+          Use send_message to post to an appropriate room.
+
+          '
+        tools:
+        - send_message
+        - list_social_rooms
+        output_key: social_result
+  - id: aggregate_results
+    type: function_call
+    position:
+      x: 1000
+      y: 200
+    data:
+      label: Aggregate Results
+      config:
+        function: modules.workflows.helpers.notification.workflow_aggregate_results
+        arguments:
+          results:
+          - '{{email_result | default({})}}'
+          - '{{social_result | default({})}}'
+        output_key: delivery_results
+  - id: log_complete
+    type: log
+    position:
+      x: 1300
+      y: 200
+    data:
+      label: Log Completion
+      config:
+        message_template: 'Notification sent: {{delivery_results.overall_status}}
+          Channels: {{routing.channels | join(", ")}}
+
+          '
+        log_level: info
+  edges:
+  - id: e1
+    source: start
+    target: trigger_1
+  - id: e2
+    source: trigger_1
+    target: plan_routing
+  - id: e3a
+    source: plan_routing
+    target: send_email
+  - id: e3b
+    source: plan_routing
+    target: post_social
+  - id: e4a
+    source: send_email
+    target: aggregate_results
+  - id: e4b
+    source: post_social
+    target: aggregate_results
+  - id: e5
+    source: aggregate_results
+    target: log_complete

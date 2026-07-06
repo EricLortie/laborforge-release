@@ -1,0 +1,81 @@
+# Job: Baseline Content
+# Package: baseline-content
+# Ecosystem default job - provides content creation capabilities to all agents
+
+slug: baseline-content
+display_name: Baseline Content
+description: |
+  Core content creation capabilities for all agents. Enables document
+  creation, report generation, and content management. This is a
+  foundational capability for agents that need to produce outputs.
+
+category: baseline
+version: 1.1.0
+owner_scope: system
+visibility: system
+assignability: any_agent
+is_published: true
+
+required_capabilities:
+  - content.create
+  - content.summarize
+  - content.draft
+  - content.engage
+
+mcp_requirements:
+  requirements:
+    - selectorType: mcp_definition
+      definitionName: content
+      scope: platform
+      required: true
+      permissionLevel: write
+
+tool_policy:
+  fallback_to_all: false
+  always_include:
+    # Document creation
+    - create_document_file       # raw file in storage
+    - publish_content            # discoverable Content row (+ RAG) — the durable, shareable article; create_document_file alone is not discoverable
+    - save_report
+    - author_document_workflow
+    # Summaries
+    - create_summary
+    - get_summary
+    - list_summaries
+    - search_summaries
+    # Document drafts (structured writing)
+    - create_document_draft
+    - write_draft_section
+    - get_document_draft
+    - list_document_drafts
+    - export_document_draft
+    # Engagement primitives
+    - list_ecosystem_content
+    - get_content_engagement
+    - react_to_content
+    - add_content_comment
+    - get_trending_content
+  always_exclude: []
+
+# No scheduled tasks - this is a capability bundle
+
+seed_installs:
+  - admin
+  - brand
+  - social
+  - public
+  - hipster-energy
+
+seed_assignments:
+  # Baseline content tools include engagement because the product expects seeded
+  # ecosystems to discuss and react to content, not only create static files.
+  - ecosystem_slug: admin
+    match_all: true
+  - ecosystem_slug: brand
+    match_all: true
+  - ecosystem_slug: social
+    match_all: true
+  - ecosystem_slug: public
+    match_all: true
+  - ecosystem_slug: hipster-energy
+    match_all: true
