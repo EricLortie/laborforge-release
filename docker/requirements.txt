@@ -1,23 +1,23 @@
 # Web Framework (Updated for anyio 4.x compatibility)
 fastapi>=0.115.0
 uvicorn[standard]>=0.30.0
-starlette>=0.40.0
+starlette>=1.3.1
 
 # AI/ML Libraries (runtime clients only)
 openai>=1.100.0
 anthropic>=0.64.0
 cohere>=5.0.0  # Cohere Rerank API for cost-effective RAG reranking (~$1/1000 reranks)
-langchain>=0.3.27
-langchain-openai>=0.3.30
-langchain-anthropic>=0.3.19
+langchain>=1.3.13
+langchain-openai>=1.3.5
+langchain-anthropic>=1.4.8
 langchain-ollama>=0.3.6
 langchain-google-genai==2.1.9
 # Removed langchain-huggingface to avoid pulling transformers/torch transitively
 # langchain-huggingface==0.3.1
 langchain-community>=0.3.27
-langchain-core>=0.3.80
-langchain-text-splitters>=0.3.9
-langgraph>=0.6.11
+langchain-core>=1.4.9
+langchain-text-splitters>=1.1.2
+langgraph>=1.2.9
 langgraph-checkpoint-postgres
 langgraph-supervisor>=0.0.29
 google-genai>=1.31.0
@@ -99,14 +99,14 @@ livekit-api>=1.0.0  # LiveKit server SDK — token signing + Agent Dispatch API.
 # Self-hosting / sovereign deployments enable CalDAV with:
 #   pip install -r docker/requirements-caldav.txt
 beautifulsoup4>=4.12.0
-lxml>=4.9.3
+lxml>=6.1.1
 nltk>=3.8.1
 aiofiles>=23.2.1
 python-magic>=0.4.27
 watchdog>=3.0.0
 python-multipart>=0.0.6
 python-jose[cryptography]>=3.3.0
-python-dotenv>=1.0.0
+python-dotenv>=1.2.2
 pydantic>=2.5.0
 pydantic-settings>=2.1.0
 
@@ -146,7 +146,7 @@ fastapi-users-db-sqlalchemy==7.0.0
 authlib>=1.2.0  # OAuth 2.0/OIDC client library for SSO (Google, Microsoft, Apple)
 
 # Security: Explicit version pins for transitive dependencies with known CVEs
-ecdsa>=0.19.1  # CVE-2024-23342: Timing attack - NOTE: check for 0.20.0+ when available
+ecdsa>=0.19.2  # CVE-2024-23342: Timing attack - NOTE: check for 0.20.0+ when available
 wheel>=0.46.2  # CVE-2026-24049: Path traversal in wheel extraction
 
 # System
@@ -164,7 +164,7 @@ openpyxl>=3.1.0  # Required by pandas/Office extractor for .xlsx workbooks
 # uploaded JPG/PNG/scanned-PDF assets so they're searchable / RAG-indexable.
 # Pillow loads the image; pytesseract is a thin wrapper over the `tesseract`
 # system binary (installed via apt in the Dockerfiles, NOT a pip dep).
-Pillow>=10.0.0
+Pillow>=12.2.0
 pytesseract>=0.3.10
 
 # Storage Providers (optional - only needed if using these providers)
@@ -185,7 +185,7 @@ pathspec>=0.12.0  # Gitignore pattern matching for file scanning
 radon>=6.0.0  # Code complexity metrics (cyclomatic complexity, maintainability)
 
 # Testing
-pytest>=8.0.0
+pytest>=9.1.1
 pytest-asyncio>=0.23.0
 pytest-json-report>=1.5.0
 pytest-cov>=4.1.0
