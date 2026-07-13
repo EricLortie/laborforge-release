@@ -50,7 +50,7 @@ litellm>=1.50.0
 SQLAlchemy>=2.0.0
 psycopg2-binary>=2.9.0
 PyYAML>=6.0
-python-dotenv>=1.0.0
+python-dotenv>=1.2.2
 pydantic>=2.5.0
 pydantic-settings>=2.1.0
 
