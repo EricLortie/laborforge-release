@@ -1,13 +1,28 @@
 Copyright (c) 2026 Eric Lortie
 
-Required Notice: Copyright (c) 2026 Eric Lortie
+Required Notice: Copyright (c) 2026 Eric Lortie (https://github.com/EricLortie/laborforge-release)
+Pinned-Compact: https://github.com/EricLortie/the-compact@v0.9-pre1.0
 
-This software is licensed under the PolyForm Small Business License 1.0.0
-(reproduced below), TOGETHER WITH an Additional Permissions grant for
-non-commercial public-sector use — see LICENSE-ADDITIONAL-GRANT.md.
+This software is SOURCE-AVAILABLE, not OSI-approved open source, and must not
+be described as "open source."
 
-This is a SOURCE-AVAILABLE license. It is NOT an OSI-approved open-source
-license and must not be described as "open source." See NOTICE for the
+It is licensed under the PolyForm Small Business License 1.0.0 (reproduced
+verbatim below), TOGETHER WITH narrow Additional Permissions for personal use,
+function-gated educational/cultural/in-person-space/open-research commons, and
+small-scale civilian public-sector bodies — see LICENSE-ADDITIONAL-PERMISSIONS.md.
+
+Any use outside the PolyForm Small Business License 1.0.0 and
+LICENSE-ADDITIONAL-PERMISSIONS.md — including use by large commercial
+organizations or frontier AI labs; proprietary, closed-weight, or
+sponsor-directed AI training, RL rollout generation, or commercial or
+coding-fleet benchmarking outside those two documents; use by
+military/policing/intelligence agencies; or use by larger municipal, regional,
+provincial/state, or national governments —
+requires prior written permission and a separate license from the Licensor.
+See COMMERCIAL_LICENSE.md.
+
+Earlier commits published prior to this commit remain governed by the
+LICENSE-ADDITIONAL-GRANT.md carried in those commits. See NOTICE for the
 project's nature, unmaintained status, and warranty disclaimer.
 
 ----------------------------------------------------------------------

@@ -3,9 +3,10 @@ name        = "laborforge"
 version     = "0.4.5"
 description = "AI-integrated art project system"
 authors     = ["Eric Lortie <somegingerhipster@gmail.com>"]
-# Source-available (NOT OSI open source): PolyForm Small Business 1.0.0 plus a
-# public-sector grant — see LICENSE, LICENSE-ADDITIONAL-GRANT.md, and NOTICE.
-license     = "LicenseRef-PolyForm-SB-1.0.0-with-public-sector-grant"
+# Source-available (NOT OSI open source): The Compact v0.9-pre1.0
+# (PolyForm Small Business 1.0.0 + Commons Additional Permissions) —
+# see LICENSE, LICENSE-ADDITIONAL-PERMISSIONS.md, COMMERCIAL_LICENSE.md, and NOTICE.
+license     = "PolyForm-Small-Business-1.0.0 WITH LicenseRef-Commons-Compact-0.9-pre1"
 
 # ────────────────────────────────────────────────────────────────────────────────
 # Make your `modules/` and `runtime/` dirs importable

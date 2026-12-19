@@ -781,17 +781,21 @@ this README tries to keep.
 > culture is better able to accommodate systems like this one. The rest of this section is what that means
 > in concrete, legal terms.
 
-**Source-available (not open source)**: this codebase is released **source-available** under the PolyForm
-Small Business License 1.0.0. Commercial use is intentionally limited to qualifying small businesses; see
-[`LICENSE`](LICENSE) for the worker/revenue thresholds and the full legal terms. It is **not** OSI-approved
-open source and should not be described as open source.
+**Source-available (not open source)**: this codebase is released **source-available** under
+[**The Compact**](https://github.com/EricLortie/the-compact) (`v0.9-pre1.0`): verbatim **PolyForm Small Business
+License 1.0.0** ([`LICENSE`](LICENSE)) paired with narrow Commons Additional Permissions
+([`LICENSE-ADDITIONAL-PERMISSIONS.md`](LICENSE-ADDITIONAL-PERMISSIONS.md)). It is **not** OSI-approved open
+source and should not be described as open source.
 
-The additional grant is part of the politics of the project, not boilerplate. It extends use to national
-governments and agencies for **non-commercial public-benefit purposes**, while deliberately withholding that
-extra grant from the governments of the United States, China, and Russia. The intent is counterhegemonic:
-make the commons available to smaller public institutions without handing a ready-made autonomous labor
-platform to the dominant great-power states. See [`LICENSE-ADDITIONAL-GRANT.md`](LICENSE-ADDITIONAL-GRANT.md)
-and [`NOTICE`](NOTICE).
+The licensing boundary is part of the politics of the project, not boilerplate. It extends royalty-free rights to
+individuals, small businesses and worker cooperatives (`<100` workers & `<$1M` 2019 CPI revenue), function-gated
+schools, universities, public libraries, in-person community spaces, independent open-publication AI safety
+researchers, and small civilian local, Indigenous, and island jurisdictions (`<500,000` residents & `<$500M` 2026
+CPI spending and controlled assets) — while withholding permission from frontier AI labs, large commercial
+enterprises, defense/policing/intelligence agencies, and large governments (including an express EU Directive
+2019/790 Art. 4(3) text-and-data-mining opt-out). See [`LICENSE-ADDITIONAL-PERMISSIONS.md`](LICENSE-ADDITIONAL-PERMISSIONS.md),
+[`COMMERCIAL_LICENSE.md`](COMMERCIAL_LICENSE.md), and [`NOTICE`](NOTICE). *(Earlier commits published prior to
+adopting The Compact remain governed by the `LICENSE-ADDITIONAL-GRANT.md` in those commits.)*
 
 The fuller, user-facing terms — the version gate (**0.x: not for real or production work yet**), and the
 autonomous-action, AI-output, data-controller, and acceptable-use realities of running an autonomous-agent
