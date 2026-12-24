@@ -7,10 +7,10 @@ requests, triage issues, or provide support. Contributions may go unanswered
 indefinitely.
 
 You are very welcome to **fork it and make it your own**, within the terms of
-the license — the PolyForm Small Business License 1.0.0 plus the public-sector
-grant (see [`LICENSE`](LICENSE) and
-[`LICENSE-ADDITIONAL-GRANT.md`](LICENSE-ADDITIONAL-GRANT.md)). Note that this
-is **source-available, not open source**.
+the license — **The Compact `v0.11-pre1.0`** (see [`LICENSE`](LICENSE),
+[`LICENSE-ADDITIONAL-PERMISSIONS.md`](LICENSE-ADDITIONAL-PERMISSIONS.md), and
+[`COMMERCIAL_LICENSE.md`](COMMERCIAL_LICENSE.md)). Note that this is
+**source-available, not open source**.
 
 ## If you open a PR anyway
 
