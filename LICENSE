@@ -1,94 +1,184 @@
-Copyright (c) 2026 Eric Lortie
+# The Compact · v0.11-pre1.0
 
-Required Notice: Copyright (c) 2026 Eric Lortie (https://github.com/EricLortie/laborforge-release)
-Pinned-Compact: https://github.com/EricLortie/the-compact@v0.9-pre1.0
+Pinned-Compact: https://github.com/EricLortie/the-compact/tree/v0.11-pre1.0
 
-This software is SOURCE-AVAILABLE, not OSI-approved open source, and must not
-be described as "open source."
+## Scope and acceptance
 
-It is licensed under the PolyForm Small Business License 1.0.0 (reproduced
-verbatim below), TOGETHER WITH narrow Additional Permissions for personal use,
-function-gated educational/cultural/in-person-space/open-research commons, and
-small-scale civilian public-sector bodies — see LICENSE-ADDITIONAL-PERMISSIONS.md.
+This version applies only where the rights holder expressly adopts it for
+a specified project or edition. It does not supersede terms for copies
+already received under an earlier license. This is a source-available
+license. It must not be represented as an open-source license.
 
-Any use outside the PolyForm Small Business License 1.0.0 and
-LICENSE-ADDITIONAL-PERMISSIONS.md — including use by large commercial
-organizations or frontier AI labs; proprietary, closed-weight, or
-sponsor-directed AI training, RL rollout generation, or commercial or
-coding-fleet benchmarking outside those two documents; use by
-military/policing/intelligence agencies; or use by larger municipal, regional,
-provincial/state, or national governments —
-requires prior written permission and a separate license from the Licensor.
-See COMMERCIAL_LICENSE.md.
+The licensor is the rights holder identified in the accompanying project
+NOTICE. The software means the material that holder expressly places under
+this version. The two parts are this LICENSE and LICENSE-ADDITIONAL-PERMISSIONS.md.
+A project must identify separately licensed components, media and records.
+No access to a service, trademarks, third-party data or hosted compute is
+included. Rights available independently under law remain unaffected.
 
-Earlier commits published prior to this commit remain governed by the
-LICENSE-ADDITIONAL-GRANT.md carried in those commits. See NOTICE for the
-project's nature, unmaintained status, and warranty disclaimer.
+You are the person or organization accepting this agreement. By exercising
+a permission that depends on this agreement you agree to its conditions.
+You must qualify for at least one grant for the specific activity. Each
+grant stands on its own. The Universal Conditions narrow every grant,
+including the Small Business Grant. They never expand a grant. If terms
+conflict, those conditions control. Activity outside these grants requires
+a separate written agreement unless otherwise permitted by law. The
+licensor may decline a request.
 
-----------------------------------------------------------------------
+## Common terms for all four grants
 
-# PolyForm Small Business License 1.0.0
+Each grant is worldwide, royalty-free and nonexclusive. Within its purposes
+and limits the licensor authorizes the copyright acts needed to run, study,
+copy, host, adapt and distribute the software and works based on it. Each
+Commons Grant limits these acts to its stated audience and uses. A grant
+cannot be assigned or sublicensed. A recipient must qualify directly.
+If you distribute any portion, include both complete files, the project's
+NOTICE and all Required Notice lines, including those supplied with the
+original. Identify your modifications. A link alone is insufficient.
+Recipients may accept the same grant or any other grant for which they
+qualify. You may license your own original contributions separately,
+without expanding or limiting rights in the underlying software.
 
-<https://polyformproject.org/licenses/small-business/1.0.0>
+For each permitted activity the licensor also licenses any patent claims
+it can license now or later that the activity would otherwise infringe.
+A written allegation by you that the software infringes or contributes
+to infringement of a patent ends your patent permission immediately.
+An allegation by your company ends patent permission for work for that
+company immediately. The cure below cannot restore patent permission.
 
-## Acceptance
+### No Liability
 
-In order to get any license under these terms, you must agree to them as both strict obligations and conditions to all your licenses.
+The software is supplied as available, without promises of suitability,
+quality, title, security or uninterrupted operation. To the extent allowed
+by applicable law, the licensor disclaims all warranties and conditions
+and accepts no liability for loss, injury or damages connected to the
+software or these terms, regardless of the basis of the claim.
 
-## Copyright License
+## Small Business Grant
 
-The licensor grants you a copyright license for the software to do everything you might do with the software that would otherwise infringe the licensor's copyright in it for any permitted purpose.  However, you may only distribute the software according to [Distribution License](#distribution-license) and make changes or new works based on the software according to [Changes and New Works License](#changes-and-new-works-license).
+This grant is for businesses, including sole traders and worker cooperatives.
+It cannot be used to bypass the function or size tests for institutions
+or public bodies in the Commons Grants.
 
-## Distribution License
+Your company is the business or sole proprietorship for whose benefit
+you act, together with its controlling, controlled and commonly controlled
+organizations. Control includes direct or indirect power over management
+and policy by contract, vote or other means, or ownership of substantially
+all assets. Apply both limits across the group. Count each worker once.
 
-The licensor grants you an additional copyright license to distribute copies of the software.  Your license to distribute covers distributing the software with changes and new works permitted by [Changes and New Works License](#changes-and-new-works-license).
+You may exercise the common permissions for your company's business,
+including selling games, mods and support, while both tests hold.
+This grant does not extend to government bodies, military organizations,
+police or intelligence services, or a business providing operational
+defense, policing, intelligence or surveillance services. An excluded
+organization cannot use an affiliate, employee or agent as a proxy.
 
-## Notices
+* Fewer than 100 people work for the group as employees or independent
+  contractors.
+* Total group revenue for the prior tax year is below USD 1,000,000 in
+  2019 dollars. Multiply the threshold by the ratio of the prior calendar
+  year's annual average CPI to the 2019 annual average. Use the US Bureau
+  of Labor Statistics CPI-U, US city average, all items, unadjusted,
+  1982–1984 base. If the previous calendar year's average is unavailable,
+  use the most recent published annual average until it becomes available.
+  Convert foreign revenue using the annual average exchange rate for the
+  period concerned published by the applicable central bank. Keep the
+  source and period with the calculation. Neither threshold includes
+  equality.
 
-You must ensure that anyone who gets a copy of any part of the software from you also gets a copy of these terms or the URL for them above, as well as copies of any plain-text lines beginning with `Required Notice:` that the licensor provided with the software.  For example:
+Before the group completes its first tax year use cumulative group revenue
+since formation. Reorganization does not reset the group’s history.
+Reassess after a change of control, workforce
+or financial period. A commercial group failing either test
+is a non-qualifying commercial entity for these terms. A non-licensed government
+is a government without a qualifying Commons Grant or separate agreement
+covering the use.
 
-> Required Notice: Copyright Yoyodyne, Inc. (http://example.com)
+On first written notice of a violation under this grant you retain the
+grant only if you achieve full compliance and take practical steps to
+remedy past violations within 32 days after receipt. Otherwise it ends
+when that period expires. A subsequent violation ends the grant immediately.
+This does not authorize continuation of an excluded activity, extend a
+size limit or reinstate a terminated Commons Grant. Section 8 of the
+companion file governs Commons termination. Compliant recipients' own
+permissions survive.
 
-## Changes and New Works License
+## Universal Conditions
 
-The licensor grants you an additional copyright license to make changes and new works based on the software for any permitted purpose.
+The user is the person or organization relying on a grant and, for company
+work, the benefiting company. These limits are conditions of every grant.
+A frontier AI developer here means an organization that develops and offers
+or commissions the development of a general-purpose foundation model
+for commercial deployment across unrelated tasks, directly or through
+an affiliate. Merely consuming an API, testing another party's model,
+or adapting a model solely for an in-game role does not make a user
+such a developer. A frontier AI developer must obtain a separate
+agreement before exercising any permission under this instrument.
 
-## Patent License
+For an individual, consider the capacity in which they act. Prior employment
+alone does not disqualify private activity. Work done for an employer,
+client or project sponsor is assessed with that party as a beneficiary.
+A sponsor includes someone supplying money, people, compute or data for
+the particular project. Ordinary purchases of generally available services
+on standard terms do not make the vendor a sponsor.
 
-The licensor grants you a patent license for the software that covers patent claims the licensor can license, or becomes able to license, that you would infringe by using the software.
+1. **Strictly Civilian and Non-Harm Use:** Neither the user nor the use may
+   involve military operations, defense contracting, direct defense-ministry
+   or defense-agency sponsorship (such as DARPA, national departments of
+   defence, or military research directorates), military/policing academies or
+   UARCs, intelligence collection, weapons or weapons-delivery systems,
+   autonomous targeting, mass surveillance, coercive policing, or offensive
+   cyber operations. This condition is about real-world activities and
+   systems. Fictional, simulated, or in-game depictions of conflict, weapons,
+   or targeting (including the software's own content, and mods, games, and
+   experiences built on it) do not breach it, unless the use is to design,
+   train, test, validate, or operate a real-world system or activity listed
+   above.
+2. **No Commercial, Frontier, or Sponsor-Directed AI Model Training or
+   Benchmarking:** The software (including its outputs, run ledgers,
+   checkpoints, and synthetic trajectories generated by running it) may **not**
+   be used to train, pretrain, post-train, fine-tune, distill, perform
+   reinforcement learning on, generate synthetic training data for, or
+   commercially benchmark any proprietary, closed-weight, or commercial AI
+   model or autonomous agent product — **nor** to perform sponsor-directed or
+   sponsor-funded training, fine-tuning, distillation, RL rollouts, synthetic
+   trajectory generation, or evaluation on behalf of any non-qualifying
+   commercial entity, frontier AI developer, or non-licensed government, **even
+   if the resulting weights, trajectories, or datasets are published openly**.
+   *(Independent, open-publication academic safety evaluations of third-party
+   models under Grant 2 are permitted only where the model developer does not
+   sponsor, direct, fund, or receive exclusive/private outputs from the work,
+   subject to the narrow remediation provision below.)*
+   A qualifying Grant 2 institution may
+   independently evaluate an existing third-party model for safety, including
+   a closed model to which it has lawful access, if it controls the research
+   and publishes methods and findings openly. A confidential safety report
+   to an affected party solely to support remediation may precede publication
+   by up to 90 days from the first such report. A longer delay requires
+   prior written agreement. This permits no sponsor veto, private benchmarking
+   service or preferential access to weights, trajectories or test suites.
+   Publication need not disclose personal data or actionable harmful details.
 
-## Fair Use
-
-You may have "fair use" rights for the software under the law. These terms do not limit them.
-
-## Small Business
-
-Use of the software for the benefit of your company is use for a permitted purpose if your company has fewer than 100 total individuals working as employees and independent contractors, and less than 1,000,000 USD (2019) total revenue in the prior tax year.  Adjust this revenue threshold for inflation according to the United States Bureau of Labor Statistics' consumer price index for all urban consumers, U.S. city average, for all items, not seasonally adjusted, with 1982–1984=100 reference base.
-
-## No Other Rights
-
-These terms do not allow you to sublicense or transfer any of your licenses to anyone else, or prevent the licensor from granting licenses to anyone else.  These terms do not imply any other licenses.
-
-## Patent Defense
-
-If you make any written claim that the software infringes or contributes to infringement of any patent, your patent license for the software granted under these terms ends immediately. If your company makes such a claim, your patent license ends immediately for work on behalf of your company.
-
-## Violations
-
-The first time you are notified in writing that you have violated any of these terms, or done anything with the software not covered by your licenses, your licenses can nonetheless continue if you come into full compliance with these terms, and take practical steps to correct past violations, within 32 days of receiving notice.  Otherwise, all your licenses end immediately.
-
-## No Liability
-
-***As far as the law allows, the software comes as is, without any warranty or condition, and the licensor will not be liable to you for any damages arising out of these terms or the use or nature of the software, under any kind of legal claim.***
-
-## Definitions
-
-The **licensor** is the individual or entity offering these terms, and the **software** is the software the licensor makes available under these terms.
-
-**You** refers to the individual or entity agreeing to these terms.
-
-**Your company** is any legal entity, sole proprietorship, or other kind of organization that you work for, plus all organizations that have control over, are under the control of, or are under common control with that organization.  **Control** means ownership of substantially all the assets of an entity, or the power to direct its management and policies by vote, contract, or otherwise.  Control can be direct or indirect.
-
-**Your licenses** are all the licenses granted to you for the software under these terms.
-
-**Use** means anything you do with the software requiring one of your licenses.
+   This condition does not restrict building, training, or
+   tuning AI opponents, bots, characters, or directors that ship and run only
+   inside the software, or inside a mod, game, or experience built on it, and
+   that are not offered, licensed, or delivered separately as a model, agent,
+   dataset, or benchmark. That exception does not authorize development
+   of an externally usable model or a sponsor-directed programme otherwise
+   excluded above. Running a model solely to provide gameplay
+   decisions or commentary does not by itself constitute training or
+   benchmarking. No right to use a third-party model is supplied here.
+3. **Anti-Laundering and Anti-Sponsor-Capture Bar:** No license under The
+   Compact applies to any sponsored research, joint lab, vendor pilot,
+   fellowship, or contracted project in which a non-qualifying commercial
+   entity, frontier AI developer or non-licensed government directs the
+   work or receives exclusive rights, proprietary or sponsor-commissioned model weights, private
+   trajectories, private verifier suites, or private commercial evaluation
+   deliverables (whether or not derived outputs are also released publicly).
+   For avoidance of doubt, **unrestricted, open-publication public-interest
+   grants** from civilian science, arts, or safety bodies (such as CAISI,
+   NSERC, CIFAR, UK AISI civilian open tracks, Canada Council, or comparable
+   public foundations) where the funder receives no exclusive rights, private
+   weights, or private trajectories do **not** trigger this bar. Neither does a temporary remediation notice
+   meeting Condition 2. A grant that buys a specific evaluation or gives
+   the funder control over publication is not unrestricted.

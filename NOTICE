@@ -8,23 +8,39 @@ culture is better able to accommodate systems like this one. Everything
 below spells out, concretely, what that means.
 
 
-Required Notice: Copyright (c) 2026 Eric Lortie
+Required Notice: Copyright (c) 2026 Eric Lortie (https://github.com/EricLortie/laborforge-release)
 
 
 Licensing
 ---------
-This software is SOURCE-AVAILABLE, not open source. From this commit forward,
-it is licensed under The Compact (https://github.com/EricLortie/the-compact,
-pinned at v0.9-pre1.0): verbatim PolyForm Small Business License 1.0.0 (see
-LICENSE) together with narrow Additional Permissions for personal use,
-function-gated schools/universities/libraries/community spaces/independent open
-AI safety researchers, and small civilian jurisdictions — with civilian,
-anti-commercial-AI-training, anti-sponsor-capture, and EU DSM Art. 4(3) TDM
-reservation terms (see LICENSE-ADDITIONAL-PERMISSIONS.md and
-COMMERCIAL_LICENSE.md). Earlier commits published before this update remain
-governed by the irrevocable LICENSE-ADDITIONAL-GRANT.md carried in those
-commits. It has NOT been approved by the Open Source Initiative and should not
-be described as "open source."
+This software is SOURCE-AVAILABLE, not open source. It has NOT been approved
+by the Open Source Initiative and must not be described as "open source."
+
+  - Project: LaborForge (https://github.com/EricLortie/laborforge-release)
+  - Covered edition: this commit forward
+  - Licensor: Eric Lortie
+  - Contact: contact@l1m1n4l.xyz
+
+From this commit forward, LaborForge adopts The Compact v0.11-pre1.0
+(https://github.com/EricLortie/the-compact/tree/v0.11-pre1.0;
+SPDX: LicenseRef-Commons-Compact-0.11-pre1). LICENSE (common terms, the Small
+Business Grant, and the Universal Conditions binding all four grants) and
+LICENSE-ADDITIONAL-PERMISSIONS.md (Commons Grants 1–3, creator/venue/tool
+rules, and express EU Directive 2019/790 Art. 4(3) TDM opt-out) together grant
+rights. COMMERCIAL_LICENSE.md explains how to request a separate written
+agreement.
+
+Pinned upstream provenance:
+  - Release commit: b3a81ea15220d7dee36e5e12363dea9d7db2acaa
+  - Annotated tag object: 67faceeb75e53196151be883b71eb46068971c70
+  - LICENSE SHA-256 (LF): 5da4e0ec104ddfba30142cc5f901a131798464e77df90477bdb8cc6313ffb384
+  - LICENSE-ADDITIONAL-PERMISSIONS.md SHA-256 (LF): 260364ec4b506e6b388ba1c3a40de0383ec4860323bd92c9fda1e684e510df03
+
+Third-party components and separately licensed works retain their own license
+terms; see docs/DEPENDENCY_LICENSES.md. Earlier commits published prior to
+this update remain governed by the license terms carried in those commits
+(The Compact v0.9-pre1.0 in commits c80ab88/44abaea, and the irrevocable
+LICENSE-ADDITIONAL-GRANT.md in commit c75f40c).
 
 
 What this is

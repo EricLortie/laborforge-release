@@ -782,10 +782,11 @@ this README tries to keep.
 > in concrete, legal terms.
 
 **Source-available (not open source)**: this codebase is released **source-available** under
-[**The Compact**](https://github.com/EricLortie/the-compact) (`v0.9-pre1.0`): verbatim **PolyForm Small Business
-License 1.0.0** ([`LICENSE`](LICENSE)) paired with narrow Commons Additional Permissions
-([`LICENSE-ADDITIONAL-PERMISSIONS.md`](LICENSE-ADDITIONAL-PERMISSIONS.md)). It is **not** OSI-approved open
-source and should not be described as open source.
+[**The Compact v0.11-pre1.0**](https://github.com/EricLortie/the-compact/tree/v0.11-pre1.0):
+[`LICENSE`](LICENSE) (common terms, Small Business Grant, and Universal Conditions applying to all four
+grants) paired with [`LICENSE-ADDITIONAL-PERMISSIONS.md`](LICENSE-ADDITIONAL-PERMISSIONS.md) (Commons Grants
+1–3, creator/venue/tool rules, and express EU Directive 2019/790 Art. 4(3) text-and-data-mining opt-out). It
+is **not** OSI-approved open source and should not be described as open source.
 
 The licensing boundary is part of the politics of the project, not boilerplate. It extends royalty-free rights to
 individuals, small businesses and worker cooperatives (`<100` workers & `<$1M` 2019 CPI revenue), function-gated
@@ -795,7 +796,8 @@ CPI spending and controlled assets) — while withholding permission from fronti
 enterprises, defense/policing/intelligence agencies, and large governments (including an express EU Directive
 2019/790 Art. 4(3) text-and-data-mining opt-out). See [`LICENSE-ADDITIONAL-PERMISSIONS.md`](LICENSE-ADDITIONAL-PERMISSIONS.md),
 [`COMMERCIAL_LICENSE.md`](COMMERCIAL_LICENSE.md), and [`NOTICE`](NOTICE). *(Earlier commits published prior to
-adopting The Compact remain governed by the `LICENSE-ADDITIONAL-GRANT.md` in those commits.)*
+this update remain governed by the license carried in those commits: The Compact `v0.9-pre1.0` and earlier
+`LICENSE-ADDITIONAL-GRANT.md` commits.)*
 
 The fuller, user-facing terms — the version gate (**0.x: not for real or production work yet**), and the
 autonomous-action, AI-output, data-controller, and acceptable-use realities of running an autonomous-agent

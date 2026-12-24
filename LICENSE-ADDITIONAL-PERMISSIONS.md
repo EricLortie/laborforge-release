@@ -1,28 +1,15 @@
-# Additional Permissions â€” The Compact Commons Grants (`v0.9-pre1.0`)
+# The Compact · Commons Grants · v0.11-pre1.0
 
-> **Status:** Pre-1.0 Working Compact (Canadian IP counsel review scheduled prior to `v1.0.0`).
-> **Pinned-Compact:** `https://github.com/EricLortie/the-compact@v0.9-pre1.0`
+Pinned-Compact: https://github.com/EricLortie/the-compact/tree/v0.11-pre1.0
 
-Required Notice: Copyright (c) 2026 Eric Lortie (https://github.com/EricLortie/laborforge-release)
+## 1. Relationship to LICENSE
 
-## 1. Relationship to Base License
+The permissions below supplement the Small Business Grant. Each is subject
+to the common terms and Universal Conditions in LICENSE. Control and common
+control have the meanings given there. A person may rely on any grant for
+which they independently qualify. No grant overrides the Universal Conditions.
 
-This document **supplements** the PolyForm Small Business License 1.0.0 under
-which this software ("the software") is offered (see [`LICENSE`](LICENSE)). It
-**adds** narrow, conditional permissions beyond the base license for specific
-classes of users and uses; it modifies and removes nothing in `LICENSE`.
-
-Where **every** condition of an applicable Grant below and **every** Cumulative
-Guardrail in Section 5 is satisfied, you receive the corresponding additional
-permission. Where any condition or guardrail is not satisfied, no permission is
-granted under this document and `LICENSE` governs alone.
-
-For purposes of this document, **"control"** and **"common control"** have the
-meaning given to **Control** in `LICENSE` (in its definition of "Your company").
-
----
-
-## 2. Grant 1 â€” Private Personal, Household, and Offline Resilience Use (Non-Proxy)
+## 2. Grant 1 — Private Personal, Household, and Offline Resilience Use (Non-Proxy)
 
 Notwithstanding the company-benefit scope of `LICENSE`, the licensor grants any
 natural person acting solely in their private individual or household capacity
@@ -35,15 +22,16 @@ session) the software for private personal study, play, modding, creative
 experimentation, or personal/household offline resilience.
 
 **Non-Proxy Condition:** Grant 1 is void if you use the software on behalf of,
-at the direction of, with funding or compute supplied by, or to deliver models,
+at the direction of, with project funding or dedicated compute supplied by, or to deliver models,
 model weights, synthetic trajectories, datasets, benchmarks, evaluation
 reports, or derivative software to any legal entity, organization, or
 government that does not independently hold a valid license to the software for
-that use.
+that use. Ordinary purchases on standard terms remain subject to the
+vendor rule in Section 6.
 
 ---
 
-## 3. Grant 2 â€” Function-Gated Educational, Cultural, In-Person Space, and Open-Research Commons
+## 3. Grant 2 — Function-Gated Educational, Cultural, In-Person Space, and Open-Research Commons
 
 Notwithstanding the headcount and revenue limits of `LICENSE`, the licensor
 grants a worldwide, non-exclusive, royalty-free copyright and patent license (on
@@ -54,7 +42,7 @@ patrons, or collaborators within the qualifying function) the software
 **strictly within the qualifying civilian function** of the following
 organizations:
 
-1. **Civilian Educational Institutions:** Accredited civilian Kâ€“12 schools,
+1. **Civilian Educational Institutions:** Accredited civilian K–12 schools,
    colleges, and degree-granting universities, solely for classroom
    instruction, student coursework, and open-publication scholarly research.
    *Military, defense, intelligence, and policing academies, service colleges,
@@ -95,7 +83,7 @@ Grant 2 school, university, or public library do not void Grant 2.
 
 ---
 
-## 4. Grant 3 â€” Small-Scale Civilian Public-Sector and Civic Resilience Grant
+## 4. Grant 3 — Small-Scale Civilian Public-Sector and Civic Resilience Grant
 
 Notwithstanding the headcount and revenue limits of `LICENSE`, the licensor
 grants a worldwide, non-exclusive, royalty-free copyright and patent license (on
@@ -108,8 +96,8 @@ regional, Indigenous, provincial/state, or national government body **only if
 ALL four scale criteria hold**:
 
 1. **Total Resident Population Cap:** The entire political jurisdiction served
-   has **fewer than 500,000 total residents** (counting all inhabitantsâ€”citizens
-   and non-citizens alikeâ€”not restricted to citizen or voter subsets),
+   has **fewer than 500,000 total residents** (counting all inhabitants—citizens
+   and non-citizens alike—not restricted to citizen or voter subsets),
    according to the most recent official census or recognized national
    statistical authority.
 2. **Annual Spending Cap:** The jurisdiction's aggregated total annual general
@@ -118,7 +106,7 @@ ALL four scale criteria hold**:
    relevant fiscal year's annual-average USD exchange rate and adjusted for
    inflation using the United States Bureau of Labor Statistics Consumer Price
    Index for All Urban Consumers (CPI-U, U.S. city average, all items, not
-   seasonally adjusted, 1982â€“1984=100), **aggregated across the jurisdiction
+   seasonally adjusted, 1982–1984=100), **aggregated across the jurisdiction
    and all public agencies, ministries, and public enterprises under its
    control**. Routine Crown, federal, provincial, or intergovernmental fiscal
    transfers received by an Indigenous nation, small town, or local authority
@@ -129,6 +117,11 @@ ALL four scale criteria hold**:
    state investment funds, and commercial public enterprises controlled by the
    jurisdiction (converted at the relevant fiscal year's annual-average USD
    exchange rate) is **less than 500,000,000 USD (2026, CPI-U adjusted)**.
+   Use the latest completed fiscal year and its year-end asset values.
+   For both financial caps use the annual CPI-U average for the year
+   ending that fiscal period divided by the 2026 average. Until both
+   are published use the unadjusted caps. Use the relevant central bank's
+   published average exchange rates for the fiscal period.
 4. **No Subdivision:** A department, agency, borough, district, or regional
    office of a larger municipality, state/province, or national government may
    **not** subdivide itself from its parent jurisdiction to qualify beneath the
@@ -139,50 +132,29 @@ metropolitan governments, large states or provinces, sovereign-wealth-backed
 microstates above the asset cap, and national/federal governments above these
 caps) has no grant under this document and must obtain a separate written
 license or public-interest addendum under the project's
-[`COMMERCIAL_LICENSE.md`](COMMERCIAL_LICENSE.md).
+commercial licensing terms.
 
 ---
 
-## 5. Cumulative Guardrails (Mandatory Conditions for Grants 1, 2, and 3)
+## 5. Universal Conditions (Mandatory for Grants 1, 2, and 3, and for the Small Business Grant)
 
 Every permission granted in Sections 2, 3, and 4 is strictly conditioned on
-continuous compliance with **all three** guardrails below:
+continuous compliance with **all three** Universal Conditions set out in
+`LICENSE` (Universal Conditions), which are incorporated
+here in full:
 
-1. **Strictly Civilian and Non-Harm Use:** Neither the user nor the use may
-   involve military operations, defense contracting, direct defense-ministry
-   or defense-agency sponsorship (such as DARPA, national departments of
-   defence, or military research directorates), military/policing academies or
-   UARCs, intelligence collection, weapons or weapons-delivery systems,
-   autonomous targeting, mass surveillance, coercive policing, or offensive
-   cyber operations.
+1. **Strictly Civilian and Non-Harm Use** (Condition 1);
 2. **No Commercial, Frontier, or Sponsor-Directed AI Model Training or
-   Benchmarking:** The software (including its outputs, run ledgers,
-   checkpoints, and synthetic trajectories generated by running it) may **not**
-   be used to train, pretrain, post-train, fine-tune, distill, perform
-   reinforcement learning on, generate synthetic training data for, or
-   commercially benchmark any proprietary, closed-weight, or commercial AI
-   model or autonomous agent product â€” **nor** to perform sponsor-directed or
-   sponsor-funded training, fine-tuning, distillation, RL rollouts, synthetic
-   trajectory generation, or evaluation on behalf of any non-qualifying
-   commercial entity, frontier AI developer, or non-licensed government, **even
-   if the resulting weights, trajectories, or datasets are published openly**.
-   *(Independent, open-publication academic safety evaluations of third-party
-   models under Grant 2 are permitted only where the model developer does not
-   sponsor, direct, fund, or receive exclusive/private outputs from the work,
-   per Section 5(3).)*
-3. **Anti-Laundering and Anti-Sponsor-Capture Bar:** No permission under this
-   document applies to any sponsored research, joint lab, vendor pilot,
-   fellowship, or contracted project in which a non-qualifying commercial
-   entity (meeting or exceeding `LICENSE`'s Small Business limits) or a
-   non-licensed government directs the work or receives exclusive rights,
-   proprietary or sponsor-commissioned model weights, private trajectories,
-   private verifier suites, or private commercial evaluation deliverables
-   (whether or not derived outputs are also released publicly). For avoidance
-   of doubt, **unrestricted, open-publication public-interest grants** from
-   civilian science, arts, or safety bodies (such as CAISI, NSERC, CIFAR, UK
-   AISI civilian open tracks, Canada Council, or comparable public foundations)
-   where the funder receives no exclusive rights, private weights, or private
-   trajectories do **not** trigger this bar.
+   Benchmarking** (Condition 2), which bars the specified sponsor-directed work **even if the
+   resulting weights, trajectories, or datasets are published openly**; and
+3. **Anti-Laundering and Anti-Sponsor-Capture Bar** (Condition 3), which
+   **unrestricted, open-publication public-interest grants** from civilian
+   science, arts, or safety bodies do not trigger.
+
+The same three conditions limit the Small Business Grant in `LICENSE`. Through
+`v0.9-pre1.0` they were set out in this section and bound only Grants 1–3. A
+reference elsewhere to "Section 5(1)", "5(2)", or "5(3)" of this document means
+Universal Condition 1, 2, or 3.
 
 ---
 
@@ -190,7 +162,7 @@ continuous compliance with **all three** guardrails below:
 
 1. **Creators and Local Venues:** This document does not claim ownership over
    original extensions, mods, declarative data definitions, artwork, writing,
-   or workflows authored by qualifying users. Individuals (Grant 1), qualifying
+   scenarios or workflows authored by qualifying users. Individuals (Grant 1), qualifying
    small businesses and worker cooperatives (`LICENSE`), function-gated
    cultural/community spaces (Grant 2), and qualifying small civilian
    communities (Grant 3) may author original extensions and operate local
@@ -198,12 +170,27 @@ continuous compliance with **all three** guardrails below:
    without owing royalties to the licensor.
 2. **Independent Users and Chosen Tools (No Pass-Through to Tool Vendors):**
    Nothing in this document prevents an independently qualifying licensee
-   (under `LICENSE` or Grants 1â€“3) from working with the software using their
+   (under `LICENSE` or Grants 1–3) from working with the software using their
    own chosen editor, compiler, local model, or coding-assistant tool strictly
-   for their own qualifying purpose; however, such use grants **no license,
+   for their own qualifying purpose. Such use grants **no license,
    sublicense, or right of any kind** to any third-party model provider, tool
    vendor, or cloud operator to retain, train on, fine-tune on, distill from,
-   evaluate on, benchmark on, or otherwise use the software or its outputs.
+   evaluate on, benchmark on, or otherwise use the software or its outputs
+   for the vendor's own purposes. Processing solely to supply the qualifying
+   user's requested operation creates no independent rights.
+3. **Original gameplay coverage.** As part of an otherwise qualifying use,
+   the licensor permits recording, sharing and monetizing original commentary,
+   tutorials and videos of your own authorized gameplay, including ad-supported
+   streams. This narrow permission covers only the licensor's rights in the
+   depicted game content. It does not authorize redistribution of the software,
+   another person's broadcast, hosted feeds, replay data or third-party media.
+   Obtain any required participant consent and music, map or other rights.
+   Identify the game and do not imply endorsement. Incidental channel revenue
+   alone does not disqualify a private player under Grant 1. Paid production
+   for a client must qualify independently. All Universal Conditions still
+   apply. A recording that includes no distributed software need only
+   identify the game and its licensor in the credits or description instead
+   of carrying the distribution notices.
 
 ---
 
@@ -213,20 +200,20 @@ continuous compliance with **all three** guardrails below:
    permitted by applicable law, the licensor expressly reserves all rights
    against any non-qualifying commercial organization, frontier AI developer,
    commercial data foundry, defense/policing/intelligence entity, or
-   non-licensed government â€” including an **express contractual and
-   machine-readable reservation of rights and opt-out from text and data mining
-   under Article 4(3) of EU Directive 2019/790 (DSM Directive) and all
-   equivalent statutory exceptions worldwide** â€” with respect to accessing,
+   non-licensed government — including an **express reservation of rights for text and data mining
+   under Article 4(3) of EU Directive 2019/790 where applicable** — with respect to accessing,
    crawling, scraping, ingesting, training on, pretraining on, post-training
    on, fine-tuning on, reinforcing on, distilling from, generating synthetic
    data from, or benchmarking on the software, its source code, documentation,
-   prose, configurations, prompts, or generated outputs.
-2. **No Implied Grants:** Nothing in this document grants:
+   prose, configurations, prompts, or generated outputs. This reservation
+   is limited to rights the licensor holds and does not override statutory
+   exceptions that cannot be displaced or separate grants on published copies.
+2. **No Implied Grants:** Nothing in this document grants
    - Permission for any non-qualifying commercial organization, frontier AI
-     lab, or large government to execute the software, run `--self-test` or
+     developer, or non-licensed government to execute the software, run `--self-test` or
      audit suites, run automated CI/benchmark harnesses, or stress-test
      internal coding agents against this repository without a separate written
-     license under the project's [`COMMERCIAL_LICENSE.md`](COMMERCIAL_LICENSE.md);
+     license under the project's commercial licensing terms;
    - Any right to use any trademark, brand name, or official certification
      label of the licensor;
    - Any right to sublicense or transfer your permissions to a third party; or
@@ -237,20 +224,19 @@ continuous compliance with **all three** guardrails below:
 
 ## 8. Termination, Severability, and Assignment
 
-1. **Violations and Base-License Cure:** Any use outside the scope or in breach
-   of Sections 2â€“5 automatically terminates all permissions under this
-   document without affecting the rights of compliant downstream recipients.
-   Termination under this document does not alter the separate 32-day
-   first-time notice-and-cure clause of `LICENSE` (`PolyForm-Small-Business-1.0.0`)
-   for users who independently qualify under the base small-business license.
-   *(Pre-1.0 counsel note: a project adopting v1.0 may review with IP counsel
-   whether to add a narrow 30-day cure window for unintentional non-excluded
-   breaches under Grants 1â€“3.)*
+1. **Violations and Small Business Grant Cure:** Any use outside the scope or in breach
+   of Sections 2–6 or the common terms automatically terminates permissions
+   under the Commons Grants without affecting the rights of compliant downstream recipients.
+   The separate coverage permission ends upon breach of its conditions or
+   loss of the underlying permission. Its loss alone does not terminate the
+   Small Business Grant.
+   Termination under this document does not alter the separate 32-day first-time notice-and-cure
+   clause of the Small Business Grant in `LICENSE` for users who independently
+   qualify under that Grant.
 2. **Severability:** If any part of this document is held unenforceable, the
    remaining provisions stay in full effect and all rights against
    non-qualifying entities remain reserved to the maximum extent permitted by
    law.
 3. **Licensor, Successors, and Assigns:** All rights, reservations, and
-   discretion under this document inure to the benefit of the licensor named
-   in `Required Notice:` above (for this specification, **Eric Lortie**) and
-   any designated successor, assignee, or affiliated corporate entity.
+   discretion under this document benefit the licensor identified in the
+   project NOTICE and any designated successor or assignee.
